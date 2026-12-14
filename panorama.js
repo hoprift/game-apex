@@ -1,6 +1,9 @@
+import {themesById,hex} from './expansion-colors.js'
 import {earth} from './earth.js'
 // Sky, twilight, horizon, distant hills, silhouette, deck and lighting.
 const palettes={
+ ...Object.fromEntries(Object.entries(themesById).map(([id,t])=>[id,[t.sky[0],t.sky[2],t.sky[4],hex(t.ground),hex(t.back),hex(t.road),hex(t.light)]])),
+ sole:['#153d86','#26accf','#ffe4b1','#94a992','#295662','#374658','#ffae43'],
  moon:['#02040f','#080c24','#414867','#797f99','#464d66','#21263d','#5dfcff'],
  coast2:['#121447','#9045b8','#ff8973','#a0478e','#241b58','#34235b','#85f9ff'],
  alpine:['#081553','#247bc3','#cafaff','#71b4dd','#4266a1','#173763','#83ffff'],
@@ -13,8 +16,69 @@ const palettes={
  savanna:['#591a48','#e34634','#ffe466','#d26830','#8c3530','#351b2b','#ffca53']
 }
 
+// One texture for the podium and the surrounding ground, redrawn only on map changes.
+export function paintSurface(canvas,id){
+ const c=canvas.getContext('2d'),accent=palettes[id][6]
+ const base={
+  sole:'#bc8456',
+  coast2:'#624563',port:'#33405a',dubai:'#a37566',sakura:'#704658',
+  alpine:'#85b5d5',mesa:'#aa5340',lava:'#362531',hawaii:'#ceab73',
+  savanna:'#a15e37',moon:'#646a80'
+ }[id]??hex(themesById[id].ground)
+ let seed=873
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ c.fillStyle=base;c.fillRect(0,0,512,512)
+ function line(color,width,...points){
+  c.strokeStyle=color;c.lineWidth=width;c.beginPath()
+  for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1])
+  c.stroke()
+ }
+ function spot(color,x,y,r,b=r,angle=0){
+  c.fillStyle=color;c.beginPath();c.ellipse(x,y,r,b,angle,0,Math.PI*2);c.fill()
+ }
+ if(['coast2','port','dubai','sakura'].includes(id)){
+  const plank=id==='coast2'||id==='sakura'
+  const size=plank?32:128
+  for(let y=0;y<512;y+=size){
+   line('#0005',2,0,y,512,y)
+   line('#fff2',1,0,y+2,512,y+2)
+   for(let x=plank?y*3%256:0;x<512;x+=plank?256:128){
+    line('#0004',2,x,y,x,y+size)
+    if(id==='port')for(const s of [9,119])spot('#ffffff45',x+s,y+9,3)
+   }
+  }
+ }
+ if(id==='lava'||id==='alpine'){
+  const lava=id==='lava'
+  for(let i=0;i<11;i++){
+   let x=rand()*512,y=rand()*512
+   const path=[x,y]
+   for(let j=0;j<6;j++)path.push(x+=(rand()-.5)*95,y+=rand()*62)
+   line(lava?'#ff3e2040':'#46719255',9,...path)
+   line(lava?accent:'#e5ffff',2,...path)
+  }
+ }
+ if(id==='moon')for(let i=0;i<45;i++){
+  const r=3+rand()**3*25,x=r+rand()*(512-2*r),y=r+rand()*(512-2*r)
+  spot('#cdd4f055',x,y,r)
+  spot('#252b485e',x,y-r*.16,r*.92,r*.86)
+ }
+ if(['hawaii','savanna','mesa'].includes(id))for(let i=0;i<95;i++){
+  const x=rand()*512,y=rand()*512
+  line('#ffe6ae35',2,x,y,x+18,y-4,x+37,y-3,x+56,y+2)
+  if(id==='savanna')line('#65361988',2,x-4,y-8,x,y,x+5,y-10)
+  if(id==='mesa')spot('#68273870',x,y,rand()*8,3)
+ }
+ for(let i=0;i<12000;i++){
+  c.fillStyle=i%2?'#ffffff19':'#0000001c'
+  c.fillRect(rand()*512,rand()*512,1+rand()*3,1+rand()*2)
+ }
+ if(id==='sakura')for(let i=0;i<135;i++)spot(i%3?accent:'#ffdee9',rand()*512,rand()*512,5,2,rand()*Math.PI)
+ return accent
+}
+
 // A screen-sized painted panorama keeps the horizon fixed as the lineup grows.
-export function paintPanorama(canvas,w,h,skyHeight,id){
+export function paintPanorama(canvas,w,h,skyHeight,id,surface){
  canvas.width=w;canvas.height=h
  const c=canvas.getContext('2d')
  let seed=339
@@ -200,13 +264,12 @@ export function paintPanorama(canvas,w,h,skyHeight,id){
  if(['lava','alpine','sakura'].includes(id))for(let i=0;i<155;i++)
   oval(id==='lava'?'#ffbf57':id==='alpine'?'#ffffffaa':'#ffb4db',rand()*W,rand()*500,rand()*5,2)
  c.restore()
- gradient(w,deck,h,floor,'#191938','#101333','#080d25')
- fill(accent,0,deck,w,2)
- glow(w*.2,deck,h*.4,accent+'46');glow(w*.81,deck,h*.43,horizon+'45')
- for(let i=1;i<20;i++)fill(accent+'28',0,deck+h*.0016*i*i,w,1.4)
- c.strokeStyle=accent+'30';c.lineWidth=1.5
- for(let i=-25;i<=25;i++){
-  c.beginPath();c.moveTo(w*.5+i*h*.048,deck);c.lineTo(w*.5+i*h*.4,h);c.stroke()
- }
+ c.save()
+ c.translate(w/2,deck)
+ c.scale(h/620,h/2100)
+ fill(c.createPattern(surface,'repeat'),-310*w/h,0,620*w/h,2100)
+ c.restore()
+ gradient(w,deck,h,floor+'bb',floor+'68','#080916c9','#080916fa')
+ glow(w*.2,deck,h*.4,accent+'32');glow(w*.81,deck,h*.43,horizon+'40')
 }
 

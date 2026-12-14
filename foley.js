@@ -1,0 +1,123 @@
+import skid from './samples/skid-loop.wav?inline'
+
+const files=import.meta.glob('./samples/impacts/*.ogg',{query:'?inline',import:'default',eager:true})
+export function foley(ac,out,ambient){
+ const clips={}
+ const buf=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate)
+ const data=buf.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+ const smooth=(param,value,time=.04)=>param.setTargetAtTime(value,ac.currentTime,time)
+ function loop(q,output=out,sample=buf){
+  const src=ac.createBufferSource(),gain=ac.createGain(),pan=ac.createStereoPanner()
+  src.buffer=sample;src.loop=true
+  let pitch=src.playbackRate
+  if(q){
+   const filter=ac.createBiquadFilter()
+   filter.type='bandpass';filter.Q.value=q
+   src.connect(filter).connect(gain)
+   pitch=filter.frequency
+  }else src.connect(gain)
+  gain.gain.value=0
+  gain.connect(pan).connect(output)
+  src.start(0,Math.random()*sample.duration)
+  return (level,hz,lr=0)=>{
+   smooth(gain.gain,level,.026);smooth(pan.pan,lr);smooth(pitch,hz)
+  }
+ }
+ let rubber
+ async function load(name,url){
+  try{
+   const bytes=Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0))
+   const sample=await ac.decodeAudioData(bytes.buffer)
+   if(name==='skid')rubber=loop(0,out,sample)
+   else clips[name]=sample
+  }catch{
+   // Browsers without Vorbis decoding still get the procedural impact layers.
+  }
+ }
+ load('skid',skid)
+ for(const [path,url] of Object.entries(files))load(path.split('impact').at(-1).split('_0')[0],url)
+ function one(source,level,duration,delay,lr,output,attack=.005){
+  const gain=ac.createGain(),pan=ac.createStereoPanner(),t=ac.currentTime+delay
+  pan.pan.value=lr
+  gain.gain.setValueAtTime(0,t)
+  gain.gain.linearRampToValueAtTime(level,t+attack)
+  gain.gain.exponentialRampToValueAtTime(.00001,t+duration)
+  source.connect(gain).connect(pan).connect(output)
+  return t
+ }
+ function sample(name,level,pitch=1,lr=0,delay=0,output=out){
+  if(!clips[name])return
+  const src=ac.createBufferSource()
+  src.buffer=clips[name];src.playbackRate.value=pitch*(.95+Math.random()*.1)
+  const pan=ac.createStereoPanner(),gain=ac.createGain()
+  gain.gain.value=level;pan.pan.value=lr
+  src.connect(gain).connect(pan).connect(output)
+  src.start(ac.currentTime+delay)
+ }
+ function rush(from,to,level,duration,lr=0,delay=0,attack=.012){
+  const src=ac.createBufferSource(),filter=ac.createBiquadFilter()
+  src.buffer=buf;filter.type='bandpass';filter.Q.value=1.2
+  src.connect(filter)
+  const t=one(filter,level,duration,delay,lr,out,attack)
+  filter.frequency.setValueAtTime(from,t)
+  filter.frequency.exponentialRampToValueAtTime(to,t+duration*.78)
+  src.start(t,Math.random()*2,duration)
+ }
+ function pulse(from,to,level,duration,delay=0,lr=0,output=out){
+  const osc=ac.createOscillator()
+  osc.type='triangle'
+  const t=one(osc,level,duration,delay,lr,output)
+  osc.frequency.setValueAtTime(from,t)
+  osc.frequency.exponentialRampToValueAtTime(to,t+duration*.85)
+  osc.start(t);osc.stop(t+duration)
+ }
+ const road=loop(.65),grit=loop(1),tires=loop(4),scrape=loop(1.7)
+ const wind=[loop(.65,ambient),loop(.69,ambient)],air=loop(1),turbine=loop(29),whine=loop(48)
+ const nature=loop(.7,ambient),shop=loop(2,ambient)
+ let chirp=0,tool=0
+ function ambience(mode,zone,speed,t,inside){
+  if(!['race','coast','count','highlight','replay'].includes(mode))wind.forEach(w=>w(0,800))
+  const garage=mode==='garage'
+  shop(garage?.072:0,175+7*Math.sin(t),-.32)
+  if(garage&&t>tool){
+   tool=t+4+Math.random()*7
+   const lr=Math.random()*1.6-.8
+   sample('Metal_medium',.055,1.3,lr,0,ambient)
+   sample('Generic_light',.07,1.1,lr,.15,ambient)
+  }
+  const outside=!inside&&['race','count','coast','solo'].includes(mode)
+  const hz=[530,1460,730,0,230,340,1220,112,690,950,78,0,585,250,1040,105,635,140,432][zone]
+  const swell=.68+.32*Math.sin(t*.83+zone)
+  nature(outside?(.09-speed*.047)*swell:0,hz||500,.43*Math.sin(t*.43))
+  if(outside&&t>chirp){
+   chirp=t+3+Math.random()*9
+   const lr=Math.random()*1.8-.9
+   if([0,6,8,9,12,14,16,18].includes(zone)){
+    const base=1650+Math.random()*1150
+    pulse(base,base*1.35,.014,.14,0,lr,ambient)
+    pulse(base*1.23,base*.86,.011,.24,.14,lr,ambient)
+   }else if(zone===4||zone===5){
+    pulse(147,144,.016,.92,0,lr,ambient)
+    pulse(220,218,.009,.82,.04,lr,ambient)
+   }else if(zone===7)pulse(95,32,.08,1.25,0,lr,ambient)
+  }
+ }
+ function update(c,edge,lr,pan=0,volume=1){
+  const {v,slip,angle,air:flying,draft,boost,distance,contact}=c
+  const t=ac.currentTime,speed=Math.min(v/85,1)*volume
+  const ground=flying?0:speed
+  const slide=flying?0:Math.min(1,Math.max(c.wheelspin||0,Math.abs(slip)*(.78+angle/90)*Math.min(1,ground*3),.33*(c.scrub||0)*ground))
+  const flow=Math.max(0,v-16)*.00185*(draft?.45:1)*(flying?1.55:1)*volume
+  wind.forEach((w,i)=>w(flow,730+v*11+i*170,i?.73:-.73))
+  road(ground*(.16+.027*Math.sin(distance*.64)),125+v*3,pan)
+  grit(ground*(.028+edge*(.09+.085*Math.sin(distance*3.1))),1200+v*6,lr*.7)
+  scrape(c.scrape||contact&&edge>.35?ground*.28:0,1150+350*Math.sin(t*46),lr*.8)
+  tires(slide*(rubber?.07:.23),1350+slide*480+Math.sin(t*39)*120,pan)
+  rubber?.(slide*.39,.79+.21*slide+.15*speed+.017*Math.sin(t*29),pan)
+  air(boost?.135*volume:0,960+v*14,pan)
+  turbine(boost?.13*volume:0,1360+v*18,pan)
+  whine(Math.max(0,speed-.52)*.11,525+v*11,pan)
+ }
+ return {sample,rush,pulse,ambience,update}
+}

@@ -1,13 +1,21 @@
+import {animateMove,podiumEffects} from './emotes.js'
 import * as T from 'three'
 import {car,halo} from './car.js'
 import {axles} from './body.js'
 
 import {courses} from './route.js'
-import {paintPanorama} from './panorama.js'
+import {paintPanorama,paintSurface} from './panorama.js'
+import {t as partyText} from './language.js'
 
-export function createLobby(player){
+export function createLobby(player,play=()=>{}){
  const solo=courses[Math.floor(Math.random()*courses.length)].id
- let backdrop=solo
+ let backdrop,accent
+ const surface=document.createElement('canvas')
+ surface.width=surface.height=512
+ const ground=new T.CanvasTexture(surface)
+ ground.colorSpace=T.SRGBColorSpace
+ ground.anisotropy=4
+ const podium=new T.MeshBasicMaterial({map:ground})
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,150)
  const canvas=document.createElement('canvas'),background=new T.CanvasTexture(canvas)
  background.colorSpace=T.SRGBColorSpace;scene.background=background
@@ -19,10 +27,18 @@ export function createLobby(player){
  const slots=[],labels=document.getElementById('lineupLabels')
  let members=[],me,time=0,lastLook,lastSky
  const moves=new Map()
- function resetEmotes(){moves.clear()}
+ function stopEmote(id){
+  moves.get(id)?.stop?.()
+  moves.delete(id)
+ }
+ function resetEmotes(){
+  for(const id of moves.keys())stopEmote(id)
+ }
  function emote(move,id){
   if(members.length&&!members.some(p=>p.id===id))return
-  moves.set(members.length?id:null,{move,start:performance.now()})
+  const key=members.length?id:null,start=performance.now()
+  stopEmote(key)
+  moves.set(key,{move,start,stop:play(move,start)})
  }
  // Three soft pulses. The rear suspension follows the same curve 120 ms later.
  function bounce(seconds){
@@ -31,46 +47,59 @@ export function createLobby(player){
   return fade*(.025-.085*Math.cos(6*Math.PI*u))
  }
  function animate(slot,yaw,now){
-  const {model,shadow,id}=slot
+  const {model,shadow,id,fx}=slot
+  fx.reset()
   const action=moves.get(id)
-  let pitch=0,roll=0,lift=0,travel=0,bodyPitch=0
+  const pose={yaw,x:0,z:0,lift:0,roll:0,travel:0,bodyPitch:0,distance:0,brightness:1}
+  let pitch=0
   if(action){
-   const t=Math.min(1,(now-action.start)/(action.move==='bounce'?3000:1800))
+   const t=animateMove(action,now,pose,fx)
    const beat=Math.sin(Math.PI*t)
    if(action.move==='spin'){
     const u=T.MathUtils.smoothstep(t,.06,.94)
-    yaw+=2*Math.PI*u
-    lift=.66*4*u*(1-u)
-    roll=.14*Math.sin(2*Math.PI*u)
+    pose.yaw+=2*Math.PI*u
+    pose.lift=.66*4*u*(1-u)
+    pose.roll=.14*Math.sin(2*Math.PI*u)
    }else if(action.move==='wheelie'){
     pitch=.39*T.MathUtils.smoothstep(t,0,.24)*(1-T.MathUtils.smoothstep(t,.55,.84))
     pitch+=.04*beat**2*Math.sin(6*Math.PI*t)
     pitch=Math.max(0,pitch)
-    lift=1.65*Math.sin(pitch)
+    pose.lift=1.65*Math.sin(pitch)
    }else if(action.move==='bounce'){
     const front=bounce(t*3),rear=bounce(t*3-.12)
     const slope=(front-rear)/(axles[1]-axles[0])
-    bodyPitch=Math.asin(slope)
-    travel=front+axles[0]*slope
+    pose.bodyPitch=Math.asin(slope)
+    pose.travel=front+axles[0]*slope
    }else if(action.move==='lowrider'){
-    roll=.29*beat*Math.sin(4*Math.PI*t)
-    lift=1.08*Math.abs(Math.sin(roll))
-    yaw+=.13*beat*Math.sin(4*Math.PI*t)
+    pose.roll=.29*beat*Math.sin(4*Math.PI*t)
+    pose.lift=1.08*Math.abs(Math.sin(pose.roll))
+    pose.yaw+=.13*beat*Math.sin(4*Math.PI*t)
    }
-   if(t===1)moves.delete(id)
+   if(t===1)stopEmote(id)
   }
-  model.rotation.set(pitch,yaw,roll,'YXZ')
-  model.position.y=lift
-  model.userData.animate({showroom:true,travel,pitch:bodyPitch,distance:0,air:lift>0})
-  for(const light of model.children)if(light.isSprite)light.position.y=.65+travel-light.position.z*Math.sin(bodyPitch)
+  const {lift,travel,bodyPitch,brightness}=pose
+  const scale=pose.scale??1
+  model.visible=scale>.001
+  model.scale.setScalar(scale)
+  model.rotation.set(pose.pitch??pitch,pose.yaw,pose.roll,'YXZ')
+  model.position.set(pose.x,lift,pose.z)
+  model.userData.animate({...pose,showroom:true,pitch:bodyPitch,air:lift>0,time})
+  for(const light of model.children)if(light.isSprite){
+   light.position.y=.65+travel-light.position.z*Math.sin(bodyPitch)
+   light.material.color.set(pose.lampColor??model.userData.options.lamps??0xfff9cd)
+   light.material.opacity=.59*brightness
+   light.scale.set(1.03*Math.sqrt(brightness),.47*Math.sqrt(brightness),1)
+  }
   model.userData.shade.visible=false
-  shadow.rotation.y=yaw
-  shadow.children[0].material.opacity=1-lift*.85
+  shadow.rotation.y=pose.yaw
+  shadow.position.set(pose.x,0,pose.z)
+  shadow.scale.setScalar(scale)
+  shadow.children[0].material.opacity=Math.max(0,1-lift*.85)
  }
  function makeSlot(){
-  const group=new T.Group(),model=car(0xf30935,true)
+  const group=new T.Group(),model=car(0xf30935,true,true)
   group.add(model);scene.add(group)
-  const base=new T.Mesh(new T.CylinderGeometry(2.94,3,.145,96),new T.MeshPhongMaterial({color:0x182446,shininess:30}))
+  const base=new T.Mesh(new T.CylinderGeometry(2.94,3,.145,96),podium)
   base.position.y=-.078;group.add(base)
   const rim=new T.MeshBasicMaterial()
   for(const [a,b,y] of [[2.88,2.94,0],[2.67,2.688,0],[2.97,3.015,-.119]]){
@@ -84,17 +113,18 @@ export function createLobby(player){
   const shadow=new T.Group(),shade=model.userData.shade.clone()
   shade.material=shade.material.clone()
   shadow.add(shade);group.add(shadow)
-  return {group,model,rim,label,shadow}
+  return {group,model,rim,label,shadow,fx:podiumEffects(group)}
  }
- function lineup(room,id,code){
-  // The server generates a random six-character code shared by the party.
-  let seed=0
-  if(code)for(const char of code)seed=seed*31+char.charCodeAt(0)
-  const next=code?courses[seed%courses.length].id:solo
-  if(next!==backdrop){backdrop=next;lastSky=null}
+ function lineup(room,id){
+  const next=room?.track??solo
+  if(next!==backdrop){
+   backdrop=next;lastSky=null
+   accent=paintSurface(surface,backdrop)
+   ground.needsUpdate=true
+  }
   if(!room||!members.length)resetEmotes()
   me=id;members=room?.players??[];lastLook=null
-  for(const key of moves.keys())if(!members.some(p=>p.id===key))moves.delete(key)
+  for(const key of moves.keys())if(!members.some(p=>p.id===key))stopEmote(key)
   const n=members.length||1
   while(slots.length<n)slots.push(makeSlot())
   slots.forEach((slot,i)=>{
@@ -102,12 +132,18 @@ export function createLobby(player){
    slot.label.hidden=!members[i]
    const p=members[i]
    const mine=!p||p.id===me
-   slot.rim.color.set(mine?0x5ffaff:0xff478d)
+   slot.rim.color.set(accent).multiplyScalar(mine?1:.42)
    if(!p){slot.id=null;return}
    if(slot.id!==p.id)slot.arrived=time
    slot.id=p.id
    slot.label.className=mine?'mine':''
-   slot.label.textContent=(i===0?'★  ':'')+p.name+(mine?'  ·  DU':'')
+   slot.label.textContent=(i===0?'★  ':'')+p.name+(mine?'  ·  '+partyText('DU'):'')
+   if(room.phase==='lobby'&&p.lobbyReady!=null){
+    const badge=document.createElement('small')
+    badge.className=p.lobbyReady?'ready':''
+    badge.textContent=(p.lobbyReady?'✓ ':'')+partyText(p.lobbyReady?'Bereit':'Nicht bereit')
+    slot.label.append(badge)
+   }
    slot.model.userData.customize(mine?player.userData.options:p.car)
   })
  }
@@ -124,7 +160,7 @@ export function createLobby(player){
    // Reallocate GPU storage when returning from the garage at a new size.
    if(canvas.width!==W||canvas.height!==H)background.dispose()
    lastSky=skyHeight
-   paintPanorama(canvas,W,H,skyHeight,backdrop);background.needsUpdate=true
+   paintPanorama(canvas,W,H,skyHeight,backdrop,surface);background.needsUpdate=true
   }
   if(!members.length&&player.userData.options!==lastLook){
    lastLook=player.userData.options
@@ -150,7 +186,7 @@ export function createLobby(player){
    if(members.length){
     label.style.left=(w/2+x*unit)+'px'
     const tall=['surf','safari'].includes(model.userData.type)
-    label.style.top=Math.max(42,y-(tall?2.99:2.08)*unit-14)+'px'
+    label.style.top=Math.max(58,y-(tall?2.99:2.08)*unit-14)+'px'
     label.style.maxWidth=(w/count-8)+'px'
    }
   }

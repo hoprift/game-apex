@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {course,stations,point} from './route.js'
+import {course,stations,point,forked} from './route.js'
 import {box} from './car.js'
 
 export function landmarks(props,scene){
@@ -15,36 +15,15 @@ export function landmarks(props,scene){
   const m=new T.Mesh(geo,new T.MeshLambertMaterial({color:tint,flatShading:true}))
   m.position.set(x,y,z);g.add(m);return m
  }
- function lift(d){
-  const g=anchor(d),moving=anchor(d,scene)
-  for(const s of [-1,1]){
-   box(g,dark,0,22,s*3,210,.16,.16).rotation.z=.095
-   for(const x of [-48,48])box(g,dark,x,22+x*.095,s*3,1,.92,9)
-   for(let j=0;j<4;j++){
-    const car=new T.Group();moving.add(car)
-    box(car,dark,0,-1.7,0,.19,3.4,.19)
-    box(car,0xe83939,0,-5,0,4.4,1.45,3.4)
-    box(car,0x193449,0,-3.69,0,4.3,1.3,3.3)
-    box(car,cream,0,-2.97,0,4.53,.22,3.48)
-    for(const x of [-1,1])box(car,cream,x,-3.64,0,.1,1.4,3.35)
-    moves.push(t=>{
-     const x=s*((t*9+j*51)%204-102)
-     car.position.set(x,22+x*.095,s*3)
-    })
-   }
-  }
-  for(const x of [-100,-48,48,100]){
-   box(g,dark,x,5+x*.095,0,1.14,34,1.14)
-   box(g,dark,x,22+x*.095,0,1.2,.7,8)
-  }
- }
  function rail(d,city){
   const g=anchor(d),train=anchor(d,scene)
+  const clearance=forked(stations(d))?10:0
+  g.position.y+=clearance;train.position.y+=clearance
   box(g,dark,0,14,0,340,1.45,6.6)
   for(const z of [-3,3])box(g,city?0x1af6ec:0xe89349,0,14.4,z,340,.25,.72)
   for(let x=-144;x<=144;x+=36){
    if(x===0)continue
-   box(g,0x586579,x,-1,0,2.1,30,4.7)
+   box(g,0x586579,x,-1-clearance/2,0,2.1,30+clearance,4.7)
    for(const s of [-1,1])box(g,dark,x+s*4,10,0,1.1,12,4).rotation.z=-s*.85
   }
   const cars=[]
@@ -84,7 +63,6 @@ export function landmarks(props,scene){
    shape(g,new T.ConeGeometry(2.6,2.5,10),0xcb3232,65,27,0)
   }
  }else if(course.zone===1){
-  for(const d of [125,745,1195,1810,2080])lift(d)
   balloon(1025,63,53,0xff573d)
  }else if(course.zone===9){
   balloon(136,35,28,0xff6829)

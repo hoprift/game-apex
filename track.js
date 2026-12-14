@@ -1,3 +1,12 @@
+import {themesById,hex} from './expansion-colors.js'
+import {buildDistrict} from './districts/index.js'
+import {buildSole} from './sole.js'
+import {islandWidth} from './sole-map.js'
+import {nightfall} from './sky.js'
+import {sceneLife} from './scene-life.js'
+import {attractions} from './attractions.js'
+import {finishes} from './junction.js'
+import {buildRoutes} from './adventure.js'
 import {buildSector} from './sectors.js'
 import {destinations} from './destinations.js'
 import {landmarks} from './landmarks.js'
@@ -5,23 +14,33 @@ import {landscape} from './terrain.js'
 import {raceEvents} from './events.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {box} from './car.js'
-import {waterfront,extraWidth,course,length,point,biome,inSector,halfWidth as w,jumps,rampLength} from './route.js'
+import {box,car} from './car.js'
+import {crossingBank,layout,forked,waterfront,gap,narrowing,extraWidth,course,length,point,biome,interior,inSector,halfWidth as w,jumps,rampLength} from './route.js'
 import {propsAlongRoad} from './scenery.js'
+import {staticBatch,sceneryDetail} from './scenery-lod.js'
 export function world(scene){
+ const theme=themesById[course.id]
+ const sole=course.id==='sole'
  const heightAt=landscape(scene)
  buildRamps(scene)
  buildPads(scene)
  const n=Math.ceil(length/.95)
  const samples=Array.from({length:n+1},(_,i)=>point(length*i/n))
- function strip(l,r,h,k,color,repeat=1,inside=false){
+ function strip(l,r,h,k,color,repeat=1,inside=false,u0=0,u1=1){
+  if(sole&&!inside&&l<0&&r>0){
+   strip(l,0,h,k,color,repeat,false,0,.5)
+   strip(0,r,h,k,color,repeat,false,.5,1)
+   return
+  }
   const vertices=[],uv=[],indices=[]
   samples.forEach(({p,right,up},i)=>{
-   const extra=extraWidth(i*length/n)
-   for(let a of [l,r])vertices.push(...p.clone().addScaledVector(right,a>0?a+extra:a).addScaledVector(up,a===l?h:k).toArray())
-   uv.push(0,i/n*repeat,1,i/n*repeat)
+   const extra=extraWidth(i*length/n),trim=narrowing(i*length/n)
+   const offset=sole?Math.sign(l+r)*islandWidth(i*length/n):0
+   for(let a of [l,r])vertices.push(...p.clone().addScaledVector(right,offset+(a>0?a+extra-trim:a<0?a+trim:0)).addScaledVector(up,a===l?h:k).toArray())
+   uv.push(u0,i/n*repeat,u1,i/n*repeat)
    const j=i*2
-   if(i&&inSector((i-.5)*length/n)===inside)indices.push(j-2,j-1,j,j,j-1,j+1)
+   const hidden=l*r>0&&(interior(i*length/n)||l*layout.side>0&&forked((i-.5)*length/n))
+   if(i&&!hidden&&!gap((i-.5)*length/n)&&inSector((i-.5)*length/n)===inside)indices.push(j-2,j-1,j,j,j-1,j+1)
   })
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
@@ -32,6 +51,7 @@ export function world(scene){
  const c=asphalt.getContext('2d')
  const g=c.createLinearGradient(0,0,1024,0)
  const surfaces={
+  sole:['#ffe0a2','#957567','#585562','#69626a'],
   alpine:['#d4faff','#80adca','#426688','#5a7c9a'],
   mesa:['#ffc46b','#ab6240','#683e37','#824e3f'],
   port:['#765ac9','#282243','#171c36','#252f50'],
@@ -42,7 +62,7 @@ export function world(scene){
   moon:['#68faff','#53627b','#20273d','#343c56'],
   savanna:['#f0ab54','#bb6934','#a85a32','#d58442']
  }
- const colors=surfaces[course.id]
+ const colors=theme?[theme.light,theme.rail,theme.road,theme.road].map(hex):surfaces[course.id]
  const stops=colors?[...colors,...colors.slice(0,3).reverse()]:['#ff2075','#824663','#3e204b','#303954','#343f59','#39465e','#343f59','#303954','#352252','#224579','#27ccff']
  stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v))
  c.fillStyle=g;c.fillRect(0,0,1024,1024)
@@ -65,7 +85,7 @@ export function world(scene){
  const map=new T.CanvasTexture(asphalt);map.colorSpace=T.SRGBColorSpace;map.wrapT=T.RepeatWrapping;map.anisotropy=8
  strip(-w,w,0,0,map,Math.round(length/13))
 
- if(course.water!=null)box(scene,course.water,425,-2.3,0,2000,.5,2000)
+ if(course.zone!==15&&course.water!=null)box(scene,course.water,425,theme?-3.25:-2.3,0,2000,.5,2000)
  // The terrain follows the road elevation, then drops to the water.
  for(const s of [-1,1]){
   const verts=[],colors=[],faces=[]
@@ -75,15 +95,16 @@ export function world(scene){
    const d=i/n*length,zone=biome(d)
    const water=s===1&&waterfront(d)
    widths.forEach((width,j)=>{
-    const a=width*s+(s>0?extraWidth(d):0)
+    const a=(width-narrowing(d))*s+(s>0?extraWidth(d):0)
     const hill=Math.sin(d*.079+j)*.5+Math.cos(d*.145)*.45
     const y=water&&j>=(zone===5?3:2)?-2.5:p.y-.065-(j===5?2.8:j===4?.38:0)
     verts.push(p.x+a*Math.cos(angle),y,p.z-a*Math.sin(angle))
-    const color=new T.Color([0x63c653,0xdce9f7,0xd88c55,0x419755,0x45495b,0xf7ca88,0x649e50,0x39263a,0xffdb91,0xdfa341,0x9396a4][zone])
+    const color=new T.Color(theme?theme.ground:sole?(p.x<265?0xd4ad80:0x9ca34c):[0x63c653,0xdce9f7,0xd88c55,0x419755,0x45495b,0xf7ca88,0x649e50,0x39263a,0xffdb91,0xdfa341,0x9396a4][zone])
     color.multiplyScalar(.84+.19*hill+(j%2)*.12)
     colors.push(...color.toArray())
     const k=i*N+j
-    if(i&&j&&!inSector(d)&&!inSector(d-length/n))faces.push(k-N-1,k-N,k,k-N-1,k,k-1)
+    const paved=sole&&p.x<235&&Math.abs(p.z)<412
+    if(i&&j&&!paved&&!gap(d)&&!(zone===5&&crossingBank(d))&&!inSector(d)&&!inSector(d-length/n))faces.push(k-N-1,k-N,k,k-N-1,k,k-1)
    })
   })
   const geo=new T.BufferGeometry()
@@ -96,34 +117,48 @@ export function world(scene){
   box(props,(row+i)%2?0x17142a:0xffeafa,(i-16.5)*w/17+point(0).p.x,.022,point(0).p.z-2.45+row*.55,w/17,.01,.55)
  }
  for(let s of [-1,1]){
-  const neon=course.zone===8?(s===1?0x33ffff:0xff5463):course.zone===9?(s===1?0xffb52b:0xff5926):course.zone===7?(s===1?0xffaf20:0xff4512):course.zone===6?(s===1?0xff779e:0xffceac):course.zone===5?(s===1?0x4effee:0xffbc41):s===1?0x46efff:0xff1570
+  const neon=theme?theme.light:sole?0xffcd54:course.zone===8?(s===1?0x33ffff:0xff5463):course.zone===9?(s===1?0xffb52b:0xff5926):course.zone===7?(s===1?0xffaf20:0xff4512):course.zone===6?(s===1?0xff779e:0xffceac):course.zone===5?(s===1?0x4effee:0xffbc41):s===1?0x46efff:0xff1570
   strip(s*(w-0.34),s*(w-0.21),.018,.018,0xffdfff)
   strip(s*(w-0.04),s*(w+0.33),.012,.012,neon)
+  if(sole)continue
+  if(theme){strip(s*w,s*(w+.15),0,.46,theme.rail);strip(s*w,s*(w+.15),.46,.56,theme.light);continue}
   strip(s*(w+0.36),s*(w+0.37),0,.68,0x190f30)
   strip(s*(w+0.35),s*(w+0.34),.54,.67,neon)
   strip(s*(w+0.34),s*(w+0.33),.17,.22,neon)
   for(let d=0;d<length;d+=6){
-   if(inSector(d)||s>0&&extraWidth(d))continue
-   const {p,angle}=point(d,s*(w+0.49))
+   if(interior(d)||inSector(d)||gap(d)||forked(d)||s>0&&extraWidth(d))continue
+   const {p,angle}=point(d,s*(w+0.49-narrowing(d)))
    box(props,0x100d22,p.x,p.y+.37,p.z,.32,.82,.39).rotation.y=angle
    if(d%24===0){
-    const {p}=point(d,s*(w+1.15))
+    const {p}=point(d,s*(w+1.15-narrowing(d)))
     box(props,0x161027,p.x,p.y+1.58,p.z,.17,3.16,.17)
     box(props,neon,p.x,p.y+2.34,p.z,.19,1.69,.19)
    }
   }
  }
  const sector=buildSector(scene,props,strip)
- const animate=propsAlongRoad(props,scene,heightAt)
- const special=destinations(props,scene,heightAt)
- const transit=landmarks(props,scene)
+ const animate=theme?null:sole?buildSole(scene,heightAt):propsAlongRoad(props,scene,heightAt)
+ const special=theme||sole?null:destinations(props,scene,heightAt)
+ const transit=theme||sole?null:landmarks(props,scene)
+ const routes=buildRoutes(scene,props)
  const events=raceEvents(scene,props)
+ const district=buildDistrict(scene,props,heightAt)
+ const live=theme?null:attractions(scene,props),life=sceneLife(scene,car)
  props.updateMatrixWorld()
  // Batch by location so the renderer can cull distant scenery.
- const groups=new Map()
+ const groups=new Map(),boxes=new Map()
  props.traverse(o=>{
   if(!o.isMesh)return
-  const key=Math.floor(o.matrixWorld.elements[12]/120)+','+Math.floor(o.matrixWorld.elements[14]/120)
+  const key=(o.userData.frond?'palm':o.userData.neon?'light':'')+Math.floor(o.matrixWorld.elements[12]/120)+','+Math.floor(o.matrixWorld.elements[14]/120)
+  if(o.geometry.type==='BoxGeometry'&&!o.userData.frond&&!o.userData.neon){
+   const {width,height,depth}=o.geometry.parameters
+   if(width>0&&height>0&&depth>0&&o.matrixWorld.determinant()>0){
+    if(!boxes.has(key))boxes.set(key,[])
+    const matrix=o.matrixWorld.clone().scale(new T.Vector3(width,height,depth))
+    boxes.get(key).push([matrix,o.material.color])
+    return
+   }
+  }
   if(!groups.has(key))groups.set(key,[])
   const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry
   const colors=new Float32Array(geo.attributes.position.count*3)
@@ -132,24 +167,48 @@ export function world(scene){
   geo.deleteAttribute('uv');groups.get(key).push(geo.applyMatrix4(o.matrixWorld))
  })
  const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
- for(const list of groups.values())scene.add(new T.Mesh(mergeGeometries(list),material))
- return (dt,time,d,camera,driver)=>{sector(time,driver);special?.(dt);transit(dt);animate(dt);events(dt,time,d,camera)}
+ const neon=new T.MeshBasicMaterial({vertexColors:true})
+ const wind={value:0},palm=material.clone()
+ palm.onBeforeCompile=shader=>{
+  shader.uniforms.wind=wind
+  shader.vertexShader='uniform float wind;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   float gust=sin(position.x*.13+position.z*.17+wind*2.);
+   transformed.x+=.26*gust;
+   transformed.y+=.16*cos(wind*3.+position.x*.51+position.z*.34);
+  `)
+ }
+ for(const [key,list] of groups)scene.add(new T.Mesh(mergeGeometries(list),key.startsWith('palm')?palm:key.startsWith('light')?neon:material))
+ const unitBox=new T.BoxGeometry(),painted=new T.MeshLambertMaterial({flatShading:true})
+ for(const items of boxes.values())scene.add(staticBatch(unitBox,painted,items))
+ const detail=sceneryDetail(scene)
+ return (dt,time,d,camera,driver,laps=1)=>{
+  detail(camera)
+  const clock=driver?.time??time
+  if(course.zone===0)neon.color.setScalar(.6+nightfall(clock)*1.8)
+  district?.(clock,d)
+  wind.value=clock
+  live?.(clock,d);life(clock,d,laps)
+  routes(time,driver);sector(time,driver);special?.(dt);transit?.(dt);animate?.(dt,d);events(dt,time,d,camera)
+ }
 }
 
 function buildRamps(scene){
  const canvas=document.createElement('canvas')
  canvas.width=512;canvas.height=1024
  const c=canvas.getContext('2d')
- c.fillStyle='#192847';c.fillRect(0,0,512,1024)
+ const [floor,rail,light]=finishes[course.id].map(n=>'#'+n.toString(16).padStart(6,'0'))
+ c.fillStyle=floor;c.fillRect(0,0,512,1024)
  for(let y=0;y<1024;y+=32){
-  c.fillStyle='#34415e';c.fillRect(0,y,512,3)
+  c.fillStyle=rail;c.fillRect(0,y,512,3)
   for(const x of [0,476]){
-   c.fillStyle=y%64?'#ff8e00':'#ffe540';c.fillRect(x,y,36,32)
+   c.fillStyle=y%64?light:'#fff5da';c.fillRect(x,y,36,32)
   }
  }
  for(let y=140;y<1024;y+=245){
   c.beginPath();c.moveTo(70,y+80);c.lineTo(256,y-70);c.lineTo(442,y+80)
-  c.strokeStyle='#12ffe7';c.lineWidth=44;c.stroke()
+  c.strokeStyle='#151f34';c.lineWidth=54;c.stroke()
+  c.strokeStyle=light;c.lineWidth=36;c.stroke()
  }
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=8
  const deck=new T.MeshBasicMaterial({map:texture,side:T.DoubleSide})

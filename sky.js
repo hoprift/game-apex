@@ -1,3 +1,4 @@
+import {themesById} from './expansion-colors.js'
 import {earth} from './earth.js'
 import * as T from 'three'
 import {course} from './route.js'
@@ -14,6 +15,7 @@ function poly(color,...pts){
 }
 const sky=c.createLinearGradient(0,100,0,1000)
 const palettes={
+ sole:['#133e88','#168fd1','#67d3ef','#ffe4b1','#ffb77d'],
  moon:['#01020a','#030514','#080b20','#141930','#404660'],
  hawaii:['#0953bf','#0b9af7','#39dced','#a7f6fc','#fffae5'],
  savanna:['#473980','#a86087','#ff8854','#ffcb68','#ffefc9'],
@@ -25,15 +27,17 @@ const palettes={
  mesa:['#426aa9','#779fd3','#ffc198','#ffdfab','#fff2c8'],
  port:['#080c28','#111947','#363568','#98598c','#ff947e']
 }
-;palettes[course.id].forEach((v,i)=>sky.addColorStop(i/4,v))
+;(palettes[course.id]??themesById[course.id].sky).forEach((v,i)=>sky.addColorStop(i/4,v))
 c.fillStyle=sky;c.fillRect(0,0,W,H)
-if(course.zone===10){
+if(course.zone===15){
+ for(let i=0;i<165;i++){const x=rand()*W;poly("#8fffee11",[x,0],[x+65,0],[x+380,970])}
+}else if(course.zone===10||course.zone===13){
  for(let i=0;i<4800;i++){
   c.fillStyle=i%5?'#ddeaff99':'#ffffff'
   const r=.5+rand()**5*2
   c.fillRect(rand()*W,rand()*940,r,r)
  }
- earth(c,435,642,155,178)
+ if(course.zone===10)earth(c,435,642,155,178)
 }else{
 const sun=c.createRadialGradient(4210,735,32,4210,735,200)
 sun.addColorStop(0,'#ffffe4');sun.addColorStop(.03,'#fffbd885');sun.addColorStop(1,'#fffae000')
@@ -49,7 +53,7 @@ for(let i=0;i<40;i++){
 c.save();c.translate(0,1000);c.scale(1,course.zone===1?.53:course.zone===4?.18:.38);c.translate(0,-1000)
 c.globalAlpha=.72
 for(let layer=0;layer<3;layer++){
- const colors=course.zone===10?['#72768f','#34384f','#9da0b4']:course.zone===9?['#be6645','#8c4751','#e79552']:course.zone===8?['#1a9581','#096f72','#4fbea0']:course.zone===7?['#512338','#32192b','#c24633']:course.zone===5?['#d19367','#b07c64','#f0b879']:course.zone===2?['#c57661','#ab6157','#edaa74']:course.zone===4?['#423759','#342d52','#695379']:[['#6eb8ee','#4289d7','#9edff7'],['#287ecb','#2757af','#45b4e1'],['#099e99','#056489','#27c494']][layer]
+ const colors=course.zone===15?['#08516a','#07385b','#106c7b']:course.zone===13?['#391f49','#271337','#512650']:course.zone===10?['#72768f','#34384f','#9da0b4']:course.zone===9?['#be6645','#8c4751','#e79552']:course.zone===8?['#1a9581','#096f72','#4fbea0']:course.zone===7?['#512338','#32192b','#c24633']:course.zone===5?['#d19367','#b07c64','#f0b879']:course.zone===2?['#c57661','#ab6157','#edaa74']:course.zone===4?['#423759','#342d52','#695379']:[['#6eb8ee','#4289d7','#9edff7'],['#287ecb','#2757af','#45b4e1'],['#099e99','#056489','#27c494']][layer]
  for(let i=0;i<40;i++){
   const x=i*W/40+rand()*96,h=(230+rand()*188)*(1-layer*.30),w=h*(1.15+rand()*.65)
   for(const a of [x,x-W,x+W]){
@@ -70,11 +74,12 @@ for(let layer=0;layer<3;layer++){
 }
 c.restore()
 const haze=c.createLinearGradient(0,810,0,1005)
-const tint='#'+course.fog.toString(16)
+const tint='#'+course.fog.toString(16).padStart(6,'0')
 haze.addColorStop(0,tint+'00');haze.addColorStop(1,tint+'da')
 c.fillStyle=haze;c.fillRect(0,810,W,190)
 c.fillStyle=tint;c.fillRect(0,1000,W,500)
 }
+export const nightfall=time=>T.MathUtils.smoothstep(time,9,33)
 export function paint(scene){
  drawSky()
  const map=new T.CanvasTexture(panorama)
@@ -88,5 +93,9 @@ export function paint(scene){
  const dome=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.BackSide,fog:false,depthWrite:false}))
  dome.renderOrder=-10
  scene.add(dome)
- return camera=>dome.position.copy(camera.position)
+ const dusk=new T.Color(0x413584),day=new T.Color(0xffffff)
+ return (camera,time=0)=>{
+  dome.position.copy(camera.position)
+  if(course.zone===0)dome.material.color.lerpColors(day,dusk,nightfall(time))
+ }
 }

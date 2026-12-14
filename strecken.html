@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex Rush · Streckenprüfung</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101730;color:#fff;font:600 15px system-ui}
+canvas{position:fixed;inset:0;cursor:grab;touch-action:none}header,footer{z-index:2}canvas:active{cursor:grabbing}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;gap:10px;padding:2vw;flex-wrap:wrap}
+header{background:linear-gradient(#050f26ee,transparent);padding-bottom:42px}
+footer{bottom:0;background:linear-gradient(transparent,#07132cf5 50%);padding-top:48px}
+button,select,a{font:inherit;background:#0d1d39ed;color:white;border:1px solid #ffffff50;border-radius:10px;padding:10px 12px;text-decoration:none;cursor:pointer;max-width:96vw}
+button{color:#052338;background:#60f4cc;min-width:94px}small{color:#68ffdf;letter-spacing:2px}
+a,output{margin-left:auto}input{width:100%;accent-color:#58ffdb;cursor:pointer}
+output{font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #000}
+@media(max-width:740px){body{font-size:12px}header span{display:none}button,select,a{padding:7px}small{width:100%}header,footer{gap:5px}}
+</style>
+<header><small id="status">APEX RUSH</small><select id="track" aria-label="Karte"></select><span>Zum Umsehen ziehen</span><a id="play">Selbst fahren ↗</a></header>
+<footer>
+<input id="position" type="range" min="0" aria-label="Meter">
+<button id="toggle">Pause</button>
+<select id="section" aria-label="Abschnitt"></select>
+<select id="lane" aria-label="Weg"><option value="-1">Links</option><option value="1">Rechts</option></select>
+<select id="view" aria-label="Perspektive"><option value="0">Fahrerhöhe</option><option value="1">Luftbild</option><option value="2">Blick links</option><option value="3">Blick rechts</option></select>
+<select id="speed" aria-label="Tempo"><option value="24">86 km/h</option><option value="10">36 km/h</option><option value="55">198 km/h</option></select>
+<output id="meter">Lädt …</output></footer>
+<script type="module" src="./strecken.js"></script>
+</html>

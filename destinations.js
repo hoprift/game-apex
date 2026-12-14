@@ -1,7 +1,8 @@
+import {tower} from './skyline.js'
 import {broadleaf,palm} from './vegetation.js'
 import * as T from 'three'
 import {box} from './car.js'
-import {course,length,point,inSector,extraWidth,waterfront,turn} from './route.js'
+import {jumps,forked,gap,course,length,point,interior,inSector,extraWidth,waterfront,turn} from './route.js'
 
 export function destinations(props,scene,heightAt){
  if(course.zone<5)return ()=>{}
@@ -19,7 +20,9 @@ export function destinations(props,scene,heightAt){
  }
  if(course.zone===10){
   for(let d=20,i=0;d<length;d+=38,i++){
-   const s=i%2?1:-1,g=at(d,s*(i%3?16:21))
+   const s=i%2?1:-1
+   if(s<0&&(d<305||Math.abs(d-1820)<28)||s>0&&Math.abs(d-3520)<44)continue
+   const g=at(d,s*(i%3?16:21))
    if(i%3===0){
     shape(g,new T.CylinderGeometry(7,7.8,5,16),0xbcc4d5,0,.5,0)
     shape(g,new T.CylinderGeometry(7.5,7.5,1.4,16),ink,0,2,0)
@@ -158,9 +161,9 @@ export function destinations(props,scene,heightAt){
  }
  if(course.zone===8||course.zone===9){
   for(let d=18,i=0;d<length;d+=17,i++){
-   if(inSector(d))continue
+   if(interior(d)||inSector(d)||gap(d)||forked(d))continue
    for(const s of [-1,1]){
-    if(s<0&&d<125)continue
+    if(s<0&&(d<510||Math.abs(d-713)<64)||s>0&&(extraWidth(d)||Math.abs(d-792)<50))continue
     if(s>0&&waterfront(d)){
      if(course.zone===8&&i%5===1)catamaran(at(d,28+rand()*19),i)
      continue
@@ -192,21 +195,17 @@ export function destinations(props,scene,heightAt){
  const temples=[135,328,865,1195,1640,2070]
  const dubai=course.zone===5,japan=course.zone===6
  for(let d=12,i=0;d<length;d+=dubai?14:11,i++){
-  if(inSector(d))continue
+  if(interior(d)||inSector(d)||gap(d)||forked(d))continue
   for(const s of [-1,1]){
-   if(s<0&&d<121)continue
+   if(s<0&&d<310)continue
    if(dubai){
+    if(Math.abs(d-jumps[0]-19)<69)continue
     const tree=at(d,s*12.2)
     palm(tree,shape,6+rand()*5)
     shape(tree,new T.CylinderGeometry(.94,1.12,.52,8),ivory,0,.12,0)
     shape(tree,new T.CylinderGeometry(.8,.8,.09,8),0x814d38,0,.39,0)
     if(s<0&&i%3===0){
-     const g=at(d,-25),h=10+rand()*24
-     box(g,glass,0,h/2-2,0,13,h+4,18)
-     for(let j=1;j<h;j+=3)box(g,ivory,0,j,0,13.3,.51,18.3)
-     for(const z of [-8.7,0,8.7])box(g,ivory,6.65,h/2,z,.49,h,.48)
-     box(g,0x376484,0,h+1.3,0,9,2.5,12)
-     box(g,gold,0,h,0,13.6,.68,18.6)
+     tower(at(d,-23-i%8),i,14+rand()*36,false,12+i%5)
     }
    }else if(japan){
     const tree=at(d,s*(15+rand()*3))
@@ -222,6 +221,7 @@ export function destinations(props,scene,heightAt){
     box(g,ink,0,2.9,0,1,.19,1)
     shape(g,new T.CylinderGeometry(.17,.79,.34,4),ink,0,3.14,0).rotation.y=Math.PI/4
    }else{
+    if(Math.abs(d-2300)<36||s<0&&Math.abs(d-364)<36)continue
     if(s<0||!waterfront(d)){
      const g=at(d,s*(15+rand()*6))
      const h=2+rand()*10

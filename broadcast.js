@@ -37,6 +37,7 @@ export function broadcast(){
   if(!force&&tape.length&&time-tape.at(-1).time<1/45)return
   const cars=[c,...bots].map(v=>({
    distance:v.distance??v.d,x:v.x,yaw:v.yaw||0,lift:v.lift,tilt:v.tilt,landing:v.landing,
+   v:v.v??v.speed,gear:v.gear,slip:v.slip||0,angle:v.angle||0,air:v.air,
    bodyRoll:v.bodyRoll||0,pitch:v.pitch||0,steer:v.steer||0,airRoll:v.airRoll||0,boost:v.boost,time
   }))
   tape.push({time,cars})
@@ -62,10 +63,12 @@ export function broadcast(){
    if(i<0)i=frames.length-1
    const a=frames[Math.max(0,i-1)],b=frames[i]
    const u=T.MathUtils.clamp((time-a.time)/(b.time-a.time||1),0,1)
+   let driver
    meshes.forEach((mesh,j)=>{
     const v={...a.cars[j]}
-    for(const k in v)if(typeof v[k]==='number')v[k]=lerp(v[k],b.cars[j][k],u)
+    for(const k in v)if(k!=='gear'&&typeof v[k]==='number')v[k]=lerp(v[k],b.cars[j][k],u)
     place(mesh,v.distance,v.x,v,v.yaw)
+    if(!j)driver=v
    })
    if(clip){
     const pose=a.cars[0]
@@ -74,7 +77,7 @@ export function broadcast(){
     cam.position.copy(target).add(new T.Vector3(pose.x>0?-4:4,1.4+t,Math.max(6,5/cam.aspect)).applyQuaternion(q))
     cam.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(cam.position,target,up))
     cam.fov=53;cam.updateProjectionMatrix()
-    return
+    return driver
    }
    const {p,right,up,q}=point(length,focus)
    const side=focus>0?-1:1
@@ -86,6 +89,7 @@ export function broadcast(){
    cam.lookAt(target)
    cam.fov=51
    cam.updateProjectionMatrix()
+   return driver
   }
  }
 }

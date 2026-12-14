@@ -1,7 +1,70 @@
 import {test} from 'node:test'
+import {layout,deckGates,roadPoint,limits,dirt,forked,narrowing,patchAt} from './route.js'
 import assert from 'node:assert/strict'
 import {newDriver,driveCar,advanceBots} from './driving.js'
 import {length,point,biome,turn,driveLimit,jumps} from './route.js'
+import profiles from './motor-profiles.json' with {type:'json'}
+import {engineRev} from './motor-mix.js'
+import {islands,monteSole} from './sole-map.js'
+
+test('Monte Sole islands have two continuous paths, clearance and AI traffic on both sides',()=>{
+ try{
+  loadCourse(monteSole)
+  for(const {center,span} of islands){
+   const start=center-span,end=center+span
+   for(const side of [-1,1]){
+    const x=side*4.75
+    for(let d=start;d<end;d++){
+     const [lo,hi]=limits(d+length,x)
+     assert.ok(lo*hi>0&&lo<x&&x<hi)
+     const delta=roadPoint(d,x).p.distanceTo(roadPoint(d+1,x).p)
+     assert.ok(delta>.4&&delta<1.7)
+     if(center===islands[0].center){
+      assert.ok(roadPoint(d,side*1.32).p.distanceTo(point(center).p)>10)
+     }
+    }
+    assert.ok(limits(end,x)[0]<0&&limits(end,x)[1]>0)
+   }
+   const bots=[0,1].map(i=>({i,x:0,d:start-100,speed:45,gridD:0}))
+   const car=newDriver()
+   for(let frame=0;frame<600&&bots.some(b=>b.d<center);frame++){
+    advanceBots(bots,car,frame/60,1/60,length)
+   }
+   assert.ok(bots.every(b=>b.d>=center))
+   assert.ok(bots[0].x<0&&bots[1].x>0)
+  }
+ }finally{loadCourse(courses[0])}
+})
+
+test('all cars have a profile and the three revised engines use only samples',()=>{
+ assert.deepEqual(Object.keys(profiles).sort(),Object.keys(models).sort())
+ for(const type of ['hyper','rally','safari']){
+  assert.ok(profiles[type].band)
+  assert.equal(profiles[type].order,undefined)
+ }
+})
+
+test('engine pitch follows remote shifts, reverse and fifth-gear boost',()=>{
+ for(const [i,speed] of [17,30,44,59].entries()){
+  assert.equal(engineRev(speed),engineRev(speed,i+2))
+  assert.ok(engineRev(speed)<engineRev(speed-.1))
+ }
+ assert.equal(engineRev(-8),engineRev(8,-1))
+ assert.ok(engineRev(89,5)>engineRev(75,5))
+})
+
+test('held controls trigger launch and handbrake sounds only once',()=>{
+ const heard=[]
+ const car={...newDriver(),v:35,gear:3,onCue:name=>heard.push(name)}
+ launch(car,0)
+ launch(car,0)
+ const input=new Set([' '])
+ for(let i=0;i<8;i++)driveCar(car,input,1/60)
+ assert.deepEqual(heard,['launch','hand'])
+ driveCar(car,new Set(),1/60)
+ driveCar(car,input,1/60)
+ assert.deepEqual(heard,['launch','hand','hand'])
+})
 
 test('drift builds up and steering reverses the slide',()=>{
  const car={...newDriver(),v:40}
@@ -91,13 +154,22 @@ function run(car,buttons,frames){
  const keys=new Set(buttons)
  for(let i=0;i<frames;i++)driveCar(car,keys,1/60)
 }
-test('model choice only changes the design',()=>{
+test('models share acceleration, braking and boost while solo handling varies',()=>{
  const cars=Object.keys(models).map(type=>newDriver(type))
- for(const [keys,frames] of [[['w'],100],[['w','shift'],30],[['w','a',' '],20],[['s','d'],12]]){
+ for(const [keys,frames] of [[['w'],100],[['w','shift'],30],[['s'],12]]){
   for(const c of cars){
    run(c,keys,frames)
-   assert.deepEqual({...c,type:cars[0].type},cars[0])
+   assert.equal(c.v,cars[0].v)
+   assert.equal(c.nitro,cars[0].nitro)
+   assert.equal(c.spec.top,74)
   }
+ }
+ for(const c of cars)run(c,['w','a',' '],20)
+ assert.ok(new Set(cars.map(c=>c.yaw)).size>=6)
+ const partyCars=Object.keys(models).map(type=>newDriver(type,true))
+ for(const c of partyCars){
+  run(c,['w'],120);run(c,['w','a',' '],20)
+  assert.deepEqual({...c,type:'coupe'},partyCars[0])
  }
 })
 test('every grid slot matches normal and timed starts through gear changes',()=>{
@@ -405,6 +477,8 @@ test('each special section awards a three-ring burst once and swaps lanes each l
    loadCourse(c)
    assert.ok(c.sector.start>0&&c.sector.end<length)
    const car=newDriver()
+   const tones=[]
+   car.onCue=(name,n)=>{if(name==='ring')tones.push(n)}
    for(let lap=0;lap<2;lap++){
     for(let i=0;i<3;i++){
      const {d,x}=pickup(i,lap)
@@ -420,6 +494,7 @@ test('each special section awards a three-ring burst once and swaps lanes each l
     run(car,['w'],1)
     assert.equal(car.rings,0)
    }
+   assert.deepEqual(tones,[1,2,3,1,2,3])
    const miss=Object.assign(newDriver(),{distance:pickup(0,0).d-.2,x:0,v:40})
    run(miss,['w'],2)
    assert.equal(miss.rings,0)
@@ -474,4 +549,142 @@ test('party impacts transfer speed, separate cars and respect the road edge',()=
  partyImpact(c,{dx:-.5,dv:0,back:0,hard:false})
  assert.equal(c.x,-driveLimit)
  assert.equal(c.v,31)
+})
+
+test('both routes remain continuous with enough clearance across every fork',()=>{
+ try{
+  for(const c of courses){
+   loadCourse(c)
+   const {fork,span,side}=layout
+   let prior=roadPoint(fork,side*4.75)
+   for(let i=1;i<=span;i++){
+    const d=fork+i
+    const upper=roadPoint(d,side*4.75)
+    const lower=roadPoint(d,-side*4.75)
+    const delta=upper.p.distanceTo(prior.p)
+    assert.ok(delta>.3&&delta<1.9,c.id+' discontinuity at '+i)
+    if(Math.hypot(upper.p.x-lower.p.x,upper.p.z-lower.p.z)<9){
+     assert.ok(upper.p.y-lower.p.y>6,c.id+' low overpass at '+i)
+    }
+    prior=upper
+   }
+  }
+ }finally{loadCourse(courses[0])}
+})
+
+test('raised roads overlap with clearance, merge smoothly and constrain impacts',()=>{
+ try{
+  for(const c of courses){
+   loadCourse(c)
+   const {fork,cut}=layout
+   for(const lip of jumps)assert.ok(!forked(lip)&&!dirt(lip))
+   const {span,side,offset}=layout,mid=fork+span/2
+   const upper=roadPoint(mid,4*side),lower=roadPoint(mid,-4*side)
+   assert.equal(upper.up.y<0,c.id==='moon')
+   const separation=Math.hypot(upper.p.x-lower.p.x,upper.p.z-lower.p.z)
+   if(offset<0)assert.ok(upper.p.y-lower.p.y>=10&&separation<=1.01,c.id)
+   else assert.ok(upper.p.y-lower.p.y>5&&separation>12,c.id)
+   for(const d of [fork,fork+span]){
+    assert.ok(roadPoint(d-.1,side*4).p.distanceTo(roadPoint(d+.1,side*4).p)<.4,c.id)
+   }
+   for(const x of [-4,4]){
+    const car=Object.assign(newDriver(),{x,distance:length+fork+150})
+    partyImpact(car,{dx:-x*2,dv:0,back:0,hard:false})
+    assert.equal(Math.sign(car.x),Math.sign(x))
+   }
+   const [lo,hi]=limits(cut+50,-4)
+   assert.ok(lo< -4&&hi> -4&&hi<0)
+   assert.ok(narrowing(cut+80)>0||extraWidth(cut+80)>0)
+  }
+ }finally{loadCourse(courses[0])}
+})
+
+test('each shortcut rewards precision and breakaway screens only pay once per crossing',()=>{
+ try{
+  for(const c of courses){
+   loadCourse(c)
+   const cross=(d,x)=>{
+    const car=Object.assign(newDriver(),{distance:d-.1,x,v:40,gear:3})
+    run(car,['w'],1)
+    return car
+   }
+   for(const [offset,x] of deckGates){
+    const d=layout.fork+offset
+    assert.equal(cross(d,x).nitro,41,c.id)
+    assert.ok(cross(d,layout.side*(Math.abs(x)>4?1.6:8)).v<32,c.id)
+   }
+   const mark=layout.cut+5,car=cross(mark,-4)
+   assert.equal(car.nitro,47,c.id)
+   assert.ok(car.smash>0)
+   car.distance=mark-.1
+   run(car,['w'],1)
+   assert.equal(car.nitro,47)
+   assert.equal(cross(mark,2).nitro,35)
+   const patch=patchAt(layout.cut+45)
+   if(patch)assert.ok(cross(layout.cut+45,patch.x).v<cross(layout.cut+45,4).v)
+  }
+ }finally{loadCourse(courses[0])}
+})
+
+test('all eight motors reach identical straight-line limits with and without nitro',()=>{
+ for(const type of Object.keys(models))for(const boost of [false,true]){
+  const c=Object.assign(newDriver(type),{v:boost?74:73,gear:5,nitro:100})
+  for(let i=0;i<60;i++){
+   c.distance=0
+   driveCar(c,new Set(boost?['w','shift']:['w']),1/60)
+  }
+  assert.equal(c.v,boost?89:74,type)
+ }
+})
+test('standing burnout holds the grid, analog inputs scale acceleration and steering',()=>{
+ const c=newDriver()
+ run(c,['w',' '],30)
+ assert.ok(c.wheelspin>.95&&c.distance===0&&c.nitro===35)
+ const half=Object.assign(new Set(),{axis:.35,gas:.5})
+ const full=newDriver()
+ for(let i=0;i<60;i++)driveCar(c,half,1/60)
+ run(full,['w','d'],60)
+ assert.ok(c.v>full.v*.48&&c.v<full.v*.53&&c.steer>.34&&c.steer<.36)
+ assert.ok(c.wheelspin<.01&&c.transfer<0)
+ const v=c.v
+ driveCar(c,Object.assign(new Set(),{brake:.5}),1/60)
+ assert.ok(Math.abs((v-c.v)*60-8)<.001)
+})
+test('brief countersteer reduces angle without throwing the car out of a bend',()=>{
+ for(const [distance,v,inside,outside] of [[1510,36,'a','d'],[1620,32,'a','d'],[2140,39,'d','a'],[2910,36,'d','a']]){
+  for(const type of Object.keys(models))for(const hand of [false,true]){
+   const c=Object.assign(newDriver(type),{distance,furthest:distance,v,gear:3})
+   const label=[distance,type,hand].join(' ')
+   let entry
+   for(let i=0;i<216;i++){
+    const counter=i>=72&&i<96
+    const keys=new Set(['w',counter?outside:inside])
+    if(i<(hand?98:52))keys.add(' ')
+    driveCar(c,keys,1/120)
+    if(i===71)entry=c.angle
+    if(i===95)assert.ok(c.angle<entry-8&&c.slip*(inside==='d'?1:-1)>.25,label)
+    assert.ok(!c.contact&&Math.abs(c.x)<3,label)
+   }
+   assert.ok(c.driftPoints>0&&c.angle>20,label)
+  }
+ }
+})
+test('a handbrake transfer preserves unbanked points through zero slip',()=>{
+ const c=Object.assign(newDriver(),{v:37,gear:3,distance:60})
+ run(c,['w','d',' '],31)
+ const points=c.driftPoints
+ run(c,['w','a',' '],30)
+ assert.ok(points>36&&c.slip<-.8&&c.score===0&&c.driftPoints>points)
+ run(c,['d'],12);run(c,['w'],23)
+ assert.ok(c.score>points&&c.combo===1)
+})
+test('standing acceleration and braking stay consistent at common update rates',()=>{
+ for(const hz of [60,120,144]){
+  const c=newDriver()
+  while(c.v<100/3.6&&c.time<4)driveCar(c,new Set('w'),1/hz)
+  assert.ok(c.time>2.8&&c.time<3.2)
+  Object.assign(c,{distance:0,v:100/3.6})
+  for(let i=0;i<hz*2;i++)driveCar(c,new Set('s'),1/hz)
+  assert.ok(c.v===0&&c.distance>23&&c.distance<25)
+ }
 })

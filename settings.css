@@ -1,0 +1,88 @@
+#preferences,#courseList{
+ color:#fff;background:#14161bfC;border:1px solid #ffffff36;border-radius:14px;
+ box-shadow:0 24px 96px #000b;padding:0;overscroll-behavior:contain;
+}
+#preferences::backdrop{background:#05061096;backdrop-filter:blur(5px)}
+#preferences{width:min(540px,95vw);max-height:92dvh}
+#preferences[open]{display:flex;flex-direction:column}
+.prefHead,#prefTabs,#bindings>div,#preferences label{display:flex;align-items:center}
+.prefHead{justify-content:space-between;padding:18px 24px 14px}
+#prefTitle{margin:0;text-transform:uppercase;font:900 italic clamp(20px,5vw,29px) Barlow}
+#preferences button,#courseList button{transform:none}
+#prefClose{font-size:23px;width:34px;height:34px}
+#prefTabs{gap:4px;padding:0 20px;border-bottom:1px solid var(--edge)}
+#prefTabs button{background:transparent;color:var(--muted);flex:1;border:0;border-bottom:3px solid transparent;border-radius:0}
+#prefTabs button[aria-pressed=true]{color:white;border-color:var(--primary)}
+#prefBody{padding:10px 24px 20px;overflow:auto;scrollbar-width:thin;min-height:min(350px,50vh)}
+#prefBody,#prefBody *,#courseList,#courseList *{touch-action:pan-y}
+#preferences label,#bindings>div{min-height:54px;gap:10px;border-bottom:1px solid #ffffff13}
+#preferences label:last-child,#bindings>div:last-child{border:0}
+#preferences select,#bindings button,#resetKeys{font:inherit;color:white;background:#292c35;border:1px solid #ffffff35;border-radius:6px;min-height:34px;padding:4px 10px;cursor:pointer}
+#preferences select,#preferences input,#bindings span+button{margin-left:auto}
+#preferences select{width:45%}
+#preferences input{accent-color:var(--primary);cursor:pointer}
+#preferences #levels label{display:grid;grid-template-columns:100px minmax(0,1fr) 53px}
+#preferences #levels label input[type=range]{width:100%;margin:0}
+#preferences input[type=range]{width:43%;touch-action:none}
+#preferences label output,#levels span{width:53px;text-align:right;font-variant-numeric:tabular-nums}
+#preferences input[type=checkbox]{appearance:none;width:42px;height:24px;border-radius:16px;background:#494e59;padding:3px}
+#preferences input[type=checkbox]:checked{background:var(--primary)}
+#preferences input[type=checkbox]::before{content:'';display:block;width:18px;height:18px;background:white;border-radius:50%}
+#preferences input[type=checkbox]:checked::before{transform:translateX(18px)}
+#bindings button,#resetKeys{width:auto;height:auto;font-size:14px}
+#bindings button{min-width:76px}
+#bindings button.listening{background:var(--primary)}
+#controlPrefs p{color:var(--muted);font-size:14px}
+#resetKeys{margin:12px auto 0}
+#preferences button:hover,#courseList button:hover{background:#373b45}
+#fps{position:fixed;top:3px;left:8px;font:700 12px monospace;color:#7affcd;background:#0b0c14cc;padding:3px 6px;border-radius:4px;pointer-events:none}
+#stats,#speed,#map,#racing,#effect,#launch{scale:var(--hud,1)}
+#stats{transform-origin:top center}
+#map{transform-origin:bottom left}
+@media(max-width:600px){#mapName{max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#map div{gap:4px}#map em{width:14px;height:10px}}
+#speed{transform-origin:bottom right}
+#racing{transform-origin:bottom center}
+#raceSetup #chooseCourse{display:flex;justify-content:space-between;gap:10px;padding:0 14px;width:auto;min-width:245px}
+#chooseCourse span{flex:1;transform:skew(12deg)}
+:is(#party,#cupDialog) .trackPicker{grid-template-columns:1fr}
+:is(#party,#cupDialog) .trackPicker button{display:flex;justify-content:center;align-items:center;gap:6px;width:100%}
+#courseList{width:min(1140px,95vw);max-width:96vw;max-height:92dvh;overflow:hidden}
+#courseList[open]{display:flex;flex-direction:column}
+#courseList::backdrop{background:#050610a8;backdrop-filter:blur(6px)}
+#courseList .prefHead{gap:12px;padding:16px 22px;border-bottom:1px solid var(--edge)}
+#trackTitle{font:900 italic clamp(20px,3vw,30px) Barlow;margin:0;text-transform:uppercase}
+#courseList .prefHead small{font-size:13px;border-radius:4px;padding:3px 7px;background:#ffffff14;color:var(--muted)}
+#courseList .prefHead button{margin-left:auto;width:34px;height:34px;font-size:23px}
+#trackGrid{display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:18px 22px 22px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#777a86 transparent}
+#courseList #trackGrid button{position:relative;display:block;width:100%;height:auto;aspect-ratio:16/10;text-align:left;background:#181b24;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;scroll-margin:10px;isolation:isolate}
+#trackGrid img,#trackGrid button::before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+#trackGrid button::before{content:'';background:linear-gradient(180deg,#040916ca,transparent 45%,transparent 55%,#040916d9);z-index:0}
+#trackGrid button[aria-pressed=true]::after{position:absolute;top:8px;right:8px;display:grid;place-items:center;content:'✓';background:var(--primary);width:23px;height:23px;border-radius:5px}
+#trackGrid b,#trackGrid small{position:absolute;text-shadow:0 2px 4px #000}
+#trackGrid b{top:9px;left:11px;right:32px;font:900 italic clamp(17px,1.65vw,22px)/1.05 Barlow}
+#trackGrid small{right:11px;bottom:9px;font-size:14px;font-variant-numeric:tabular-nums}
+#trackGrid svg{position:absolute;bottom:7px;left:10px;width:25%;max-width:62px;fill:none;stroke:#fff;stroke-width:4.5;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #000)}
+#courseList #trackGrid button[aria-pressed=true]{border-color:var(--primary)}
+#courseList #trackGrid button:is(:hover,:focus-visible){border-color:white}
+#trackGrid button:focus-visible{outline-offset:1px}
+@media(min-width:1450px){#courseList{width:min(1520px,95vw)}#trackGrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:980px){#trackGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){
+ #trackGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+ #courseList .prefHead{padding:10px 12px}
+ #trackGrid b{font-size:15px;left:7px;top:6px;right:6px}
+ #trackGrid button[aria-pressed=true] b{right:26px}
+ #trackGrid button[aria-pressed=true]::after{right:5px;top:5px;width:18px;height:18px;font-size:12px}
+ #trackGrid svg{left:6px;bottom:5px;width:29%;stroke-width:5.5}
+ #trackGrid small{right:7px;bottom:6px;font-size:12px}
+}
+#draftMeter{position:absolute;bottom:calc(100% + 80px);left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.08em;font:900 italic 14px Barlow;color:#67faff;text-shadow:0 1px 5px #000;background:#09152cc9;border-radius:4px;padding:5px 12px;border-bottom:3px solid transparent;background-image:linear-gradient(#67faff,#67faff);background-size:var(--tow) 3px;background-repeat:no-repeat;background-position:bottom left;background-origin:border-box}
+@media(max-width:540px){
+ #prefBody{padding:6px 12px 14px;font-size:14px}
+ .prefHead{padding:12px}
+ #prefTabs{padding:0 8px}
+ #bindings button{min-width:54px;padding:4px}
+ #preferences label,#bindings>div{gap:5px}
+ #raceSetup #chooseCourse{min-width:165px;padding:0 6px}
+ #preferences input[type=range]{width:36%}
+}

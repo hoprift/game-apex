@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex Rush – Streckenleben</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#060b16;color:#f5f8ff;font:16px system-ui}
+main{width:min(1360px,100%);margin:auto;padding:0 2vw 4rem}
+h1{font-size:clamp(2rem,4vw,4.2rem);font-style:italic;letter-spacing:-.04em;margin:2.4rem 0 0}
+p{margin:.5rem 0 1.6rem;color:#aabed2}
+header{position:sticky;top:0;background:#060b16ee;display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #25304a}
+a{color:#39f5d6;text-decoration:none}
+button,select{cursor:pointer;background:#162337;color:white;font:inherit;border:1px solid #30435f;border-radius:8px;padding:10px}
+button{color:#39f5d6;font-weight:800}
+header a{margin-left:auto}
+section{scroll-margin:84px;margin:2rem 0 3rem}
+img{display:block;width:100%;height:auto;border-radius:14px;cursor:zoom-in}
+@media(max-width:600px){header a{display:none}header{justify-content:center}select{max-width:65vw}section{margin:1rem 0}main{padding:0 10px}}
+</style>
+<main>
+<h1>Streckenleben</h1>
+<p>11 Strecken · 48 Spielansichten · Zum Vergrößern ein Bild auswählen</p>
+<header><button aria-label="Zurück">←</button><select aria-label="Strecke"></select><button aria-label="Weiter">→</button><a href="index.html">Zum bisherigen Streckenatlas</a></header>
+<section id="coast2"><a href="15-coast2.jpg"><img src="15-coast2.jpg" width="2010" height="1322" alt="Neon Coast – vier Spielansichten" loading="lazy"></a></section>
+<section id="alpine"><a href="16-alpine.jpg"><img src="16-alpine.jpg" width="2010" height="1322" alt="Glacier Pass – vier Spielansichten" loading="lazy"></a></section>
+<section id="mesa"><a href="17-mesa.jpg"><img src="17-mesa.jpg" width="2010" height="1322" alt="Red Mesa – vier Spielansichten" loading="lazy"></a></section>
+<section id="port"><a href="18-port.jpg"><img src="18-port.jpg" width="2010" height="1322" alt="Midnight Port – vier Spielansichten" loading="lazy"></a></section>
+<section id="dubai"><a href="19-dubai.jpg"><img src="19-dubai.jpg" width="2010" height="1322" alt="Dubai Sunset – vier Spielansichten" loading="lazy"></a></section>
+<section id="sakura"><a href="20-sakura.jpg"><img src="20-sakura.jpg" width="2010" height="1322" alt="Sakura Hills – vier Spielansichten" loading="lazy"></a></section>
+<section id="lava"><a href="21-lava.jpg"><img src="21-lava.jpg" width="2010" height="1322" alt="Volcanic Rift – vier Spielansichten" loading="lazy"></a></section>
+<section id="hawaii"><a href="22-hawaii.jpg"><img src="22-hawaii.jpg" width="2010" height="1322" alt="Hawaii Breakers – vier Spielansichten" loading="lazy"></a></section>
+<section id="savanna"><a href="23-savanna.jpg"><img src="23-savanna.jpg" width="2010" height="1322" alt="Afrika Safari – vier Spielansichten" loading="lazy"></a></section>
+<section id="moon"><a href="24-moon.jpg"><img src="24-moon.jpg" width="2010" height="1322" alt="Moon Drift – vier Spielansichten" loading="lazy"></a></section>
+<section id="sole"><a href="25-sole.jpg"><img src="25-sole.jpg" width="2010" height="1322" alt="Monte Sole – vier Spielansichten" loading="lazy"></a></section>
+<section id="details"><a href="26-details.jpg"><img src="26-details.jpg" width="2010" height="1322" alt="Kleine Details – Ballons, Palmen, Blitzlicht und Gischt" loading="lazy"></a></section>
+</main>
+<script>
+const menu=document.querySelector('select'),sections=[...document.querySelectorAll('section')]
+sections.forEach((s,i)=>menu.add(new Option((i===11?'':(i+1)+' / 11   ·   ')+s.querySelector('img').alt.split(' – ')[0],s.id)))
+function jump(step){location.hash=sections[(menu.selectedIndex+step+sections.length)%sections.length].id}
+menu.onchange=()=>jump(0)
+document.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>jump(i?1:-1))
+addEventListener('keydown',e=>{if(e.target!==menu&&['ArrowLeft','ArrowRight'].includes(e.key))jump(e.key==='ArrowLeft'?-1:1)})
+function sync(){menu.selectedIndex=Math.max(0,sections.findLastIndex(s=>s.getBoundingClientRect().top<innerHeight*.46))}
+addEventListener('scroll',sync,{passive:true});sync()
+</script>
+</html>

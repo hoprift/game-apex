@@ -2,6 +2,7 @@
 node_modules/
 /dist/
 /Apex-Rush.html
+/Monte-Sole-Vorschau.html
 .vite/
 coverage/
 *.log
@@ -27,3 +28,4 @@ __pycache__/
 .DS_Store
 Thumbs.db
 Desktop.ini
+/Strecken-Vorschau.html

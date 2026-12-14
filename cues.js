@@ -1,4 +1,6 @@
-// UI stays audible when the driving mix fades out in menus and replays.
+const files=import.meta.glob('./samples/emotes/*.flac',{query:'?url',import:'default',eager:true})
+
+// UI and scoring cues stay audible independently of the vehicle mix.
 export function createCues(ac,output){
  const active=new Set()
  function play(source,start,duration,level,attack=.005,pan=0){
@@ -27,6 +29,38 @@ export function createCues(ac,output){
    note(t,hz,duration,level)
    note(t,hz*2.005,duration*.55,level*.24)
   })
+ }
+ const buffers=new Map(),voices=new Set()
+ function emote(move,start){
+  const url=files['./samples/emotes/'+move+'.flac']
+  if(!url)return
+  if(!buffers.has(move)){
+   buffers.set(move,fetch(url).then(response=>{
+    if(!response.ok)throw Error(response.statusText)
+    return response.arrayBuffer()
+   }).then(data=>ac.decodeAudioData(data)))
+  }
+  // The slot can change moves or leave the lobby while decoding.
+  let source
+  function stop(){
+   if(voices.delete(stop))source?.stop()
+  }
+  voices.add(stop)
+  buffers.get(move).then(buffer=>{
+   if(!voices.has(stop))return
+   const offset=Math.max(0,(performance.now()-start)/1000)
+   if(offset>=buffer.duration)return stop()
+   source=ac.createBufferSource()
+   source.buffer=buffer
+   source.connect(output)
+   source.onended=()=>voices.delete(stop)
+   source.start(0,offset)
+  }).catch(error=>{
+   voices.delete(stop)
+   buffers.delete(move)
+   console.warn('Emote audio:',move,error)
+  })
+  return stop
  }
  // A wash of distant applause with scattered foreground claps in stereo.
  let applause
@@ -62,11 +96,24 @@ export function createCues(ac,output){
  }
  return {
   mute(){
+   for(const stop of voices)stop()
    for(const source of active)source.stop()
   },
   click(){note(ac.currentTime,960,.065,.046,620,'triangle')},
+  emote,
   join(){chime([659,988,1319],.075,.085,.44)},
   leave(){chime([659,440],.085,.06,.32)},
+  race(event,value){
+   const tunes={
+    ring:[[0,784,988,1175][value]],stage:[[0,523,659,784][value]],
+    triple:[784,988,1175,1568],drift:value?[659,988,1319]:[523,784],
+    perfectLanding:[587,880],shortcut:[494,740,988],full:[1046,1319],
+    lastLap:[523,523,1046],record:[784,988,1175,1568,1976],
+    up:[587,740],down:[440,370],launch:[392,784]
+   }
+   const quiet=['up','down','stage'].includes(event)
+   chime(tunes[event],quiet?.065:.09,quiet?.041:.076,quiet?.19:.39)
+  },
   count(n){
    const hz=n?523:1046
    note(ac.currentTime,hz,n?.185:.52,.14,hz,'triangle')

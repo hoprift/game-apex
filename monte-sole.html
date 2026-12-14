@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte Sole · Streckenvorschau</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#11262f;color:white;font:600 15px system-ui}
+canvas{position:fixed;inset:0;z-index:-1}
+header,footer{position:fixed;width:100%;padding:clamp(16px,3vw,42px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:linear-gradient(#071c32bf,transparent);padding-bottom:54px}
+footer{bottom:0;background:linear-gradient(transparent,#071c32ed 50%);padding-top:60px}
+h1{font-size:clamp(24px,4vw,48px);font-style:italic;letter-spacing:-.05em;line-height:1;margin:6px 0}
+small{letter-spacing:.18em;color:#ffdc89}
+button,select,a{font:inherit;color:white;border:1px solid #ffffff50;background:#102338db;padding:10px 14px;border-radius:10px;cursor:pointer;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:white}
+a{margin-left:auto}
+button{background:#ffcf65;color:#112336;min-width:95px}
+input{width:100%;accent-color:#ffd26e;cursor:pointer}
+output{margin-left:auto;font-variant-numeric:tabular-nums}
+</style>
+<header><div><small>APEX RUSH / PROBESTRECKE</small><h1>Monte Sole</h1></div><a href="./?track=sole">Selbst fahren ↗</a></header>
+<footer>
+ <input id="position" type="range" min="0" max="3667" aria-label="Streckenposition">
+ <button id="toggle">Pause</button>
+ <select id="place" aria-label="Abschnitt">
+  <option value="0">Altstadt</option><option value="62">Markthalle</option>
+  <option value="179">Brunnenplatz</option><option value="530">Weinberge</option>
+  <option value="875">Weggabelung</option><option value="1030">Bergpass</option>
+  <option value="1390">Talstraße</option><option value="1930">Gipfel</option>
+  <option value="2390">Abfahrt</option><option value="2980">Rückkehr zur Stadt</option>
+  <option value="3070">Cafés &amp; Loggia</option><option value="3370">Blumenmarkt &amp; Allee</option>
+ </select>
+ <select id="city" aria-label="Stadtwege"><option value="-1">Stadt links</option><option value="1">Stadt rechts</option></select>
+ <select id="lane" aria-label="Route"><option value="-1">Viadukt</option><option value="1">Arkaden</option></select>
+ <select id="view" aria-label="Perspektive"><option value="0">Straße</option><option value="1">Luftbild</option></select>
+ <output id="meter">Welt lädt …</output>
+</footer>
+<script type="module">
+import * as T from 'three'
+import {courses,length,layout,roadPoint,wrap,point} from './route.js'
+import {loadCourse,newDriver} from './driving.js'
+import {world} from './track.js'
+import {paint} from './sky.js'
+import {obstacles} from './obstacles.js'
+import {islands} from './sole-map.js'
+const el=id=>document.getElementById(id)
+if(location.protocol==='file:')document.querySelector('a').href='./Apex-Rush.html?track=sole'
+loadCourse(courses.find(c=>c.id==='sole'))
+const renderer=new T.WebGLRenderer({antialias:true})
+document.body.append(renderer.domElement)
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(63,1,.1,440)
+scene.fog=new T.FogExp2(0xffe6c6,.00235)
+const sun=new T.DirectionalLight(0xffcab1,2.1)
+sun.position.set(-5,9,-6)
+scene.add(sun,new T.HemisphereLight(0xffffff,0x98bbee,1.65))
+function resize(){
+ renderer.setSize(innerWidth,innerHeight)
+ camera.aspect=innerWidth/innerHeight
+ camera.updateProjectionMatrix()
+}
+resize();addEventListener('resize',resize)
+const animate=world(scene),sky=paint(scene),driver=newDriver()
+let d=0,time=0,last=performance.now(),playing=true
+const slider=el('position'),place=el('place')
+slider.max=Math.floor(length)
+slider.oninput=()=>d=+slider.value
+place.onchange=()=>d=+place.value
+el('toggle').onclick=()=>{
+ playing=!playing
+ el('toggle').textContent=playing?'Pause':'Weiter'
+}
+function pose(a){
+ const t=a-layout.fork
+ let x=+el('lane').value*4.75*T.MathUtils.smoothstep(t,-55,0)*(1-T.MathUtils.smoothstep(t,layout.span,layout.span+55))
+ for(const {center,span} of islands)x+=+el('city').value*4.75*(1-T.MathUtils.smoothstep(Math.abs(a-center),span,span+32))
+ for(const o of obstacles){
+  if(o.x===0)x+=5*(1-T.MathUtils.smoothstep(Math.abs(a-o.d),7,52))
+ }
+ return roadPoint(a,x).p
+}
+renderer.setAnimationLoop(now=>{
+ const dt=playing?T.MathUtils.clamp((now-last)/1000,0,.1):0
+ last=now;time+=dt;d=wrap(d+dt*27)
+ slider.value=d
+ if(document.activeElement!==place)place.value=[...place.options].filter(o=>+o.value<=d).at(-1).value
+ const air=+el('view').value
+ camera.position.copy(air?point(d-65,38).p:pose(d))
+ camera.position.y+=air?92:3.3
+ const target=air?point(d+35).p:pose(d+18)
+ target.y+=air?0:2.1
+ camera.lookAt(target)
+ driver.distance=d;driver.time=time
+ sky(camera,time);animate(dt,time,d,camera,driver)
+ el('meter').textContent=Math.floor(d)+' / '+Math.round(length)+' m'
+ renderer.render(scene,camera)
+})
+</script>
+</html>

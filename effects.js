@@ -1,29 +1,51 @@
 import * as T from 'three'
-import {point,turn,ramp} from './route.js'
+import {roadPoint as point,drivingTurn,ramp} from './route.js'
 const {damp,smoothstep}=T.MathUtils
 
-export function chase(camera,car,dt){
+// Camera height and forward offset follow the different windshield positions.
+const hoodMounts={
+ surf:[1.65,2.02],safari:[1.4,1.42],pickup:[1.4,1.35],hyper:[1.24,.82],
+ muscle:[1.51,1.05],rally:[1.23,.99],roadster:[1.06,.77],coupe:[1.3,.81]
+}
+export function mountedCamera(camera,player,driver,view,shake){
+ const hood=view==='hood'
+ const type=player.userData.type
+ const [height,front]=hoodMounts[type]||hoodMounts.coupe
+ camera.quaternion.copy(player.quaternion)
+ camera.position.copy(player.position)
+ camera.translateZ(hood?-front:-2.68)
+ camera.translateY(hood?height:.48)
+ camera.rotateX(hood?-.07:-.035)
+ if(shake){
+  const vibration=.006*(driver.v/80)**2+driver.hit*.06+(driver.scrape||0)*.05
+  camera.translateY(vibration*Math.sin(driver.time*92))
+  camera.rotateZ(vibration*.3*Math.cos(driver.time*75))
+ }
+}
+
+export function chase(camera,car,dt,prefs={}){
  const {distance:d,x,v,yaw,slip,lift}=car
  const cam=car.cam??={x,pan:0,fov:0,kick:0,tilt:0}
  const speed=smoothstep(v,14,81)
  cam.kick=damp(cam.kick,car.boost?1:0,car.boost?11:5,dt)
- cam.x=damp(cam.x,x,10,dt)
- cam.fov=damp(cam.fov,12*speed+cam.kick*8+Math.max(0,car.pitch)*29,5.5,dt)
- camera.fov=(camera.aspect<1?72:60)+cam.fov
+ cam.x=damp(cam.x,x,8,dt)
+ cam.shift=damp(cam.shift||0,car.shift>.105?1:0,26,dt)
+ cam.fov=damp(cam.fov,14*speed+cam.kick*8+3*(car.near||0)+Math.max(0,car.pitch)*29,5.5,dt)
+ camera.fov=prefs.fov??((camera.aspect<1?72:60)+cam.fov)
  camera.updateProjectionMatrix()
  // Keep the road frame immediate on steep climbs; only the chase offsets lag.
  const {p,q,up}=point(d,x*.52+cam.x*.45)
- const back=Math.max(7.05,3.8/camera.aspect)+speed*.56+cam.kick*.41+car.pitch*4
- const bend=turn(d+Math.min(19,v*.31))
+ const back=Math.max(7.05,3.8/camera.aspect)+speed*.56+cam.kick*.41+car.pitch*4-.12*cam.shift
+ const bend=drivingTurn(d+Math.min(19,v*.31),x)
  cam.pan=damp(cam.pan,bend*Math.min(6,v*.15)-yaw*.13+slip*.23,6,dt)
  cam.tilt=damp(cam.tilt,car.bodyRoll*.45,6,dt)
- const shake=Math.max(0,car.hit-.22)*.16+speed**4*.016
- const bounce=Math.sin(car.landing/.23*Math.PI)
+ const shake=prefs.shake===false?0:Math.max(0,car.hit-.22)*.16+speed**4*.021+(car.scrape||0)*.16
+ const bounce=prefs.shake===false?0:Math.sin(car.landing/.23*Math.PI)
  camera.quaternion.copy(q);camera.rotateY(cam.pan)
  camera.position.copy(p).add(new T.Vector3(0,0,back).applyQuaternion(camera.quaternion))
- camera.position.addScaledVector(up,lift*.8-.11*bounce+car.travel*.55+.36*back+shake*Math.sin(car.time*92))
+ camera.position.addScaledVector(up,lift*.8-.11*bounce+(prefs.shake===false?0:car.travel*.55)+.36*back+shake*Math.sin(car.time*92))
  camera.rotateX(-(camera.aspect<1?.19:.149)+speed*.032+car.pitch*.28)
- camera.rotateZ(cam.tilt+shake*.24*Math.cos(car.time*75))
+ camera.rotateZ((prefs.shake===false?0:cam.tilt)+shake*.24*Math.cos(car.time*75))
 }
 
 export function tyreMarks(scene){
@@ -103,14 +125,15 @@ export function driftSparks(player){
  const mesh=new T.Mesh(geo,mat)
  mesh.frustumCulled=false
  player.add(mesh)
- return (level,color,time,active)=>{
+ return (level,color,time,active,wall=0)=>{
+  if(wall){level=2;color='#ffb04a'}
   mesh.visible=active&&level>0
   if(!mesh.visible)return
   mat.color.set(color)
   const count=12*level
   geo.setDrawRange(0,count*3)
   for(let i=0;i<count;i++){
-   const side=i%2?1:-1
+   const side=wall||(i%2?1:-1)
    const age=(time*(4+i%4)+i*.618)%1
    const x=side*(1.15+age*(.2+.65*Math.sin(i*17)**2))
    const y=.09+age*(1-age)*(.3+(i%5)*.24)

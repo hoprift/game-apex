@@ -100,6 +100,7 @@ export function palm(g,shape,h){
   const folded=geo.toNonIndexed()
   folded.computeVertexNormals()
   const leaf=shape(g,folded,high?0x7dc642:[0x10875a,0x37a548,0x177449][j%3],bend,h,0)
+  leaf.userData.frond=true
   leaf.rotation.y=angle
   leaf.scale.z=(high?.73:1)+.09*Math.sin(j+h)
  }

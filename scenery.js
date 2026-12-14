@@ -1,7 +1,7 @@
 import {broadleaf,fir} from './vegetation.js'
 import * as T from 'three'
 import {box} from './car.js'
-import {waterfront,stations,extraWidth,course,point,turn,biome,length,inSector,halfWidth as w} from './route.js'
+import {crossingBank,gap,forked,waterfront,stations,extraWidth,course,point,turn,biome,length,interior,inSector,halfWidth as w} from './route.js'
 
 export function propsAlongRoad(props,scene,heightAt){
  let seed=341
@@ -18,9 +18,9 @@ export function propsAlongRoad(props,scene,heightAt){
  const rotors=[]
  for(let s of [-1,1]){
   for(let d=0;d<length;d+=6+rand()*8){
-   if(inSector(d))continue
+   if(interior(d)||inSector(d)||forked(d)||crossingBank(d))continue
    const b=biome(d),x=s*(w+4.5+rand()*10)
-   if(b>=5||tracks.some(t=>Math.abs(t-d)<10)||s<0&&d<125||b===4||waterfront(d)&&s===1)continue
+   if(b>=5||tracks.some(t=>Math.abs(t-d)<10)||s<0&&d<310||b===4||waterfront(d)&&s===1)continue
    const g=group(d,x)
    // Beyond the flat verge follow the higher of the bank and the terrain mesh.
    const offset=Math.abs(x)
@@ -66,7 +66,9 @@ export function propsAlongRoad(props,scene,heightAt){
    }
   }
   for(let d=14;d<length;d+=12){
-   if(inSector(d))continue
+   if(interior(d)||inSector(d)||gap(d)||forked(d)||crossingBank(d))continue
+   if(s>0&&[0,8].includes(course.zone)&&(d<107||Math.abs(d-825)<72))continue
+   if(s<0&&d>136&&d<291)continue
    const curve=turn(d)
    if(curve*s>.009){
     const g=group(d,(w+1.35)*s)
@@ -82,7 +84,7 @@ export function propsAlongRoad(props,scene,heightAt){
    }
   }
  }
- if(course.zone===0)for(const d of [38,83,136,2705,2745]){
+ if(course.zone===0)for(const d of [38,136,2705,2745]){
   const g=group(d,23),h=14+rand()*6
   shape(g,new T.CylinderGeometry(.31,.82,h+4,10),0xffffff,0,h/2-2,0)
   const rotor=new T.Group()
@@ -199,9 +201,9 @@ function details(group,shape,rand,scene){
   }
  }
  for(let d=9,i=0;d<length;d+=17,i++){
-  if(inSector(d))continue
+  if(interior(d)||inSector(d)||forked(d)||gap(d)||crossingBank(d))continue
   const zone=biome(d)
-  if(zone===4&&i%5!==2&&!course.rails.some(t=>Math.abs(stations(t)-d)<18))port(d,i)
+  if(zone===4&&d>310&&i%5!==2&&!course.rails.some(t=>Math.abs(stations(t)-d)<18))port(d,i)
   if((zone===0||zone===5)&&waterfront(d)&&i%3===1){
    const sail=group(d,22+rand()*20)
    if(zone===0)boat(sail)
@@ -225,7 +227,7 @@ function details(group,shape,rand,scene){
     box(g,0xfff1b5,-s*1.35,6.78,0,.85,.13,.43)
    }
    if(zone>=4||waterfront(d)&&s===1)continue
-   if(s<0&&d<125)continue
+   if(s<0&&d<310)continue
    if(zone===1&&i%5===(s===1?2:0)){
     const home=group(d,s*16)
     if(s===1)home.rotation.y+=Math.PI

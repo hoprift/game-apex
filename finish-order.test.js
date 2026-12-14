@@ -1,0 +1,49 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {length} from './route.js'
+import {finishField,finishTimeLabel,partyOrder} from './finish-order.js'
+import {drawMarkers} from './race-feedback.js'
+
+test('solo podium finishes trailing cars without modifying the replay',()=>{
+ const bots=[
+  {i:0,d:length+8,x:-3,speed:45,finish:59.8},
+  {i:1,d:length-15,x:3,speed:45,finish:0},
+  {i:2,d:length-100,x:-3,speed:30,finish:0}
+ ]
+ const original=structuredClone(bots)
+ const settle=finishField(bots,60,length)
+ assert.equal(settle(1)[1].finish,0)
+ const result=settle()
+ assert.equal(result[0].finish,59.8)
+ assert.ok(result[1].finish>60&&result[1].finish<result[2].finish)
+ assert.deepEqual(bots,original)
+ assert.deepEqual(result,finishField(bots,60,length)())
+})
+
+test('party table preserves server placement and cumulative scores',()=>{
+ const car={type:'pickup',plate:'RACE'}
+ const room={points:[10,8],players:[
+  {id:1,place:2,time:90,points:18},
+  {id:2,place:1,time:86,points:15,car:{type:'coupe'}},
+  {id:3,place:null}
+ ]}
+ const rows=partyOrder(room,1,car)
+ assert.deepEqual(rows.map(p=>[p.place,p.time,p.earned,p.points,p.mine]),[[1,86,10,15,false],[2,90,8,18,true]])
+ assert.equal(rows[1].car,car)
+ assert.equal(room.players[0].place,2)
+ assert.equal(finishTimeLabel(59.9998),'1:00.000')
+ assert.equal(finishTimeLabel(90.002),'1:30.002')
+ assert.equal(finishTimeLabel(null),'—')
+})
+
+test('minimap separates a packed grid and skips disconnected racers',()=>{
+ const positions=[]
+ const ctx={beginPath(){},arc(x,y){positions.push([x,y])},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){}}
+ const pack=Array.from({length:6},(_,i)=>({mesh:{},gone:i===0}))
+ drawMarkers(ctx,()=>[200,112],pack,{})
+ assert.equal(positions.length,5)
+ positions.push([200,112])
+ for(const [i,[x,y]] of positions.entries()){
+  for(const [u,v] of positions.slice(i+1))assert.ok(Math.hypot(u-x,v-y)>=24)
+ }
+})

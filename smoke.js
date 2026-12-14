@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {point,inSector,course} from './route.js'
+import {roadPoint as point,inSector,course} from './route.js'
 
 // Short-lived tyre smoke stays in world space while the car slides away.
 export function smoke(scene){
@@ -28,11 +28,12 @@ export function smoke(scene){
    if(s.material.opacity<=0)s.visible=false
   }
   const wet=course.zone===9&&inSector(car.distance)&&car.v>8
-  if(car.air||(!wet&&Math.abs(car.slip)<.2)||wait>0||!dt)return
+  const spin=Math.max(Math.abs(car.slip),car.wheelspin||0)
+  if(car.air||(!wet&&spin<.2)||wait>0||!dt)return
   wait=.017
   for(const side of [-1,1]){
    const s=pool[index++%pool.length]
-   s.visible=true;s.material.opacity=wet?.8:Math.abs(car.slip)*.91
+   s.visible=true;s.material.opacity=wet?.8:spin*.91
    const {p,up,right}=point(car.distance-1.6,car.x+side-1.5*Math.sin(car.yaw))
    s.userData.spray=wet?right.multiplyScalar(side*6).addScaledVector(up,3+Math.random()*3):null
    s.material.color.setHex(wet?0x9dffff:0xffffff)

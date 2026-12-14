@@ -1,0 +1,29 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex Rush • Motorproben</title>
+<style>
+*{box-sizing:border-box}body{margin:8vh auto;padding:0 20px;max-width:740px;background:linear-gradient(125deg,#152342,#120e24) fixed;color:#edfaff;font:17px/1.5 system-ui}
+strong{font-style:italic;letter-spacing:2px;color:#65edff}em{color:#ff437b}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.05em;line-height:1;margin:18px 0}
+p,small{color:#b0c1db}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:20px 0}button{background:#192749;border:1px solid #46567b;border-radius:12px;padding:16px;text-align:left;color:white;cursor:pointer;font:700 17px system-ui}button:hover{border-color:cyan}button[aria-pressed=true]{background:#a50b45;border-color:#ff5296}small{display:block;font:14px system-ui;margin-top:5px}button[aria-pressed=true] small{color:white}audio{width:100%}
+</style><strong>APEX <em>RUSH</em> &nbsp; / &nbsp; STUDIO</strong>
+<h1>Motoren im Vergleich</h1><p>Wähle ein Fahrzeug. Beim Wechsel läuft die Fahrt an derselben Stelle weiter. Die acht Fahrzeuge verwenden dieselben Klangprofile wie im Spiel. Der GT dient als Referenz.</p>
+<main></main><audio controls loop src="GT-Referenz.wav"></audio>
+<p>0 s Leerlauf &nbsp; · &nbsp; 1 s Vollgas &nbsp; · &nbsp; 3,8 s und 6,6 s Schalten &nbsp; · &nbsp; 8 s Ausrollen</p>
+<script>
+const player=document.querySelector('audio')
+const names=['GT-Referenz','Sportcoupe','Muscle-Car','Rallye','Roadster','Pickup','Hypercar','Safari','Surfbus']
+const labels=['GT · Referenz','Sportcoupé','Muscle Car','Rallye','Roadster','Pickup','Hypercar','Safari 4×4','Surfbus']
+const qualities=['Unbearbeitete Klangfarbe','Klar und ausgewogen','Tief und pulsierend','Rau und kernig','Hell und drehfreudig','Dunkel und gedämpft','Hoch und voll','Tief und sonor','Weich und brummend']
+names.forEach((name,i)=>{
+ const b=document.createElement('button')
+ b.innerHTML=labels[i]+'<small>'+qualities[i]+'</small>'
+ b.setAttribute('aria-pressed',!i)
+ b.onclick=()=>{
+  const time=player.ended?0:player.currentTime
+  document.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',el===b))
+  player.src=name+'.wav'
+  player.currentTime=time
+  player.play()
+ }
+ document.querySelector('main').append(b)
+})
+</script></html>

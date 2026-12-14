@@ -18,5 +18,17 @@ export function randomGrid(){
 }
 // SI units. Grip is the lateral acceleration budget of the arcade tyres.
 export const handling=Object.freeze({
- mass:1340,top:74,accel:18.4,grip:35,brake:35,response:12,drift:1,spring:13
+ mass:1340,top:74,accel:10.9,grip:23,brake:16,response:12,drift:1,spring:13,roll:1,rough:0,aero:0
 })
+
+// Motor, gearing, brakes and speed limits are shared across the garage.
+const setups={
+ muscle:{response:11,drift:1.16,spring:11,roll:1.12},
+ rally:{response:14,drift:.95,spring:12,rough:.36},
+ roadster:{response:15,drift:1.07,spring:14,roll:.85},
+ pickup:{response:9.8,drift:1.08,spring:10,roll:1.32},
+ hyper:{response:13,drift:1.09,spring:16,roll:.76,aero:.055},
+ safari:{response:10.8,drift:.84,spring:10.5,rough:.42,roll:1.18},
+ surf:{response:9,drift:.91,spring:9.8,roll:1.44}
+}
+export const setupFor=type=>setups[type]?Object.freeze({...handling,...setups[type]}):handling

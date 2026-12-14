@@ -16,12 +16,12 @@ export function halo(parent,color,x,y,z,w,h,opacity=1){
  const s=new T.Sprite(new T.SpriteMaterial({map:glow,color,transparent:true,opacity,depthWrite:false,blending:T.AdditiveBlending}))
  s.scale.set(w,h,1);s.position.set(x,y,z);parent.add(s)
 }
-export function car(color,player){
+export function car(color,player,showroom=false,deferModel=false){
  const root=new T.Group(),cache=new Map()
  let active
  root.userData.customize=options=>{
   const type=Object.hasOwn(models,options.type)?options.type:'coupe'
-  if(!cache.has(type))cache.set(type,buildCar(color,player,type))
+  if(!cache.has(type))cache.set(type,buildCar(color,player,type,showroom))
   const next=cache.get(type)
   if(next!==active){
    if(active)root.remove(active)
@@ -33,10 +33,10 @@ export function car(color,player){
   root.userData.animate=active.userData.animate
   active.userData.customize(options)
  }
- root.userData.customize({type:'coupe',paint:color,rim:0xc2d7ee,wing:'on',stripe:'off'})
+ if(!deferModel)root.userData.customize({type:'coupe',paint:color,rim:0xc2d7ee,wing:'on',stripe:'off'})
  return root
 }
-function buildCar(color,player,type){
+function buildCar(color,player,type,showroom){
  const rally=type==='rally',muscle=type==='muscle',open=type==='roadster',truck=type==='pickup'
  const coupe=type==='coupe',hyper=type==='hyper',safari=type==='safari',surf=type==='surf'
  const m=new T.Group(),dark=0x100d20,black=0x060514
@@ -245,7 +245,18 @@ function buildCar(color,player,type){
    carrier.position.set(s*1.246,radius,z)
    carrier.rotation.y=s*Math.PI/2
    carrier.scale.setScalar(radius/.38);carrier.scale.x*=ratio
-   suspension.add(carrier);carrier.add(wheel);wheels.push({carrier,wheel,s,z})
+   suspension.add(carrier);carrier.add(wheel)
+   // Keep the entire front wheel together at the large steering angles used in the lobby.
+   let pivot
+   if(showroom&&z<0){
+    pivot=new T.Group()
+    pivot.position.copy(tire.position)
+    suspension.add(pivot)
+    pivot.add(tire,carrier)
+    tire.position.set(0,0,0)
+    carrier.position.sub(pivot.position)
+   }
+   wheels.push({carrier,wheel,s,z,pivot})
    disc(carrier,metal,0,0,.004,.222)
    disc(carrier,trim,0,0,.008,.14)
    box(carrier,brake,.155,.018,.017,.082,.182,.018).rotation.z=-.12
@@ -387,6 +398,8 @@ function buildCar(color,player,type){
   for(const {face,style} of wheelFaces)face.visible=style===(options.wheel||'star')
   neon.visible=glowMat.userData.enabled=!!options.neon&&options.neon!=='off'
   if(neon.visible)glowMat.color.set(options.neon)
+  lampColor.copy(led.color)
+  neonColor.copy(glowMat.color)
   const matte=options.finish==='matte'
   paint.specular.setHex(matte?0x080808:0x947b85)
   paint.shininess=matte?3:32
@@ -397,18 +410,42 @@ function buildCar(color,player,type){
   if(decorated)accent.color.set(options.stripe)
   for(const [key,group] of Object.entries(patterns))group.visible=!!decorated&&key===(options.pattern||'twin')
  }
+ let bonnet
+ const lampColor=led.color.clone(),neonColor=glowMat.color.clone()
  flames.visible=false
  m.userData.animate=c=>{
   neon.visible=!!glowMat.userData.enabled&&!c.air
+  if(c.showroom){
+   if(c.disco!=null){
+    neon.visible=true
+    glowMat.color.setHSL(c.disco,1,.5)
+   }else glowMat.color.copy(neonColor)
+   led.color.copy(c.lampColor??lampColor).multiplyScalar(c.brightness??1)
+   if(c.bonnet&&!bonnet){
+    bonnet=new T.Group()
+    const length=surf?.36:1.04
+    bonnet.position.set(0,hood,-2.16+length)
+    box(bonnet,paint,0,0,-length/2,1.36,.055,length)
+    box(bonnet,trim,0,-.033,-length/2,1.24,.015,length*.89)
+    m.add(bonnet)
+   }
+   if(bonnet){
+    bonnet.visible=!!c.bonnet
+    bonnet.rotation.x=c.bonnet||0
+   }
+  }
   const pitch=c.pitch||0,roll=c.bodyRoll||0
   m.rotation.set(pitch,0,roll)
   const compress=c.showroom?-c.travel*m.scale.y:c.spec?-c.travel:.085*Math.sin(c.landing/.23*Math.PI)
   m.position.y=-compress
   suspension.position.y=c.showroom?-c.travel:compress
   suspension.quaternion.copy(m.quaternion).invert()
-  for(const {wheel,carrier,s,z} of wheels){
-   carrier.rotation.y=s*Math.PI/2-(z<0?(c.steer||0)*.14:0)
-   wheel.rotation.z=-s*(c.distance??c.d)/(radius*m.scale.y)
+  for(const {wheel,carrier,s,z,pivot} of wheels){
+   const steering=z<0?(c.steer||0)*.14:0
+   if(pivot)pivot.rotation.y=-steering
+   else carrier.rotation.y=s*Math.PI/2-steering
+   const distance=z>0&&c.rearDistance!=null?c.rearDistance:(c.distance??c.d)
+   wheel.rotation.z=-s*distance/(radius*m.scale.y)
   }
   flames.visible=!!c.boost
   if(c.boost)flames.children.forEach((f,i)=>f.scale.z=.87+.23*Math.sin(c.time*69+i))

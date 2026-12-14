@@ -9,7 +9,21 @@ Starte im Projektordner in zwei Terminals jeweils einen Prozess.
 
 Für zwei Geräte im gleichen vertrauenswürdigen WLAN ersetze den zweiten Befehl durch `npm run lan`. Das stellt den gebauten Spielclient im lokalen Netzwerk bereit. Öffne die von Vite angezeigte **Network-Adresse** auch auf dem Host-Gerät. So enthält der kopierte Link die erreichbare Netzwerkadresse. Der Vite-Proxy leitet nur den Party-WebSocket an Rust weiter. Diese Vorschau ist für lokale Tests gedacht.
 
-Wähle in der Garage dein Auto und im Hauptmenü **Party**. Gib einen Namen ein und erstelle eine Party. Andere Fahrer können den Link öffnen oder den sechsstelligen Code eingeben. Der Host wählt Strecke und Runden und startet ab zwei Fahrern. Der Stern markiert den Host. Wer zuerst beigetreten ist, übernimmt bei einem Ausstieg des Hosts.
+Wähle in der Garage dein Auto und im Hauptmenü **Party**. Gib einen Namen ein und erstelle eine Party. Andere Fahrer können den Link öffnen oder den sechsstelligen Code eingeben. Der Host wählt Strecke und Runden. Der Stern markiert den Host. Wer zuerst beigetreten ist, übernimmt bei einem Ausstieg des Hosts.
+
+Alle Fahrer einschließlich Host klicken auf **Bereit melden**. Ein erneuter Klick nimmt die Zusage zurück. Über den Autos siehst du, wer bereit ist. Sobald mindestens zwei Fahrer in der Party und alle bereit sind, kann der Host starten. Änderungen am Rennplan, der Strecke, der Rundenzahl oder den Kollisionen setzen alle Zusagen zurück. Ein Garagenbesuch setzt deine eigene Zusage zurück. Für jedes neue Rennen bestätigen alle erneut.
+
+Der Ping in der Lobby und im Rennen zeigt die Hin- und Rücklaufzeit zum Party-Server in Millisekunden. Der Wert wird alle drei Sekunden aktualisiert.
+
+Nach deinem Fotofinish kannst du den verbleibenden Fahrern live zusehen. Wechsle mit den Pfeiltasten links und rechts oder den Pfeilbuttons das Fahrzeug. Wenn der beobachtete Fahrer ankommt oder die Party verlässt, wechselt die Kamera automatisch. Nach dem letzten Zieleinlauf erscheint das Ergebnis. Mit **Weiter zur Lobby** oder Esc kannst du auch schon während des Zuschauens zurück in dieselbe Party. Nur **Verlassen** trennt dich bewusst von der Party.
+
+## Einzelrennen und Meisterschaft
+
+Über **Meisterschaft planen** öffnet der Host die Moduswahl. Für eine **Meisterschaft** legt er 2 bis 10 Rennen in der gewünschten Reihenfolge fest. Pro Rennen sind 1 bis 3 Runden möglich. Strecken dürfen mehrfach vorkommen. Mit **Übernehmen** sehen alle den Plan. Bis zum ersten Start kann der Host ihn ändern.
+
+Die Plätze 1 bis 6 bringen 10, 8, 6, 4, 2 und 1 Punkt. Sobald alle im Ziel sind, erscheint die Rangliste in der Lobby. Der Host startet das nächste Rennen auf der vorgesehenen Strecke. Wer zwischen zwei Rennen neu beitritt, beginnt mit null Punkten. Wer die Party verlässt, nimmt an den folgenden Wertungen nicht mehr teil.
+
+Nach dem letzten Rennen gewinnt die höchste Gesamtpunktzahl. Punktgleiche Spitzenreiter teilen sich den Sieg. **Neu starten** wiederholt den Plan mit null Punkten. Über **Endstand · Rennplan** kann der Host einen neuen Plan anlegen oder wieder Einzelrennen auswählen.
 
 ## Öffentliches Hosting
 

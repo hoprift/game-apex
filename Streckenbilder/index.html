@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apex Rush – Streckenatlas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050914;color:white;font:16px system-ui}
+header{position:sticky;top:0;background:#0a1121;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;border-bottom:1px solid #2a3451}
+button,select{background:#15223c;color:white;border:1px solid #374764;border-radius:8px;padding:10px 12px;font:inherit;cursor:pointer}
+button{color:#39f5d6;font-weight:bold}
+img{display:block;width:min(100%,1340px);margin:auto}
+a{display:block;cursor:zoom-in}
+@media(max-width:600px){header{gap:4px;flex-wrap:wrap}select{max-width:65vw}}
+</style>
+<header><button aria-label="Vorige Strecke">←</button><select aria-label="Strecke auswählen"></select><button aria-label="Nächste Strecke">→</button><a style="color:#39f5d6;cursor:pointer" href="streckenleben.html">Streckenleben</a></header>
+<a><img></a>
+<script>
+const ids=['uebersicht','coast2','alpine','mesa','port','dubai','sakura','lava','hawaii','savanna','moon','spruenge','orte','action','gezeiten']
+const names=['Alle Abzweigungen','Neon Coast','Glacier Pass','Red Mesa','Midnight Port','Dubai Sunset','Sakura Hills','Volcanic Rift','Hawaii Breakers','Afrika Safari','Moon Drift','Die fünf Sprünge','Gebäude und Untergrund','In Bewegung','Hawaii Breakers – Gezeiten']
+const menu=document.querySelector('select'),img=document.querySelector('img')
+names.forEach((name,i)=>menu.add(new Option(i&&i<=10?i+' / 10   ·   '+name:name,ids[i])))
+function show(){
+ const i=Math.max(0,ids.indexOf(location.hash.slice(1)))
+ menu.selectedIndex=i
+ img.alt=i===14?'Vier Phasen der Gezeiten auf Hawaii Breakers':i===11?'Fünf Sprünge aus zwei Perspektiven':names[i]+' – zehn Ansichten mit Meterangaben'
+ img.src=img.parentNode.href=String(i).padStart(2,'0')+'-'+ids[i]+'.jpg'
+ window.scrollTo(0,0)
+}
+function step(n){location.hash=ids[(menu.selectedIndex+ids.length+n)%ids.length]}
+menu.onchange=()=>step(0)
+document.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>step(i?1:-1))
+window.onkeydown=e=>{
+ if(e.target===menu)return
+ if(e.key==='ArrowRight')step(1)
+ if(e.key==='ArrowLeft')step(-1)
+}
+window.onhashchange=show
+show()
+</script>
+</html>

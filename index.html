@@ -18,12 +18,34 @@
 <body>
 <canvas id="sky"></canvas>
 <header><div class="brand"><i></i><i></i><i></i>APEX<span>RUSH</span></div>
-<div class="tools"><button id="partyRace" hidden aria-label="Rennmenü">☰</button><button id="pause" aria-label="Pause" hidden>Ⅱ</button><button id="sound" aria-label="Ton ausschalten"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button><button id="full" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button></div></header>
+<div class="tools"><button id="partyRace" hidden aria-label="Rennmenü">☰</button><button id="pause" aria-label="Pause" hidden>Ⅱ</button><button id="mixButton" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24"><path d="M9 5l1-3h4l1 3 2 1 3-.5 2 3.5-2 2v2l2 2-2 3.5-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5L2 15l2-2v-2L2 9l2-3.5L7 6Z"/><circle cx="12" cy="12" r="3.5"/></svg></button><button id="sound" aria-label="Ton ausschalten"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button><button id="full" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button></div></header>
+<output id="fps" hidden></output>
+<dialog id="preferences" aria-labelledby="prefTitle">
+ <div class="prefHead"><h2 id="prefTitle">Einstellungen</h2><button id="prefClose" aria-label="Schließen">×</button></div>
+ <div id="prefTabs">
+  <button data-panel="displayPrefs">Grafik</button><button data-panel="controlPrefs">Steuerung</button><button data-panel="mixer">Audio</button>
+ </div>
+ <div id="prefBody">
+ <div id="displayPrefs">
+  <label>Sprache<select id="lang"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+  <label>FPS-Limit<select id="cap"><option value="0">Unbegrenzt</option><option>30</option><option>45</option><option>60</option><option>90</option><option>120</option><option>144</option><option>165</option><option>240</option></select></label>
+  <label>FPS anzeigen<input type="checkbox" id="showFps"></label>
+  <label>Sichtfeld (FOV)<input type="range" min="40" max="110" id="fov"><output></output></label>
+  <label>Kamerawackeln<input type="checkbox" id="shake"></label>
+  <label>HUD-Größe<input type="range" min="70" max="135" id="hud"><output></output></label>
+ </div>
+ <div id="controlPrefs" hidden><p>Taste auswählen und neue Taste drücken. Esc bricht ab.</p><div id="bindings"></div><button id="resetKeys">Standardbelegung</button></div>
+ <div id="mixer" hidden>
+ <label>Musik aktiv<input type="checkbox" id="musicOn"></label>
+ <div id="levels"></div>
+ <details><summary>Soundquellen</summary>
+ <p>Reifen · <a href="https://opengameart.org/content/car-tire-skid-squealing" target="_blank" rel="noopener">Car Tire Skid Squealing</a>, Mike Koenig (SoundBible), bearbeitet von qubodup, für Apex Rush in Mono und 22,05 kHz umgewandelt. <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a></p>
+ <p>Aufprall · <a href="https://kenney.nl/assets/impact-sounds" target="_blank" rel="noopener">Impact Sounds von Kenney</a> (CC0)</p>
+ </details>
+</div></div></dialog>
 <div id="raceSetup" hidden>
 <nav id="courses" aria-label="Streckenauswahl">
-<button aria-label="Vorherige Strecke">❮</button>
-<div aria-live="polite"><small id="courseInfo"></small><b id="courseName"></b></div>
-<button aria-label="Nächste Strecke">❯</button>
+<button id="chooseCourse" aria-haspopup="dialog"><span aria-live="polite"><small id="courseInfo"></small><b id="courseName"></b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg></button>
 </nav>
 <div id="laps" role="group" aria-label="Rundenzahl">
 <button id="fewer" aria-label="Eine Runde weniger">&#10094;</button>
@@ -35,14 +57,27 @@
 <div id="speed" hidden><div id="brake" hidden>BREMSEN</div><div><span id="gear" hidden></span> <strong id="km">000</strong> KM/H</div><div id="bar"></div></div>
 <div id="cameraLabel" hidden></div>
 <div id="awards" hidden><svg id="cup" viewBox="0 0 100 100"><path d="M25 14H7Q6 48 36 50M75 14H93Q94 48 64 50" fill="none" stroke-width="7"/><path fill="currentColor" d="M22 6H78Q77 57 56 60V75L74 82V90H26V82L44 75V60Q23 57 22 6"/><path fill="#985420" stroke="none" d="M50 14L55 25L67 26L58 35L60 46L50 40L40 46L42 35L33 26L45 25Z"/></svg><div id="placement"></div></div>
+<div id="podiumView" aria-hidden="true"></div>
 <div id="confetti"></div>
-<main id="menu"><h1 id="headline"></h1><p id="result"></p><div id="actions"><button id="start"><span id="label">SPIELEN</span> <b>❯❯</b></button><button id="partyOpen"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M15 5a3 3 0 0 1 0 6m2 3q5 1 5 6"/></svg>PARTY</button><button id="custom"><svg viewBox="0 0 24 24"><path d="M3 16v-4l3-7h12l3 7v4H3zm0-5h18M6 16v3m12-3v3M6 13h3m6 0h3"/></svg>GARAGE</button>
+<main id="menu"><h1 id="headline"></h1><table id="finishTable"></table><p id="result"></p><div id="topSpeed"></div><div id="actions"><button id="start"><span id="label">SPIELEN</span> <b>❯❯</b></button><button id="partyOpen"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M15 5a3 3 0 0 1 0 6m2 3q5 1 5 6"/></svg>PARTY</button><button id="custom"><svg viewBox="0 0 24 24"><path d="M3 16v-4l3-7h12l3 7v4H3zm0-5h18M6 16v3m12-3v3M6 13h3m6 0h3"/></svg>GARAGE</button>
 <button id="emote" popovertarget="moves" aria-label="Emotes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 6 8 0M9 8v3m6-3v3"/></svg><span>EMOTES</span></button>
 <div id="moves" popover role="group" aria-label="Auto-Emotes">
  <button data-move="wheelie"><svg viewBox="0 0 64 40"><g transform="rotate(-25 14 29)"><path d="M5 29V19h8l6-8h14l10 8 11 3v7h-5m-10 0H19"/><circle cx="14" cy="29" r="5"/><circle cx="44" cy="29" r="5"/></g><path d="M4 36h27"/></svg>Wheelie</button>
  <button data-move="spin"><svg viewBox="0 0 64 40"><path d="M15 13C-7 27 23 38 47 30S57 5 27 8l7-6m-7 6 8 5"/><path d="M22 22q10-6 20 0"/></svg>360°</button>
  <button data-move="bounce"><svg viewBox="0 0 64 40"><path d="M4 29V17l5-8h17l5 8v12zM4 17h27M9 23h4m9 0h4M7 30v5m21-5v5M48 5v30m-7-23 7-7 7 7m-14 16 7 7 7-7"/></svg>Bounce</button>
  <button data-move="lowrider"><svg viewBox="0 0 64 40"><g transform="rotate(-15 32 22)"><path d="M11 28v-9l7-11h28l7 11v9zM11 19h42M16 24h6m20 0h6M15 29v5m34-5v5"/></g><path d="M4 39h55"/></svg>Lowrider</button>
+ <button data-move="impatient"><svg viewBox="0 0 64 40"><path d="M3 19h58M12 10l-9 9 9 9m40-18 9 9-9 9M24 7l-6 22 9 3 6-22zM42 7l-6 22 9 3 6-22z"/></svg>Ungeduldig</button>
+ <button data-move="sleep"><svg viewBox="0 0 64 40"><path d="M9 22h12L9 34h12m4-22h13L25 26h13m4-22h14L42 18h14"/></svg>Schlafmütze</button>
+ <button data-move="shock"><svg viewBox="0 0 64 40"><path d="M32 5v18m0 8v2M19 11l-9-5 5 10-9 2 12 9m27-16 9-5-5 10 9 2-12 9"/></svg>Schreck</button>
+ <button data-move="disco"><svg viewBox="0 0 64 40"><path d="M21 28V10L48 4v20M21 28a7 5 0 1 1-14 0 7 5 0 1 1 14 0m27-4a7 5 0 1 1-14 0 7 5 0 1 1 14 0M21 16l27-6"/></svg>Disco</button>
+ <button data-move="donut"><svg viewBox="0 0 64 40"><path d="M54 10C37 1 5 6 5 21s55 18 55 0c0-6-10-10-21-9s-24 6-18 11 21 3 21-1M53 3l2 8-9 1"/></svg>Donut</button>
+ <button data-move="breakdown"><svg viewBox="0 0 64 40"><path d="M12 32l19-18A12 12 0 0 1 46 3l-8 8 6 6 9-8a12 12 0 0 1-15 15L23 37z"/></svg>Panne</button>
+ <button data-move="ufo"><svg viewBox="0 0 64 40"><path d="M19 15a13 11 0 0 1 26 0M58 19a26 6 0 1 1-52 0 26 6 0 1 1 52 0M22 28l-6 8m16-8v8m10-8 6 8"/></svg>UFO</button>
+ <button data-move="sneeze"><svg viewBox="0 0 64 40"><path d="M7 6l12 8-12 5m29-13-12 8 12 5M14 28h13q0-12-13 0M33 25h19a5 5 0 1 0-5-5M31 30l15 5m10-4 4 2"/></svg>Nieser</button>
+ <button data-move="ko"><svg viewBox="0 0 64 40"><path d="M9 17l12 12M9 29l12-12M43 17l12 12M43 29l12-12M32 2l3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1zM24 35q8-6 16 0"/></svg>K.O.</button>
+ <button data-move="festival"><svg viewBox="0 0 64 40"><path d="M4 5h14v30H4zM46 5h14v30H46zM15 25a4 4 0 1 1-8 0 4 4 0 1 1 8 0m42 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0M24 16l8 9 8-9M32 4v11"/></svg>Festival</button>
+ <button data-move="superstar"><svg viewBox="0 0 64 40"><path d="M32 3l5 11 13 1-10 9 3 12-11-6-11 6 3-12-10-9 13-1zM4 5l6 5M60 5l-6 5M5 28l7-3m47 3-7-3"/></svg>Superstar</button>
+ <button data-move="magic"><svg viewBox="0 0 64 40"><path d="M9 33l26-25 5 5-26 25zM28 15l5 5M50 4v12m-6-6h12M45 23v12m-6-6h12M13 4v10M8 9h10"/></svg>Zaubertrick</button>
  <button id="closeMoves" popovertarget="moves" popovertargetaction="hide" aria-label="Schließen">×</button>
 </div></div><div id="help"><kbd>W</kbd><kbd>S</kbd> Gas / Bremse · S im Stand zurück <kbd>A</kbd><kbd>D</kbd> Lenken <kbd>Leertaste</kbd> Drift <kbd>Shift</kbd> Nitro</div><button id="reset" hidden>Neu starten</button><button id="home" hidden>Zurück zur Lobby</button></main>
 <div id="lineupLabels"></div>
@@ -57,15 +92,21 @@
   <div class="row"><span class="field"><input aria-label="Partycode" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false"></span><button id="joinParty">Beitreten</button></div>
  </div>
  <div id="room" hidden>
+  <div class="invitation">
   <div class="row share"><div><small>PARTYCODE</small><b id="roomCode"></b></div><button id="copyInvite">Link kopieren</button></div>
   <span class="field"><input id="invite" readonly aria-label="Einladungslink"></span>
   <p id="localHint" hidden>Dieser lokale Link funktioniert nur auf diesem Gerät.</p>
+  </div>
   <div id="roster"></div>
   <div class="row" id="settings">
-   <div role="group" aria-label="Strecke"><small>Strecke</small><div class="field picker" id="partyTrack"><button aria-label="Vorherige Strecke">&#10094;</button><b aria-live="polite"></b><button aria-label="N&auml;chste Strecke">&#10095;</button></div></div>
+   <div id="seriesPreview" hidden><small></small><b></b></div>
+   <div role="group" aria-label="Strecke"><small>Strecke</small><div class="field picker trackPicker" id="partyTrack"><button aria-haspopup="dialog"><b></b> ⌄</button></div></div>
    <div role="group" aria-label="Rundenzahl"><small>Runden</small><div class="field picker" id="partyLaps"><button aria-label="Eine Runde weniger">&#10094;</button><b aria-live="polite"></b><button aria-label="Eine Runde mehr">&#10095;</button></div></div>
   </div>
-  <label class="field" id="contactOption"><input type="checkbox" id="partyCollisions" checked> Kollisionen zwischen Autos</label>
+  <div id="partyOptions">
+   <button id="partyMode" aria-haspopup="dialog">Meisterschaft planen</button>
+   <label class="field" id="contactOption"><input type="checkbox" id="partyCollisions" checked> Kollisionen</label>
+  </div>
   <button id="partyResume" hidden>Weiterfahren</button>
   <button id="partyStart" class="hot">Rennen starten</button>
   <button id="partyLeave">Party verlassen</button>
@@ -74,16 +115,39 @@
  </div>
  <div id="partyTools" hidden><button id="partyGarage" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4l3-7h12l3 7v4H3zm0-5h18M6 16v3m12-3v3M6 13h3m6 0h3"/></svg>Garage</button></div>
 </dialog>
+<dialog id="cupDialog" aria-labelledby="cupTitle">
+ <div class="cupHeading"><h2 id="cupTitle">Rennmodus</h2><button id="cupClose" aria-label="Schließen">×</button></div>
+ <div id="cupModes">
+  <button id="singleMode">Einzelrennen</button>
+  <button id="seriesMode">Meisterschaft</button>
+ </div>
+ <div id="cupTable">
+  <strong id="cupLeader"></strong>
+  <table><thead><tr><th>Rang</th><th>Fahrer</th><th>Zeit</th><th>Punkte</th><th>Gesamt</th></tr></thead><tbody id="cupScores"></tbody></table>
+ </div>
+ <div id="cupPlan">
+  <div class="cupRow"><span>#</span><span>Strecke</span><span>Runden</span></div>
+  <div id="cupRows"></div>
+  <button id="cupAdd">+ Rennen hinzufügen</button>
+  <p id="cupRules"></p>
+ </div>
+ <button id="cupApply"></button>
+</dialog>
 <div id="racerNames" aria-hidden="true"></div>
 <aside id="garage" hidden><h2>GARAGE</h2><div id="model"><button data-step="-1" aria-label="Vorheriger Autotyp">❮</button><div aria-live="polite">AUTOTYP <span></span><strong></strong></div><button data-step="1" aria-label="Nächster Autotyp">❯</button></div><div id="options"></div><button id="done">FERTIG ✓</button></aside>
 <div id="racing" hidden>
+ <div id="draftMeter" hidden>WINDSCHATTEN</div>
  <div id="reward"></div>
  <div id="stages" hidden><i></i><i></i><i></i></div>
  <div id="nitro"><div><span>ϟ NITRO</span><span id="charge"></span></div><div id="tank"><div id="fill"></div></div></div>
  <div id="split"></div>
 </div>
-<div id="effect" hidden></div><div id="count"></div>
-<div id="launch" hidden><span></span><div><i></i></div></div>
+<div id="perfectAction" hidden role="status"></div>
+<div id="effect" hidden></div>
+<div id="launch" hidden>
+ <div aria-hidden="true"><span></span><span></span><span></span></div>
+ <output></output>
+</div>
 <footer hidden><button data-key="a">◀</button><button data-key="d">▶</button><button data-key=" ">DRIFT</button><button data-key="shift">N₂O</button><button data-key="s">BREMSE</button><button data-key="w">GAS</button></footer>
 <script type="module" src="/main.js"></script></body></html>
 

@@ -1,0 +1,47 @@
+#lineupLabels small{
+ display:block;text-align:center;margin-top:3px;color:#ffcf80;
+ font:700 clamp(10px,1vw,13px) Barlow;letter-spacing:.03em
+}
+#lineupLabels small.ready{color:#56f4c2}
+#party.lineup #partyTools:has(#partyReady:not([hidden])){grid-template-rows:repeat(3,1fr)}
+#party.lineup #partyReady{
+ transform:none;height:auto;color:#56f4c2;border-color:#56f4c2;
+ font-size:clamp(11px,1.05vw,15px)
+}
+#party.lineup #partyReady[aria-pressed=true]{color:#102a26;background:#56f4c2}
+#party.lineup #partyReady[aria-pressed=true]::before{content:'✓';margin-right:5px}
+#party.lineup #partyReady{display:flex;justify-content:center;align-items:center}
+#racePing{
+ display:none;position:absolute;top:calc(100% + 6px);left:2px;
+ color:#56f4c2;background:var(--secondary);border-radius:4px;padding:4px 8px;
+ font:700 12px Barlow;letter-spacing:.05em;font-variant-numeric:tabular-nums
+}
+body:has(#partyRace:not([hidden])) #racePing,body[data-mode=spectate] #racePing{display:block}
+#racePing.slow{color:#ffcf80}
+#spectator{
+ display:flex;align-items:center;gap:12px;position:absolute;bottom:5vh;left:50%;
+ transform:translateX(-50%);background:var(--panel);border:1px solid var(--edge);
+ box-shadow:0 6px 24px #0005;border-radius:9px;padding:10px 16px;
+ text-align:center;font-variant-numeric:tabular-nums;width:max-content;max-width:96vw
+}
+#spectator div{width:clamp(124px,20vw,242px);min-width:0}
+#spectator :is(small,span){display:block;font:700 12px Barlow;letter-spacing:.06em}
+#spectator small{color:#56f4c2;text-transform:uppercase}
+#spectator strong{display:block;font:italic 900 22px Barlow;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#spectator button{flex:none}
+#spectator button:last-child{padding:0 14px;width:auto;background:var(--primary)}
+#spectator button:hover:enabled{filter:brightness(1.35)}
+#spectator button:disabled{opacity:.35;cursor:default}
+@media(max-width:800px){
+ #party.lineup #partyTools:has(#partyReady:not([hidden])){grid-template:1fr / repeat(3,minmax(0,1fr))}
+ #party.lineup #partyTools:has(#partyReady:not([hidden])) button:is(#partyGarage,#emote,#partyReady){
+  font-size:clamp(9px,2.1vw,13px);padding:0 3px;gap:3px
+ }
+}
+@media(max-width:480px){
+ #spectator{display:grid;grid-template-columns:44px minmax(140px,1fr) 44px;gap:6px;bottom:3vh}
+ #spectator button:last-child{grid-column:1/-1}
+ #spectator div{width:100%}
+ #party.lineup #partyTools:has(#partyReady:not([hidden]))>button svg{display:none}
+ #lineupLabels div{padding-inline:6px}
+}

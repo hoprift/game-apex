@@ -1,104 +1,155 @@
-
 import {engineBank} from './engines.js'
-import {biome,length,tunnel} from './route.js'
+import {engineRev} from './motor-mix.js'
+import {biome,length,tunnel,limits,dirt} from './route.js'
+import {driftLevel} from './driving.js'
+import {foley} from './foley.js'
 
-export function createAudio(ac,limiter){
- const out=ac.createGain()
- out.gain.value=0;out.connect(limiter)
- const echo=ac.createDelay(.3),wet=ac.createGain()
- echo.delayTime.value=.124;wet.gain.value=0
- out.connect(echo).connect(wet).connect(limiter)
+export function createAudio(ac,mix,cues){
+ const {road,motor,rivals,fx,world,master}=mix
  const smooth=(param,value,time=.05)=>param.setTargetAtTime(value,ac.currentTime,time)
- function source(node,filter){
-  const gain=ac.createGain(),pan=ac.createStereoPanner()
-  gain.gain.value=0
-  if(filter)node.connect(filter).connect(gain)
-  else node.connect(gain)
-  gain.connect(pan).connect(out);node.start()
-  return (level,hz,lr=0)=>{
-   smooth(gain.gain,level,.018);smooth(pan.pan,lr)
-   smooth((filter||node).frequency,hz,.032)
+ const drive=ac.createGain()
+ drive.gain.value=0;drive.connect(fx)
+ const wet=ac.createGain()
+ wet.gain.value=0;wet.connect(master)
+ for(const [seconds,level,lr] of [[.046,.18,-.6],[.093,.15,.65],[.166,.1,-.28],[.235,.06,.36]]){
+  const delay=ac.createDelay(.3),filter=ac.createBiquadFilter(),pan=ac.createStereoPanner(),gain=ac.createGain()
+  delay.delayTime.value=seconds;filter.frequency.value=4600-seconds*13500
+  gain.gain.value=level;pan.pan.value=lr
+  road.connect(delay);drive.connect(delay)
+  delay.connect(filter).connect(pan).connect(gain).connect(wet)
+ }
+ const engine=engineBank(ac,motor,rivals)
+ const opponents=Array.from({length:5},()=>engine.rival())
+ let previewType,previewStart=-Infinity
+ const sound=foley(ac,drive,world)
+ const {pulse,rush,sample}=sound
+ let previous,priorMode,position,positionAt=0,nextPass=0,nextHit=0,nextBoost=0,fullReady=true
+ const gaps=new WeakMap()
+ function event(name,value){
+  if(name==='swap'){
+   previewType=value;previewStart=ac.currentTime
+   sample('Metal_medium',.22,.84,-.35,0,world)
+   sample('Soft_heavy',.28,1.08,.22,.11,world)
+  }else if(name==='hand'){
+   sample('Generic_light',.32,1.25)
+   rush(2600,720,.16,.13)
+  }else if(name==='pad'){
+   if(value>0){pulse(240,980,.12,.32);rush(480,3800,.29,.43)}
+   else{pulse(435,88,.19,.36);rush(3200,180,.34,.47)}
+  }else cues.race(name==='ring'&&value===3?'triple':name,value)
+ }
+ function feedback(c,rank,inside,t){
+  const p=previous
+  if(!p)return
+  if(c.near>p.near)rush(2600,320,.47,.29,Math.tanh(c.x/4))
+  if(c.gear!==p.gear){
+   rush(600,600,.06,.065)
+   rush(285,285,.12,.065,0,.061)
   }
- }
- function tone(type){
-  const o=ac.createOscillator()
-  o.type=type
-  return source(o)
- }
- const buf=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate)
- const data=buf.getChannelData(0)
- for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
- function noise(q){
-  const o=ac.createBufferSource(),filter=ac.createBiquadFilter()
-  filter.type='bandpass';filter.Q.value=q;o.buffer=buf;o.loop=true
-  return source(o,filter)
- }
- const engine=engineBank(ac,out)
- const rivals=Array.from({length:5},(_,i)=>engine.rival(i))
- const wind=noise(.7)
- const tires=noise(6),rubber=tone('sine'),impact=noise(1.2),birds=tone('sine')
- let previousLanding=0,previousHit=0,previousGear=1
- // Two brief, muted mechanical knocks as the clutch disengages and catches.
- function shiftSound(){
-  for(const [delay,hz,level] of [[0,600,.034],[.061,285,.065]]){
-   const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),env=ac.createGain()
-   src.buffer=buf;filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=1.6
-   src.connect(filter).connect(env).connect(out)
-   const start=ac.currentTime+delay
-   env.gain.setValueAtTime(level,start)
-   env.gain.exponentialRampToValueAtTime(.0001,start+.065)
-   src.start(start,Math.random()*3,.07)
+  if(c.landing>p.landing){
+   pulse(142,42,.33,.2)
+   sample('Soft_heavy',.52,.83)
+   sample('Tin_medium',.11,1.2,0,.076)
+   rush(960,410,.18,.23)
   }
+  if(c.hit>p.hit&&t>nextHit){
+   const force=Math.min(1,c.hit/.56),lr=Math.tanh(c.x/6)*.7
+   nextHit=t+.11
+   pulse(170+force*45,46,.18+.23*force,.22)
+   sample(force>.68?'Metal_heavy':'Metal_medium',.22+.42*force,.96,lr)
+   sample('Generic_light',.3,1.18,lr,.034)
+   if(force>.7)sample('Glass_medium',.28,1.25,-lr,.067)
+   rush(1780,335,force*.37,.34,lr)
+  }
+  if(c.boost&&!p.boost&&t>nextBoost){
+   nextBoost=t+.35
+   pulse(126,39,.32,.27);rush(375,3400,.48,.54,0,0,.05)
+  }
+  if(!c.boost&&p.boost)rush(4200,580,.21,.39)
+  if(!c.draft&&p.draft)rush(550,2100,.18,.26)
+  if(inside!==p.inside)rush(430,1920,.2,.43,inside?-.45:.45)
+  const stage=driftLevel(c.driftPoints)
+  if(stage>p.stage)event('stage',stage)
+  if(c.nitro<94)fullReady=true
+  if(c.nitro>=100&&fullReady){event('full');fullReady=false}
+  if(rank!==position&&c.time>1&&t>=positionAt){
+   event(rank<position?'up':'down')
+   positionAt=t+1.15
+  }
+  position=rank
  }
- function pulse(start,end,level,duration){
-  const o=ac.createOscillator(),gain=ac.createGain(),t=ac.currentTime
-  o.type='triangle';o.connect(gain);gain.connect(out)
-  o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(end,t+duration)
-  gain.gain.setValueAtTime(.001,t);gain.gain.linearRampToValueAtTime(level,t+.006)
-  gain.gain.exponentialRampToValueAtTime(.001,t+duration)
-  o.start();o.stop(t+duration)
- }
- return {
-  update(car,bots,gas,mode,on){
-   const {v,slip,distance,hit}=car,t=ac.currentTime
-   smooth(wet.gain,mode==='race'&&tunnel(distance)&&on?.33:0)
-   if(mode==='coast')mode='race'
-
-   if(mode==='garage'){
-    engine(0,0,0)
-    rivals.forEach(rival=>rival(0,1))
-    wind(0,1500);tires(0,1600);rubber(0,1000);impact(0,580);birds(0,2300)
-    smooth(out.gain,0)
-    return
-   }
-   smooth(out.gain,on&&['race','count'].includes(mode)?.86:0)
-   const {gear,air,landing}=car
-   if(landing>previousLanding)pulse(142,42,.35,.19)
-   if(hit>previousHit)pulse(205,46,.42,.18)
-   previousLanding=landing;previousHit=hit
-   if(mode==='race'&&gear!==previousGear)shiftSound()
-   previousGear=gear
-   const low=gear===-1?0:[0,0,17,30,44,59][gear],high=gear===-1?12:[0,17,30,44,59,75][gear]
-   const rev=Math.max(0,Math.min(1,(v-low)/(high-low)))
-   const throttle=gas&&mode==='race'&&car.shift<.075
+ function update(car,bots,gas,mode,on,rank,replay){
+  const t=ac.currentTime,playing=['race','coast','count'].includes(mode)
+  const live=playing&&on,film=replay&&on
+  if(mode!=='garage'||!on)previewStart=-Infinity
+  const age=t-previewStart,preview=age<1.6
+  const c=replay?.pose??car
+  const inside=tunnel(c.distance)
+  smooth(master.gain,on?1:0,.009)
+  smooth(road.gain,live||film||preview?.86:0)
+  smooth(drive.gain,live?.9:film?.73:0)
+  smooth(wet.gain,inside&&(live||film)?1:0,.11)
+  mix.musicUpdate(on?mode:'')
+  sound.ambience(on?mode:'',biome(c.distance),Math.min(1,c.v/85),t,inside)
+  const {v,slip,distance,gear}=car
+  if(live){
+   const throttle=gas&&mode!=='count'&&car.shift<.075
    const staging=mode==='count'&&gas
-   engine(staging?.34:Math.min(1,(gear<=1?rev:.56+rev*.44)+Math.abs(slip)*.11),throttle||car.boost||staging?1:0,
-    !on||!['race','count'].includes(mode)?0:car.shift>.075?.24:throttle?.62:.5)
-   bots.forEach((b,i)=>{
+   engine(car.type,staging?.34:Math.max((car.wheelspin||0)*.94,engineRev(v,gear,slip)),throttle||car.boost||staging?1:0,
+    car.shift>.075?.24:throttle?.62:.5)
+   if(mode==='race'&&previous?.car===car){
+    if(priorMode==='count')position=rank
+    feedback(car,rank,inside,t)
+   }
+   else {position=rank;fullReady=car.nitro<100}
+   previous={car,gear,near:car.near,hit:car.hit,landing:car.landing,boost:car.boost,draft:car.draft,stage:driftLevel(car.driftPoints),inside}
+   opponents.forEach((voice,i)=>{
+    const b=bots[i]
+    if(!b||b.gone){voice();return}
     const dz=((b.d-distance)%length+length*1.5)%length-length*.5
     const dx=b.x-car.x
     const vol=.125*Math.max(0,1-Math.hypot(dx,dz)/45)**2
     const doppler=1+Math.tanh(dz/5)*(v-b.speed)/340
-    rivals[i](vol,(.53+i*.038+Math.abs(b.speed)*.012)*doppler,Math.tanh(dx/5))
+    const rev=mode==='count'?.19+.12*Math.sin(t*(3+i)+i):engineRev(b.speed,b.gear)
+    voice(b.mesh.userData.type,rev,b.shift>.075?0:b.boost?1:.8,vol*.55,Math.tanh(dx/5),doppler)
+    const last=gaps.get(b)
+    if(mode==='race'&&priorMode==='race'&&last*dz<=0&&last!==dz&&Math.abs(dz)<4&&Math.abs(dx)<6&&v>19&&t>nextPass){
+     const side=Math.sign(dx)*.84
+     rush(2250,410,.34,.46,side,0,.075)
+     rush(1050,275,.18,.38,side*.42,.068)
+     nextPass=t+.32
+    }
+    gaps.set(b,dz)
    })
-   const zone=biome(distance)
-   const chirp=t%5.3
-   birds((zone===3||zone===0)&&chirp<.48?.022*Math.sin(chirp*20)**2:0,2350+390*Math.sin(chirp*20),-.65)
-   wind(car.boost?.105:Math.max(0,v-55)*.00075,1500+v*5)
-   const slide=air?0:Math.abs(slip)
-   tires(slide*.14,1650+Math.sin(t*32)*170)
-   rubber(slide*.012,990+slide*240+Math.sin(t*53)*41)
-   impact(Math.max(0,hit-.55)*4,580)
+  }else{
+   previous=null
+   if(['race','count','coast'].includes(priorMode))opponents.forEach(voice=>voice())
+   if(preview){
+    const rev=.07+.65*Math.min(1,age/.46)*Math.exp(-3.3*Math.max(0,age-.46))
+    engine(previewType,rev,age<.48?1:0,.51*Math.min(1,(1.6-age)/.44))
+   }else if(film){
+    engine(car.type,engineRev(c.v,c.gear,c.slip),c.boost?1:.65,.46*replay.volume,replay.pan)
+   }else engine()
   }
+  if(live||film){
+   const [left,right]=limits(c.distance,c.x)
+   const lr=c.x-left<right-c.x?-1:1
+   const edge=Math.max(0,1-Math.min(c.x-left,right-c.x)/.72)
+   const gravel=dirt(c.distance)&&c.x< -1.6
+   sound.update(c,gravel?.7:Math.min(edge,1),lr,replay?.pan,replay?.volume)
+   if(film&&mode!==priorMode)rush(380,1800,.21,.62,replay.pan,0,.15)
+   if(film)for(const {car:b,local} of replay.field){
+    const last=gaps.get(b)
+    if(priorMode===mode&&replay.volume&&last*local.x<0&&local.length()<25&&t>nextPass){
+     const side=Math.sign(local.x)*.8
+     rush(1750,460,.19,.39,-side,0,.07)
+     rush(950,320,.24,.46,side,.09,.08)
+     nextPass=t+.18
+    }
+    gaps.set(b,local.x)
+   }
+  }
+  priorMode=mode
  }
+ return {update,event}
 }

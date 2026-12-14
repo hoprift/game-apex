@@ -1,5 +1,10 @@
+import {themesById} from './expansion-colors.js'
+import {trainD} from './specials.js'
+import {reserved} from './districts/index.js'
+import {hillside} from './sole-map.js'
 import * as T from 'three'
-import {inSector,waterfront,stations,course,length,point,biome,extraWidth} from './route.js'
+import {staticBatch} from './scenery-lod.js'
+import {crossingBank,deckOffset,gap,interior,inSector,waterfront,stations,course,length,point,biome,extraWidth} from './route.js'
 
 const {smoothstep,lerp}=T.MathUtils
 const step=5,nx=321,nz=281,x0=-320,z0=-700
@@ -14,8 +19,9 @@ export function terrainField(){
  const deck=new Float32Array(size).fill(Infinity)
  for(let d=0;d<length;d+=4){
   const {p,right}=point(d)
-  const y=p.y
+  const y=p.y,abyss=gap(d),offset=deckOffset(d),city=course.zone===5&&crossingBank(d)
   const extra=extraWidth(d),b=biome(d),shore=waterfront(d)
+  const clearance=interior(d)?35:21
   const pier=course.zone===8&&inSector(d)
   const center=at(p.x,p.z)
   for(let dz=-46;dz<=46;dz++)for(let dx=-46;dx<=46;dx++){
@@ -24,10 +30,22 @@ export function terrainField(){
    const inside=x*right.x+z*right.z>0
    const r=Math.sqrt(x*x+z*z)-(inside?extra:0)
    if(pier&&r<60)deck[i]=Math.min(deck[i],-6)
-   if(r<21)deck[i]=Math.min(deck[i],y-.6)
+   if(offset&&r<20+Math.abs(offset)&&inside===(offset>0))deck[i]=Math.min(deck[i],y-.6)
+   if(city&&r<73)deck[i]=Math.min(deck[i],-4)
+   if(abyss&&r<26)deck[i]=Math.min(deck[i],y-26)
+   if(r<clearance)deck[i]=Math.min(deck[i],y-.6)
    if(r>=dist[i])continue
    dist[i]=r;datum[i]=y;zone[i]=b
-   sea[i]=pier||inside&&shore?1:0
+   sea[i]=b===12||b===16?!inside:pier||inside&&shore?1:0
+  }
+ }
+ // Cut the sandstone back along the freight track, including its approaches.
+ if(course.zone===2){
+  const {p,right}=point(trainD)
+  for(let i=0;i<size;i++){
+   const x=X(i)-p.x,z=Z(i)-p.z
+   if(Math.abs(x*right.x+z*right.z)<91&&Math.abs(x*right.z-z*right.x)<9)
+    deck[i]=Math.min(deck[i],p.y-.65)
   }
  }
  const heights=new Float32Array(size)
@@ -51,9 +69,16 @@ export function terrainField(){
   }
   if(b===9)relief=7+4*ridges+3*broad
   if(b===7)relief=26+30*ridges+14*broad
+  if(b===13||b===17)relief=1+ridges
+  if(b===15)relief=6*ridges+3*broad
   if(b===4||b===5)relief=.4+2*ridges
   if(sea[i])relief=-13+(b===4||b===5||b>=7?0:10*ridges+6*broad)
+  if(b===3){
+   heights[i]=hillside(x)-.85+rise*(x<265?0:relief)
+   continue
+  }
   const base=datum[i]-.33
+  if(sea[i]&&(b===12||b===16)){heights[i]=lerp(base,-12,smoothstep(r,22,44+Math.max(0,base)*.65));continue}
   heights[i]=sea[i]?lerp(base,-4,smoothstep(r,10,19))+rise*relief:
    base+rise*relief+smoothstep(r,16,40)*ridges*2
  }
@@ -83,7 +108,7 @@ export function landscape(scene){
  for(let i=0;i<heights.length;i++){
   const y=heights[i],b=zone[i]
   const slope=Math.abs(y-heights[i+1]||0)+Math.abs(y-heights[i+nx]||0)
-  let tint=palette[b]
+  let tint=palette[b]??themesById[course.id].ground
   if(b===8&&(sea[i]||dist[i]<19))tint=0xffdf99
   if(b===8&&slope>6)tint=0x336353
   if(b===10&&slope>3)tint=0x65677a
@@ -136,6 +161,7 @@ export function landscape(scene){
  }
  for(let i=0;i<heights.length;i++){
   const r=dist[i],y=heights[i],x=X(i),z=Z(i),b=zone[i]
+  if(b>=12||reserved(x,z))continue
   if(b===10){
    if(r>14&&r<210&&random()<.12){
     const h=.5+random()**3*Math.min(9,r*.15)
@@ -143,6 +169,7 @@ export function landscape(scene){
    }
    continue
   }
+  if(b===3&&(x<280||r<52))continue
   if(r<30||r>220||onRail(x,z)||y< -1.65||sea[i]&&r<60)continue
   // Avoid planting on cliffs where the uphill side would swallow the crown.
   const steep=Math.max(...[-1,1,-nx,nx].map(k=>Math.abs(heights[i+k]-y)))>4.2
@@ -211,9 +238,7 @@ export function landscape(scene){
   }
  }
  for(const {geo,items} of batches.values()){
-  const mesh=new T.InstancedMesh(geo,material,items.length)
-  items.forEach(([matrix,tint],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color.setHex(tint))})
-  scene.add(mesh)
+  scene.add(staticBatch(geo,material,items))
  }
  return field.heightAt
 }

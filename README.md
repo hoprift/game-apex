@@ -4,7 +4,7 @@ Arcade-Rennspiel im Browser mit Three.js und einem Rust-Server für private Renn
 
 ![Apex Rush – gelbes Hypercar an der Küste](public/apex-rush-hyper.jpg)
 
-Wähle eine von zehn Strecken und fahre eine bis drei Runden. In der Garage kannst du Fahrzeugtyp, Lackierung und Anbauteile ändern. In einer Party sehen die anderen Fahrer deine Änderungen direkt in der Lobby.
+Klicke auf den Streckennamen und wähle eine der 18 Strecken. Jede Karte zeigt ein Vorschaubild, den Streckenverlauf und die Länge. Fahre eine bis drei Runden. In der Garage kannst du Fahrzeugtyp, Lackierung und Anbauteile ändern. In einer Party sehen die anderen Fahrer deine Änderungen direkt in der Lobby.
 
 ## Lokal starten
 
@@ -21,7 +21,13 @@ Solo und Garage funktionieren ohne Server. Für den Party-Modus brauchst du zus�
 npm run party
 ```
 
-Wähle **Party → Party erstellen**. Teile den Link oder den sechsstelligen Code. Sobald mindestens zwei Fahrer in der Lobby sind, kann der Host das Rennen starten. Ein Link mit `localhost` funktioniert nur auf demselben Gerät. Für weitere Geräte im WLAN nutze `npm run lan` und die angezeigte Netzwerkadresse.
+Wähle **Party → Party erstellen**. Teile den Link oder den sechsstelligen Code. Sobald mindestens zwei Fahrer in der Lobby sind und alle einschließlich Host **Bereit melden** gewählt haben, kann der Host starten. Ein Link mit `localhost` funktioniert nur auf demselben Gerät. Für weitere Geräte im WLAN nutze `npm run lan` und die angezeigte Netzwerkadresse.
+
+## Einstellungen
+
+Über das Zahnrad öffnest du die Einstellungen. Unter **Grafik** wählst du Deutsch oder Englisch, FPS-Limit, FPS-Anzeige, Sichtfeld, Kamerawackeln und HUD-Größe. Die Renderauflösung passt sich automatisch an die Leistung an. Unter **Audio** kannst du Musik unabhängig von den fünf Lautstärkereglern ausschalten.
+
+Unter **Steuerung** klickst du auf eine Taste und drückst die neue. Bei einer Doppelbelegung tauschen die Aktionen ihre Tasten. Esc bricht die Eingabe ab. Die Einstellungen und dein Fahrzeug bleiben lokal im jeweiligen Browserprofil gespeichert.
 
 ## Steuerung
 
@@ -32,7 +38,21 @@ Wähle **Party → Party erstellen**. Teile den Link oder den sechsstelligen Cod
 | A und D / ← und → | Lenken |
 | Leertaste | Driften |
 | Shift | Nitro |
+| 1 / 2 / 3 | Verfolgerkamera / Motorhaube / Stoßstange |
+| P | Rennmenü oder Solopause |
 | Esc | Im Solorennen pausieren oder die Garage verlassen |
+
+### Fahrtechnik
+
+Alle Modelle teilen sich Motorleistung, Getriebe, Bremskraft und Nitro. Die Höchstgeschwindigkeit beträgt 266 km/h und mit manuellem Nitro 320 km/h. Im Solorennen unterscheiden sich Lenkung, Federung und Driftverhalten. In einer Party fahren alle mit der Abstimmung des Sportcoupés.
+
+- **Kurven** – Vor der Kurve bremsen, beim Einlenken die Bremse lösen und am Scheitelpunkt wieder Gas geben. Eine saubere Ideallinie mit Gas am Ausgang bringt einen kurzen Boost.
+- **Drift** – Beim Einlenken kurz die Leertaste drücken, dann mit Gas den Winkel halten. Zum Korrigieren kurz gegenlenken und wieder in die Kurve lenken. Zum Beenden die Lenkung loslassen. Für eine S-Kurve die Handbremse erneut ziehen und die Gegenrichtung länger halten.
+- **Lastwechsel** – In schnellen Kurven kurz vom Gas gehen und wieder beschleunigen, um das Heck zu lösen. Für einen Pendeldrift erst kurz in die Gegenrichtung lenken.
+- **Burnout** – Im Stand zuerst die Leertaste halten und Gas geben. Zum Losfahren die Leertaste lösen.
+- **Sprünge** – Mit W und S die Nase ausrichten, mit A und D die Seitenneigung korrigieren. Eine gerade Landung gibt Nitro und einen Schub.
+
+Im Rennen funktioniert auch ein Gamepad mit Standardbelegung. Der linke Stick lenkt, RT/R2 gibt Gas und LT/L2 bremst. A/Kreuz zieht die Handbremse, X/Quadrat zündet Nitro.
 
 ## Hosting
 
@@ -48,6 +68,7 @@ Der Server speichert die Partys im Arbeitsspeicher. Ein Neustart beendet laufend
 
 | Befehl | Zweck |
 | --- | --- |
+| `npm run tracks` | Streckenlängen für den Server und Kartensilhouetten neu erzeugen |
 | `npm test` | Fahrphysik und Strecken testen |
 | `cargo test --manifest-path backend/Cargo.toml` | Party-Logik testen |
 | `npm run build` | Web-Build in `dist/` und lokale Soloversion `Apex-Rush.html` erzeugen |

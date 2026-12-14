@@ -1,7 +1,7 @@
 import {obstacles,laneAt,eruption} from './obstacles.js'
 import * as T from 'three'
 import {box} from './car.js'
-import {point,baseLength,gateLane,course,tunnel,wrap} from './route.js'
+import {interior,layout,point,baseLength,gateLane,course,tunnel,wrap} from './route.js'
 
 export function raceEvents(scene,props){
  const group=(d,x=0,parent=props)=>{
@@ -40,6 +40,16 @@ export function raceEvents(scene,props){
   const paint=o.travel?0xff3820:0xff9a15
   box(body,navy,0,.68,0,2*o.w,1.36,.74)
   box(body,paint,0,.13,0,2*o.w,.2,.77)
+  if(course.id==='sole'){
+   // Produce carts in town, stone falls and stacked harvest crates on the pass.
+   if(o.d<400||o.d>2700){
+    for(const s of [-1,1])box(body,0x714130,s*(o.w-.3),1.9,0,.12,2.6,.12)
+    for(let i=0;i<9;i++)box(body,i%2?0xffefbc:0xde4935,(i-4)*o.w/4.5,3,0,o.w/4.45,.24,2.1).rotation.x=.18
+   }else for(let i=-1;i<=1;i++){
+    const rock=new T.Mesh(new T.DodecahedronGeometry(o.w*.49),new T.MeshLambertMaterial({color:i?0x9a7261:0x805448}))
+    rock.position.set(i*o.w*.54,1.32,-.82);body.add(rock)
+   }
+  }
   const lamps=[]
   for(const s of [-1,1]){
    const x=s*(o.w-.23)
@@ -98,13 +108,13 @@ export function raceEvents(scene,props){
   box(g,mint,0,.95,0,.45,.12,3.2)
  }
  }
- if(course.tube){
+ if(course.tube&&course.zone!==4){
  const [entry,exit]=course.tube
  for(let d=baseLength-entry;d<baseLength-exit;d+=4){
   const g=group(d)
-  box(g,navy,0,8,0,21,.55,4.35)
+  box(g,navy,0,8,0,21,.55,course.zone===0?.34:4.35)
   for(const s of [-1,1]){
-   box(g,0x243457,s*10,3.8,0,.48,8,4.45)
+   box(g,0x243457,s*10,3.8,0,.48,8,course.zone===0?.34:4.45)
    box(g,0x33caff,s*9.7,2.3,0,.18,.15,4.35)
    box(g,0xffedd7,s*4,7.68,0,.44,.12,2.75)
   }
@@ -115,8 +125,9 @@ export function raceEvents(scene,props){
  sign(start-1,0,6.65,18,name,'#'+color.toString(16).padStart(6,'0'))
  for(const s of [-1,1])box(group(start,s*10),navy,0,3.55,0,.4,7.1,.4)
  box(group(start),navy,0,6.65,0,20,2.7,.45)
+ const fans=[]
  // Bleachers, spectators and marshals near the line.
- if(course.zone!==10)for(const d of [52,79,106]){
+ if(course.zone!==10&&course.id!=='sole')for(const d of [52,79,106]){
   const g=group(d,-15)
   for(let row=0;row<4;row++){
    box(g,0x283954,-row*1.1,row*.68,0,1.3,1.65,25)
@@ -125,7 +136,10 @@ export function raceEvents(scene,props){
     const shirt=[0x1badec,0xff285e,0xffcb53,0x5b4cd6,0xeaf0ff][(j*7+row+d)%5]
     box(g,shirt,-row*1.1,y,z,.42,.88,.52)
     box(g,j%3?0xffbe86:0xa55735,-row*1.1,y+.62,z,.34,.36,.33)
-    if(j%3===0)box(g,shirt,-row*1.1,y+.47,z+.39,.17,.89,.16).rotation.x=.42
+    if(j%3===0){
+     const arm=box(group(d,-15,scene),shirt,-row*1.1,y+.47,z+.39,.17,.89,.16)
+     fans.push({arm,d,j,rest:arm.position.y})
+    }
    }
   }
   for(const z of [-11,11])box(g,navy,-3.6,3,z,.29,7,.25)
@@ -140,25 +154,32 @@ export function raceEvents(scene,props){
  for(const s of [-1,1])box(gantry,navy,s*10.4,4.5,0,.45,9,.5)
  box(gantry,navy,0,8.5,0,21,.85,.55)
  sign(-.36,0,8.5,20,'APEX   RUSH','#ff437c')
- const snow=course.zone===1,petals=course.zone===6,embers=course.zone===7
+ const dust=course.zone===2||course.zone===9,snow=course.zone===1,petals=course.zone===6,embers=course.zone===7
  const count=snow?630:390
  const positions=new Float32Array(count*3)
  const geo=new T.BufferGeometry(),attr=new T.BufferAttribute(positions,3)
  geo.setAttribute('position',attr)
- const particles=new T.Points(geo,new T.PointsMaterial({color:petals?0xff99c0:embers?0xff8a26:snow?0xffffff:course.zone===2?0xffc692:0xa1d8ff,size:petals?.145:embers?.103:snow?.095:.057,transparent:true,opacity:.65,depthWrite:false}))
+ const particles=new T.Points(geo,new T.PointsMaterial({color:petals?0xff99c0:embers?0xff8a26:snow?0xffffff:dust?0xffc692:0xa1d8ff,size:petals?.145:embers?.103:snow?.095:.057,transparent:true,opacity:.65,depthWrite:false}))
  particles.frustumCulled=false;scene.add(particles)
  for(let i=0;i<positions.length;i++)positions[i]=Math.random()*40-20
  return (dt,time,d,camera)=>{
+  for(const {arm,d:mark,j,rest} of fans){
+   const cheer=Math.max(0,1-Math.abs(wrap(d)-mark)/63)
+   arm.rotation.x=.45+cheer*(.6*Math.sin(time*10+j)-.3)
+   arm.position.y=rest+cheer*.31
+  }
   for(const move of blocks)move(time)
   const pose=point(221,gateLane(time))
   gate.position.copy(pose.p)
   for(const draw of ads)draw(time)
-  particles.visible=!tunnel(d)&&(petals||embers||snow||course.zone===4||course.zone===2&&wrap(d)>1200)
+  particles.visible=!interior(d)&&!tunnel(d)&&(petals||embers||snow||course.zone===4||dust&&wrap(d)>1200)
   if(!particles.visible)return
   particles.position.copy(camera.position)
+  const storm=dust&&Math.abs(wrap(d)-layout.cut-70)<130
+  if(dust)particles.material.size=storm?.34:.07
   for(let i=0;i<positions.length;i+=3){
-   positions[i]+=dt*(course.zone===2?6:1.6)
-   positions[i+1]-=dt*(embers?-4:petals?2:snow?3:course.zone===2?.75:16)
+   positions[i]+=dt*(storm?25:dust?6:1.6)
+   positions[i+1]-=dt*(embers?-4:petals?2:snow?3:dust?.75:16)
    if(positions[i]>20)positions[i]-=40
    if(positions[i+1]>20)positions[i+1]-=40
    if(positions[i+1]<-20)positions[i+1]+=40

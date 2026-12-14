@@ -1,3 +1,4 @@
+import {t} from './language.js'
 
 import {lighting,wings,spokes,models,paints,rims,stripes} from './fleet.js'
 import * as T from 'three'
@@ -37,7 +38,7 @@ export function garage(player,canvas,close,onChange){
  }
  const buttons=[]
  function refresh(){
-  selector.querySelector('strong').textContent=models[options.type]
+  selector.querySelector('strong').textContent=t(models[options.type])
   selector.querySelector('span').textContent=(types.indexOf(options.type)+1)+' / '+types.length
   model.userData.customize(options)
   player.userData.customize(options)

@@ -18,6 +18,7 @@ use tokio::sync::mpsc;
 type Tx = mpsc::Sender<String>;
 type Rooms = Arc<Mutex<HashMap<String, Room>>>;
 const MAX: usize = 6;
+const POINTS: [u32; MAX] = [10, 8, 6, 4, 2, 1];
 #[derive(Clone, Copy, Default)]
 struct Motion {
     x: f64,
@@ -30,10 +31,12 @@ struct Player {
     name: String,
     car: Value,
     tx: Tx,
+    lobby_ready: bool,
     ready: bool,
     distance: f64,
     last: Option<Instant>,
     result: Option<usize>,
+    points: u32,
 }
 struct Room {
     collisions: bool,
@@ -45,6 +48,9 @@ struct Room {
     start: Instant,
     race: u64,
     places: usize,
+    series: Vec<(String, u64)>,
+    completed: usize,
+    standings: Vec<Value>,
 }
 
 fn course_len(track: &str) -> Option<f64> {
@@ -77,9 +83,50 @@ impl Room {
         let players: Vec<_> = self
             .players
             .iter()
-            .map(|p| json!({"id":p.id,"name":p.name,"car":p.car,"ready":p.ready,"place":p.result}))
+            .map(|p| {
+                let time = p.result.and(p.last).map(|t| t.duration_since(self.start).as_secs_f64());
+                json!({"id":p.id,"name":p.name,"car":p.car,"lobbyReady":p.lobby_ready,
+                       "ready":p.ready,"place":p.result,"time":time,"points":p.points})
+            })
             .collect();
-        self.notify(json!({"type":"room","collisions":self.collisions,"players":players,"track":self.track,"laps":self.laps,"phase":self.phase,"race":self.race}),None);
+        let series: Vec<_> = self
+            .series
+            .iter()
+            .map(|(track, laps)| json!({"track":track,"laps":laps}))
+            .collect();
+        self.notify(json!({
+            "type":"room","collisions":self.collisions,"players":players,
+            "track":self.track,"laps":self.laps,"phase":self.phase,"race":self.race,
+            "series":series,"completed":self.completed,"standings":self.standings,"points":POINTS
+        }),None);
+    }
+    fn reset_scores(&mut self) {
+        self.completed = 0;
+        self.standings.clear();
+        for p in &mut self.players {
+            p.points = 0;
+        }
+    }
+    fn score_race(&mut self) {
+        // Snapshot the table so later joins and departures cannot change a result.
+        let start = self.start;
+        self.standings = self
+            .players
+            .iter_mut()
+            .map(|p| {
+                let place = p.result.unwrap();
+                let earned = POINTS[place - 1];
+                p.points += earned;
+                let time = p.last.unwrap().duration_since(start).as_secs_f64();
+                json!({"id":p.id,"name":p.name,"points":p.points,"earned":earned,"place":place,"time":time})
+            })
+            .collect();
+        self.standings
+            .sort_by_key(|row| std::cmp::Reverse(row["points"].as_u64()));
+        self.completed += 1;
+        if let Some(next) = self.series.get(self.completed) {
+            (self.track, self.laps) = next.clone();
+        }
     }
     fn update(&mut self) {
         if self.phase == "loading" && self.players.iter().all(|p| p.ready) {
@@ -88,13 +135,17 @@ impl Room {
             self.notify(json!({"type":"go","delay":3000,"race":self.race}), None);
         }
         if self.phase == "racing" && self.players.iter().all(|p| p.result.is_some()) {
-            self.phase = "results";
+            if !self.series.is_empty() {
+                self.score_race();
+            }
+            // Keep the final standings available until the next grid is built.
+            self.phase = "lobby";
         }
         self.sync()
     }
-    fn lobby(&mut self) {
-        self.phase = "lobby";
+    fn reset_grid(&mut self) {
         for p in &mut self.players {
+            p.lobby_ready = false;
             p.ready = false;
             p.result = None;
             p.distance = 0.;
@@ -102,7 +153,6 @@ impl Room {
         }
         self.cooldown.clear();
         self.places = 0;
-        self.sync();
     }
     // Compare at the same instant, including when a faster driver laps another one.
     fn resolve_contacts(&mut self, i: usize, now: Instant) {
@@ -176,8 +226,24 @@ impl Room {
             return error(tx, "Nur der Host darf das.");
         }
         match cmd {
+            // Lobby consent and automatic track-loading acknowledgements are independent.
+            "lobbyReady" if self.phase == "lobby" && v["race"] == self.race => {
+                if let Some(ready) = v["ready"].as_bool() {
+                    if self.players[i].lobby_ready != ready {
+                        self.players[i].lobby_ready = ready;
+                        self.sync()
+                    }
+                }
+            }
             "emote" if self.phase == "lobby" => {
-                if let Some(name @ ("wheelie" | "spin" | "lowrider" | "bounce")) = v["move"].as_str() {
+                if let Some(
+                    name @ ("wheelie" | "spin" | "lowrider" | "bounce" | "impatient"
+                    | "sleep" | "shock" | "disco"
+                    | "donut" | "breakdown" | "ufo" | "sneeze"
+                    | "ko" | "festival"
+                    | "superstar" | "magic"),
+                ) = v["move"].as_str()
+                {
                     self.notify(json!({"type":"emote","id":id,"move":name}), Some(id));
                 }
             }
@@ -186,25 +252,54 @@ impl Room {
                 self.sync()
             }
             "setup" if self.phase == "lobby" => {
+                if self.completed > 0 && self.completed < self.series.len() {
+                    return error(tx, "Der Rennplan steht bereits fest.");
+                }
                 let Some((track, laps)) = settings(v) else {
                     return error(tx, "Ungültige Einstellungen.");
+                };
+                let series = match v.get("series") {
+                    None => Vec::new(),
+                    Some(Value::Array(rows)) if (2..=10).contains(&rows.len()) => {
+                        let Some(plan) = rows.iter().map(settings).collect::<Option<Vec<_>>>()
+                        else {
+                            return error(tx, "Ungültige Strecke oder Rundenzahl.");
+                        };
+                        plan
+                    }
+                    _ => return error(tx, "Wähle 2 bis 10 Rennen."),
                 };
                 if let Some(on) = v["collisions"].as_bool() {
                     self.collisions = on;
                 }
-                self.track = track;
-                self.laps = laps;
+                (self.track, self.laps) = series.first().cloned().unwrap_or((track, laps));
+                self.series = series;
+                self.reset_scores();
+                for p in &mut self.players {
+                    p.lobby_ready = false;
+                }
                 self.sync()
             }
             "start" if self.phase == "lobby" => {
                 if self.players.len() < 2 {
                     return error(tx, "Warte auf einen Mitspieler.");
                 }
+                if self.players.iter().any(|p| !p.lobby_ready) {
+                    return error(tx, "Alle Fahrer müssen bereit sein.");
+                }
+                if !self.series.is_empty() && self.completed == self.series.len() {
+                    self.reset_scores();
+                    (self.track, self.laps) = self.series[0].clone();
+                }
+                self.reset_grid();
                 self.race += 1;
                 self.phase = "loading";
                 self.sync()
             }
-            "cancel" => self.lobby(),
+            "cancel" if self.phase == "loading" && v["race"] == self.race => {
+                self.phase = "lobby";
+                self.sync()
+            }
             "ready" if self.phase == "loading" && v["race"] == self.race => {
                 self.players[i].ready = true;
                 self.update()
@@ -222,7 +317,8 @@ impl Room {
                 let Some(a) = v["pose"].as_array() else {
                     return;
                 };
-                let bounds = [goal + 5., 22., 110., 2., 25., 2., 2., 2., 1., 1.];
+                let lateral = if self.track == "savanna" { 36. } else { 22. };
+                let bounds = [goal + 5., lateral, 110., 2., 25., 2., 2., 2., 1., 1.];
                 if a.len() != bounds.len()
                     || a.iter()
                         .zip(bounds)
@@ -276,8 +372,8 @@ impl Room {
 fn read_car(v: &Value) -> Value {
     let mut car = json!({});
     for key in [
-        "type", "paint", "stripe", "rim", "tint", "finish", "wheel", "wing", "neon",
-        "kit", "detail", "lamps", "brake", "pattern",
+        "type", "paint", "stripe", "rim", "tint", "finish", "wheel", "wing", "neon", "kit",
+        "detail", "lamps", "brake", "pattern",
     ] {
         if let Some(value) = v["car"][key]
             .as_str()
@@ -320,6 +416,9 @@ fn enter(rooms: &mut HashMap<String, Room>, tx: &Tx, id: u32, v: &Value) -> Opti
                 phase: "lobby",
                 race: 0,
                 places: 0,
+                series: vec![],
+                completed: 0,
+                standings: vec![],
                 start: Instant::now(),
             },
         );
@@ -346,8 +445,10 @@ fn enter(rooms: &mut HashMap<String, Room>, tx: &Tx, id: u32, v: &Value) -> Opti
         name: name.to_owned(),
         tx: tx.clone(),
         car,
+        lobby_ready: false,
         ready: false,
         result: None,
+        points: 0,
         last: None,
         distance: 0.,
     });
@@ -390,7 +491,8 @@ async fn session(mut socket: WebSocket, rooms: Rooms) {
             if room.players.is_empty() {
                 list.remove(&key);
             } else if room.players.len() < 2 && room.phase == "loading" {
-                room.lobby()
+                room.phase = "lobby";
+                room.sync()
             } else {
                 room.update()
             }
@@ -419,6 +521,14 @@ async fn main() {
 }
 
 #[cfg(test)]
+fn consent(room: &mut Room) {
+    let ids: Vec<_> = room.players.iter().map(|p| p.id).collect();
+    for id in ids {
+        room.handle(id, &json!({"type":"lobbyReady","race":room.race,"ready":true}));
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -434,14 +544,76 @@ mod tests {
         list.remove(&code).unwrap()
     }
     #[test]
+    fn everyone_consents_for_each_race_and_settings_change() {
+        let mut r = room(2);
+        let start = json!({"type":"start"});
+        let ready = json!({"type":"lobbyReady","race":0,"id":2,"ready":true});
+        r.handle(1, &ready);
+        assert!(r.players[0].lobby_ready && !r.players[1].lobby_ready);
+        r.handle(1, &start);
+        assert_eq!(r.phase, "lobby");
+        r.handle(2, &ready);
+        r.handle(1, &json!({"type":"lobbyReady","race":0,"ready":false}));
+        r.handle(1, &start);
+        assert_eq!(r.phase, "lobby");
+        r.handle(1, &ready);
+        r.handle(1, &json!({"type":"setup","track":"mesa","laps":2}));
+        assert!(r.players.iter().all(|p| !p.lobby_ready));
+        consent(&mut r);
+        r.handle(1, &start);
+        assert_eq!(r.phase, "loading");
+        r.handle(1, &json!({"type":"lobbyReady","race":1,"ready":true}));
+        assert!(r.players.iter().all(|p| !p.lobby_ready && !p.ready));
+        r.handle(1, &json!({"type":"cancel","race":1}));
+        r.handle(2, &ready);
+        assert!(!r.players[1].lobby_ready);
+    }
+    #[test]
+    fn finishers_receive_live_poses_without_moving_their_own_car() {
+        let mut r = room(2);
+        consent(&mut r);
+        r.handle(1, &json!({"type":"start"}));
+        for id in 1..=2 {
+            r.handle(id, &json!({"type":"ready","race":1}));
+        }
+        r.start = Instant::now() - Duration::from_secs(60);
+        let pose = |d: f64| json!({"type":"state","race":1,"pose":[d,0,45,0,0,0,0,0,0,0]});
+        let goal = course_len(&r.track).unwrap();
+        r.handle(1, &pose(goal));
+        let (tx, mut rx) = mpsc::channel(8);
+        r.players[0].tx = tx;
+        r.handle(1, &pose(goal - 1.));
+        r.handle(2, &pose(300.));
+        let msg: Value = serde_json::from_str(&rx.try_recv().unwrap()).unwrap();
+        assert_eq!(msg["type"], "pose");
+        assert_eq!(msg["id"], 2);
+        assert_eq!(r.players[0].distance, goal);
+        assert_eq!(r.players[0].result, Some(1));
+        r.sync();
+        let snapshot: Value = serde_json::from_str(&rx.try_recv().unwrap()).unwrap();
+        let players = &snapshot["players"];
+        assert!(players[0]["time"].as_f64().unwrap() >= 60.);
+        assert!(players[1]["time"].is_null());
+        assert_eq!(players[0]["points"], 0);
+    }
+    #[test]
     fn lobby_emotes() {
         let mut r = room(2);
         let (tx, mut rx) = mpsc::channel(8);
         r.players[0].tx = tx;
         let msg = json!({"type":"emote","id":1,"move":"spin"});
-        r.handle(2, &msg);
-        assert_eq!(serde_json::from_str::<Value>(&rx.try_recv().unwrap()).unwrap(),
-                   json!({"type":"emote","id":2,"move":"spin"}));
+        for name in [
+            "spin", "wheelie", "bounce", "lowrider", "impatient", "sleep", "shock",
+            "disco", "donut", "breakdown", "ufo",
+            "sneeze", "ko", "festival",
+            "superstar", "magic",
+        ] {
+            r.handle(2, &json!({"type":"emote","id":1,"move":name}));
+            assert_eq!(
+                serde_json::from_str::<Value>(&rx.try_recv().unwrap()).unwrap(),
+                json!({"type":"emote","id":2,"move":name})
+            );
+        }
         r.handle(2, &json!({"type":"emote","move":"invalid"}));
         r.handle(1, &msg);
         r.phase = "racing";
@@ -459,6 +631,7 @@ mod tests {
         r.handle(2, &update);
         assert_eq!(r.players[0].car, json!({}));
         assert_eq!(r.players[1].car, json!({"type":"coupe"}));
+        consent(&mut r);
         r.handle(1, &json!({"type":"start"}));
         r.handle(2, &json!({"type":"car","car":{}}));
         assert_eq!(r.players[1].car, json!({"type":"coupe"}));
@@ -484,20 +657,99 @@ mod tests {
     #[test]
     fn wait_for_everyone_and_ignore_stale_packets() {
         let mut r = room(2);
+        consent(&mut r);
         r.handle(1, &json!({"type":"start"}));
-        r.handle(2, &json!({"type":"cancel"}));
+        r.handle(2, &json!({"type":"cancel","race":1}));
         r.handle(1, &json!({"type":"ready","race":1}));
         assert_eq!(r.phase, "loading");
-        r.handle(2, &json!({"type":"ready","race":1}));
-        assert_eq!(r.phase, "racing");
-        r.handle(1, &json!({"type":"cancel"}));
+        r.handle(1, &json!({"type":"cancel","race":1}));
+        consent(&mut r);
         r.handle(1, &json!({"type":"start"}));
+        r.handle(1, &json!({"type":"cancel","race":1}));
+        assert_eq!(r.phase, "loading");
+        assert!(!r.players[0].ready);
         r.handle(2, &json!({"type":"ready","race":1}));
         assert!(!r.players[1].ready);
     }
     #[test]
+    fn championship_validation_and_permissions() {
+        let mut r = room(2);
+        let stage = json!({"track":"mesa","laps":2});
+        let mut setup = json!({"type":"setup","track":"mesa","laps":1,"series":[stage,stage]});
+        r.handle(2, &setup);
+        assert!(r.series.is_empty());
+        for invalid in [
+            json!([stage]),
+            json!(vec![stage.clone(); 11]),
+            json!([stage,{"track":"unknown","laps":1}]),
+            json!([stage,{"track":"lava","laps":4}]),
+        ] {
+            setup["series"] = invalid;
+            r.handle(1, &setup);
+            assert!(r.series.is_empty());
+            assert_eq!(r.track, "hawaii");
+        }
+    }
+
+    fn run_stage(r: &mut Room, order: &[u32]) {
+        consent(r);
+        r.handle(1, &json!({"type":"start"}));
+        for id in order {
+            r.handle(*id, &json!({"type":"ready","race":r.race}));
+        }
+        assert_eq!(r.phase, "racing");
+        r.start = Instant::now() - Duration::from_secs(300);
+        let goal = course_len(&r.track).unwrap() * r.laps as f64;
+        let finish = json!({"type":"state","race":r.race,"pose":[goal,0,56,0,0,0,0,0,0,0]});
+        let before = r.completed;
+        for id in order {
+            assert_eq!(r.completed, before);
+            r.handle(*id, &finish);
+            r.handle(*id, &finish);
+        }
+        assert_eq!(r.phase, "lobby");
+        assert!(r.players.iter().all(|p| !p.lobby_ready));
+    }
+
+    #[test]
+    fn championship_scores_once_and_restarts_in_same_party() {
+        let mut r = room(3);
+        r.handle(
+            1,
+            &json!({"type":"setup","track":"hawaii","laps":1,
+            "series":[{"track":"mesa","laps":2},{"track":"lava","laps":3}]}),
+        );
+        assert_eq!((r.track.as_str(), r.laps), ("mesa", 2));
+        run_stage(&mut r, &[2, 1, 3]);
+        assert_eq!(r.completed, 1);
+        assert_eq!(r.standings[0]["id"], 2);
+        assert!(r.standings[0]["time"].as_f64().unwrap() >= 300.);
+        r.handle(1, &json!({"type":"setup","track":"hawaii","laps":1}));
+        assert_eq!((r.track.as_str(), r.laps), ("lava", 3));
+        consent(&mut r);
+        r.handle(1, &json!({"type":"start"}));
+        r.handle(1, &json!({"type":"cancel","race":r.race}));
+        assert_eq!(r.completed, 1);
+        run_stage(&mut r, &[3, 2, 1]);
+        assert_eq!(r.completed, 2);
+        assert_eq!(r.standings[0]["id"], 2);
+        assert_eq!(r.standings[0]["points"], 18);
+        assert_eq!(r.standings[1]["points"], 16);
+        assert_eq!(r.standings[2]["points"], 14);
+        run_stage(&mut r, &[1, 2, 3]);
+        run_stage(&mut r, &[2, 1, 3]);
+        assert_eq!(r.standings[0]["points"], 18);
+        assert_eq!(r.standings[1]["points"], 18);
+        r.handle(1, &json!({"type":"setup","track":"hawaii","laps":1}));
+        run_stage(&mut r, &[1, 2, 3]);
+        assert!(r.standings.is_empty());
+        assert_eq!(r.completed, 0);
+    }
+
+    #[test]
     fn order_and_restart() {
         let mut r = room(2);
+        consent(&mut r);
         r.handle(1, &json!({"type":"start"}));
         for id in 1..=2 {
             r.handle(id, &json!({"type":"ready","race":1}));
@@ -508,14 +760,27 @@ mod tests {
         r.start = Instant::now() - Duration::from_secs(60);
         r.handle(2, &finish);
         r.handle(2, &finish);
+        r.handle(1, &json!({"type":"cancel","race":1}));
+        r.handle(1, &json!({"type":"start"}));
+        assert_eq!((r.phase, r.race), ("racing", 1));
         r.handle(1, &finish);
-        assert_eq!(r.phase, "results");
+        assert_eq!(r.phase, "lobby");
         assert_eq!(r.players[1].result, Some(1));
         assert_eq!(r.players[0].result, Some(2));
-        r.handle(1, &json!({"type":"cancel"}));
-        assert_eq!(r.phase, "lobby");
+        r.handle(1, &json!({"type":"setup","track":"mesa","laps":2}));
+        consent(&mut r);
+        r.handle(1, &json!({"type":"start"}));
+        assert_eq!(
+            (r.phase, r.race, r.track.as_str(), r.laps),
+            ("loading", 2, "mesa", 2)
+        );
+        for id in 1..=2 {
+            r.handle(id, &json!({"type":"ready","race":2}));
+        }
+        assert_eq!(r.phase, "racing");
+        r.handle(1, &finish);
         assert_eq!(r.places, 0);
-        assert!(r.players.iter().all(|p| p.result.is_none() && !p.ready));
+        assert!(r.players.iter().all(|p| p.result.is_none() && p.ready));
     }
 }
 
@@ -549,13 +814,15 @@ mod contacts {
             assert_ne!(r.collisions, enabled);
             r.handle(1, &setup);
             assert_eq!(r.collisions, enabled);
+            consent(r);
             r.handle(1, &json!({"type":"start"}));
             for id in 1..=2 {
                 r.handle(id, &json!({"type":"ready","race":r.race}));
             }
             r.start = Instant::now() - Duration::from_secs(2);
+            let race = r.race;
             let pose =
-                |d: f64, v: f64| json!({"type":"state","race":r.race,"pose":[d,0,v,0,0,0,0,0,0,0]});
+                |d: f64, v: f64| json!({"type":"state","race":race,"pose":[d,0,v,0,0,0,0,0,0,0]});
             let front = pose(-1., -5.);
             let rear = pose(-5., 12.);
             r.handle(1, &front);
@@ -571,7 +838,11 @@ mod contacts {
                     assert!(impacts[0]["dv"].as_f64().unwrap() * sign > 0.)
                 }
             }
-            r.handle(1, &json!({"type":"cancel"}));
+            r.start = Instant::now() - Duration::from_secs(60);
+            for id in 1..=2 {
+                r.players[id as usize - 1].last = None;
+                r.handle(id, &pose(course_len("mesa").unwrap(), 50.));
+            }
         }
     }
 }
