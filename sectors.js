@@ -1,0 +1,190 @@
+import * as T from 'three'
+import {course,point,pickup,wrap,length,halfWidth as w} from './route.js'
+import {box} from './car.js'
+
+// These surfaces replace the asphalt and its illuminated edges mesh by mesh.
+function flooring(zone){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=512
+ const c=canvas.getContext('2d')
+ function rect(color,x,y,width,height){
+  c.fillStyle=color;c.fillRect(x,y,width,height)
+ }
+ const colors={0:'#16162e',1:'#8ed8eb',2:'#533f35',4:'#465269',5:'#363646',6:'#706170',7:'#3a2d32',8:'#5f392c',9:'#328c9b',10:'#48546a'}
+ rect(colors[zone],0,0,512,512)
+ for(let i=0;i<16;i++){
+  const y=i*32
+  if(zone===8){
+   rect(['#c58a56','#d69c65','#b87d51'][i%3],0,y,512,30)
+   for(const x of [16,246,496])rect('#4e382b',x,y+13,4,4)
+   rect('#794937',i%2?184:333,y,3,30)
+  }else if(zone===2){
+   rect('#89634a',0,y,512,20)
+  }else if(zone===9||zone===1){
+   for(let j=0;j<16;j++)rect('#e3ffff4f',(i*43+j*71)%512,y+(j*17)%32,12+(j*19)%56,zone===9?3:1)
+  }else if(zone===0||zone===6){
+   for(let j=0;j<8;j++)rect(zone===0?['#202248','#36255e','#2a174d'][(i+j)%3]:['#817587','#736a79'][(i+j)%2],j*64+i%2*32,y,62,30)
+   if(i%4===0)rect(zone===0?'#29dbff':'#ffb950',0,y,512,2)
+  }else if(zone===5){
+   if(i===0)rect('#efefef',249,0,14,276)
+   for(const x of [25,480])rect('#ffefda',x,y,7,32)
+  }else if(zone===7){
+   rect('#281f26',0,y,512,10)
+   rect('#ff5f20',0,y,512,3)
+  }else{
+   rect('#303747',0,y,512,2)
+   for(const x of [18,421])rect('#f3b837',x+i%4*18,y,17,32)
+  }
+ }
+ if(zone===2)for(const x of [87,179,333,425]){
+  rect('#26212c',x-3,0,14,512);rect('#9b9ba0',x,0,6,512)
+ }
+ const map=new T.CanvasTexture(canvas)
+ map.colorSpace=T.SRGBColorSpace;map.wrapT=T.RepeatWrapping;map.anisotropy=8
+ return map
+}
+
+export function buildSector(scene,props,strip){
+ const {start,end,color}=course.sector,z=course.zone
+ const dark=0x1b192c,cream=0xffedd2,timber=0x794329
+ const anim=[]
+ const width=z===9||z===5?17:w+.45
+ strip(-width,width,0,0,flooring(z),length/15,true)
+ for(const s of [-1,1]){
+  const rail=z===8?timber:z===6?0xaf2736:dark
+  strip(s*w,s*(w+.02),0,.38,rail,1,true)
+  strip(s*w,s*(w+.02),.38,.49,z===8?0xffdda8:color,1,true)
+ }
+ function anchor(d,parent=props){
+  const g=new T.Group(),{p,q}=point(d)
+  g.position.copy(p);g.quaternion.copy(q);parent.add(g)
+  return g
+ }
+ function shape(g,geo,tint,x,y,offset=0){
+  const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:tint}))
+  m.position.set(x,y,offset);g.add(m);return m
+ }
+ function cargo(g,x,y,paint){
+  box(g,paint,x,y,0,3.8,3.1,10.6)
+  for(const a of [-1,1]){
+   box(g,dark,x+a*1.72,y,5.32,.2,3.1,.1)
+   box(g,cream,x+a*.56,y,5.34,.08,2.7,.1)
+  }
+  for(let i=-5;i<=5;i++)box(g,paint,x,y,i,3.98,2.89,.19)
+ }
+ const step=({0:10,1:7,2:9,4:11,5:14,6:9,7:12,8:8,9:13,10:16})[z]
+ for(let d=start+4,i=0;d<end;d+=step,i++){
+  const g=anchor(d)
+  for(const s of [-1,1]){
+   if(z===8){
+    box(g,timber,10*s,-2,0,.62,6.8,.62)
+    box(g,cream,10*s,1.15,0,.72,.26,.72)
+    box(g,timber,s*9.84,.85,0,.19,.23,8.35)
+    if(i%4===0){
+     box(g,timber,s*10,2,0,.14,4,.14)
+     box(g,s>0?0xff4455:0x19dfcf,s*10,3.45,1.1,.08,1.1,2.2)
+    }
+   }else if(z===1){
+    const h=7+4*Math.sin(i*2.7+s)
+    shape(g,new T.DodecahedronGeometry(1),i%2?0x438bbb:0x66bddd,s*15,2).scale.set(5,10,7)
+    shape(g,new T.ConeGeometry(1.7,h,5),0xbefaff,s*10.9,h*.44)
+    shape(g,new T.ConeGeometry(.9,4+i%4,6),0x92dbff,s*6.8,9).rotation.z=Math.PI
+   }else if(z===2){
+    box(g,timber,s*10.3,4,0,.9,9,.85)
+    box(g,timber,s*8.9,6.9,0,.64,4,.66).rotation.z=s*.78
+    box(g,0x563732,s*12,3,0,2.5,12,10)
+    box(g,0xffbb39,s*9.7,3.7,0,.25,.64,.48)
+   }else if(z===4){
+    for(let j=0;j<2+i%2;j++)cargo(g,s*12,1.55+j*3.13,[0x2777b2,0xe8562e,0x358f8b,0xb64c5f][(i+j+s+1)%4])
+   }else if(z===5){
+    box(g,cream,10*s,.48,0,.27,.87,.27)
+    box(g,0x42dbff,s*10,.98,0,.5,.28,.5)
+    if(i%6===0)box(g,cream,s*6,.04,0,2.5,.04,7)
+   }else if(z===6){
+    box(g,0x963b2b,s*13,1.5,0,5.6,4,8.4)
+    box(g,0xffd294,s*10.1,1.65,0,.25,1.68,7.3)
+    box(g,i%2?0x383052:0xa12842,s*12.6,3.45,0,7,.35,8.95).rotation.z=s*.23
+    for(const a of [-3,0,3])box(g,0x492034,s*9.96,1.45,a,.14,2.9,.13)
+    box(g,0x552139,s*10,3,0,.19,6,.19)
+   }else if(z===7){
+    box(g,dark,11*s,4,0,1.1,10,1.4)
+    shape(g,new T.CylinderGeometry(1.2,1.2,12.6,10),0x844436,12*s,2.2).rotation.x=Math.PI/2
+    box(g,0xff591e,10.3*s,4,0,.3,5,.3)
+   }else if(z===10){
+    box(g,0xc9d4e4,11*s,3,0,1.4,8,2)
+    box(g,color,10.26*s,3,0,.15,5,1.1)
+    box(g,0xc9d4e4,8.8*s,8,0,1.4,6,2).rotation.z=s*.78
+    box(g,dark,3.55*s,10,0,7.3,1,2)
+    box(g,color,3.55*s,9.43,0,7.3,.16,1)
+   }else if(z===9){
+    for(let j=0;j<5;j++)shape(g,new T.ConeGeometry(.28,2+j%3,5),j%2?0xa4a846:0x887336,s*(11+j),.76,j*1.4)
+    box(g,cream,9.82*s,.69,0,.18,1.5,.18)
+    box(g,0xef431a,9.82*s,1.18,0,.2,.4,.2)
+   }else{
+    box(g,0x201e3e,s*11,4,0,2,11,10.4)
+    box(g,dark,s*9.85,4,0,.38,8,.35)
+    const bar=box(anchor(d,scene),i%2?0x1aefff:color,s*9.62,2,0,.22,1,1.2)
+    anim.push(t=>{bar.scale.y=3.7+3.1*Math.sin(t*5+i*.67);bar.position.y=bar.scale.y/2})
+   }
+  }
+  if(z===0||z===1||z===2){
+   box(g,z===1?0x448acd:dark,0,10,0,26,2,step+1.6)
+   box(g,z===2?timber:color,0,8.6,0,21,.45,.5)
+  }
+  if(z===6){
+   box(g,dark,0,5.8,0,21,.07,.07)
+   for(let j=-4;j<=4;j++){
+    shape(g,new T.SphereGeometry(.48,8,6),(i+j)%2?0xff5143:0xffbb61,j*2.2,5.22).scale.y=1.28
+    box(g,dark,j*2.2,4.6,0,.4,.13,.4)
+   }
+  }
+  if(z===4&&i%6===2){
+   box(g,0xffb141,0,13,0,30,1,2)
+   const crane=anchor(d,scene)
+   cargo(crane,0,0,0xe65628)
+   for(const a of [-1,1])box(crane,dark,1.4*a,3,0,.11,5,.11)
+   anim.push(t=>crane.position.copy(g.position).add(new T.Vector3(7*Math.sin(t+i),8.6,0).applyQuaternion(g.quaternion)))
+  }
+  if(z===7){
+   box(g,dark,0,10,0,24,1,2)
+   const piston=anchor(d,scene)
+   box(piston,0x563344,0,4,0,6,8,3)
+   box(piston,0xff7319,0,0,0,6.4,.62,3.4)
+   anim.push(t=>piston.position.copy(g.position).add(new T.Vector3(0,7+2.35*Math.sin(2.4*t+i),0).applyQuaternion(g.quaternion)))
+  }
+ }
+ if(z===5){
+  const plane=anchor(start+240,scene),origin=plane.position.clone()
+  shape(plane,new T.SphereGeometry(1,12,8),cream,0,0).scale.set(1.9,1.95,15)
+  for(const s of [-1,1]){
+   box(plane,cream,7*s,0,1,15,.58,4.5).rotation.y=-s*.32
+   shape(plane,new T.CylinderGeometry(1.15,1.15,4,10),0x17789f,s*6,-1.3,-1).rotation.x=Math.PI/2
+   box(plane,cream,3*s,1,11,6,.45,2.9)
+  }
+  box(plane,0xe14b37,0,2.6,11,.62,5.2,4).rotation.x=.4
+  plane.rotateY(Math.PI*.5)
+  const across=new T.Vector3(0,0,1).applyQuaternion(plane.quaternion)
+  anim.push((t,driver)=>{
+   const offset=wrap(driver?.distance??0)-start-190
+   plane.visible=Math.abs(offset)<390
+   plane.position.copy(origin).addScaledVector(across,-offset*1.2)
+   plane.position.y+=16+Math.max(0,offset)*.14
+  })
+ }
+ const rings=[0,1,2].map(i=>{
+  const g=anchor(pickup(i,0).d,scene)
+  const ring=shape(g,new T.TorusGeometry(1.85,.13,7,32),0x42ffdb,0,1.45)
+  const spark=shape(g,new T.OctahedronGeometry(.57),0xffed63,0,1.4)
+  return {ring,spark}
+ })
+ return (t,driver)=>{
+  for(const move of anim)move(t,driver)
+  rings.forEach(({ring,spark},i)=>{
+   const {x,d}=pickup(i,driver?.lapTimes?.length||0)
+   ring.position.x=spark.position.x=x
+   spark.rotation.y=t*3
+   spark.position.y=1.38+.23*Math.sin(t*4+i)
+   ring.visible=spark.visible=!driver||wrap(driver.distance)<d
+  })
+ }
+}

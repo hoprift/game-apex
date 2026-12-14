@@ -1,0 +1,202 @@
+import {buildSector} from './sectors.js'
+import {destinations} from './destinations.js'
+import {landmarks} from './landmarks.js'
+import {landscape} from './terrain.js'
+import {raceEvents} from './events.js'
+import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {box} from './car.js'
+import {waterfront,extraWidth,course,length,point,biome,inSector,halfWidth as w,jumps,rampLength} from './route.js'
+import {propsAlongRoad} from './scenery.js'
+export function world(scene){
+ const heightAt=landscape(scene)
+ buildRamps(scene)
+ buildPads(scene)
+ const n=Math.ceil(length/.95)
+ const samples=Array.from({length:n+1},(_,i)=>point(length*i/n))
+ function strip(l,r,h,k,color,repeat=1,inside=false){
+  const vertices=[],uv=[],indices=[]
+  samples.forEach(({p,right,up},i)=>{
+   const extra=extraWidth(i*length/n)
+   for(let a of [l,r])vertices.push(...p.clone().addScaledVector(right,a>0?a+extra:a).addScaledVector(up,a===l?h:k).toArray())
+   uv.push(0,i/n*repeat,1,i/n*repeat)
+   const j=i*2
+   if(i&&inSector((i-.5)*length/n)===inside)indices.push(j-2,j-1,j,j,j-1,j+1)
+  })
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices)
+  scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({...(color.isTexture?{map:color}:{color}),side:T.DoubleSide})))
+ }
+ const asphalt=document.createElement('canvas');asphalt.width=asphalt.height=1024
+ const c=asphalt.getContext('2d')
+ const g=c.createLinearGradient(0,0,1024,0)
+ const surfaces={
+  alpine:['#d4faff','#80adca','#426688','#5a7c9a'],
+  mesa:['#ffc46b','#ab6240','#683e37','#824e3f'],
+  port:['#765ac9','#282243','#171c36','#252f50'],
+  dubai:['#ffbb57','#67514e','#37374a','#48485a'],
+  sakura:['#ff9da7','#734c62','#383548','#494762'],
+  lava:['#ff5922','#7c2822','#251e2f','#362738'],
+  hawaii:['#53efff','#1e7283','#2c495c','#375769'],
+  moon:['#68faff','#53627b','#20273d','#343c56'],
+  savanna:['#f0ab54','#bb6934','#a85a32','#d58442']
+ }
+ const colors=surfaces[course.id]
+ const stops=colors?[...colors,...colors.slice(0,3).reverse()]:['#ff2075','#824663','#3e204b','#303954','#343f59','#39465e','#343f59','#303954','#352252','#224579','#27ccff']
+ stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v))
+ c.fillStyle=g;c.fillRect(0,0,1024,1024)
+ for(let i=0;i<170000;i++){
+  c.fillStyle=Math.random()>.57?'#f0aaff12':'#06021d36'
+  c.fillRect(Math.random()*1024,Math.random()*1024,Math.random()*7,Math.random()*2.5)
+ }
+ if(course.zone===9||course.zone===2){
+  c.fillStyle='#401a1129'
+  for(const x of [133,391,648,896])for(const offset of [-46,46]){
+   for(let y=0;y<1024;y+=16)c.fillRect(x+offset+Math.sin(y*Math.PI/512)*4,y,23,11)
+  }
+ }else if(course.zone===8||course.zone===6){
+  c.fillStyle='#ffd479'
+  for(const x of [502,522])c.fillRect(x-4,0,8,1024)
+ }else{
+  c.fillStyle='#ffdeffbc'
+  for(const i of [341,683])c.fillRect(i-4,0,8,325)
+ }
+ const map=new T.CanvasTexture(asphalt);map.colorSpace=T.SRGBColorSpace;map.wrapT=T.RepeatWrapping;map.anisotropy=8
+ strip(-w,w,0,0,map,Math.round(length/13))
+
+ if(course.water!=null)box(scene,course.water,425,-2.3,0,2000,.5,2000)
+ // The terrain follows the road elevation, then drops to the water.
+ for(const s of [-1,1]){
+  const verts=[],colors=[],faces=[]
+  const widths=[w,w+1,w+4,w+7,w+10,w+14]
+  const N=widths.length
+  samples.forEach(({p,angle},i)=>{
+   const d=i/n*length,zone=biome(d)
+   const water=s===1&&waterfront(d)
+   widths.forEach((width,j)=>{
+    const a=width*s+(s>0?extraWidth(d):0)
+    const hill=Math.sin(d*.079+j)*.5+Math.cos(d*.145)*.45
+    const y=water&&j>=(zone===5?3:2)?-2.5:p.y-.065-(j===5?2.8:j===4?.38:0)
+    verts.push(p.x+a*Math.cos(angle),y,p.z-a*Math.sin(angle))
+    const color=new T.Color([0x63c653,0xdce9f7,0xd88c55,0x419755,0x45495b,0xf7ca88,0x649e50,0x39263a,0xffdb91,0xdfa341,0x9396a4][zone])
+    color.multiplyScalar(.84+.19*hill+(j%2)*.12)
+    colors.push(...color.toArray())
+    const k=i*N+j
+    if(i&&j&&!inSector(d)&&!inSector(d-length/n))faces.push(k-N-1,k-N,k,k-N-1,k,k-1)
+   })
+  })
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(faces)
+  scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
+ }
+ const props=new T.Group()
+ for(let row=0;row<2;row++)for(let i=0;i<34;i++){
+  box(props,(row+i)%2?0x17142a:0xffeafa,(i-16.5)*w/17+point(0).p.x,.022,point(0).p.z-2.45+row*.55,w/17,.01,.55)
+ }
+ for(let s of [-1,1]){
+  const neon=course.zone===8?(s===1?0x33ffff:0xff5463):course.zone===9?(s===1?0xffb52b:0xff5926):course.zone===7?(s===1?0xffaf20:0xff4512):course.zone===6?(s===1?0xff779e:0xffceac):course.zone===5?(s===1?0x4effee:0xffbc41):s===1?0x46efff:0xff1570
+  strip(s*(w-0.34),s*(w-0.21),.018,.018,0xffdfff)
+  strip(s*(w-0.04),s*(w+0.33),.012,.012,neon)
+  strip(s*(w+0.36),s*(w+0.37),0,.68,0x190f30)
+  strip(s*(w+0.35),s*(w+0.34),.54,.67,neon)
+  strip(s*(w+0.34),s*(w+0.33),.17,.22,neon)
+  for(let d=0;d<length;d+=6){
+   if(inSector(d)||s>0&&extraWidth(d))continue
+   const {p,angle}=point(d,s*(w+0.49))
+   box(props,0x100d22,p.x,p.y+.37,p.z,.32,.82,.39).rotation.y=angle
+   if(d%24===0){
+    const {p}=point(d,s*(w+1.15))
+    box(props,0x161027,p.x,p.y+1.58,p.z,.17,3.16,.17)
+    box(props,neon,p.x,p.y+2.34,p.z,.19,1.69,.19)
+   }
+  }
+ }
+ const sector=buildSector(scene,props,strip)
+ const animate=propsAlongRoad(props,scene,heightAt)
+ const special=destinations(props,scene,heightAt)
+ const transit=landmarks(props,scene)
+ const events=raceEvents(scene,props)
+ props.updateMatrixWorld()
+ // Batch by location so the renderer can cull distant scenery.
+ const groups=new Map()
+ props.traverse(o=>{
+  if(!o.isMesh)return
+  const key=Math.floor(o.matrixWorld.elements[12]/120)+','+Math.floor(o.matrixWorld.elements[14]/120)
+  if(!groups.has(key))groups.set(key,[])
+  const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry
+  const colors=new Float32Array(geo.attributes.position.count*3)
+  for(let i=0;i<colors.length;i+=3)o.material.color.toArray(colors,i)
+  geo.setAttribute('color',new T.BufferAttribute(colors,3))
+  geo.deleteAttribute('uv');groups.get(key).push(geo.applyMatrix4(o.matrixWorld))
+ })
+ const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
+ for(const list of groups.values())scene.add(new T.Mesh(mergeGeometries(list),material))
+ return (dt,time,d,camera,driver)=>{sector(time,driver);special?.(dt);transit(dt);animate(dt);events(dt,time,d,camera)}
+}
+
+function buildRamps(scene){
+ const canvas=document.createElement('canvas')
+ canvas.width=512;canvas.height=1024
+ const c=canvas.getContext('2d')
+ c.fillStyle='#192847';c.fillRect(0,0,512,1024)
+ for(let y=0;y<1024;y+=32){
+  c.fillStyle='#34415e';c.fillRect(0,y,512,3)
+  for(const x of [0,476]){
+   c.fillStyle=y%64?'#ff8e00':'#ffe540';c.fillRect(x,y,36,32)
+  }
+ }
+ for(let y=140;y<1024;y+=245){
+  c.beginPath();c.moveTo(70,y+80);c.lineTo(256,y-70);c.lineTo(442,y+80)
+  c.strokeStyle='#12ffe7';c.lineWidth=44;c.stroke()
+ }
+ const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=8
+ const deck=new T.MeshBasicMaterial({map:texture,side:T.DoubleSide})
+ for(const lip of jumps){
+  const vertices=[],uv=[],faces=[]
+  for(let i=0;i<=40;i++){
+   const t=i/40,d=lip-rampLength*(1-t)
+   for(const side of [-1,1]){
+    const {p}=point(d,side*(w+.3))
+    vertices.push(p.x,p.y+.02+1.6*t*t,p.z)
+    uv.push((side+1)/2,t)
+   }
+   const j=i*2
+   if(i)faces.push(j-2,j-1,j,j,j-1,j+1)
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(faces)
+  scene.add(new T.Mesh(geo,deck))
+ }
+}
+
+import {pads} from './pads.js'
+function buildPads(scene){
+ for(const effect of [-1,1]){
+  const canvas=document.createElement('canvas')
+  canvas.width=256;canvas.height=384
+  const c=canvas.getContext('2d')
+  c.fillStyle=effect>0?'#00ffac':'#ff421c'
+  c.fillRect(0,0,256,384)
+  c.fillStyle=effect>0?'#006465':'#970d38'
+  c.fillRect(10,10,236,364)
+  c.strokeStyle='white';c.lineWidth=28
+  for(let y=85;y<350;y+=106){
+   c.beginPath();c.moveTo(48,y+effect*32);c.lineTo(128,y-effect*32);c.lineTo(208,y+effect*32);c.stroke()
+  }
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8
+  const material=new T.MeshBasicMaterial({map})
+  for(const [d,x,type] of pads){
+   if(type!==effect)continue
+   const {p,q,up}=point(d,x)
+   const pad=new T.Mesh(new T.PlaneGeometry(2.85,4.8),material)
+   pad.position.copy(p).addScaledVector(up,.058)
+   pad.quaternion.copy(q);pad.rotateX(-Math.PI/2)
+   scene.add(pad)
+  }
+ }
+}
+
+

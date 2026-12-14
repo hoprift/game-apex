@@ -1,0 +1,19 @@
+export const gt={idle:785,redline:5550}
+const clamp=x=>Math.max(0,Math.min(1,x))
+export function mix([on,off],rev,load,volume,apply){
+ const rpm=gt.idle+clamp(rev)*(gt.redline-gt.idle)
+ const coast=(1-load)*clamp((rpm-900)/550)
+ function blend(list,level){
+  if(!level)return
+  let hi=list.findIndex(l=>l.rpm>=rpm)
+  if(hi<0)hi=list.length-1
+  const b=list[hi],a=list[Math.max(0,hi-1)]
+  const fraction=a===b?0:clamp((rpm-a.rpm)/(b.rpm-a.rpm))
+  // The GT loops share the same crank phase, so linear fades keep peaks even.
+  apply(a,level*(1-fraction))
+  if(a!==b)apply(b,level*fraction)
+ }
+ blend(on,volume*(1-coast))
+ blend(off,volume*coast)
+ return rpm
+}

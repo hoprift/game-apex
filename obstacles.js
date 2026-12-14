@@ -1,0 +1,36 @@
+import {course,stations,wrap} from './route.js'
+
+// Guide distance, centre lane, half width, lateral travel in metres.
+const layouts={
+ coast2:[[924,-6,3],[1070,6,3],[2160,6,3],[2990,-6,3]],
+ alpine:[[315,4,3.8],[890,-5,3],[1080,5,3],[1250,-5,3],[2220,0,2.2,3.6]],
+ mesa:[[266,0,2.1],[890,5,3.4],[1070,-5,3.4],[1750,0,1.7,5],[2510,4,3.7],[2860,-5,3]],
+ port:[[357,0,2.1,4],[840,-5,3],[976,5,3],[1130,-5,3],[1480,0,2.4,4],[1710,4,3.6],[2500,0,2.3,4]],
+ dubai:[[940,0,2,5],[1210,-5,3],[1345,5,3],[1990,0,1.7,4.2],[2200,-5,3.2],[2430,5,3.2]],
+ sakura:[[255,5,2.9],[760,-5,3.1],[1310,5,2.8],[1610,0,1.8],[2230,-5,2.8],[2530,5,2.8],[3370,0,1.6]],
+ lava:[[244,0,1.9,5],[790,5,3.2],[1180,-4,3.2],[1370,0,2,5],[1590,5,3.4],[2110,0,2,4.8]],
+ hawaii:[[288,-5,3],[870,0,1.5],[1210,5,3.5],[1460,-5,3.5],[1760,0,1.8,4],[2840,4.5,3],[3060,-4.5,3]],
+ moon:[[345,5,3],[870,-5,3],[1100,0,2],[1820,5,3],[2490,-5,3],[2710,5,3]],
+ savanna:[[360,-5,3.3],[520,5,3.3],[680,-5,3.3],[1290,0,2],[1560,5,3.2],[1880,0,1.7,4],[2430,-5,3],[2630,5,3]]
+}
+export let obstacles=[]
+export function setObstacles(){
+ obstacles=layouts[course.id].map(([d,x,w,travel=0])=>({d:stations(d),x,w,travel,vent:course.zone===7&&!!travel}))
+}
+export const laneAt=(o,t)=>o.vent?0:o.x+o.travel*Math.sin(t*1.22+o.d)
+export const eruption=(o,t)=>Math.sin(t*1.84+o.d)
+export function approach(d,range){
+ const a=wrap(d)
+ return obstacles.find(o=>o.d>a&&o.d-a<range)
+}
+export function contact(from,to,x,time){
+ const nose=wrap(from+2)
+ const o=obstacles.find(o=>nose<o.d&&nose+to-from>=o.d)
+ if(!o||o.vent&&eruption(o,time)<=0)return
+ const clearance=Math.abs(x-laneAt(o,time))-o.w-1
+ if(clearance<0){
+  o.hit=time
+  return 'hit'
+ }
+ if(clearance<.85)return 'close'
+}

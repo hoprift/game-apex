@@ -1,0 +1,20 @@
+import {defineConfig,loadEnv} from 'vite'
+export default defineConfig(({mode})=>{
+ const env=loadEnv(mode,process.cwd(),['VITE_SITE_URL','VERCEL_'])
+ const host=env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL
+ const site=env.VITE_SITE_URL || (host && 'https://'+host)
+ return {
+ plugins:[{
+  name:'social-image-url',
+  transformIndexHtml(html){
+   if(!site) return html
+   const image=new URL('/apex-rush-hyper.jpg',site)
+   return html.replaceAll('content="/apex-rush-hyper.jpg"',`content="${image.href}"`)
+  }
+ }],
+ server:{
+  watch:{ignored:['**/backend/target/**']},
+  proxy:{'/party-ws':{target:'ws://127.0.0.1:8788',ws:true}}
+ }
+ }
+})

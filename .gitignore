@@ -1,0 +1,29 @@
+# npm and Vite
+node_modules/
+/dist/
+/Apex-Rush.html
+.vite/
+coverage/
+*.log
+
+# Local configuration and hosting
+.env
+.env.*
+!.env.example
+.vercel/
+*.pem
+*.key
+
+# Local media production and previews
+/.trailer/
+/Apex-Rush-*.mp4
+/*.wav
+__pycache__/
+*.pyc
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
