@@ -250,6 +250,16 @@ body[data-mode=end] #result{margin:0 0 12px;color:white;text-shadow:0 1px 5px #0
 :is(#party,#cupDialog) .picker b{line-height:1.04}
 :is(#party,#cupDialog) .picker:has(button:enabled)::before{border-color:var(--edge)}
 :is(#party,#cupDialog) .picker:not(:has(button:enabled)) b{color:var(--muted)}
+/* Track names use a single full-width control, unlike the lap steppers. */
+:is(#party,#cupDialog) .picker.trackPicker{grid-template-columns:minmax(0,1fr)}
+:is(#party,#cupDialog) .picker.trackPicker button{
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ width:100%;min-width:0;padding:0 7px;font:inherit;transform:none;background:transparent
+}
+:is(#party,#cupDialog) .picker.trackPicker button:enabled:hover{background:transparent}
+:is(#party,#cupDialog) .picker.trackPicker:has(button:enabled:hover)::before{background:var(--hover);border-color:white}
+:is(#party,#cupDialog) .picker.trackPicker button:focus-visible{outline:none;box-shadow:none}
+:is(#party,#cupDialog) .picker.trackPicker b{min-width:0;text-wrap:balance;overflow-wrap:anywhere}
 #party #partyLeave{border-color:#ff8bae85;color:#ffb6cd;height:38px;margin-top:12px}
 #partyStatus{font-size:14px;color:var(--muted);margin-top:13px;text-align:center;min-height:17px}
 #roster{margin:15px 0}

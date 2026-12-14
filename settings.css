@@ -44,8 +44,6 @@
 #racing{transform-origin:bottom center}
 #raceSetup #chooseCourse{display:flex;justify-content:space-between;gap:10px;padding:0 14px;width:auto;min-width:245px}
 #chooseCourse span{flex:1;transform:skew(12deg)}
-:is(#party,#cupDialog) .trackPicker{grid-template-columns:1fr}
-:is(#party,#cupDialog) .trackPicker button{display:flex;justify-content:center;align-items:center;gap:6px;width:100%}
 #courseList{width:min(1140px,95vw);max-width:96vw;max-height:92dvh;overflow:hidden}
 #courseList[open]{display:flex;flex-direction:column}
 #courseList::backdrop{background:#050610a8;backdrop-filter:blur(6px)}
