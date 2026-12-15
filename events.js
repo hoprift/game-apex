@@ -1,7 +1,7 @@
 import {obstacles,laneAt,eruption} from './obstacles.js'
 import * as T from 'three'
 import {box} from './car.js'
-import {interior,layout,point,baseLength,gateLane,course,tunnel,wrap} from './route.js'
+import {halfWidth,widening,interior,layout,point,baseLength,gateLane,course,tunnel,wrap} from './route.js'
 
 export function raceEvents(scene,props){
  const group=(d,x=0,parent=props)=>{
@@ -108,14 +108,14 @@ export function raceEvents(scene,props){
   box(g,mint,0,.95,0,.45,.12,3.2)
  }
  }
- if(course.tube&&course.zone!==4){
+ if(course.tube&&course.zone!==4&&course.id!=='savanna'){
  const [entry,exit]=course.tube
  for(let d=baseLength-entry;d<baseLength-exit;d+=4){
   const g=group(d)
-  box(g,navy,0,8,0,21,.55,course.zone===0?.34:4.35)
+  box(g,navy,0,8,0,2*halfWidth+2,.55,course.zone===0?.34:4.35)
   for(const s of [-1,1]){
-   box(g,0x243457,s*10,3.8,0,.48,8,course.zone===0?.34:4.45)
-   box(g,0x33caff,s*9.7,2.3,0,.18,.15,4.35)
+   box(g,0x243457,s*(halfWidth+.5),3.8,0,.48,8,course.zone===0?.34:4.45)
+   box(g,0x33caff,s*(halfWidth+.2),2.3,0,.18,.15,4.35)
    box(g,0xffedd7,s*4,7.68,0,.44,.12,2.75)
   }
  }
@@ -123,12 +123,13 @@ export function raceEvents(scene,props){
  }
  const {start,name,color}=course.sector
  sign(start-1,0,6.65,18,name,'#'+color.toString(16).padStart(6,'0'))
- for(const s of [-1,1])box(group(start,s*10),navy,0,3.55,0,.4,7.1,.4)
- box(group(start),navy,0,6.65,0,20,2.7,.45)
+ for(const s of [-1,1])box(group(start,s*(10+widening(start))),navy,0,3.55,0,.4,7.1,.4)
+ box(group(start),navy,0,6.65,0,20+2*widening(start),2.7,.45)
  const fans=[]
  // Bleachers, spectators and marshals near the line.
  if(course.zone!==10&&course.id!=='sole')for(const d of [52,79,106]){
-  const g=group(d,-15)
+  const stand=course.id==='leipzig'?-31:-15
+  const g=group(d,stand)
   for(let row=0;row<4;row++){
    box(g,0x283954,-row*1.1,row*.68,0,1.3,1.65,25)
    for(let j=0;j<20;j++){
@@ -137,22 +138,22 @@ export function raceEvents(scene,props){
     box(g,shirt,-row*1.1,y,z,.42,.88,.52)
     box(g,j%3?0xffbe86:0xa55735,-row*1.1,y+.62,z,.34,.36,.33)
     if(j%3===0){
-     const arm=box(group(d,-15,scene),shirt,-row*1.1,y+.47,z+.39,.17,.89,.16)
+     const arm=box(group(d,stand,scene),shirt,-row*1.1,y+.47,z+.39,.17,.89,.16)
      fans.push({arm,d,j,rest:arm.position.y})
     }
    }
   }
   for(const z of [-11,11])box(g,navy,-3.6,3,z,.29,7,.25)
   box(g,0xd1e4fa,-1,6.35,0,6,.22,25)
-  const steward=group(d,-11.3)
+  const steward=group(d,-11.3-widening(d))
   box(steward,navy,0,.4,0,.45,.8,.39)
   box(steward,0xff721b,0,1.14,0,.68,.77,.48)
   box(steward,0xffffff,0,1.21,0,.69,.14,.49)
   box(steward,0xfab477,0,1.69,0,.4,.4,.4)
  }
  const gantry=group(0)
- for(const s of [-1,1])box(gantry,navy,s*10.4,4.5,0,.45,9,.5)
- box(gantry,navy,0,8.5,0,21,.85,.55)
+ for(const s of [-1,1])box(gantry,navy,s*(10.4+widening(0)),4.5,0,.45,9,.5)
+ box(gantry,navy,0,8.5,0,21+2*widening(0),.85,.55)
  sign(-.36,0,8.5,20,'APEX   RUSH','#ff437c')
  const dust=course.zone===2||course.zone===9,snow=course.zone===1,petals=course.zone===6,embers=course.zone===7
  const count=snow?630:390

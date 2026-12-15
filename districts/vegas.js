@@ -77,7 +77,7 @@ export default function vegas({scene,put,clear,heightAt}){
  for(let i=0;i<4;i++)base(i%2?pink:ice,0,.4+1.5*i,0,72,.5,72,'cylinder')
  // Each nozzle traces two parabolas. Water jets run in a travelling wave.
  const pools=[]
- for(const [d,x] of [[164,40],[1190,-41],[2130,42],[length-145,-41]]){
+ for(const [d,x] of [[164,40],[1190,-41],[2130,42],[length-115,-51]]){
   const a=point(d,x)
   if(!claim(a.p,25))continue
   const b=frame(a)
@@ -97,6 +97,12 @@ export default function vegas({scene,put,clear,heightAt}){
  for(let d=1390;d<1715;d+=20)lots.push([point(d).p,28])
  for(let d=840;d<1090;d+=15)lots.push([roadPoint(d,4.75).p,25])
  for(let d=2185;d<2350;d+=16)lots.push([point(d,-13).p,10])
+ for(const [start,end] of [[2470,2630],[3050,3230]]){
+  for(let d=start;d<=end;d+=16)lots.push([point(d).p,49])
+ }
+ // The elevated shuttle connects both climbs. Keep the land under the
+ // guideway clear, including the two station platforms.
+ for(let z=-510;z<=550;z+=26)lots.push([new T.Vector3(340,0,z),23])
  const colors=[pink,ice,gold,0xaf76ff,0xff561b]
  function hotel(pose,k,rear){
   const {p}=pose,r=rear?27:23
@@ -128,6 +134,7 @@ export default function vegas({scene,put,clear,heightAt}){
  }
  // Fan palms and a low gold-lit boulevard edge alternate with the marquee signs.
  for(let d=6;d<length;d+=21)for(const s of sides){
+  if(d>2440&&d<2655||d>3010&&d<3270)continue
   if(d>1370&&d<1720||s>0&&d>806&&d<1110||s<0&&d>2170&&d<2370)continue
   const pose=point(d,s*14),b=frame(pose),h=7+(d%5)
   b(0x995344,0,(h-5)/2,0,.63,h+5,.63,'cylinder')
@@ -209,8 +216,10 @@ export default function vegas({scene,put,clear,heightAt}){
   b(glass,-13,1.48,0,2.25,.89,2.96)
  }
  sign('VALET',2194, -9,6.8,12,2.1)
+ const updateStrip=nightStrip(scene,frame,sign,heightAt,clear)
  return (time,d)=>{
   animate(time)
+  updateStrip(time,d)
   const eye=point(d).p
   for(const [center,pos] of pools){
    if(center.distanceToSquared(eye)>460**2)continue
@@ -224,5 +233,191 @@ export default function vegas({scene,put,clear,heightAt}){
    }
    pos.needsUpdate=true
   }
+ }
+}
+
+function nightStrip(scene,frame,sign,heightAt,clear){
+ const stage=(d,x=0)=>frame(point(d,x))
+ function vehicle(b,x,y,z,color,cab=false){
+  b(ink,x,y+.37,z,2.25,.58,4.7)
+  b(color,x,y+.87,z,2.15,.77,5.2)
+  b(glass,x,y+1.49,z+.08,1.98,.67,2.83)
+  b(color,x,y+1.86,z+.08,1.95,.14,2.86)
+  if(cab)b(cream,x,y+2.06,z,.89,.34,.45)
+  for(const a of sides){
+   b(cream,x+a*.78,y+.9,z-2.63,.43,.32,.11)
+   b(pink,x+a*.78,y+.9,z+2.63,.43,.32,.11)
+  }
+ }
+ function crowd(b,x,y,z,col){
+  b(ink,x,y+.43,z,.51,.86,.38)
+  b(col,x,y+1.17,z,.76,.83,.44)
+  b(0xf7a46d,x,y+1.8,z,.55,.57,.53,'tree')
+  b(ink,x,y+2,z,.59,.22,.52)
+ }
+ // The hilltop pools step uphill. Each basin has its own level and nozzles.
+ const jets=[]
+ for(let i=0;i<9;i++){
+  const d=2506+11*i,p=point(d),b=frame(p),r=4+3*Math.sin(Math.PI*i/8)
+  b(stone,0,-1.3,0,r*2+1,4.7,11.3)
+  b(gold,0,1.12,0,r*2+1,.32,11.3)
+  b(0x066bce,0,1.38,0,r*2,.24,10.6)
+  for(const s of sides){
+   b(ice,s*r,1.55,0,.24,.31,11)
+   for(let j=-2;j<=2;j++){
+    const root=point(d+j*1.78,s*(r-1.1)).p
+    root.y=p.p.y+1.5
+    jets.push({root,phase:i*.7+j*.24,s})
+   }
+  }
+  // Open-air stage with tiered seating faces the fountain across the left lane.
+  for(let k=0;k<4;k++){
+   const x=-25-3*k
+   b(ink,x,-3+k*.68,0,3.3,6+1.36*k,12.4)
+   b(k%2?pink:ice,x+1.5,1.36*k,0,.36,.25,12.4)
+   for(let j=-1;j<=1;j++)crowd(b,x,k*1.36,j*2.7,[gold,ice,pink][(i+j+4+k)%3])
+  }
+  b(glass,-38,3,0,2,17,13)
+  b(i%2?ice:pink,-37,8,0,.8,7,1)
+  // Full-height hotel arcade, with check-in counters and gilded chandeliers.
+  b(red,32,-3.3,0,16,7,14)
+  b(ink,25,11,0,29,2.2,14.4)
+  b(gold,11,10.1,0,.55,1.62,13)
+  b(cream,24.5,4.6,3,1.32,12.2,1.32,'cylinder')
+  b(gold,17,9.1,0,.23,2.1,.23)
+  for(let k=0;k<3;k++)b(k===1?cream:gold,17,8-k*.45,0,3.6-k,.51,3.6-k,'cylinder')
+  b(glass,42,18,0,12,53,14)
+  for(let k=0;k<8;k++)b(k%3?cream:pink,35.9,10+k*4.6,0,.48,1.13,13.2)
+  if(i%2){
+   b(0x853323,28,1.06,0,1.5,1.72,7)
+   b(gold,28,1.98,0,1.93,.19,7.23)
+   for(const s of sides)crowd(b,29.42,.18,s*1.4,cream)
+  }else{
+   b(ink,28,.8,0,2.6,1.2,6)
+   b(red,28.8,1.84,0,1.3,1.34,6)
+   b(gold,26,.76,0,1.75,1,1.75,'cylinder')
+  }
+ }
+ sign('GRAND HOTEL',2499,14,10.7,20,3.1)
+ const geo=new T.BufferGeometry(),dots=new T.BufferAttribute(new Float32Array(jets.length*18*3),3)
+ geo.setAttribute('position',dots)
+ const spray=new T.Points(geo,new T.PointsMaterial({color:0x5effff,size:.45,transparent:true,opacity:.91,blending:T.AdditiveBlending,depthWrite:false}))
+ spray.frustumCulled=false
+ scene.add(spray)
+
+ // The motel cinema faces approaching racers above a small parking court.
+ for(let d=3108;d<=3172;d+=8){
+  const b=stage(d)
+  b(ink,0,-.8,0,27,2,9)
+  for(const s of sides){
+   b(ice,13.3*s,.32,0,.28,.26,9)
+   b(cream,s*6,.23,3.65,11,.05,.13)
+  }
+  if(d<3156)for(let k=-2;k<=2;k++)if((d/4+k)%4)
+   vehicle(b,k*4.1,.22,0,[gold,ice,red,cream,stone][k+2])
+ }
+ const screen=stage(3159)
+ for(const s of sides)screen(stone,10*s,6,0,1.8,13,1.4)
+ screen(ink,0,11,0,26,13,1.1)
+ for(const y of [4.6,17.4])screen(pink,0,y,.5,26,.42,.4)
+ sign('DRIVE IN',3158,0,19,17,3.1)
+ const movie=new T.Mesh(new T.PlaneGeometry(24.4,11.6),new T.ShaderMaterial({
+  uniforms:{clock:{value:0}},vertexShader:`varying vec2 v;
+   void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 v;uniform float clock;
+   void main(){
+    vec2 p=v-vec2(.5,.4);p.x*=2.1;
+    vec3 col=mix(vec3(1.,.04,.2),vec3(.01,.0,.13),v.y);
+    if(length(p)<.29)col=vec3(1.,.63,.1);
+    float u=floor((v.x+clock*.12)*28.);
+    if(v.y<.14+.31*fract(sin(u*12.23)*122.2))col=vec3(.04,.03,.13);
+    if(v.y<.14)col=mix(vec3(.12,.03,.23),vec3(.18,.84,1.),step(.95,fract(v.y*78.+clock*3.)));
+    gl_FragColor=vec4(col,1.);
+    #include <colorspace_fragment>
+   }`
+ }))
+ const pose=point(3159)
+ movie.position.copy(pose.p).add(new T.Vector3(0,11,.63).applyQuaternion(pose.q))
+ movie.rotation.y=pose.angle;scene.add(movie)
+ for(let i=0;i<11;i++){
+  const d=3090+i*10,b=stage(d),c=[pink,ice,gold][i%3]
+  // Covered neon food market to the left, cab rank on the open right.
+  b(stone,-32,-1.7,0,14,3.4,11)
+  b(ink,-25,8.5,0,25,.89,11)
+  b(c,-25,7.92,0,25,.42,.47)
+  b(c,-27,4,4,.63,8,.63)
+  b(glass,-36,3.5,0,5,7,11)
+  b(c,-31,5,0,6,.47,8,'roof')
+  b(red,-30,1,0,2.5,2,7)
+  for(let j=-2;j<=2;j++)b([cream,gold,ice][(j+2)%3],-30,2.34,j*1.22,.84,.68,.85,'cylinder')
+  crowd(b,-27.5,0,-1,c)
+  b(ink,34,-1.7,0,18,3.4,11)
+  b(gold,26.5,.16,0,.37,.31,11)
+  b(cream,30,.07,0,.23,.09,4)
+  if(i!==5)vehicle(b,28.5,0,0,gold,true)
+  b(stone,39,-.6,0,6,2,11)
+  b(glass,43,9,0,5,23,11)
+  b(i%2?pink:gold,40,9,0,.63,1.27,11)
+  crowd(b,38,.44,1,c)
+ }
+ sign('NIGHT MARKET',3084,-19,8.8,16,2.7)
+ sign('TAXI',3084,27,3,6,2)
+ stage(3085,27)(gold,0,1,0,.35,4,.35)
+
+ // Straight viaduct from the Sphere district to the upper hotel district.
+ const rail=(x,z)=>frame({p:new T.Vector3(x,0,z),angle:0})
+ for(let z=-510;z<550;z+=20){
+  const b=rail(340,z+10)
+  b(stone,0,36,0,7,2,20.05)
+  for(const s of sides)b(ice,s*3.5,36,0,.16,.29,20.05)
+  if(Math.abs(z%60)===30&&clear(340,z+10,6)){
+    const y=heightAt(340,z+10)-3
+    b(ink,0,(y+35)/2,0,3.7,35-y,4.8)
+    b(stone,0,33,0,6,4,6)
+  }
+ }
+ for(const z of [-475,515]){
+  const b=rail(340,z)
+  b(glass,0,14,0,30,44,65)
+  b(gold,0,36,0,30,1.9,65)
+  for(const s of sides)for(let k=-2;k<=2;k++)b(ice,s*11,41,k*14,1.3,10,1.3)
+  b(ink,0,46,0,31,2,65)
+ }
+ const train=new T.Group()
+ const cab=new T.Group()
+ const car=(c,x,y,z,w,h,l,parent=train)=>{
+  const obj=new T.Mesh(new T.BoxGeometry(w,h,l),new T.MeshLambertMaterial({color:c}))
+  obj.position.set(x,y,z);parent.add(obj)
+ }
+ for(let i=-1;i<=1;i++){
+  car(cream,0,2,i*17,4.7,4,16)
+  car(glass,0,2.76,i*17,4.83,1.76,16.08)
+  car(pink,0,.78,i*17,4.92,.54,16.15)
+ }
+ car(ink,0,.4,0,2.1,.64,4.8,cab)
+ car(gold,0,.93,0,2.31,.84,5.1,cab)
+ car(glass,0,1.58,0,2,.75,2.76,cab)
+ car(gold,0,1.99,0,2,.14,2.75,cab)
+ car(cream,0,2.23,0,.9,.42,.55,cab)
+ for(const s of sides)car(cream,s*.77,.95,-2.61,.52,.33,.15,cab)
+ scene.add(train,cab)
+ return (time,d)=>{
+  train.position.set(340,37,20+495*Math.cos(time*.085))
+  const phase=time*.29
+  const drive=point(3139+39*Math.sin(phase),32.7+2.6*Math.cos(phase))
+  cab.position.copy(drive.p)
+  cab.rotation.y=drive.angle+Math.atan2(2.6*Math.sin(phase),39*Math.cos(phase))
+  movie.material.uniforms.clock.value=time
+  spray.visible=Math.abs(d%length-2550)<415
+  if(!spray.visible)return
+  const rise=Math.max(0,1-Math.abs(d%length-2535)/88)
+  jets.forEach(({root,phase,s},i)=>{
+   const h=4+7*(1+Math.sin(phase+time*2.83))+rise*9
+   for(let j=0;j<18;j++){
+    const u=(j/18+time*.63)%1
+    dots.setXYZ(i*18+j,root.x-u*s*1.6,root.y+4*h*u*(1-u),root.z+u*s*3.6)
+   }
+  })
+  dots.needsUpdate=true
  }
 }

@@ -26,13 +26,14 @@ export function spectator(leave){
  prev.onclick=()=>switchDriver(-1)
  next.onclick=()=>switchDriver(1)
  lobby.onclick=leave
- function show(on){
+ function show(on,championship){
   panel.hidden=!on
+  lobby.hidden=championship
   selected=view=display=null
   field=[]
  }
  function key(e){
-  if(e.key==='Escape')leave()
+  if(e.key==='Escape'&&!lobby.hidden)leave()
   if(e.key==='ArrowLeft')switchDriver(-1)
   if(e.key==='ArrowRight')switchDriver(1)
  }

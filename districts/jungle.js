@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {length,point,roadPoint} from '../route.js'
+import {length,point,roadPoint,wrap} from '../route.js'
 
 const gold=0xffc549,stone=0x635846,carving=0xb18b58,wood=0x71391d,bamboo=0xb09139,moss=0x427134
 const flanks=[-1,1],leaves=[0x14704e,0x297445,0x448832,0x609627,0x13573b]
@@ -7,6 +7,12 @@ export default function jungle({scene,put,heightAt,clear}){
  let seed=93413
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  const moves=[]
+ // Leave the entire basin free, including the opposite bank and the back alleys.
+ const settlements=[]
+ for(const [a,b,r] of [[1300,1410,58],[2830,3010,70],[2270,2440,34],[180,305,34],[742,1090,48]]){
+  for(let d=a;d<=b;d+=16)settlements.push([point(d).p,r])
+ }
+ const built=p=>settlements.some(([o,r])=>(p.x-o.x)**2+(p.z-o.z)**2<r*r)
  const frame=({p,angle},y=p.y)=>(c,x,h,z,w,b,l,shape,tilt)=>{
   const u=Math.cos(angle),v=Math.sin(angle)
   put(c,p.x+u*x+v*z,y+h,p.z-v*x+u*z,w,b,l,angle,shape,tilt)
@@ -16,7 +22,7 @@ export default function jungle({scene,put,heightAt,clear}){
   const d=rand()*length,s=i%2?1:-1,r=15+rand()**1.5*175
   if(d>720&&d<1110&&s<0&&r<50||d>1440&&d<1830&&r<48||d>65&&d<225&&s>0&&r<30)continue
   const {p}=point(d,s*r)
-  if(p.x< -300||p.z< -680||p.z>680||!clear(p.x,p.z,14))continue
+  if(p.x< -300||p.z< -680||p.z>680||built(p)||!clear(p.x,p.z,14))continue
   const y=heightAt(p.x,p.z),h=10+rand()*22,w=8+rand()*13
   const a=rand()*6.28
   put(0x503221,p.x,y+h*.32,p.z,h*.069,h*1.23,h*.069,a)
@@ -36,7 +42,7 @@ export default function jungle({scene,put,heightAt,clear}){
  // Karst spires beyond the valley, rooted in the terrain.
  for(let i=0;i<71;i++){
   const {p}=point(i*length/71,(i%2?1:-1)*(116+rand()*90))
-  if(!clear(p.x,p.z,37)||p.x< -300||p.z< -680||p.z>680)continue
+  if(built(p)||!clear(p.x,p.z,37)||p.x< -300||p.z< -680||p.z>680)continue
   const y=heightAt(p.x,p.z),h=40+rand()*100
   put(0x475a4a,p.x,y+h*.34,p.z,56,h*1.7,57,i,'tree')
   put(0x81915d,p.x,y+h*.79,p.z,39,h*.84,34,i,'tree')
@@ -46,7 +52,7 @@ export default function jungle({scene,put,heightAt,clear}){
  for(let d=742;d<=1090;d+=2){
   const f=frame(point(d),0)
   f(0x21a89a,-27,.37,0,31,.6,3.8)
-  for(const x of [-11.2,-42.7])f(stone,x,-1,0,1.3,4,3.9)
+  for(const x of [-12.1,-42.7])f(stone,x,-1,0,1.3,4,3.9)
   if(d%4===0)f(0x94efcc,-13-rand()*10,.684,0,.17,.025,1+rand()*3)
  }
  for(const d of [742,1090])frame(point(d),0)(stone,-27,-1,0,32,4,2)
@@ -173,11 +179,153 @@ export default function jungle({scene,put,heightAt,clear}){
    g.updateMatrixWorld()
   })
  }
+ // A banyan splits the climb. Its aerial roots form a second trunk outside the bend.
+ const trunk=frame(point(1360))
+ for(const [x,r] of [[0,12],[-28,8]]){
+  trunk(0x533621,x,8,0,r,37,r,'cylinder')
+  for(let i=0;i<9;i++){
+   const a=i*2.39
+   trunk(i%2?wood:0x633f27,x+r*.47*Math.cos(a),8,r*.47*Math.sin(a),2.6,32,2.4,'cylinder',Math.cos(a)*.13)
+   trunk(leaves[i%5],x+13*Math.cos(a),26+i%4*3,14*Math.sin(a),23,16,24,'tree')
+  }
+ }
+ for(let i=0;i<=12;i++){
+  const u=i/12
+  const h=7+8*Math.sin(Math.PI*u)
+  trunk(i%3?wood:0x573319,-28*u,h,0,5.3,5.8,9,'tree')
+  trunk(moss,-28*u,h+2,-1,6,3,9,'tree')
+  const hang=1+rand()*3
+  trunk(0x648228,-28*u,h-hang/2,4,.26,hang,.3)
+ }
+ // Spring fed by a rocky saddle above the east bank. The spray falls into
+ // a walled pool, far enough beyond the outside lane to keep its sightline clear.
+ const spring=point(1353),rocks=frame(spring)
+ for(let i=-4;i<=4;i++){
+  const x=44+rand()*5,y=32+Math.abs(i)*3+rand()*3
+  rocks(0x41554d,x,3,i*9,28,2*y,25,'tree')
+  rocks(0x788764,x-1,y-6,i*9,20,17,18,'tree')
+  rocks(moss,x-1,y,i*9,21,6,19,'tree')
+ }
+ rocks(stone,32,16,0,11,34,19)
+ rocks(0x2cb6b4,31,33.2,0,12,.8,13)
+ rocks(0x2cb6b4,26.8,17,0,3.8,33,13)
+ rocks(0x23a2a3,30,.6,0,17,1.3,24)
+ for(const s of flanks)rocks(stone,31,-2,s*12,17,8,2)
+ rocks(stone,22.5,-2,0,1.3,8,25)
+ for(let i=0;i<14;i++){
+  rocks(i%3?0x75eddb:0x419cb0,25.4,17,i-6.5,1.4+rand(),33,1)
+  rocks(0xe5ffff,24,1.45,i-6.5,3,1+rand()*2,3,'tree')
+ }
+ const spray=actor()
+ spray.g.position.copy(spring.p);spray.g.rotation.y=spring.angle
+ for(let i=0;i<46;i++){
+  const a=rand(),drop=spray.part(i%3?0xe1ffff:0x71eeff,0,0,rand()*12-6,.33,.9+rand()*2,.28)
+  moves.push(t=>{
+   const k=(a+t*.42)%1
+   drop.position.setX(25-2.25*k)
+   drop.position.y=32-30*k*k
+  })
+ }
+ moves.push(()=>spray.g.updateMatrixWorld())
+ // Raised houses are grouped on terraces around the canal and the two
+ // lower trading posts. Deep pilings tie the floors to the actual valley.
+ function house(d,x,k){
+  const pose=point(d,x),{p}=pose
+  if(!clear(p.x,p.z,11))return
+  const deck=heightAt(p.x,p.z)+3.6,f=frame(pose,deck)
+  for(const a of flanks)for(const b of flanks)f(wood,a*5,-5,b*5,.7,17,.7)
+  f(bamboo,0,0,0,13,.7,13)
+  f(k%2?wood:0x985732,Math.sign(x)*1.5,3,0,9,6,11)
+  f(0x281e28,-Math.sign(x)*3.1,2.2,0,.4,4,2.4)
+  for(const s of flanks){
+   f(gold,-Math.sign(x)*3.1,3,s*3.5,.4,2,2)
+   f(bamboo,-Math.sign(x)*5.8,2.9,s*5,.32,6,.32)
+  }
+  f(k%3?0xa66029:0x895134,0,7.8,0,16,5.2,16,'roof')
+  f(cloth[k%4],0,6,0,15,.35,15)
+ }
+ for(let i=0;i<8;i++){
+  house(2843+i*22,-47,i)
+  house(2833+i*22,-73,i+1)
+  house(2833+i*22,66,i+2)
+  house(2261+i*23,26,i)
+  if(i<6)house(186+i*22,-23,i)
+ }
+ // The road passes through one wing of the covered fruit exchange.
+ for(let i=0;i<11;i++){
+  const d=2880+i*8,f=frame(point(d))
+  f(wood,-20.75,8.7,0,20,.8,9.3)
+  f(i%2?0xb46c28:0xbb7933,-20.75,10,0,21,4.2,12,'roof')
+  for(const x of [-29.5,-13.1]){
+   f(wood,x,2,0,.8,14,.8)
+   f(gold,x,5,0,1,.6,1)
+   f(cloth[i%4],x,4.3,3.7,4,.35,7.5)
+   f(bamboo,x,.55,3.7,2.8,1.4,6.6)
+   for(let j=0;j<4;j++)f([gold,0xe56429,0x71a840][(i+j)%3],x,1.72,j*1.35+1.6,2.1,1.32,1.6,'tree')
+  }
+  f(wood,-20.75,7.7,0,.16,2,.16)
+  f(i%2?gold:0xff8549,-20.75,6.9,0,1.4,1.7,1.4,'tree')
+  if(i%2===0){
+   f(wood,0,-1.7,0,16,4,14)
+   f(0x945730,0,3,0,10,6,11)
+   for(const a of flanks)f(0x281e28,a*5,3,0,.35,3.2,3)
+   f(bamboo,0,7,0,15,4,16,'roof')
+   f(cloth[i%4],0,5.4,0,15,.3,16)
+  }
+ }
+ // Mill races step down with the hillside. Spillways link the pools.
+ const level=d=>d<2874?31:d<2907?35:d<2937?39:41
+ for(let d=2850;d<=2988;d+=3){
+  const f=frame(point(d),level(d))
+  f(0x199c99,37.75,-.46,0,18.5,1,5.5)
+  for(const x of [28.5,47])f(0x735d45,x,-7,0,1.6,15,5.5)
+  f(0x9fe5cd,29+rand()*7,.08,0,.22,.07,2)
+ }
+ for(const d of [2850,2988])frame(point(d),level(d))(stone,37,-7,0,20,15,2)
+ for(const d of [2874,2907,2937]){
+  const f=frame(point(d),level(d)),h=level(d)-level(d-1)
+  f(0x74e0d9,37.75,-h/2,1.8,18.5,h,2)
+  for(let i=0;i<9;i++)f(0xdfffff,29+2*i,-h,3.3,3,1+rand(),2,'tree')
+ }
+ for(let i=0;i<3;i++){
+  const d=2890+i*32,mill=actor(),pose=point(d,30)
+  const f=frame(pose,level(d))
+  for(const s of flanks)f(wood,s*2.1,1,0,.6,6,.68)
+  f(wood,0,2.7,0,6,.7,.7)
+  for(let j=0;j<10;j++){
+   const a=j*Math.PI/5
+   mill.part(wood,0,1.8*Math.cos(a),1.8*Math.sin(a),.45,3.6,.33).rotation.x=a
+   mill.part(bamboo,0,3.4*Math.cos(a),3.4*Math.sin(a),3,.25,1.52).rotation.x=a
+  }
+  mill.g.position.set(pose.p.x,level(d)+2.7,pose.p.z)
+  moves.push(t=>{
+   mill.g.rotation.set(-t*.88,pose.angle,0,'YXZ')
+   mill.g.updateMatrixWorld()
+  })
+ }
+ // Macaws lift off from the verge when the race approaches.
+ for(const d of [366,1960,2530,3130])for(let i=0;i<6;i++){
+  const bird=actor(),pose=point(d+i*4,-13)
+  bird.part(0xe84024,0,0,0,.65,.55,1.55)
+  bird.part(gold,0,.16,-.77,.49,.5,.5)
+  const wings=flanks.map(s=>bird.part(i%2?0x188cbe:0xf9aa25,s*.68,0,0,1.3,.14,.77))
+  const y=heightAt(pose.p.x,pose.p.z)
+  moves.push((t,distance)=>{
+   const delta=wrap(distance-d+length*.5)-length*.5-i*2
+   const u=T.MathUtils.smoothstep(delta,-106,42)
+   const lift=u*(1-T.MathUtils.smoothstep(delta,130,320))
+   bird.g.position.copy(pose.p).addScaledVector(pose.right,-lift*17)
+   bird.g.position.y=y+1.4+lift*(18+i*2)
+   bird.g.rotation.y=pose.angle+1
+   wings.forEach((w,k)=>w.rotation.z=flanks[k]*(.3+.9*Math.sin(t*16+i)*lift))
+   bird.g.updateMatrixWorld()
+  })
+ }
  const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),parts.length)
  parts.forEach(([,color],i)=>batch.setColorAt(i,new T.Color(color)))
  batch.frustumCulled=false;scene.add(batch)
- return t=>{
-  for(const move of moves)move(t)
+ return (t,distance=0)=>{
+  for(const move of moves)move(t,distance)
   parts.forEach(([o],i)=>batch.setMatrixAt(i,o.matrixWorld))
   batch.instanceMatrix.needsUpdate=true
  }

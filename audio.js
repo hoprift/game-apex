@@ -1,6 +1,6 @@
 import {engineBank} from './engines.js'
 import {engineRev} from './motor-mix.js'
-import {biome,length,tunnel,limits,dirt} from './route.js'
+import {biome,course,length,tunnel,limits,dirt,wrap} from './route.js'
 import {driftLevel} from './driving.js'
 import {foley} from './foley.js'
 
@@ -25,8 +25,17 @@ export function createAudio(ac,mix,cues){
  const {pulse,rush,sample}=sound
  let previous,priorMode,position,positionAt=0,nextPass=0,nextHit=0,nextBoost=0,fullReady=true
  const gaps=new WeakMap()
+ let nextSmash=0
  function event(name,value){
-  if(name==='swap'){
+  if(name==='smash'){
+   if(ac.currentTime<nextSmash)return
+   nextSmash=ac.currentTime+.12
+   if(value==='paper'){rush(4400,750,.38,.27);return}
+   const brittle=['jar','ice','ore'].includes(value)
+   const metal=['case','paint','cargo'].includes(value)
+   sample(brittle?'Glass_medium':metal?'Tin_medium':'Soft_heavy',.44,1.12)
+   sample('Generic_light',.28,1.35,0,.052)
+  }else if(name==='swap'){
    previewType=value;previewStart=ac.currentTime
    sample('Metal_medium',.22,.84,-.35,0,world)
    sample('Soft_heavy',.28,1.08,.22,.11,world)
@@ -41,6 +50,10 @@ export function createAudio(ac,mix,cues){
  function feedback(c,rank,inside,t){
   const p=previous
   if(!p)return
+  if(c.stunt&&p.stunt!==c.stunt){
+   const note=330*2**(c.stunt.flow/6)
+   pulse(note,note*1.5,.15,.16)
+  }
   if(c.near>p.near)rush(2600,320,.47,.29,Math.tanh(c.x/4))
   if(c.gear!==p.gear){
    rush(600,600,.06,.065)
@@ -89,8 +102,9 @@ export function createAudio(ac,mix,cues){
   smooth(road.gain,live||film||preview?.86:0)
   smooth(drive.gain,live?.9:film?.73:0)
   smooth(wet.gain,inside&&(live||film)?1:0,.11)
-  mix.musicUpdate(on?mode:'')
-  sound.ambience(on?mode:'',biome(c.distance),Math.min(1,c.v/85),t,inside)
+  mix.musicUpdate(on?mode:'',car.time<car.flowUntil?car.flow:0)
+  const city=live&&course.id==='leipzig'&&mode!=='count'
+  sound.ambience(on?mode:'',biome(c.distance),Math.min(1,c.v/85),t,inside,city?wrap(c.distance):null,c.time)
   const {v,slip,distance,gear}=car
   if(live){
    const throttle=gas&&mode!=='count'&&car.shift<.075
@@ -102,7 +116,7 @@ export function createAudio(ac,mix,cues){
     feedback(car,rank,inside,t)
    }
    else {position=rank;fullReady=car.nitro<100}
-   previous={car,gear,near:car.near,hit:car.hit,landing:car.landing,boost:car.boost,draft:car.draft,stage:driftLevel(car.driftPoints),inside}
+   previous={car,gear,stunt:car.stunt,near:car.near,hit:car.hit,landing:car.landing,boost:car.boost,draft:car.draft,stage:driftLevel(car.driftPoints),inside}
    opponents.forEach((voice,i)=>{
     const b=bots[i]
     if(!b||b.gone){voice();return}

@@ -29,13 +29,18 @@ body[data-mode=end] #finishTable{
 #finishTable tr.mine{background:#ed175538;box-shadow:inset 4px 0 var(--primary)}
 body[data-mode=end] #menu #result{white-space:pre-line;overflow-wrap:anywhere;margin:0}
 body[data-mode=end] #topSpeed{display:block;white-space:pre;margin:5px 0 2vh;color:#68f2ff}
-body[data-mode=end] #menu #start{max-width:90%;width:min(320px,34vw)}
+body[data-mode=end] #menu #actions{padding-inline:0}
+body[data-mode=end] #menu :is(#start,#home){
+ max-width:90%;width:min(320px,34vw);height:clamp(48px,7.4vh,74px);
+ font-size:clamp(13px,1.65vw,18px)
+}
+@media(max-height:520px){body[data-mode=end] #menu :is(#start,#home){height:40px}}
 @media(max-aspect-ratio:11/10){
  body[data-mode=end] #awards{left:50%;top:max(9vh,64px)}
  body[data-mode=end] #placement{font-size:min(10vw,6vh)}
  body[data-mode=end] #podiumView{inset:max(16vh,100px) 2% 57%}
  body[data-mode=end] #menu{top:43%;width:96%;right:2%;bottom:1%}
- body[data-mode=end] #menu #start{width:min(300px,78vw);height:40px}
+ body[data-mode=end] #menu :is(#start,#home){width:min(300px,78vw);height:40px}
  body[data-mode=end] #finishTable{font-size:clamp(12px,2vh,20px)}
 }
 @media(max-height:700px),(max-width:640px){

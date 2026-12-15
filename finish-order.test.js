@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {length} from './route.js'
 import {finishField,finishTimeLabel,partyOrder} from './finish-order.js'
-import {drawMarkers} from './race-feedback.js'
+import {drawMarkers,placeFlag} from './race-feedback.js'
 
 test('solo podium finishes trailing cars without modifying the replay',()=>{
  const bots=[
@@ -34,6 +34,14 @@ test('party table preserves server placement and cumulative scores',()=>{
  assert.equal(finishTimeLabel(59.9998),'1:00.000')
  assert.equal(finishTimeLabel(90.002),'1:30.002')
  assert.equal(finishTimeLabel(null),'—')
+})
+
+test('start flag stays inside the minimap and points at distance zero',()=>{
+ for(const x of [20,200,380])for(const y of [19,115,211]){
+  const flag=placeFlag([[x,y],[200,100]])
+  assert.deepEqual([flag.x,flag.y],[x,y])
+  assert.ok(flag.cx>=23&&flag.cx<=377&&flag.cy>=18&&flag.cy<=212)
+ }
 })
 
 test('minimap separates a packed grid and skips disconnected racers',()=>{

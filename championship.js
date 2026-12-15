@@ -72,7 +72,7 @@ export function championship(apply){
   $('cupPlan').hidden=!series
   if(series)rows()
  }
- function open(data,canEdit){
+ function open(data,canEdit,fromPodium=false){
   room=data
   editable=canEdit
   const {completed,standings,points}=data
@@ -95,7 +95,7 @@ export function championship(apply){
   if(!draft.length)draft=[{track:data.track,laps:data.laps},{track:nextTrack(data.track),laps:data.laps}]
   $('cupRules').textContent=t('Punkte nach Platzierung')+': '+points.join(' / ')+'. '+t('Bei Gleichstand wird der Sieg geteilt.')
   mode(canEdit||data.series.length>0)
-  $('cupApply').textContent=t(editable?(completed?'Neuen Plan übernehmen':'Übernehmen'):'Zurück zur Lobby')
+  $('cupApply').textContent=t(fromPodium?'Schließen':editable?(completed?'Neuen Plan übernehmen':'Übernehmen'):'Zurück zur Lobby')
   dialog.showModal()
   dialog.scrollTop=0
  }
@@ -114,6 +114,10 @@ export function championship(apply){
  $('cupClose').onclick=()=>dialog.close()
  return {
   reset(){dialog.close();pending=lastResult=null},
+  standings(data,id){
+   me=id
+   open(data,false,true)
+  },
   observe(data){
    if(data.phase==='loading'){dialog.close();pending=null}
    if(data.phase==='lobby'&&data.completed&&data.race!==lastResult){

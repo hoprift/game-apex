@@ -1,5 +1,7 @@
 // Sky gradient, ground, road, rail, lighting, branch surface, shade.
 const themes={
+ rio:['272260 6752a2 e67896 ff995d ffda82','57a44b 514969 143e51 ffc829 e7bb75 146763'],
+ leipzig:['2467b5 419bda 87d4fa c6ecff fff1cf','85bb56 50596c 244566 ffc936 ba9868 183854'],
  santorini:['1259b4 1693df 57cffa b5efff fff5ce','d6b386 9f9587 f4efdf 219fff d8ba95 145988'],
  vegas:['060829 151242 392263 76286c f45f86','493454 352344 89254e ffd35e 932a56 281637'],
  jungle:['18656b 409997 9cdba4 d5edab ffe8b3','497644 795842 6c3e24 ffd14e 915d34 163833'],

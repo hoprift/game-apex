@@ -15,13 +15,15 @@ Alle Fahrer einschließlich Host klicken auf **Bereit melden**. Ein erneuter Kli
 
 Der Ping in der Lobby und im Rennen zeigt die Hin- und Rücklaufzeit zum Party-Server in Millisekunden. Der Wert wird alle drei Sekunden aktualisiert.
 
-Nach deinem Fotofinish kannst du den verbleibenden Fahrern live zusehen. Wechsle mit den Pfeiltasten links und rechts oder den Pfeilbuttons das Fahrzeug. Wenn der beobachtete Fahrer ankommt oder die Party verlässt, wechselt die Kamera automatisch. Nach dem letzten Zieleinlauf erscheint das Ergebnis. Mit **Weiter zur Lobby** oder Esc kannst du auch schon während des Zuschauens zurück in dieselbe Party. Nur **Verlassen** trennt dich bewusst von der Party.
+Nach deinem Fotofinish kannst du den verbleibenden Fahrern live zusehen. Wechsle mit den Pfeiltasten links und rechts oder den Pfeilbuttons das Fahrzeug. Wenn der beobachtete Fahrer ankommt oder die Party verlässt, wechselt die Kamera automatisch. Nach dem letzten Zieleinlauf erscheint das Ergebnis. Bei Einzelrennen kannst du mit **Weiter zur Lobby** oder Esc schon während des Zuschauens zurück in dieselbe Party.
 
 ## Einzelrennen und Meisterschaft
 
 Über **Meisterschaft planen** öffnet der Host die Moduswahl. Für eine **Meisterschaft** legt er 2 bis 10 Rennen in der gewünschten Reihenfolge fest. Pro Rennen sind 1 bis 3 Runden möglich. Strecken dürfen mehrfach vorkommen. Mit **Übernehmen** sehen alle den Plan. Bis zum ersten Start kann der Host ihn ändern.
 
-Die Plätze 1 bis 6 bringen 10, 8, 6, 4, 2 und 1 Punkt. Sobald alle im Ziel sind, erscheint die Rangliste in der Lobby. Der Host startet das nächste Rennen auf der vorgesehenen Strecke. Wer zwischen zwei Rennen neu beitritt, beginnt mit null Punkten. Wer die Party verlässt, nimmt an den folgenden Wertungen nicht mehr teil.
+Die Plätze 1 bis 6 bringen 10, 8, 6, 4, 2 und 1 Punkt. Zwischen den Rennen könnt ihr auf der Siegerehrung die **Rangliste** öffnen und euch mit **Bereit melden** für die nächste Strecke anmelden. Sobald alle bereit sind, startet der Host dort das nächste Rennen. Die **Einstellungen** sind in der Party und auf der Siegerehrung verfügbar.
+
+Ab dem ersten Rennstart bis zum Ende des Finales ist der Beitritt per Link oder Code gesperrt. Das gilt auch zwischen den Rennen und für Fahrer, die die Party verlassen haben.
 
 Nach dem letzten Rennen gewinnt die höchste Gesamtpunktzahl. Punktgleiche Spitzenreiter teilen sich den Sieg. **Neu starten** wiederholt den Plan mit null Punkten. Über **Endstand · Rennplan** kann der Host einen neuen Plan anlegen oder wieder Einzelrennen auswählen.
 

@@ -1,3 +1,5 @@
+import {rio} from './rio-map.js'
+
 export const tide=t=>.5-.5*Math.cos(t*Math.PI/9)
 
 // Distances for local landmarks and elevation features are in race metres.
@@ -39,3 +41,18 @@ export const expansion=[
   line:[[0,0],[0,-199],[155,-379],[380,-391],[661,-341],[868,-176],[604,-38],[383,-97],[248,62],[491,204],[796,108],[972,303],[716,512],[394,376],[172,486],[0,143]]}
 ].map((c,i)=>({...c,zone:12+i,peaks:[],alignJumps:true,
  bends:[[314,482,18+i],[750,932,-26],[1110,1280,17],[1410,1620,-21],[1730,1870,12],[2220,2395,-23-i],[2540,2740,23]]}))
+
+// The straight on the west side doubles as a tram boulevard.
+expansion.push({
+ id:'leipzig',name:'Leipzig Stadtring',zone:19,fog:0xbce5fa,
+ split:[820,2460,11,'KIES',.82,'PANORAMABRÜCKE'],
+ deck:[1,280,96,184,-8,'MESSEBOGEN',[[110,4],[178,6]]],
+ sector:{start:1440,end:1750,name:'VÖLKERSCHLACHTDENKMAL',color:0xffbc36},
+ jumps:[530,2140],alignJumps:true,peaks:[],bends:[[4000,4150,13],[4150,4290,-13]],
+ // The Messe climbs on both lines, with a second deck above the concourse.
+ // Flat landings and plazas separate the crests.
+ hills:[[944,220,19],[1610,137,11],[2015,95,10],[2476,125,10],
+        [3450,100,8],[3675,122,16],[4030,116,13]],
+ line:[[0,0],[0,-290],[240,-435],[490,-390],[698,-480],[960,-350],[940,-85],[701,-60],[490,-185],[295,-88],[424,105],[746,110],[937,320],[686,495],[385,345],[197,500],[0,295]]
+})
+expansion.push(rio)

@@ -38,6 +38,23 @@ if(course.zone===15){
   c.fillRect(rand()*W,rand()*940,r,r)
  }
  if(course.zone===10)earth(c,435,642,155,178)
+}else if(course.id==='rio'){
+ const x=W*.884,y=637
+ for(const u of [x,x-W]){
+  const glow=c.createRadialGradient(u,y,53,u,y,1130)
+  for(const [t,col] of [[0,'#fffbc1'],[.11,'#ffcb60da'],[.37,'#ff883e94'],[1,'#ff4c7200']])glow.addColorStop(t,col)
+  c.fillStyle=glow;c.fillRect(u-1130,0,2260,1000)
+ }
+ c.fillStyle='#fffee1';c.beginPath();c.ellipse(x,y,74,87,0,0,Math.PI*2);c.fill()
+ for(let i=0;i<80;i++){
+  const u=rand()*W,v=200+rand()*638,w=60+rand()*385
+  if(Math.abs(x-u)<w+70&&Math.abs(v-y)<54)continue
+  for(let j=0;j<8;j++){
+   const a=rand(),h=rand()*w*.088*Math.sin(a*Math.PI)
+   c.fillStyle=j%3?'#7936742b':'#ffce9577'
+   c.beginPath();c.ellipse(u+w*a,v-h,w*.26,h+1,.012,0,7);c.fill()
+  }
+ }
 }else{
 const sun=c.createRadialGradient(4210,735,32,4210,735,200)
 sun.addColorStop(0,'#ffffe4');sun.addColorStop(.03,'#fffbd885');sun.addColorStop(1,'#fffae000')
@@ -54,6 +71,7 @@ c.save();c.translate(0,1000);c.scale(1,course.zone===1?.53:course.zone===4?.18:.
 c.globalAlpha=.72
 for(let layer=0;layer<3;layer++){
  const colors=course.zone===15?['#08516a','#07385b','#106c7b']:course.zone===13?['#391f49','#271337','#512650']:course.zone===10?['#72768f','#34384f','#9da0b4']:course.zone===9?['#be6645','#8c4751','#e79552']:course.zone===8?['#1a9581','#096f72','#4fbea0']:course.zone===7?['#512338','#32192b','#c24633']:course.zone===5?['#d19367','#b07c64','#f0b879']:course.zone===2?['#c57661','#ab6157','#edaa74']:course.zone===4?['#423759','#342d52','#695379']:[['#6eb8ee','#4289d7','#9edff7'],['#287ecb','#2757af','#45b4e1'],['#099e99','#056489','#27c494']][layer]
+ if(course.id==='rio')colors.splice(0,3,...[['#90528b','#a84b79','#ed8880'],['#645681','#85446d','#da7168'],['#594c77','#674262','#ca6d70']][layer])
  for(let i=0;i<40;i++){
   const x=i*W/40+rand()*96,h=(230+rand()*188)*(1-layer*.30),w=h*(1.15+rand()*.65)
   for(const a of [x,x-W,x+W]){
@@ -78,6 +96,12 @@ const tint='#'+course.fog.toString(16).padStart(6,'0')
 haze.addColorStop(0,tint+'00');haze.addColorStop(1,tint+'da')
 c.fillStyle=haze;c.fillRect(0,810,W,190)
 c.fillStyle=tint;c.fillRect(0,1000,W,500)
+}
+export function sunset(sun,ambient){
+ sun.position.set(-6.65,3.8,-7.46)
+ sun.color.setHex(0xffaa64);sun.intensity=2.78
+ ambient.color.setHex(0xffdfed);ambient.groundColor.setHex(0x9a9fef)
+ ambient.intensity=1.61
 }
 export const nightfall=time=>T.MathUtils.smoothstep(time,9,33)
 export function paint(scene){

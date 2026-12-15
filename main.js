@@ -5,10 +5,13 @@ import {adaptiveResolution} from './adaptive.js'
 import {activityHint} from './specials.js'
 import {createPodium} from './podium.js'
 import {finishField} from './finish-order.js'
-import {drawMarkers,perfectAction} from './race-feedback.js'
-import {islands} from './sole-map.js'
+import {drawMarkers,placeFlag,perfectAction} from './race-feedback.js'
+import {blocks,citySplit} from './route.js'
 import {createLobby} from './lobby.js'
+import {actionRace} from './action.js'
+import {actionView} from './action-view.js'
 import {initParty} from './party.js'
+import {queuePose,moveRemote} from './remote-motion.js'
 import {spectator} from './spectator.js'
 import {approach,obstacles} from './obstacles.js'
 import {showcase,broadcast,finishCamera,confetti} from './broadcast.js'
@@ -18,8 +21,11 @@ import {garage} from './garage.js'
 import './style.css'
 import * as T from 'three'
 import {car} from './car.js'
-import {paint,nightfall} from './sky.js'
+import {paint,nightfall,sunset} from './sky.js'
 import {world} from './track.js'
+import {breakables} from './breakables.js'
+import {drivingStunts} from './stunts.js'
+import {raceAtmosphere} from './effects.js'
 import {length,point,roadPoint,layout,routeHint,course,courses,wrap,inSector} from './route.js'
 import {updateDraft,partyImpact,signedSpeed,reverseLimit,styles,loadCourse,driveCar,newDriver,advanceBots,brakeSpeed,launch,launchWindow,driftLevel,driftGoals} from './driving.js'
 import {driftSparks} from './effects.js'
@@ -39,7 +45,8 @@ const ambient=new T.HemisphereLight(0xffffff,0x98bbee,1.65)
 scene.add(ambient)
 const sun=new T.DirectionalLight(0xffcab1,2.1)
 sun.position.set(-5,9,-6);scene.add(sun)
-let animate,landscape
+let animate,landscape,cargo
+const atmosphere=raceAtmosphere(scene)
 const puffs=smoke(scene)
 const marks=tyreMarks(scene),drawSpeed=speedPass(renderer)
 const player=car(0xf30935,true)
@@ -59,7 +66,7 @@ function ensureFleet(count){
 let gridSlot=0,bots=fleet,online=false,solo,goAt,partyPlace,nextSend,party
 const keys=new Set(),bars=Array.from({length:22},()=>$('bar').appendChild(document.createElement('i')))
 const ctx=$('track').getContext('2d')
-let circuit,branch,mapXY
+let circuit,branch,mapXY,startFlag
 let builtCourse
 function buildWorld(){
  if(course===builtCourse){showCourse();return}
@@ -80,22 +87,33 @@ function buildWorld(){
  landscape=new T.Group()
  scene.add(landscape)
  const night=course.zone===4||course.zone===13
+ camera.far=course.id==='savanna'?1250:course.id==='rio'?950:440
+ camera.updateProjectionMatrix()
  scene.fog.color.setHex(course.fog)
- scene.fog.density=course.id==='sole'?.00235:course.zone===10?.0031:.0046
+ scene.fog.density=course.id==='savanna'?.00158:course.id==='rio'?.00185:['sole','leipzig'].includes(course.id)?.00235:course.zone===10?.0031:.0046
  ambient.color.setHex(night?0xa9b8ff:0xffffff)
  sun.color.setHex(course.zone===10?0xf5f8ff:night?0xff96c2:course.zone===7?0xff7458:course.zone===5?0xffdfae:course.zone===1?0xfffaff:0xffcab1)
  sun.intensity=night?1.35:2.1
+ sun.position.set(-5,9,-6)
+ ambient.groundColor.setHex(0x98bbee);ambient.intensity=1.65
+ if(course.id==='rio')sunset(sun,ambient)
  animate=world(landscape)
+ cargo=breakables(landscape)
  sky=paint(landscape)
  builtCourse=course
  const samples=Array.from({length:601},(_,i)=>point(i*length/600).p)
  const bounds=new T.Box3().setFromPoints(samples),center=bounds.getCenter(new T.Vector3())
  const scale=Math.min(360/(bounds.max.x-bounds.min.x),192/(bounds.max.z-bounds.min.z))
  mapXY=p=>[200+(p.x-center.x)*scale,115+(p.z-center.z)*scale]
+ startFlag=placeFlag(samples.map(mapXY))
  circuit=new Path2D()
- samples.forEach(p=>circuit.lineTo(...mapXY(p)))
+ samples.forEach((p,i)=>{
+  const d=i*length/600
+  if(citySplit(d))circuit.moveTo(...mapXY(p))
+  else circuit.lineTo(...mapXY(p))
+ })
  branch=new Path2D()
- if(course.id==='sole')for(const {center,span} of islands)for(const s of [-1,1]){
+ for(const {center,span} of blocks())for(const s of [-1,1]){
   branch.moveTo(...mapXY(point(center-span).p))
   for(let t=-span;t<=span;t+=2)branch.lineTo(...mapXY(roadPoint(center+t,s*4.75).p))
  }
@@ -124,7 +142,7 @@ function drawMap(){
  ctx.strokeStyle='#07162c';ctx.lineWidth=13;ctx.stroke(circuit)
  ctx.strokeStyle='#f6fbff';ctx.lineWidth=7;ctx.stroke(circuit)
  ctx.strokeStyle='#14ffc7';ctx.lineWidth=4;ctx.stroke(branch)
- drawMarkers(ctx,mapXY,bots,player)
+ drawMarkers(ctx,mapXY,bots,player,startFlag)
 }
 let laps=1
 try{
@@ -151,6 +169,34 @@ let phase=0,rollout=0
 const createMixer=mixerControls($('levels'))
 let context,limiter,cues,mix
 let mode='menu',driver,elapsed,count,rank,prior,audio,sky,sound=true
+let useAction=false,items,itemView
+$('actions').before($('gameModes'))
+$('actions').before($('itemGuide'))
+const modeButtons=[...$('gameModes').children]
+modeButtons.forEach((button,i)=>button.onclick=()=>{
+ useAction=i===1
+ $('itemGuide').hidden=!useAction
+ modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+ button.blur()
+})
+function prepareItems(enabled){
+ itemView?.clear()
+ if(items)for(const {car} of items.cars)car.power=null
+ items=itemView=null
+ if(!enabled)return
+ items=actionRace(driver,bots,online?event=>party.item(event):null)
+ itemView=actionView(scene,items,[player,...bots.map(b=>b.mesh)],$('throwItem'))
+}
+function itemInput(e){
+ return mode==='race'&&items&&!document.querySelector('dialog[open]')&&
+  (e.target===$('throwItem')||!e.target.closest('button,input,select,a'))
+}
+window.addEventListener('contextmenu',e=>{if(itemInput(e))e.preventDefault()})
+window.addEventListener('pointerdown',e=>{
+ if(!itemInput(e)||![0,2].includes(e.button))return
+ if(e.pointerType!=='mouse'&&e.target!==$('throwItem'))return
+ items.launch(undefined,e.button===2)
+})
 const adaptive=adaptiveResolution(renderer,()=>{
  keys.clear()
  if(!online&&(mode==='race'||mode==='count'))setMode('paused')
@@ -181,9 +227,13 @@ function showResults(){
  podium.show(player,driver,finishSolo?.(),online?partyResult??party:null)
 }
 function reset(randomize=true){
+ prepareItems(false)
  finishSolo=partyResult=null
  for(const o of obstacles)o.hit=undefined
  film.reset()
+ rollout=0
+ cargo?.reset()
+ for(const b of bots)Object.assign(b,{counterUntil:0,reactionUntil:0,slip:0,bodyRoll:0,crestAir:false})
  const rotation=Math.floor(Math.random()*5)
  if(randomize){
   const grid=randomGrid()
@@ -254,7 +304,7 @@ function finishReport(refresh=false){
   else {recordLabel='Rekord';previousBest=clock(previous)}
  }catch{}
  const record=recordLabel?' · '+t(recordLabel)+(recordLabel==='Rekord'?' '+previousBest:''):''
- return course.name+(online?'':'  ·  '+clock(driver.lastLap))+(laps>1?'  ·  '+laps+' '+t('Runden')+'\n'+t('Beste Runde')+'  '+clock(best):'')+record+'\n'+driver.score+' '+t('Driftpunkte')
+ return course.name+(online?'':'  ·  '+clock(driver.lastLap))+(laps>1?'  ·  '+laps+' '+t('Runden')+'\n'+t('Beste Runde')+'  '+clock(best):'')+record+'\n'+driver.score+' '+t('Punkte')
 }
 function updateLabels(){
  $('home').textContent=t(online?'Weiter zur Lobby':'Zurück zur Lobby')
@@ -264,7 +314,13 @@ function updateLabels(){
 function setMode(next){
  if(next!=='race')$('perfectAction').hidden=true
  mode=next
- viewer.show(mode==='spectate')
+ $('stunt').hidden=true
+ $('gameModes').hidden=mode!=='menu'&&mode!=='solo'
+ $('itemGuide').hidden=!useAction||$('gameModes').hidden
+ if(mode==='count'&&!online&&!items)prepareItems(useAction)
+ if(mode==='coast')prepareItems(false)
+ if(mode!=='race')$('throwItem').hidden=true
+ viewer.show(mode==='spectate',!!party?.room?.series.length)
  phase=0
  document.body.dataset.mode=mode
  const editing=mode==='garage',end=mode==='end',paused=mode==='paused',running=['race','count'].includes(mode)
@@ -291,11 +347,14 @@ function setMode(next){
  $('racing').hidden=mode!=='race'
  $('stats').hidden=!running
  $('pause').hidden=mode!=='race'||online
+ document.querySelector('header .tools').hidden=running
  $('reset').hidden=!paused||online
 
  $('start').hidden=online&&end
  updateLabels()
  $('home').hidden=!paused&&!end&&mode!=='solo'
+ $('nextRace').hidden=true
+ if(end&&online)party.podiumControls()
  $('headline').textContent=paused?'PAUSE':''
  $('result').textContent=end?finishReport():''
  $('help').hidden=end||mode==='menu'
@@ -364,6 +423,8 @@ settings(()=>{
 },id=>{
  if(id==='lang'){
   updateLabels()
+  if(mode==='end'&&online)party.podiumControls()
+  if(party?.open&&party.room)party.refresh()
   if(mode==='end'){showResults();$('result').textContent=finishReport(true)}
   if(mode==='garage')$('model').querySelector('strong').textContent=t(models[player.userData.type])
   if(mode==='solo')showCourse()
@@ -382,9 +443,15 @@ window.addEventListener('keydown',e=>{
  if($('preferences').open||$('courseList').open)return
  if($('moves').matches(':popover-open')||e.target===$('emote')&&e.key===' ')return
  if(e.repeat||party?.open)return
+ if(e.target.closest('#gameModes')&&['Enter',' '].includes(e.key))return
  if(mode==='spectate'){viewer.key(e);return}
  if(online&&mode==='end'&&['Enter','Escape',' '].includes(e.key)){
-  e.preventDefault();party.returnToLobby();return
+  if($('cupDialog').open||e.target.tagName==='BUTTON'&&e.key!=='Escape')return
+  e.preventDefault()
+  if(!$('nextRace').hidden){
+   if(e.key!=='Escape'&&!$('nextReady').hidden)$('nextReady').click()
+  }else party.returnToLobby()
+  return
  }
  if(online&&(e.key==='Escape'||action(e)==='p')&&['race','count'].includes(mode)){keys.clear();party.refresh();return}
  if(mode==='solo'&&e.key==='Escape'){setMode('menu');return}
@@ -447,6 +514,8 @@ function drive(dt){
  const goal=laps*length
  if(online){networkStep(dt,goal);updateDraft(driver,bots,dt)}
  else advanceBots(bots,driver,elapsed,dt,goal)
+ drivingStunts(driver,bots,goal,dt)
+ items?.step(dt)
  rank=partyPlace||1+bots.filter(b=>!b.gone&&(b.finish||b.d>driver.distance||(online&&b.d===driver.distance&&b.slot<gridSlot))).length
  marks(driver)
  film.record(driver,bots,elapsed,driver.distance>=goal)
@@ -497,7 +566,7 @@ function render(dt){
  }
  const stage=driftLevel(driver.driftPoints)
  const color=['#ffffff','#49efff','#ffca38','#ff508e'][stage]
- sparks(stage,color,driver.time,mode==='race'&&!driver.air,driver.scrape?driver.wallSide:0)
+ sparks(stage,color,driver.time,mode==='race'&&!driver.air,driver.scrape?driver.wallSide:elapsed<driver.rubUntil?driver.rubSide:0)
  if(mode==='menu'){
   audio?.update(driver,bots,false,mode,sound)
   lobby.render(renderer,dt,showroomMove?phase:1);return
@@ -514,6 +583,12 @@ function render(dt){
  const {distance,x,v,yaw}=driver
  place(player,distance,x,driver,yaw)
  bots.forEach(b=>place(b.mesh,b.d,b.x,b,b.yaw))
+ atmosphere(mode==='race',player,driver,bots,elapsed,online)
+ cargo.draw(mode==='race'?elapsed:rollout||elapsed,distance,mode==='race'?[driver,...bots]:[],sound?smashSound:null)
+ const stunt=driver.stunt
+ $('stunt').hidden=!stunt||!['race','coast'].includes(mode)||driver.time>=stunt.until
+ if(!$('stunt').hidden)$('stunt').textContent=t(stunt.name)+'  +'+stunt.earned+' PTS'+(stunt.flow>1?'  ·  FLOW ×'+stunt.flow:'')
+ if(mode==='race'||mode==='count')itemView?.draw()
  chase(camera,driver,mode==='race'?dt:0,prefs)
  if(view!=='chase'&&(mode==='race'||mode==='paused'))mountedCamera(camera,player,driver,view,prefs.shake)
  $('draftMeter').hidden=!driver.draft
@@ -543,7 +618,7 @@ function render(dt){
  $('gear').textContent=driver.gear===-1?'R':'G'+driver.gear
  $('gear').hidden=mode!=='race'
  $('gear').style.color=driver.shift>0?'#29ffe9':'white'
- $('brake').hidden=mode!=='race'||driver.air||v<brakeSpeed(distance+v*.39,x)+1
+ $('brake').hidden=mode!=='race'||!!driver.power||driver.air||v<brakeSpeed(distance+v*.6,x)+1
  $('km').textContent=String(Math.round(v*3.6)).padStart(3,'0')
  bars.forEach((b,i)=>b.style.background=i<2+v*20/(driver.gear===-1?reverseLimit:driver.spec.top)?(i>16?'#ff205f':'#36eeff'):'')
  $('pos').textContent=rank+' / '+(bots.length+1);$('lap').textContent=Math.min(laps,driver.lapTimes.length+1)+' / '+laps
@@ -627,26 +702,18 @@ requestAnimationFrame(frame)
 
 
 
+function smashSound(kind){audio?.event('smash',kind)}
 function networkStep(dt,goal){
  if(elapsed>=nextSend||driver.distance>=goal){
   nextSend=elapsed+.045
   const c=driver
-  party.state([c.distance,c.x,signedSpeed(c),c.yaw,c.lift,c.tilt,c.steer,c.bodyRoll,c.airRoll,+c.boost])
+  party.state([c.distance,c.x,signedSpeed(c),c.yaw,c.lift,c.tilt,c.steer,c.bodyRoll,c.airRoll,+c.boost],Math.max(0,Math.round(performance.now()-goAt)))
  }
  interpolateField(dt,goal,elapsed)
 }
 function interpolateField(dt,goal,time){
- const now=performance.now()
- for(const b of bots){
-  if(!b.target||b.gone)continue
-  const [d,x,speed,yaw,lift,tilt,steer,roll,airRoll,boost]=b.target
-  const age=Math.min(.13,(now-b.received)/1000)
-  const k=1-Math.exp(-dt*15)
-  b.d+=(Math.min(goal,d+speed*age)-b.d)*k
-  b.x+=(x-b.x)*k;b.speed=speed;b.yaw+=(yaw-b.yaw)*k
-  b.lift+=(lift-b.lift)*k;b.tilt=tilt;b.steer=steer;b.bodyRoll=roll
-  b.air=lift>.1;b.airRoll=airRoll;b.boost=!!boost;b.time=time
- }
+ const now=performance.now()-goAt
+ for(const b of bots)moveRemote(b,now,dt,goal,time)
 }
 function renderSpectator(dt){
  // Only consume remote poses. Never send a replay or a spectator position.
@@ -660,6 +727,7 @@ function renderSpectator(dt){
  }
  sky(camera,time)
  animate(dt,time,view.distance,camera,view,laps)
+ cargo.draw(time,view.distance,bots)
  audio?.update(view,[],false,'spectate',sound,rank,{pose:view,field:[],pan:0,volume:1})
  const visible=player.visible
  player.visible=false
@@ -692,7 +760,7 @@ party=initParty({
  left(){if(sound)cues?.leave()},
  config(){
   const {plate,...car}=player.userData.options
-  return {track:course.id,laps,car}
+  return {track:course.id,laps,car,action:useAction}
  },
  prepare(room,id){
   solo={course,laps}
@@ -711,21 +779,25 @@ party=initParty({
    tag.textContent=p.name;tag.hidden=true;$('racerNames').append(tag)
    return {mesh,tag,id:p.id,slot:room.players.indexOf(p),d:0,x:lanes(room.players.indexOf(p)),speed:0,yaw:0,lift:0,tilt:0,landing:0}
   })
+  driver.id=id
+  prepareItems(room.action)
   rank=gridSlot+1;setMode('grid')
  },
  go(delay){
   goAt=performance.now()+delay;pressedAt=undefined;count=delay/1000;setMode('count')
  },
+ item(message){items?.receive(message)},
  impact(message){
-  if(online&&mode==='race'){partyImpact(driver,message);nextSend=0}
+  if(online&&mode==='race'&&!driver.power){partyImpact(driver,message);nextSend=0}
  },
- pose(id,pose){
+ pose(id,pose,at){
   const b=bots.find(b=>b.id===id)
-  if(b){b.target=pose;b.received=performance.now()}
+  if(b)queuePose(b,pose,at,performance.now()-goAt)
  },
  update(room,id){
   const me=room.players.find(p=>p.id===id)
   if(room.phase==='lobby'&&me?.place)partyResult??={room,me:id}
+  if(mode==='end')party.podiumControls()
   if(me?.place)rank=partyPlace=me.place
   for(const b of bots){
    const p=room.players.find(p=>p.id===b.id)

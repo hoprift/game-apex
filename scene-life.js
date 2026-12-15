@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {course,point,extraWidth,length,wrap} from './route.js'
+import {widening,course,point,extraWidth,length,wrap} from './route.js'
 import {group,place,roadSkin} from './road-geometry.js'
 
 const {sin,cos,PI}=Math, {smoothstep,clamp}=T.MathUtils
@@ -92,7 +92,7 @@ function birds({at},d,vulture=false){
 function flags({at},d){
  const {g,run}=at(d)
  for(const s of sides){
-  const pole=group(g,s*(10.3+(s>0?extraWidth(d):0)))
+  const pole=group(g,s*(10.3+widening(d)+(s>0?extraWidth(d):0)))
   drum(pole,steel,0,3.8,0,.09,7.6)
   let prev=group(pole,0,6.45)
   for(let i=0;i<10;i++){
@@ -205,95 +205,49 @@ function marine(ctx){
   if(whale)spray({g,run},28,0,7,48,.94)
  }
 }
-function herd(ctx,d,kind){
- const {g,run}=ctx.at(d),elephant=kind==='elephant',zebra=kind==='zebra'
+function horses(ctx,d){
+ const {g,run}=ctx.at(d)
  g.position.setScalar(0);g.rotation.y=0
- const n=elephant?3:6
+ const n=6
  for(let i=0;i<n;i++){
-  const c=elephant?0x8c8381:zebra?white:[0x994523,0xc96a39,0x542a20][i%3]
+  const c=[0x994523,0xc96a39,0x542a20][i%3]
   const animal=group(g),body=group(animal),legs=[]
-  const size=elephant?2.16:zebra?1.13:1.28
+  const size=1.28
   animal.scale.setScalar(size*(i===1?.79:1))
   oval(body,c,0,1.55,0,1.13,1.27,2.52)
   oval(body,c,0,1.65,-1.34,.83,1.03,1)
-  if(elephant){
-   oval(body,c,0,1.46,0,1.66,1.85,2.49)
-   const trunk=group(body,0,1.61,-1.72)
-   strut(trunk,c,[0,0,0],[0,-1,-.31],.19)
-   strut(trunk,c,[0,-1,-.31],[0,-.83,-.63],.13)
-   run(t=>trunk.rotation.x=.44*sin(t*2+i))
-   for(const s of sides){
-    oval(body,c,s*.66,1.72,-1.22,1,1.28,.39).rotation.y=-s*.32
-    strut(body,white,[s*.27,1.45,-1.55],[s*.31,1.21,-2.36],.067)
-    oval(body,black,s*.29,1.82,-1.66,.08,.08,.1)
-   }
-  }else{
-   oval(body,c,0,2.14,-1.07,.75,1.77,.86).rotation.x=-.44
-   oval(body,black,0,2.38,-.79,.47,1.48,.46).rotation.x=-.42
-   oval(body,c,0,2.62,-1.72,.69,.78,1.21).rotation.x=-.39
-   oval(body,black,0,2.44,-2.19,.55,.44,.47)
-   for(const s of sides){
-    cone(body,c,s*.18,3.06,-1.48,.22,.52,.33)
-    oval(body,black,s*.32,2.74,-1.74,.092,.1,.13)
-   }
-   if(zebra)for(let k=-3;k<=3;k++){
-    const r=Math.sqrt(1-(k*.236)**2)
-    oval(body,black,0,1.55,k*.29,1.21*r,1.37*r,.19).rotation.x=.18*sin(k*2)
-   }
+  oval(body,c,0,2.14,-1.07,.75,1.77,.86).rotation.x=-.44
+  oval(body,black,0,2.38,-.79,.47,1.48,.46).rotation.x=-.42
+  oval(body,c,0,2.62,-1.72,.69,.78,1.21).rotation.x=-.39
+  oval(body,black,0,2.44,-2.19,.55,.44,.47)
+  for(const s of sides){
+   cone(body,c,s*.18,3.06,-1.48,.22,.52,.33)
+   oval(body,black,s*.32,2.74,-1.74,.092,.1,.13)
   }
   for(const s of sides)for(const z of [-.78,.78]){
    const hip=group(animal,.32*s,1.29,z)
    const knee=group(hip,0,-.64)
-   const w=elephant?.22:.138
+   const w=.138
    drum(hip,c,0,-.29,0,w,.82);drum(knee,c,0,-.29,0,w*.81,.64)
    drum(knee,black,0,-.58,0,w*1.12,.17)
    legs.push({hip,knee,offset:z*s<0?PI:0})
   }
   const tail=oval(body,black,0,1.32,1.39,.17,1.28,.22);tail.rotation.x=-.57
   run((t,u,lap)=>{
-   const a=t*(elephant?2.6:8)+i*4.3+lap
-   const walk=elephant?-.066:.26
+   const a=t*8+i*4.3+lap
+   const walk=.26
    const offset=(i-n*.5)*5.8+clamp(u+24,-110,110)*walk
    const x=-13.6-(i%2)*3
    place(animal,d+offset,x,.04)
-   if(elephant)animal.rotateY(PI)
-   body.position.y=(elephant?.037:.14)*Math.abs(sin(a))
+   body.position.y=.14*Math.abs(sin(a))
    body.rotation.x=.036*sin(a)
    tail.rotation.z=.38*sin(a)
    for(const {hip,knee,offset} of legs){
-    hip.rotation.x=(elephant?.21:.65)*sin(a+offset)
-    knee.rotation.x=-Math.max(0,cos(a+offset))*(elephant?.15:.61)
+    hip.rotation.x=.65*sin(a+offset)
+    knee.rotation.x=-Math.max(0,cos(a+offset))*.61
    }
   })
  }
-}
-function giraffe(ctx){
- const {g,run}=ctx.at(792)
- const c=0xe7a244,spot=0x82421e
- const animal=group(g,12.4,0,0)
- oval(animal,c,0,3.37,0,2.1,2.25,4.53)
- for(const x of [-.69,.69])for(const z of [-1.4,1.4]){
-  drum(animal,c,x,1.69,z,.22,3.78)
-  drum(animal,spot,x,.19,z,.26,.38)
- }
- for(let i=0;i<11;i++)oval(animal,spot,-.95,3.42+.42*sin(i*2),1.52*cos(i*3),.28,.49,.59)
- const neck=group(animal,0,3.91,-1)
- drum(neck,c,0,3.37,0,.51,7.44)
- for(let i=0;i<11;i++)oval(neck,spot,.33*sin(i*2),i*.62,.38,.48,.44,.35)
- const head=group(neck,0,7.14)
- oval(head,c,-.63,0,0,2.65,1.27,1.43)
- oval(head,0x995033,-1.69,-.23,0,1.1,.94,1.21)
- for(const s of sides){
-  oval(head,c,.41,.38,s*.68,.56,.27,1.26).rotation.x=-s*.53
-  oval(head,black,-.79,.19,s*.65,.24,.28,.21)
-  drum(head,spot,.06,.87,s*.38,.091,.76)
-  oval(head,spot,.06,1.27,s*.38,.31,.32,.31)
- }
- run((t,u)=>{
-  neck.rotation.z=.28+.94*smoothstep(u,-132,-43)*(1-smoothstep(u,-13,16))+.032*sin(t*4)
-  head.rotation.z=-neck.rotation.z+.11*sin(t*3)
-  head.rotation.y=.53*sin(t*1.75)
- })
 }
 function motorcade(ctx,d,safari){
  const {run,g}=ctx.at(d)
@@ -666,20 +620,20 @@ export function sceneLife(scene,buildCar){
  const ctx={at,scene,buildCar}
  if(course.zone!==10&&course.zone!==3){
   flashes(ctx)
-  if(![7,13,15,17].includes(course.zone))birds(ctx,course.zone===4?646:341)
+  if(![7,9,13,15,17].includes(course.zone))birds(ctx,course.zone===4?646:341)
  }
  if(course.zone!==10&&course.zone!==15)flags(ctx,course.zone===3?54:128)
  switch(course.zone){
   case 0:coast(ctx);break
   case 1:alpine(ctx);vehicle(ctx,277,'plow');break
-  case 2:herd(ctx,193,'horse');birds(ctx,440,true);desert(ctx);break
+  case 2:horses(ctx,193);birds(ctx,440,true);desert(ctx);break
   case 3:vehicle(ctx,430,'scooter');vehicle(ctx,820,'tractor');rail(ctx,1930,'steam');break
   case 4:port(ctx);vehicle(ctx,213,'lift');break
   case 5:rail(ctx,413,'metro');motorcade(ctx,212,false);air(ctx,1750,false);break
   case 6:rail(ctx,211,'tram');rail(ctx,570,'bullet');lanterns(ctx);break
   case 7:lava(ctx);break
   case 8:marine(ctx);air(ctx,3100,true);break
-  case 9:herd(ctx,188,'zebra');herd(ctx,713,'elephant');motorcade(ctx,415,true);giraffe(ctx);break
+  case 9:motorcade(ctx,415,true);break
   case 10:space(ctx);vehicle(ctx,215,'rover');break
  }
  const draw=batches(scene,roots)

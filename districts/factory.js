@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {point,roadPoint} from '../route.js'
+import {point,roadPoint,wrap} from '../route.js'
 
 const steel=0x48566a,blue=0x163248,dark=0x152330,white=0xe6edf2,amber=0xffac20,
  orange=0xf4581b,glass=0x337598,aqua=0x79faff,red=0xe43338
@@ -16,6 +16,7 @@ export default function factory({scene,put,heightAt,clear}){
  // Shipping sheds, banks of sawtooth skylights and utility stacks.
  for(let i=0,x=-180;x<1180;x+=79)for(let z=-610;z<632;z+=78,i++){
   if(!clear(x,z,48)||x<12&&x> -95&&Math.abs(z)<420)continue
+  if(z>90&&z<480&&(x<213||x>285&&x<490))continue
   const base=heightAt(x,z),h=10+(i*13)%18
   if(i%5===1){
    for(const a of sides)for(const b of sides){
@@ -61,12 +62,21 @@ export default function factory({scene,put,heightAt,clear}){
   put(amber,-34,12,end+(end>0?-20:20),16,1,1)
  }
  // Transfer galleries spanning the road between production buildings.
- for(const d of [244,376,621,704,1152,1216,1770,2020,2553,2730,3172,3370]){
+ for(const d of [244,376,621,704,1152,1216,1770,2020,2730,3370]){
   const f=local(d)
   for(const a of sides){
    f(steel,a*15,-2,0,1.5,26,2)
    f(amber,a*15,3,0,1.6,2,2.1)
    f(orange,a*24,11,0,29,1,1)
+   // Machine rooms receive the transfer galleries at both ends.
+   const q=point(d,37*a).p
+   if(clear(q.x,q.z,13)){
+    f(steel,a*37,1,0,17,26,18)
+    f(glass,a*37,10,0,17.4,4,18.3)
+    f(blue,a*37,14,0,18,1,19)
+    f(white,a*37,15,0,10,1.8,4)
+    for(let k=-1;k<=1;k++)f(amber,a*28.3,7.6,k*5,.4,.6,4)
+   }
   }
   f(blue,0,12,0,62,5.5,7)
   for(const s of sides){
@@ -110,7 +120,7 @@ export default function factory({scene,put,heightAt,clear}){
    f(white,s*10.9,4,0,.45,6,.25)
    if(d%15===0){
     f(steel,s*10.9,5,0,.8,9,1)
-    f(paint,s*10,3.8,0,1.6,1.2,1.5)
+    f(paint,s*10.54,3.8,0,1.6,1.2,1.5)
    }
   }
   f(steel,0,10,0,26,1,7)
@@ -140,12 +150,129 @@ export default function factory({scene,put,heightAt,clear}){
   f(color,x,y+2.32,z,2.48,.21,3.29)
   for(const a of sides)for(const b of sides)f(dark,x+1.3*a,y+.58,z+b*1.9,.45,1.16,1.18)
  }
- for(let d=2830;d<3150;d+=10)for(const s of sides){
+ for(let d=2830;d<3015;d+=10)for(const s of sides){
   const f=local(d)
   f(steel,s*15,-1,0,10,2,13)
   car(f,s*15,0,0,paints[(d/10+(s+1))%4])
  }
- const moving=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),950)
+ // The press line steps downhill with the bend. Its open left gallery
+ // lets the driver see the dies closing against the billets on the island.
+ const presses=[],bins=[0x34758a,0xd4662b,0x758697,0x2c586e]
+ for(let d=2560;d<=2660;d+=5){
+  const f=local(d)
+  f(blue,-13,15,0,29,1.2,6.8)
+  f(glass,-25,6,0,1.2,17,6.2)
+  f(steel,-25,-2,0,1.6,11,6.3)
+  f(steel,-25,12,0,1.6,5,6.3)
+  f(orange,-14,14,0,27,1.2,.6)
+  f(white,-15,13.3,0,7,.28,.7)
+  if(d%10===0){
+   for(const x of [-24,-6]){
+    f(steel,x,5,0,1,20,1)
+    for(const y of [1,2.4,3.8])f(amber,x,y,0,1.1,.68,1.1)
+   }
+  }
+  if(d%20===10){
+   presses.push(point(d))
+   f(dark,0,1,0,10,2,12)
+   f(orange,0,12,0,10,4,12)
+   for(const z of [-5,5])for(const x of [-4,4])f(white,x,6,z,.82,10,.82,'cylinder')
+   f(blue,0,8.7,0,4.6,2.7,4.6,'cylinder')
+   f(amber,0,2.35,0,8,.7,9)
+   f(steel,0,2.86,0,6,.35,8)
+  }
+ }
+ // The outdoor yard follows the opposite kerb, with an aisle for the forklift.
+ for(let d=2545;d<=2675;d+=5){
+  const f=local(d)
+  f(steel,37,-4,0,28,8,7.6)
+  f(amber,23,.09,0,.24,.14,6)
+  f(white,31,.1,0,.22,.12,3)
+  if(d%10===0){
+   const n=d/10
+   for(let j=0;j<2+n%3;j++){
+    const h=1.6+3.2*j
+    f(bins[(n+j)%4],39,h,0,12,3,9)
+    for(const s of sides)f(dark,32.95,h,s*2,.24,2.8,.22)
+    f(white,32.92,h+.4,0,.28,.7,2)
+   }
+  }
+ }
+ for(const d of [2570,2630]){
+  const f=local(d)
+  for(const s of [24,48]){
+   for(const z of [-4,4])f(amber,s,6,z,.9,18,.9)
+   f(orange,s,15,0,2,2,12)
+  }
+  for(const z of [-3,3])f(amber,36,16,z,30,1.5,1.2)
+  f(blue,35,15,0,5,1,8)
+  f(glass,35,13.4,3,2.8,2.6,2.7)
+ }
+ // The outbound depot shares a level apron with the loaded rail siding.
+ // The opposite road runs through a succession of optical inspection hoops.
+ const lift=local(3150)
+ lift(blue,0,1,0,19,2,49)
+ for(const s of sides){
+  lift(steel,s*9,8,0,1.5,14,48)
+  lift(glass,s*9.8,10,0,.24,4,48)
+  lift(orange,s*10,8,0,.3,.5,48)
+  for(let i=-22;i<=22;i+=4)lift(white,s*10,10,i,.4,4,.32)
+  lift(blue,0,9,s*23,18,15,2)
+ }
+ lift(white,0,15,0,21,1,50)
+ for(const x of [-5,5])for(const z of [-18,-6,6,18]){
+  lift(dark,x,15.6,z,6,.9,6)
+  lift(steel,x,16.3,z,5,1.4,5,'cylinder')
+ }
+ const sensors=[]
+ for(let d=3090;d<=3210;d+=6){
+  const f=local(d)
+  f(steel,31,-1,0,9,2,7)
+  for(const x of [13,27.6]){
+   f(blue,x,4,0,.95,9,1.6)
+   f(aqua,x,4,0,1.03,5,1.74)
+   f(amber,x,1,0,1.15,1.8,1.8)
+  }
+  f(steel,19.75,9,0,15,.9,1.6)
+  sensors.push([point(d),d])
+  if(d%12===6){
+   f(steel,31,.35,0,5,.7,8)
+   car(f,31,.7,0,paints[(d-3090)/12%4])
+   for(const z of [-3,3])f(orange,31,.8,z,4.6,.6,.4)
+  }
+ }
+ const rail=local(3150)
+ rail(steel,-33,-.74,0,14,1.5,155)
+ for(const x of [-35,-31])rail(white,x,.17,0,.3,.34,155)
+ for(let z=-76;z<76;z+=3)rail(dark,-33,.055,z,6,.1,.7)
+ for(let z=-60;z<=60;z+=15){
+  rail(blue,-33,1,z,7,1.2,14.7)
+  rail(amber,-33,4.6,z,7,.41,14.7)
+  for(const s of sides){
+   rail(steel,-33,4.1,z+s*7,7,7,.35)
+   for(let i=0;i<2;i++)car(rail,-33,1.6+i*3.2,z+s*3.4,paints[(z+60)/15%4])
+  }
+ }
+ for(const z of [-47,47]){
+  for(const x of [-40,-12])rail(amber,x,5,z,1.4,13,1.4)
+  rail(orange,-26,11.8,z,31,2,2)
+  rail(white,-20,10.6,z,8,.4,1)
+ }
+ // Freight connection back to the carrier line visible on the start grid.
+ // An enclosed warehouse joins the short siding to the loading terminal.
+ for(const [x,z,w,l] of [[48,313,117,61],[152,382,76,108],[301,334,72,93],[364,235,32,55]]){
+  if(!clear(x,z,Math.hypot(w,l)/2))continue
+  const y=heightAt(x,z)
+  put(steel,x,y+4,z,w,22,l)
+  put(blue,x,y+15,z,w+1,1,l+1)
+  for(const s of sides){
+   put(glass,x,y+10,z+s*l/2,w,5,.25)
+   put(amber,x,y+7,z+s*l/2,w,1,.28)
+   put(glass,x+s*w/2,y+10,z,.25,5,l)
+   put(amber,x+s*w/2,y+7,z,.28,1,l)
+  }
+ }
+ const moving=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),1100)
  moving.frustumCulled=false
  scene.add(moving)
  const obj=new T.Object3D(),color=new T.Color()
@@ -154,8 +281,35 @@ export default function factory({scene,put,heightAt,clear}){
   obj.position.set(x,y,z);obj.rotation.set(0,yaw,tilt,'YXZ');obj.scale.set(w,h,l);obj.updateMatrix()
   moving.setMatrixAt(count,obj.matrix);moving.setColorAt(count++,color.setHex(tint))
  }
- return t=>{
+ return (t,distance=0)=>{
   count=0
+  const a=wrap(distance)
+  if(a>2120&&a<2960){
+   presses.forEach((pose,i)=>{
+    const f=frame(pose,draw),y=3.72+3.2*Math.abs(Math.sin(t*1.65-i*.54))
+    f(white,0,(y+10)/2,0,2,10-y,2)
+    f(orange,0,y,0,9,1.35,9)
+    f(y<4.2?amber:dark,0,y-.67,0,7.6,.25,8)
+    if(y<4.2)for(let k=-3;k<=3;k++)f(amber,-4.8,3.1+Math.cos(t*25+k)*.5,k,.6,.17,.13)
+   })
+   const fork=frame(point(2605+43*Math.sin(t*.38),27),draw)
+   fork(amber,0,.92,0,3.6,1.5,5)
+   fork(blue,0,2.5,0,3,2.2,2.5)
+   fork(glass,0,2.75,0,3.1,1.2,2.6)
+   fork(amber,0,3.8,0,3.5,.4,3.3)
+   for(const s of sides){
+    fork(dark,s*1.2,2.4,-2.5,.34,5,.47)
+    for(const z of [-1.7,1.7])fork(dark,s*1.72,.74,z,.56,1.5,1.42)
+   }
+   fork(white,0,1.9+.9*Math.cos(t*.76),-4.1,3.8,1.9,3)
+  }
+  if(a>2670||a<120){
+   for(const [pose,d] of sensors){
+    const f=frame(pose,draw),active=Math.abs(d-a-10)<14
+    f(active?0x57ff86:aqua,19.75,8.36,0,12,.42,1)
+    f(active?white:blue,19.75+4*Math.sin(t*2.7+d*.09),8,0,2,.61,1.2)
+   }
+  }
   for(const [pose,w,d] of belts){
    const f=frame(pose,draw)
    f((d+Math.floor(t*16)*2)%8===0?aqua:blue,0,.11,0,w,.08,.28)

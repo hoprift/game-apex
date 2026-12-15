@@ -18,7 +18,7 @@ export function initParty(game){
  readyButton.id='partyReady'
  $('partyTools').prepend(readyButton)
  const mine=()=>room?.players.find(p=>p.id===me)
- readyButton.onclick=()=>{
+ readyButton.onclick=$('nextReady').onclick=()=>{
   if(room?.phase==='lobby')send({type:'lobbyReady',race:room.race,ready:!mine()?.lobbyReady})
  }
  const racePing=document.createElement('span'),panelPing=document.createElement('span')
@@ -34,6 +34,30 @@ export function initParty(game){
  const status=text=>$('partyStatus').textContent=partyText(text)
  const host=()=>room?.players[0]?.id===me
  const cup=championship(plan=>setup(room.track,room.laps,plan))
+ $('nextScores').onclick=()=>cup.standings(room,me)
+ $('nextLeave').onclick=()=>leave()
+ function showReady(button){
+  const ready=!!mine()?.lobbyReady
+  button.setAttribute('aria-pressed',String(ready))
+  button.textContent=partyText(ready?'Bereit':'Bereit melden')
+  button.title=partyText(ready?'Bereit zurücknehmen':'Bereit melden')
+ }
+ function podiumControls(){
+  const between=room.phase==='lobby'&&room.completed>0&&room.completed<room.series.length
+  $('home').hidden=between
+  $('nextRace').hidden=!between
+  if(!between)return
+  const ready=room.players.filter(p=>p.lobbyReady).length
+  const total=room.players.length
+  const course=courses.find(c=>c.id===room.track)
+  $('nextCourse').textContent=partyText('Rennen')+' '+(room.completed+1)+' / '+room.series.length+' · '+course.name+' · '+room.laps+' '+partyText(room.laps===1?'Runde':'Runden')
+  const supportsReady=mine()?.lobbyReady!=null
+  $('nextReady').hidden=!supportsReady||total<2
+  showReady($('nextReady'))
+  $('readyCount').textContent=total<2?partyText('Zu wenige Fahrer. Bitte starte eine neue Party.'):supportsReady?partyText('Bereit')+' '+ready+' / '+total:''
+  $('nextStart').hidden=!host()
+  $('nextStart').disabled=total<2||supportsReady&&ready<total
+ }
  function dockEmotes(staged){
   const dock=$(staged?'partyTools':'actions')
   $('partyTools').hidden=!staged
@@ -59,6 +83,8 @@ export function initParty(game){
  }
  function show(){
   const staged=!!room&&activeRace==null
+  const settingsDock=dialog.querySelector(staged?'.share':'.partyPanel')
+  if($('partySettings').parentElement!==settingsDock)settingsDock.append($('partySettings'))
   dockEmotes(staged)
   dialog.classList.toggle('lineup',staged)
   document.body.classList.toggle('inParty',staged)
@@ -120,10 +146,9 @@ export function initParty(game){
   const supportsReady=mine()?.lobbyReady!=null
   const allReady=!supportsReady||room.players.every(p=>p.lobbyReady)
   readyButton.hidden=!lobby||!supportsReady
-  readyButton.setAttribute('aria-pressed',String(!!mine()?.lobbyReady))
-  readyButton.textContent=partyText(mine()?.lobbyReady?'Bereit':'Bereit melden')
-  readyButton.title=partyText(mine()?.lobbyReady?'Bereit zurücknehmen':'Bereit melden')
+  showReady(readyButton)
   $('room').querySelector('.invitation').hidden=!lobby
+  $('copyInvite').hidden=room.completed>0&&room.completed<room.series.length
   $('settings').hidden=!lobby
   $('partyOptions').hidden=!lobby
   $('partyGarage').hidden=!lobby
@@ -133,6 +158,8 @@ export function initParty(game){
   const total=room.series.length,done=room.completed
   const final=total>0&&done===total
   $('partyCollisions').disabled=!lobby||!host()||done>0
+  $('partyAction').value=room.action?'action':'classic'
+  $('partyAction').disabled=$('partyCollisions').disabled||room.action==null
   $('partyResume').hidden=waiting||room.phase!=='racing'
   $('partyClose').hidden=busy
   $('partyClose').ariaLabel=partyText(room.phase==='racing'?'Zurück zum Rennen':'Schließen')
@@ -173,6 +200,7 @@ export function initParty(game){
    room=m
    cup.observe(m)
    if(m.phase==='loading'){
+    $('preferences').close()
     exitGarage()
     if(activeRace!==m.race){
      // A driver may still be watching the previous finish.
@@ -197,7 +225,8 @@ export function initParty(game){
   }else if(activeRace!=null&&m.race===activeRace){
    if(m.type==='go'){dialog.close();game.go(m.delay-delay)}
    if(m.type==='impact'&&room.collisions)game.impact(m)
-   if(m.type==='pose')game.pose(m.id,m.pose)
+   if(m.type==='pickup'||m.type==='throw')game.item(m)
+   if(m.type==='pose')game.pose(m.id,m.pose,m.at)
   }
  }
  function connect(type){
@@ -221,9 +250,10 @@ export function initParty(game){
   s.onclose=()=>{if(socket===s)leave('Verbindung zum Party-Server verloren. Bitte erneut verbinden.')}
  }
  function setup(track=room.track,laps=room.laps,plan=room.series){
-  if(host()&&room.phase==='lobby')send({type:'setup',collisions:$('partyCollisions').checked,track,laps,series:plan.length?plan:undefined})
+  if(host()&&room.phase==='lobby')send({type:'setup',action:$('partyAction').value==='action',collisions:$('partyCollisions').checked,track,laps,series:plan.length?plan:undefined})
  }
  $('partyCollisions').onchange=()=>setup()
+ $('partyAction').onchange=()=>setup()
  function renderSettings(){
   const index=courses.findIndex(c=>c.id===room.track)
   const total=room.series.length
@@ -279,7 +309,7 @@ export function initParty(game){
  }
  dialog.oncancel=e=>{e.preventDefault();$('partyClose').click()}
  $('partyResume').onclick=()=>dialog.close()
- $('partyStart').onclick=()=>{
+ $('partyStart').onclick=$('nextStart').onclick=()=>{
   if(!host())return
   if(room.phase==='lobby')send({type:'start'})
   if(room.phase==='loading')send({type:'cancel',race:room.race})
@@ -306,8 +336,9 @@ export function initParty(game){
  const key=new URLSearchParams(location.search).get('party')
  if(key)open(key.slice(0,6).toUpperCase())
  return {
-  leave,refresh,returnToLobby,finish(){dialog.close()},carChanged,returnFromGarage,
+  leave,refresh,returnToLobby,podiumControls,finish(){dialog.close()},carChanged,returnFromGarage,
   get open(){return dialog.open},get room(){return room},get me(){return me},
-  state(pose){send({type:'state',pose,race:room.race})}
+  item(event){send({...event,race:room.race})},
+  state(pose,at){send({type:'state',pose,at,race:room.race})}
  }
 }

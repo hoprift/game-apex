@@ -1,6 +1,6 @@
 import {MathUtils} from 'three'
 import {beach,submerged} from './specials.js'
-import {wrap,dirt,layout,patchAt,limits,inSector,course} from './route.js'
+import {wrap,dirt,layout,patchAt,limits,inSector,course,banking} from './route.js'
 const {clamp,damp,smoothstep}=MathUtils
 
 export function gripFactor(d){
@@ -25,7 +25,7 @@ export function roadContact(d,x,time){
  const stripe=course.zone===8||course.zone===6?.19:3.17
  const paint=!inSector(d)&&!dirt(d)&&(stripe<1||d%13<4.1)&&Math.abs(Math.abs(x)-stripe)<.12
  const curb=Math.min(x-min,max-x)<.48
- return {grip:(left.grip+right.grip)*.5,pull:(right.drag-left.drag)*.12,
+ return {grip:(left.grip+right.grip)*.5,pull:(right.drag-left.drag)*.12-9.81*Math.sin(banking(d)),
   drag:(left.drag+right.drag)*.5,paint,curb,ice:course.zone===1&&base<1}
 }
 
@@ -63,7 +63,7 @@ export function chassis(c,v,steer,curve,road,{hand,gas,brake,reverse,input},dt){
  c.prevSteer=damp(c.prevSteer,steer,3.8,dt)
  const counter=steer*c.slip<-.055
  const power=gas*turn*smoothstep(Math.abs(demand)/grip,.52,.9)
- const initiate=hand||flick||lift||(power>.65&&punch)
+ const initiate=!c.releaseTime&&(hand||flick||lift||(power>.65&&punch))
  const carrying=c.driftDir&&Math.abs(c.slip)>.28&&gas&&Math.abs(curve)>.003&&(turn>.08||intoBend&&Math.abs(input)>.08)
  const direction=Math.sign(steer)
  if(!trim&&!reverse&&!c.air&&turn>.16&&initiate&&(!counter||hand||flick)&&(!intoBend||input*steer>0)){
@@ -97,12 +97,28 @@ export function chassis(c,v,steer,curve,road,{hand,gas,brake,reverse,input},dt){
  const f=tyre(frontSlip,front),r=tyre(rearSlip,rear)*(1-.68*slide-.12*c.oversteer)
  // Support the curve's lateral acceleration while the rear is sliding.
  // Dampen sideways velocity, never steer toward a fixed lane or road centre.
- const following=!reverse&&!c.air&&curve*slip<0&&v>12
- const support=following?smoothstep(Math.abs(curve),.002,.006)*smoothstep(slide,.06,.32):0
- c.recovery=Math.max(support,(c.recovery||0)-dt*2)
- const blend=reverse||c.air?0:c.recovery*.85
- const lock=trim?steer*.2:steer
- const guided=clamp(-demand+lock*6-lateral*4.8,-traction*1.14,traction*1.14)
+ const bend=smoothstep(Math.abs(curve),.0015,.005)
+ const sliding=Math.max(slide,hand&&turn>.16?.32:0)
+ const support=reverse||c.air||v<12?0:bend*smoothstep(sliding,.06,.32)
+ const outward=Math.sign(curve)*lateral
+ const correcting=outward>0&&input*curve<0
+ // Keep lateral control through zero slip during a transfer. Let go
+ // progressively on exit so the drift boost cannot snap the car wide.
+ if(support>.5)c.exitTime=.85
+ else c.exitTime=Math.max(0,(c.exitTime||0)-dt)
+ const exit=correcting?bend*smoothstep(c.exitTime,0,.4):0
+ c.recovery=Math.max(support,exit,(c.recovery||0)-dt*(bend?1.25:3))
+ const away=c.releaseTime>0&&input*c.wallSide<0
+ const blend=reverse||c.air?0:Math.max(c.recovery*.9,away?.94:0)
+ const lock=trim?steer*.35:steer*.65+input*.35
+ const turningIn=lock*Math.sign(curve)<0
+ const correction=turningIn?smoothstep(outward,0,4):0
+ // Budget bend following and line changes separately. Saturating the
+ // combined force used to leave no authority to change line at all.
+ const follow=clamp(-demand,-traction*1.17,traction*1.17)
+ const command=away?input*18:lock*(8+correction*12)
+ const line=clamp(command-lateral*5.2,-traction,traction)
+ const guided=follow+line
  const force=moving*((f+r)*(1-blend)+guided*blend+road.pull)
  c.scrub=c.air?0:moving*smoothstep(Math.max(Math.abs(f)/Math.max(.1,front),Math.abs(r)/Math.max(.1,rear)),.64,.99)
  const rotation=(f-r)*.5

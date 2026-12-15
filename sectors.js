@@ -17,7 +17,7 @@ function flooring(zone){
   const y=i*32
   if(zone===13){
    for(let j=0;j<16;j++){rect((i+j)%2?"#7d183c":"#901e4c",j*32,y,32,32);rect("#efba64",j*32+14,y+14,4,4)}
-  }else if([12,14,18].includes(zone)){
+  }else if([12,14,18,19].includes(zone)){
    for(let j=-1;j<8;j++)rect((i+j)%2?"#23142138":"#ffffff12",j*64+i%2*32,y,62,30)
   }else if([15,16,17].includes(zone)){rect("#101a3088",0,y,512,2);for(let j=8;j<512;j+=64)rect("#ffffff55",j,y+5,3,3)
   }else if(zone===8){
@@ -101,10 +101,10 @@ export function buildSector(scene,props,strip){
     box(g,0x563732,s*12,3,0,2.5,12,10)
     box(g,0xffbb39,s*9.7,3.7,0,.25,.64,.48)
    }else if(z===4){
-    for(let j=0;j<2+i%2;j++)cargo(g,s*12,1.55+j*3.13,[0x2777b2,0xe8562e,0x358f8b,0xb64c5f][(i+j+s+1)%4])
+    for(let j=0;j<2+i%2;j++)cargo(g,s*(w+2.5),1.55+j*3.13,[0x2777b2,0xe8562e,0x358f8b,0xb64c5f][(i+j+s+1)%4])
    }else if(z===5){
-    box(g,cream,10*s,.48,0,.27,.87,.27)
-    box(g,0x42dbff,s*10,.98,0,.5,.28,.5)
+    box(g,cream,(w+.5)*s,.48,0,.27,.87,.27)
+    box(g,0x42dbff,s*(w+.5),.98,0,.5,.28,.5)
     if(i%6===0)box(g,cream,s*6,.04,0,2.5,.04,7)
    }else if(z===6){
     box(g,0x963b2b,s*13,1.5,0,5.6,4,8.4)

@@ -1,5 +1,14 @@
 // Translate interface strings only. Player names, codes and plates are never dictionary keys.
 const en={
+ LACKKRATZER:'CLOSE SHAVE',DOPPELSCHLAG:'DOUBLE PASS',DRAUFGÄNGER:'DAREDEVIL',
+ Rakete:'Rocket',Stern:'Star','240 m Autopilot':'240 m autopilot','5 s unverwundbar':'5 s invincibility',
+ 'Linksklick vor · Rechtsklick zurück':'Left click forward · Right click backward','Klick zum Aktivieren':'Click to activate',
+ 'Bringt Autos ins Rutschen':'Makes cars skid','Schubst Autos zur Seite':'Pushes cars sideways','Bremst Autos im Umkreis':'Slows nearby cars',
+ Spielmodus:'Game mode',Klassisch:'Classic','Rennen ohne Items':'Race without items','Items sammeln und werfen':'Collect and throw items',
+ Farbklecks:'Paint splat',Gummiball:'Rubber ball',Zeitblase:'Time bubble','Linksklick zum Werfen':'Left-click to throw',
+ 'Zu wenige Fahrer. Bitte starte eine neue Party.':'Too few drivers. Please start a new party.',
+ 'Die Meisterschaft läuft bereits. Beitritt nach dem Finale möglich.':'The championship is underway. You can join after the final race.',
+ PANORAMABRÜCKE:'PANORAMA BRIDGE',MESSEBOGEN:'FAIRGROUND ARCH',LAUBENGANG:'ARCADE',OBSTSTÄNDE:'FRUIT STALLS',TEICH:'POND',LINDENALLEE:'LINDEN AVENUE',
  'Für den Bereit-Status bitte den Party-Server aktualisieren.':'Update the party server to enable ready checks.',Punkte:'Points','Neuer Rekord':'New record',Rekord:'Record','Beste Runde':'Best lap',Driftpunkte:'drift points',Runde:'Lap',Platz:'Place',PRIVAT:'PRIVATE',Du:'You',Rangliste:'Standings','Stand nach Rennen':'Standings after race','Punkte nach Platzierung':'Points by position','Bei Gleichstand wird der Sieg geteilt.':'Tied drivers share the win.','im Ziel. Warte auf die anderen Fahrer …':'finished. Waiting for the other drivers …','für Rennen':'for race',entfernen:'remove',
  KALKSTEIN:'LIMESTONE',KUPPELWEG:'DOME PATH',TREPPENGASSE:'STEP ALLEY',TEPPICH:'CARPET',PARKDECK:'PARKING DECK',SCHLAMM:'MUD',BAMBUSSTEG:'BAMBOO BRIDGE',FLUSSUFER:'RIVERBANK',RIFFBOGEN:'REEF ARCH',TIEFSEE:'DEEP SEA',WATTSAND:'TIDAL SAND',GALEONE:'GALLEON',STAHL:'STEEL',LADEBAND:'CONVEYOR',MONTAGE:'ASSEMBLY',STROH:'STRAW',WEHRGANG:'RAMPART',BURGHOF:'COURTYARD',BRUNNENPLATZ:'FOUNTAIN SQUARE',BLUMENMARKT:'FLOWER MARKET',ALLEE:'AVENUE',
  Einstellungen:'Settings',Grafik:'Graphics',Steuerung:'Controls',Sprache:'Language','FPS-Limit':'FPS limit',Unbegrenzt:'Unlimited','FPS anzeigen':'Show FPS','Sichtfeld (FOV)':'Field of view (FOV)',Kamerawackeln:'Camera shake','HUD-Größe':'HUD size',

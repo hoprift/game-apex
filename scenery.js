@@ -1,7 +1,7 @@
 import {broadleaf,fir} from './vegetation.js'
 import * as T from 'three'
 import {box} from './car.js'
-import {crossingBank,gap,forked,waterfront,stations,extraWidth,course,point,turn,biome,length,interior,inSector,halfWidth as w} from './route.js'
+import {widening,crossingBank,gap,forked,waterfront,stations,extraWidth,course,point,turn,biome,length,interior,inSector,tunnel,halfWidth as w} from './route.js'
 
 export function propsAlongRoad(props,scene,heightAt){
  let seed=341
@@ -76,10 +76,11 @@ export function propsAlongRoad(props,scene,heightAt){
     box(g,0x20304a,0,1,0,.13,2,.14)
     box(g,0xffde12,0,1.94,0,1.8,1.38,.14)
     for(let a of [-1,1])box(g,0x161b30,0,1.94+a*.286,.081,.94,.24,.05).rotation.z=s*a*.71
-   }else if((d-14)%60===0){
+   }else if((d-14)%60===0&&!(course.zone===9&&tunnel(d))){
     const g=group(d,(w+1.3)*s)
     box(g,0x183154,0,2.6,0,.08,5.2,.08)
-    box(g,s>0?0x00edff:0xff125c,s*.57,3.45,0,1.12,3.5,.07)
+    const fabric=course.zone===9?(s>0?0x12685c:0xb53f1c):(s>0?0x00edff:0xff125c)
+    box(g,fabric,s*.57,3.45,0,1.12,3.5,.07)
     for(let j=0;j<3;j++)box(g,0xffffff,s*.57,3+j*.37,.05,.84,.16,.03).rotation.z=.34
    }
   }
@@ -210,14 +211,14 @@ function details(group,shape,rand,scene){
    sail.position.y=0;sail.rotation.y+=.45+rand()*.65
   }
   for(const s of [-1,1]){
-   const g=group(d,s*10.55)
+   const g=group(d,s*(10.55+widening(d)))
    // Reflectors, striped safety blocks and marker lights.
    box(g,white,0,.53,0,.18,1.28,.25)
    box(g,metal,0,.86,0,.19,.33,.26)
    box(g,s<0?0xff4924:0xffde74,0,.86,.14,.15,.15,.05)
-   if(zone===4||zone!==6&&zone!==10&&i%9===3){
+   if(zone===4||zone!==6&&zone!==10&&i%9===3&&!(zone===9&&tunnel(d))){
     if(zone===4){
-     lamps.push(point(d,s*9.2))
+     lamps.push(point(d,s*(9.2+widening(d))))
      pools.push(point(d,s*7.9))
     }
     box(g,metal,s*.5,.53,0,.39,1.35,.39)
@@ -233,12 +234,12 @@ function details(group,shape,rand,scene){
     if(s===1)home.rotation.y+=Math.PI
     cabin(home)
    }
-   if(zone===2)cactus(group(d,s*(12+rand()*1.5)))
+   if(zone===2)cactus(group(d,s*(12+widening(d)+rand()*1.5)))
    if(zone<=1&&i%4!==3){
     // Share endpoints across sections, following the grade and widening of the road.
-    const fence=group(d,s*12.3)
+    const fence=group(d,s*(12.3+widening(d)))
     const local=offset=>{
-     const x=s*12.3+(s>0?extraWidth(d+offset):0)
+     const x=s*(12.3+widening(d+offset))+(s>0?extraWidth(d+offset):0)
      return fence.worldToLocal(point(d+offset,x).p)
     }
     let start=local(-8.5)

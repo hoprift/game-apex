@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rio · Streckenplan</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#103344;color:#fff;font:600 15px system-ui}
+main{width:min(100%,108vh);margin:auto;padding:12px}
+svg{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;border-radius:8px}
+text{font:700 29px system-ui;paint-order:stroke;stroke:#0a2634;stroke-width:9;stroke-linejoin:round;fill:#fff}
+div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+output{font-variant-numeric:tabular-nums;color:#ffda50;flex:auto}
+button{color:white;background:#225569;border:none;padding:9px 13px;border-radius:6px;cursor:pointer;font:inherit}
+button[aria-pressed=true]{color:#10202a;background:#ffda50}
+input{display:block;width:100%;accent-color:#ffda50;margin:6px 0}
+</style>
+<main>
+<svg viewBox="-250 -535 1390 1180" aria-label="Rundenkarte und Höhenprofil">
+ <image id="land" x="-250" y="-535" width="1390" height="1030"/>
+ <g id="roads" fill="none" stroke-linecap="round"/>
+ <g id="labels" text-anchor="middle"/>
+ <rect x="-250" y="495" width="1390" height="150" fill="#081c26"/>
+ <path id="profile" stroke="#66ecc4" fill="#17675e" stroke-width="4"/>
+ <text x="-225" y="540">100 m</text>
+ <text x="-225" y="624">0 m</text>
+ <path id="guide" stroke="#ffda50" stroke-width="5" d="M0 500V645"/>
+ <circle id="pin" fill="#ffda50" stroke="#061e29" stroke-width="6" r="18"/>
+</svg>
+<input type="range" min="0" value="0" aria-label="Streckenmeter">
+<div><output></output><button aria-pressed="true" id="left">Links</button><button aria-pressed="false" id="right">Rechts</button></div>
+</main>
+<script type="module">
+import {rio} from '../rio-map.js'
+import {selectCourse,length,roadPoint,routeHint,inSector,jumps} from '../route.js'
+import {rioGround} from '../rio-terrain.js'
+selectCourse(rio)
+const $=q=>document.querySelector(q),svg=$('svg'),slider=$('input')
+slider.max=Math.floor(length)
+const line=Array.from({length:Math.ceil(length/3)},(_,i)=>i*3)
+const lanes=[-5,5].map(x=>line.map(d=>roadPoint(d,x).p))
+// A low-resolution distance field preserves road cuttings in the relief map.
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+canvas.width=695
+canvas.height=515
+const dist=new Float32Array(canvas.width*canvas.height).fill(100)
+for(const lane of lanes)for(const p of lane){
+ const i=Math.round((p.x+250)/2),j=Math.round((p.z+535)/2)
+ for(let y=Math.max(0,j-44);y<=Math.min(514,j+44);y++)for(let x=Math.max(0,i-44);x<=Math.min(694,i+44);x++){
+  const k=y*695+x
+  dist[k]=Math.min(dist[k],2*Math.sqrt((y-j)**2+(x-i)**2))
+ }
+}
+for(let j=0;j<515;j++)for(let i=0;i<695;i++){
+ const x=i*2-250,z=j*2-535,h=rioGround(x,z,dist[j*695+i])
+ ctx.fillStyle=h< -3?'#0c788c':h<0&&x<0?'#ceac75':'hsl(160 43% '+(20+Math.floor(h/14)*2.1)+'%)'
+ ctx.fillRect(i,j,1,1)
+}
+$('#land').setAttribute('href',canvas.toDataURL())
+for(const [width,color] of [[17,'#082635'],[9,'#f8f2d5']])for(const lane of lanes){
+ const points=lane.map(p=>Math.round(p.x)+','+Math.round(p.z))
+ $('#roads').innerHTML+='<path stroke="'+color+'" stroke-width="'+width+'" d="M'+points.join(' ')+'Z"/>'
+}
+for(const [x,z,title] of [[-110,-410,'Zuckerhut'],[116,0,'Start ↑'],[351,-320,'Sprung 1'],[639,-319,'Favela'],[790,-225,'Corcovado'],[596,-34,'Mirante'],[324,-76,'Sprung 2'],[260,165,'Stadion'],[627,248,'Serra'],[422,328,'Sambódromo'],[-131,124,'Strand']]){
+ $('#labels').innerHTML+='<text x="'+x+'" y="'+z+'">'+title+'</text>'
+}
+const px=d=>-99+1218*d/length
+let side=-5
+function draw(){
+ const d=+slider.value,p=roadPoint(d,side).p
+ $('#pin').setAttribute('cx',p.x)
+ $('#pin').setAttribute('cy',p.z)
+ $('#guide').setAttribute('transform','translate('+px(d)+' 0)')
+ const hint=routeHint(d,side)||(inSector(d)?rio.sector.name:jumps.some(lip=>Math.abs(lip-d)<32)?'Sprung':'')
+ $('output').textContent=d+' / '+slider.max+' m · Höhe '+Math.round(p.y)+' m'+(hint?' · '+hint:'')
+}
+function choose(s){
+ side=s
+ $('#left').setAttribute('aria-pressed',s<0)
+ $('#right').setAttribute('aria-pressed',s>0)
+ const lane=lanes[s<0?0:1]
+ $('#profile').setAttribute('d','M-99 625 '+lane.map((p,i)=>px(line[i]).toFixed(1)+' '+(625-p.y).toFixed(1)).join(' ')+' L1119 625Z')
+ draw()
+}
+$('#left').onclick=()=>choose(-5)
+$('#right').onclick=()=>choose(5)
+slider.oninput=draw
+function locate(e){
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+ if(p.y>=495)slider.value=Math.round((p.x+99)*length/1218)
+ else{
+  let nearest=Infinity
+  lanes[side<0?0:1].forEach((q,i)=>{
+   const distance=(p.x-q.x)**2+(p.y-q.z)**2
+   if(distance<nearest){nearest=distance;slider.value=line[i]}
+  })
+ }
+ draw()
+}
+svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);locate(e)}
+svg.onpointermove=e=>{if(svg.hasPointerCapture(e.pointerId))locate(e)}
+choose(-5)
+</script>
+</html>

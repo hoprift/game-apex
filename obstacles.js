@@ -2,6 +2,16 @@ import {course,layout,stations,wrap,forked,dirt} from './route.js'
 
 // Guide distance, centre lane, half width, lateral travel in metres.
 const layouts={
+ rio:[[260,5,2],[720,-5,2],[1330,5,2],[1840,-5,2],[2790,5,2],[3440,-5,2],[4410,5,2]],
+ leipzig:[[240,5,2],[390,-5,2],[1180,5,2],[2780,-5,2],[3640,4,2]],
+ santorini:[[265,5,2],[378,-5,2.1],[3020,4,2.4],[3660,-5,2]],
+ vegas:[[325,5,2.4],[1210,-5,2],[2800,0,1.6,3],[3340,5,2]],
+ jungle:[[308,-5,2],[412,5,2],[2320,4,2],[3160,-5,2]],
+ atlantis:[[210,4,2],[415,-5,2],[2920,0,1.7,3],[3040,5,2]],
+ pirate:[[244,5,2],[416,-4,2.5],[1930,0,1.8,3],[2930,-5,2]],
+ factory:[[229,4,2.2],[385,-5,2.4],[1180,5,2.4],[2890,0,1.65,4]],
+ medieval:[[280,5,2],[412,-5,2],[1930,4,2],[3220,-5,2]],
+
  sole:[[376,-5,3],[1080,6,2],[1550,5,3.5],[1820,-5,3],[2250,0,2.4],[2850,5,3]],
  coast2:[[924,-6,3],[1070,6,3],[2160,6,3],[2990,-6,3]],
  alpine:[[315,4,3.8],[890,-5,3],[1080,5,3],[1250,-5,3],[2220,0,2.2,3.6]],
@@ -16,7 +26,7 @@ const layouts={
 }
 export let obstacles=[]
 export function setObstacles(){
- obstacles=(layouts[course.id]??[[294,-5,2.4],[1260,5,2.4],[course.split[1]+260,-5,2],[course.split[1]+470,5,2.6]]).map(([d,x,w,travel=0])=>({d:stations(d),x,w,travel,vent:course.zone===7&&!!travel})).map(o=>{
+ obstacles=layouts[course.id].map(([d,x,w,travel=0])=>({d:stations(d),x,w,travel,vent:course.zone===7&&!!travel})).map(o=>{
   if(forked(o.d))return {...o,x:-7*layout.side,w:1.3,travel:0,vent:false}
   if(dirt(o.d))return {...o,x:5,w:1.2,travel:0,vent:false}
   return o

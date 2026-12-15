@@ -95,7 +95,10 @@ export function settings(onOpen,onChange){
   $('prefBody').scrollTop=0
  }
  tabs[0].click()
- $('mixButton').onclick=()=>{onOpen();dialog.showModal()}
+ $('partySettings').append($('mixButton').querySelector('svg').cloneNode(true))
+ for(const id of ['mixButton','partySettings']){
+  $(id).onclick=()=>{onOpen();dialog.showModal()}
+ }
  $('prefClose').onclick=()=>dialog.close()
  dialog.onclose=cancel
  dialog.onclick=e=>{

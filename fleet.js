@@ -5,7 +5,7 @@ export const stripes={Aus:'off',Weiß:'#ffffff',Schwarz:'#111427',Gelb:'#ffe536'
 
 export const lighting={Aus:'off',Eis:'#25ecff',Pink:'#ff128d',Lila:'#9142ff',Grün:'#43ff79',Gold:'#ffb627'}
 export const wings={Aus:'off',Lippe:'lip',Sport:'on',GT:'gt'}
-export const spokes={Stern:'star',Turbine:'turbo',Kreuz:'cross',Y:'split'}
+export const spokes={Stern:'star',Turbine:'turbo',Kreuz:'cross',Y:'split','LM-10':'lm',Mesh:'mesh',Aero:'aero',Rally:'rally'}
 export function randomGrid(){
  const types=Object.keys(models),colors=Object.values(paints)
  const pick=list=>list[Math.floor(Math.random()*list.length)]
@@ -18,7 +18,7 @@ export function randomGrid(){
 }
 // SI units. Grip is the lateral acceleration budget of the arcade tyres.
 export const handling=Object.freeze({
- mass:1340,top:74,accel:10.9,grip:23,brake:16,response:12,drift:1,spring:13,roll:1,rough:0,aero:0
+ mass:1340,top:240/3.6,nitroTop:280/3.6,accel:7.5,grip:23,brake:16,response:12,drift:1,spring:13,roll:1,rough:0,aero:0
 })
 
 // Motor, gearing, brakes and speed limits are shared across the garage.

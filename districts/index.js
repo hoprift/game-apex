@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {staticBatch} from '../scenery-lod.js'
 import {course,length,extraWidth,layout,point,roadPoint,forked} from '../route.js'
-import {islandWidth} from '../sole-map.js'
+import {widening,islandWidth} from '../route.js'
 import {districts} from './registry.js'
 
 export const reserved=(x,z)=>districts[course.id]?.reserve?.(x,z)??false
@@ -10,8 +10,8 @@ export const reserved=(x,z)=>districts[course.id]?.reserve?.(x,z)??false
 export function footprint(){
  const samples=[]
  for(let d=0;d<length;d+=3){
-  const w=extraWidth(d),island=course.id==='sole'?islandWidth(d):0
-  samples.push([point(d,w/2).p,12+w/2+island])
+  const w=extraWidth(d),island=islandWidth(d)
+  samples.push([point(d,w/2).p,12+w/2+island+widening(d)])
   if(forked(d))samples.push([roadPoint(d,layout.side*4.75).p,7.5])
  }
  return (x,z,r=0)=>!samples.some(([p,m])=>(x-p.x)**2+(z-p.z)**2<(m+r)**2)

@@ -4,7 +4,7 @@ import {length,point} from '../route.js'
 export default function santorini({scene,put,heightAt,clear}){
  const white=0xfff9e9,blue=0x0957ba,navy=0x0f355f,pink=0xe53a7a,stone=0xb9a68e,wood=0x93542d
  const lime=[white,0xfffcfa,0xffdeb7,0xf7f8ff,0xe8f7ff,0xffeca3,white]
- const tau=Math.PI*2,occupied=[],rotors=[]
+ const tau=Math.PI*2,occupied=[],rotors=[],saffron=0xffac20,leaf=0x638433
  function frame({x,y,z},a){
   const c=Math.cos(a),s=Math.sin(a)
   return (color,u,v,w,b,h,l,k='box',tilt=0)=>
@@ -75,6 +75,153 @@ export default function santorini({scene,put,heightAt,clear}){
    for(let j=0;j<8;j++)f(j%2?white:trim,j-.8,3.9,4.76,.48,.21,1.8)
   }
  }
+ // The road drops ten metres through this square. Each market bay sits on
+ // its own step, leaving the western balcony open to the cable cars.
+ const site=(d,x=0)=>{
+  const {p,angle}=point(d,x)
+  return frame(p,angle)
+ }
+ function vendor(f,x,trim){
+  f(wood,x,.52,0,2.4,1.05,5)
+  for(const s of [-1,1])f(wood,x,2,s*2.35,.17,3.8,.17)
+  for(let i=0;i<7;i++){
+   f(i%2?white:trim,x,3.65,i*.82-2.46,3.85,.29,.84)
+   f([saffron,pink,leaf][i%3],x,1.28,i*.64-1.92,1.6,.75,.91,'tree')
+  }
+ }
+ function cafe(f,x,z,c){
+  f(wood,x,1.55,z,.15,3.1,.15)
+  f(white,x,1,z,1.8,.16,1.8,'cylinder')
+  f(c,x,3.25,z,4.4,1.25,4.4,'cone')
+  for(const s of [-1,1]){
+   f(blue,x,.38,z+s*1.52,.88,.72,.83)
+   f(blue,x,.99,z+s*1.9,.88,.82,.16)
+   f(0xf6b489,x,1.8,z+s*1.52,.52,.57,.53,'tree')
+   f(s>0?pink:leaf,x,1.14,z+s*1.52,.63,.94,.55)
+  }
+ }
+ const campanile=site(1320)
+ campanile(stone,0,-1.7,0,13,6.2,13)
+ campanile(white,0,7,0,9,13,9)
+ for(let i=0;i<3;i++){
+  campanile(blue,0,5+i*4,0,9.5,.4,9.5)
+  for(const s of [-1,1])campanile(navy,s*4.52,3+i*4,0,.24,2.35,1.4)
+ }
+ for(const x of [-3.6,3.6])for(const z of [-3.6,3.6])campanile(white,x,16.3,z,1.3,6.6,1.3)
+ campanile(white,0,20,0,10,1,10)
+ campanile(blue,0,20.36,0,10.6,.32,10.6)
+ const tower=point(1320),cupola=new T.Mesh(domeGeo,domeMat)
+ cupola.scale.set(4.4,4.5,4.4);cupola.position.copy(tower.p);cupola.position.y+=20.5;scene.add(cupola)
+ const yoke=new T.Group(),bell=new T.Group()
+ yoke.position.copy(tower.p);yoke.position.y+=19.5;yoke.rotation.y=tower.angle;yoke.add(bell);scene.add(yoke)
+ const brass=new T.MeshLambertMaterial({color:0xffb028})
+ for(const [top,bottom,h,y] of [[.82,1.75,3,-1.6],[1.92,2,.4,-3.1],[.34,.4,1,-3.75]]){
+  const piece=new T.Mesh(new T.CylinderGeometry(top,bottom,h,12),brass)
+  piece.position.y=y;bell.add(piece)
+ }
+ for(let i=-4;i<=4;i++){
+  const f=site(1320+i*7)
+  for(const x of [9.8,23.2]){
+   f(white,x,2,0,.85,9,.9)
+   f(blue,x,5.87,0,1.3,.55,1.4)
+  }
+  f(white,16.5,6.8,0,15.1,.75,1.4)
+  for(let j=0;j<4;j++)f((i+j)%2?0xffd268:white,16.5,7.3,j*1.78-2.67,15.05,.33,1.9)
+  f(stone,27,-2.83,0,8.5,6,7.65)
+  f(lime[i+4]??white,31,3,0,7,13+Math.abs(i),7.6)
+  f(blue,27.46,2.2,0,.17,4,2.7)
+  vendor(f,24.8,i%2?pink:blue)
+  if(Math.abs(i)>1){
+   f(stone,-6.2,-.33,0,4.1,1.26,5.8)
+   vendor(f,-6.2,i%2?leaf:blue)
+  }
+  if(i%2===0){
+   f(white,-23,0,0,.62,3.75,1)
+   f(pink,-23,1.95,0,1.28,1.1,2.8,'tree')
+  }
+ }
+ // The return road separates the fishing tavern from the hillside bakery.
+ const wind=point(3460)
+ mill(site(3460),wind.p,wind.angle)
+ for(let i=-5;i<=5;i++){
+  const d=3460+i*7,f=site(d)
+  f(stone,-32,-6,0,16,12,7.8)
+  f(white,-32,0,0,16,.22,7.8)
+  f(i%3?white:0xffddb4,32,1,0,12,10+Math.abs(i)*1.5,7.25)
+  f(blue,25.9,1.8,0,.33,3.62,1.9)
+  for(const s of [-1,1])f(navy,25.9,5.14,2.1*s,.32,1.55,1.4)
+  if(i%2){
+   cafe(f,-28,0,i%3?blue:pink)
+   cafe(f,-32,1,i%3?saffron:blue)
+   if(Math.abs(i)<5)cafe(f,-9,0,i%3?pink:saffron)
+  }else{
+   f(white,-35,1.3,0,8,7.5,7.1)
+   f(blue,-30.9,2,0,.28,4,2)
+   f(wood,-30,4.23,0,10,.21,6.1)
+   for(const s of [-1,1])f(wood,-25.5,2,s*2.7,.24,4.5,.24)
+   vendor(f,10.4,i%3?pink:blue)
+  }
+ }
+ // Cables cross the bay to the ferry quay. The cabins reverse inside
+ // the two open pavilions, with their lines above the masts and the ferry.
+ const top=point(1120,-23).p,bottom=point(1880,-23).p
+ const theta=Math.atan2(bottom.x-top.x,bottom.z-top.z)
+ const routes=[]
+ for(const p of [top,bottom]){
+  const f=frame(p,theta)
+  occupied.push([p.x,p.z,10])
+  f(stone,0,-6,0,15,12,13)
+  f(white,0,3.25,0,15,6.5,13)
+  f(blue,0,6.5,0,16,.4,14)
+  for(const s of [-1,1]){
+   for(const z of [-5,5])f(white,s*6.8,9,z,.72,8,.72)
+   f(navy,s*7.52,4.5,0,.16,2,11)
+  }
+  f(blue,0,13.5,0,16,.6,15)
+ }
+ for(const d of [1120,1880]){
+  const f=site(d,d===1120?-24.5:-23)
+  f(stone,8,-2,0,9,4,7)
+  f(white,8,.08,0,9,.16,7)
+  for(const s of [-1,1]){
+   f(wood,11.8,1.92,s*3,.32,4,.32)
+   f(blue,8,3.98,s*1.72,8,.35,3.45)
+   f(blue,9.3,.57,s*3.1,5.5,.92,.35)
+  }
+ }
+ for(const s of [-1,1]){
+  const offset=new T.Vector3(s*3,12,0).applyAxisAngle(new T.Vector3(0,1,0),theta)
+  const a=top.clone().add(offset),b=bottom.clone().add(offset),delta=b.clone().sub(a)
+  const cable=new T.Mesh(new T.CylinderGeometry(.098,.098,delta.length(),6),new T.MeshLambertMaterial({color:navy}))
+  cable.position.lerpVectors(a,b,.5)
+  cable.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());scene.add(cable)
+  const cabin=new T.Group();scene.add(cabin);cabin.rotation.y=theta
+  for(const [y,w,h,l,color] of [[-.67,.18,1.42,.2,navy],[-1.42,3.7,.34,4.8,white],[-2.65,3.45,2.3,4.42,navy],[-4,3.67,1.2,4.53,s>0?blue:saffron]]){
+   const mesh=new T.Mesh(new T.BoxGeometry(w,h,l),new T.MeshLambertMaterial({color}))
+   mesh.position.y=y;cabin.add(mesh)
+  }
+  routes.push({cabin,a,b,s})
+ }
+ // Grape harvest. A vine-covered passage joins the press, casks and storehouse.
+ for(let i=0;i<13;i++){
+  const d=2760+i*8,f=site(d)
+  for(const s of [-1,1]){
+   f(wood,s*11.9,2,0,.56,10,.66)
+   f(wood,s*11.9,7,0,.55,.72,9.3)
+   for(let j=0;j<3;j++)f(j===1?0x315e34:leaf,s*(10-j*2.5),7.5,0,5,2.1,6,'tree')
+   if(i%2)f(0x672b68,s*8,6,0,.8,1.72,.88,'tree')
+  }
+  f(wood,0,7,0,23,.54,.6)
+  f(stone,19,-2.7,0,15,5.8,8.5)
+  if(i%3===0){
+   f(white,21,3.7,0,12,9,8)
+   f(wood,14.95,2.8,0,.23,5.6,4)
+   f(0xbc512e,21,9,0,16,4,12,'roof')
+  }else for(let j=0;j<3;j++){
+   f(wood,14+j*3,1.63,0,2.75,3,2.75,'cylinder')
+   for(const y of [.6,2.55])f(navy,14+j*3,y,0,2.86,.24,2.86,'cylinder')
+  }
+ }
  // The inner hillside is a chain of villages separated by olive groves.
  for(const d of [175,790,837,893,1160,1450,2180,2580,length-160]){
   const {p,angle}=point(d,27)
@@ -124,6 +271,7 @@ export default function santorini({scene,put,heightAt,clear}){
   }
  }
  for(let d=14;d<length;d+=16){
+  if(d>1260&&d<1380||d>3390&&d<3530||d>2750&&d<2870||d>1110&&d<1205)continue
   const near=d<340||d>length-240||d>675&&d<1250||d>1530&&d<1930||d>2320&&d<2690
   for(const s of [-1,1]){
    if(s<0&&(d>450&&d<1060||d>1370&&d<2300||d>2380&&d<2560))continue
@@ -140,7 +288,7 @@ export default function santorini({scene,put,heightAt,clear}){
    }
   }
  }
- for(const [d,n,m] of [[22,6,4],[855,8,7],[1130,5,4],[1680,5,4],[2450,7,5],[length-145,5,4]]){
+ for(const [d,n,m] of [[22,6,4],[855,8,7],[1130,5,4],[1320,6,3],[1680,5,4],[2450,7,5],[2820,4,2],[3460,7,4],[length-145,5,4]]){
   const {p,angle,right}=point(d,52)
   for(let i=-n;i<=n;i++)for(let j=0;j<m;j++){
    const h=i*17+6*Math.cos(j*2.7),v=j*16
@@ -197,7 +345,9 @@ export default function santorini({scene,put,heightAt,clear}){
   ship.setMatrixAt(i,tmp.matrix);ship.setColorAt(i,new T.Color(color))
  })
  ferry.add(ship)
- return time=>{
+ return (time,d=0)=>{
+  bell.rotation.z=Math.sin(time*5)*.84*(1-T.MathUtils.smoothstep(Math.abs(d%length-1320),35,140))
+  for(const {cabin,a,b,s} of routes)cabin.position.lerpVectors(a,b,.5+.5*s*Math.cos(time*.12))
   rotors.forEach((m,i)=>m.rotation.z=time*(.36+i*.04)+i)
   ferry.position.set(415+117*(1-Math.cos(time*.089)),-3+.19*Math.sin(time*1.7),-6)
   ferry.rotation.x=.021*Math.sin(time*1.1)

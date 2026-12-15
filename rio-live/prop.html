@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}button{position:absolute;bottom:15px;left:15px;color:white;background:#103344;padding:10px 18px;border:0;border-radius:8px;cursor:pointer}</style><button>Pause</button>
+<script type="module">
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {rioProp} from '../districts/rio-city.js'
+const name=location.search.slice(1)
+import {rioPalm,rioParasol,rioGondola} from '../rio-coast.js'
+import {carnivalProp} from '../districts/rio-carnaval.js'
+import {detailProp} from '../districts/rio-details.js'
+import {floraProp} from '../districts/rio-flora.js'
+import {macaw} from '../districts/rio-wings.js'
+const isBird=name.startsWith('macaw')
+import {lianaTree} from '../districts/rio-rainforest.js'
+const model=name==='liana'?lianaTree():isBird?macaw(+name.slice(5)):
+ ['ipe','quaresmeira','flamboyant','heliconia'].includes(name)?floraProp(name):
+ ['brasil','quiosque','cafe','flags','taxi'].includes(name)?detailProp(name):
+ ['sol','arara','passista','bateria'].includes(name)?carnivalProp(name):
+ ({palm:rioPalm,parasol:rioParasol,gondola:rioGondola})[name]?.()??rioProp(name)
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.01,2000),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+document.body.append(renderer.domElement)
+scene.background=new T.Color(0x225365)
+const key=new T.DirectionalLight(0xffefd7,2.2);key.position.set(4,7,5)
+scene.add(model,key,new T.HemisphereLight(0xfaffff,0xa4c6ff,1.9))
+const controls=new OrbitControls(camera,renderer.domElement),box=new T.Box3().setFromObject(model),s=box.getSize(new T.Vector3())
+box.getCenter(controls.target)
+function size(){
+renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+camera.position.set(...(isBird?[.65,1,-1]:[.35,name==='stadium'||name==='football'?1:.26,1])).normalize().multiplyScalar((isBird?1.38:1.95)*Math.max(s.y,s.x/Math.min(camera.aspect,1),s.z)).add(controls.target)
+controls.update()}
+size();window.onresize=size
+let playing=true,t=0,last=performance.now()
+document.querySelector('button').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Weiter'}
+controls.autoRotateSpeed=.9
+renderer.setAnimationLoop(now=>{
+if(playing)t+=Math.max(0,now-last)/1000
+controls.autoRotate=playing;controls.update(Math.max(0,now-last)/1000);last=now
+model.userData.update?.(t);renderer.render(scene,camera)})
+</script>
+
+

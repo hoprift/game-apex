@@ -1,5 +1,5 @@
 import {obstacles} from './obstacles.js'
-import {citySplit,interior,forked,dirt,inSector,wrap,stations,course,jumps,baseLength} from './route.js'
+import {blocks,citySplit,interior,forked,dirt,inSector,wrap,stations,course,jumps,baseLength} from './route.js'
 
 // Positive pads add speed, negative pads slow a car. All lanes remain passable.
 const coast=[
@@ -11,6 +11,11 @@ export let pads=coast
 export function setPads(){
  buildPads()
  pads=pads.filter(([d])=>!citySplit(d)&&!forked(d)&&!dirt(d)&&!interior(d)&&!(course.zone===5&&d>1880&&d<2500)&&!(course.zone===9&&d>1420&&d<1840))
+ // A tight inside line and a wider exit pay off on opposite sides.
+ for(const b of blocks())if(b.name){
+  const side=b.center%3===0?1:-1
+  pads.push([b.center-12,side*3.35,1],[b.center+18,-side*6.2,1])
+ }
 }
 function buildPads(){
  if(course.id==='coast2'){

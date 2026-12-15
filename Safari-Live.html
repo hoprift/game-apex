@@ -1,0 +1,101 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Afrika Safari · Apex Rush</title>
+<style>
+*{box-sizing:border-box}body{background:#141e1c;color:#faf8ed;font:16px/1.45 system-ui;margin:3vw auto;width:min(94%,1500px)}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}h1{font:italic 950 clamp(30px,5vw,68px)/1 Arial;letter-spacing:-.06em;margin:10px 0 24px}b,time{font:700 13px monospace;letter-spacing:.08em;text-transform:uppercase;color:#ffb54d}time{margin-left:auto;color:#63eec1}main{display:grid;grid-template-columns: minmax(0,1fr) 310px;gap:2vw}aside div{border-top:1px solid #33515b;padding:12px 0}p{margin:6px 0;color:#d4e5e9;font-size:15px}iframe,img,video,svg{width:100%;border:0;border-radius:12px;background:#103344}iframe{height:clamp(530px,68vh,880px)}button,a{background:#284038;color:white;border:0;border-radius:6px;padding:10px 15px;cursor:pointer;font:600 14px system-ui;text-decoration:none}.on,button:hover,a:hover{background:#ffda50;color:#092332}nav{margin-bottom:14px;gap:6px}@media(max-width:900px){main{grid-template-columns:1fr}aside{display:grid;gap:10px;grid-template-columns:1fr 1fr}}
+body{margin:2vw auto}nav:first-child button{background:transparent;color:#9cc0ce;border-bottom:2px solid transparent;border-radius:0;padding:9px}
+nav:first-child button.on,nav:first-child button:hover{border-color:#ffb54d;color:#ffb54d}
+section{min-width:0}nav button{padding:9px 12px}nav button:focus-visible{outline:2px solid white}aside div:first-child{border:0}
+@media(max-width:680px){aside{grid-template-columns:1fr}nav button{font-size:13px}iframe{height:65vh;min-height:440px}}
+video{display:block;aspect-ratio:16/9;max-height:70vh;background:#0a1211}
+article p{font-variant-numeric:tabular-nums;color:#afc7c0}
+</style>
+<header><b>Apex Rush / Südafrika</b><time id="clock"></time></header><h1>Afrika Safari</h1>
+<main><section><nav></nav><article></article></section><aside></aside></main>
+<script>
+const aside=document.querySelector('aside'),nav=document.querySelector('nav'),stage=document.querySelector('article'),sketch=stage.innerHTML
+const team={route:'Streckendesign',terrain:'Berge & See',animals:'Tiere',flora:'Flora',village:'Häuser & Requisiten',studio:'Integration & Aufnahmen'}
+for(const [id,title] of Object.entries(team))aside.innerHTML+='<div><b>'+title+'</b><p id="'+id+'">…</p></div>'
+const tabs=document.createElement('nav')
+nav.before(tabs)
+function category(url){
+ if(url.endsWith('/runde.webm'))return 'Fahrerrunde'
+ if(url.endsWith('.webm'))return 'Videos'
+ if(url.endsWith('.jpg'))return 'Bilder'
+ if(!url.includes('prop.html'))return 'Strecke'
+ if(url.includes('?animal='))return 'Tiere'
+ if(url.includes('?terrain='))return 'Gelände'
+ if(url.includes('?plant='))return 'Flora'
+ if(url.includes('?village='))return 'Häuser'
+ 
+ return 'Stadt & Strand'
+}
+const chapters=[[0,'Start'],[12,'Elefanten'],[22,'Furt'],[47,'Löwe'],[50.8,'Passauffahrt'],[59.6,'Felstunnel'],[68,'Seeabfahrt'],[73.5,'Uferkurven'],[76.8,'Flamingo'],[90.9,'Obere Kehre'],[104.3,'Ziel']]
+function showLap(url){
+ const video=document.createElement('video')
+ video.controls=video.autoplay=video.loop=video.muted=video.playsInline=true
+ video.src=url
+ const caption=document.createElement('p')
+ caption.textContent='4.530 m · 1:50,5 · Fahrerperspektive ohne Ton · Langsamere Fahrt am Pass und am See'
+ stage.replaceChildren(video,caption)
+ const buttons=chapters.map(([t,label])=>{
+  const btn=document.createElement('button')
+  btn.textContent=label
+  btn.title=Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+  btn.onclick=()=>{video.currentTime=t;video.play().catch(()=>{})}
+  nav.append(btn)
+  return btn
+ })
+ video.ontimeupdate=()=>{
+  const current=chapters.findLastIndex(([t])=>video.currentTime>=t)
+  buttons.forEach((b,i)=>b.classList.toggle('on',i===current))
+ }
+ video.ontimeupdate()
+}
+let prev='',active=''
+async function refresh(){
+try{
+const values=await Promise.all(Object.keys(team).map(async id=>{
+const data=await (await fetch('/safari-live/'+id+'.json?rawdata='+Date.now())).json()
+document.getElementById(id).textContent=data.status
+return data}))
+clock.textContent='● LIVE · '+new Date().toLocaleTimeString('de-DE')
+const views={...values.at(-1).views},key=JSON.stringify(views)
+if(key===prev)return
+prev=key;tabs.replaceChildren()
+const premiere=views['Komplette Runde']&&(!sessionStorage.safariLap1||(!active&&new URLSearchParams(location.search).has('runde')))
+const choice=premiere?'Komplette Runde':active||sessionStorage.safariView||values.at(-1).start
+const selected=choice in views?choice:values.at(-1).start
+for(const group of ['Fahrerrunde','Strecke','Gelände','Tiere','Flora','Häuser','Bilder','Videos']){
+ const list=Object.entries(views).filter(([,url])=>category(url)===group)
+ if(!list.length)continue
+ const tab=document.createElement('button')
+ tab.textContent=group;tabs.append(tab)
+ function openGroup(pick){
+  for(const item of tabs.children)item.classList.toggle('on',item===tab)
+  if(group==='Fahrerrunde'&&active===list[0][0])return
+  nav.replaceChildren()
+  if(group==='Fahrerrunde'){
+   sessionStorage.safariLap1='1'
+   sessionStorage.safariView=active=list[0][0]
+   showLap(list[0][1])
+   return
+  }
+  for(const [name,url] of list){
+   const btn=document.createElement('button');btn.textContent=name;nav.append(btn)
+   btn.onclick=()=>{
+    for(const b of nav.children)b.classList.toggle('on',b===btn)
+    if(active===name)return
+    active=name;sessionStorage.safariView=name
+    stage.innerHTML=!url?sketch:url.endsWith('.webm')?'<video controls autoplay muted loop src="'+url+'"></video>':/jpg$/.test(url)?'<img alt="'+name+'" src="'+url+'">':'<iframe title="'+name+'" allowfullscreen src="'+url+'"></iframe>'
+   }
+  }
+  ;([...nav.children].find(b=>b.textContent===pick)||nav.firstChild).click()
+ }
+ tab.onclick=()=>openGroup()
+ if(category(views[selected])===group)openGroup(selected)
+}
+}catch{clock.textContent='Verbindung wird geprüft…'}}
+refresh();setInterval(refresh,3500)
+</script></html>
+
+
+

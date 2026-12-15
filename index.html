@@ -7,13 +7,14 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Apex Rush • Neon Coast">
 <meta property="og:description" content="Drifte durch die Kurven, zünde den Nitro und fordere deine Freunde zum Rennen heraus.">
-<meta property="og:image" content="/apex-rush-hyper.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="/apex-rush-leipzig.jpg">
+<meta property="og:image:width" content="1731">
+<meta property="og:image:height" content="909">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="Gelbes Hypercar vor einer Küste im Sonnenuntergang neben dem Apex-Rush-Schriftzug.">
+<meta property="og:image:alt" content="Ein rotes Sportcoupé mit blauen Nitroflammen driftet am Leipziger Riesenrad vorbei. Links steht der Apex-Rush-Schriftzug.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="/apex-rush-hyper.jpg">
+<meta name="twitter:image" content="/apex-rush-leipzig.jpg">
+<meta name="twitter:image:alt" content="Ein rotes Sportcoupé mit blauen Nitroflammen driftet am Leipziger Riesenrad vorbei. Links steht der Apex-Rush-Schriftzug.">
 </head>
 <body>
 <canvas id="sky"></canvas>
@@ -43,6 +44,18 @@
  <p>Aufprall · <a href="https://kenney.nl/assets/impact-sounds" target="_blank" rel="noopener">Impact Sounds von Kenney</a> (CC0)</p>
  </details>
 </div></div></dialog>
+<div id="gameModes" role="group" aria-label="Spielmodus">
+ <button aria-pressed="true"><b>Klassisch</b><small>Rennen ohne Items</small></button>
+ <button aria-pressed="false"><b>Action</b><small>Items sammeln und werfen</small></button>
+</div>
+<button id="throwItem" hidden></button>
+<div id="itemGuide" hidden>
+ <span><b>Farbklecks</b><small>Bringt Autos ins Rutschen</small></span>
+ <span><b>Gummiball</b><small>Schubst Autos zur Seite</small></span>
+ <span><b>Zeitblase</b><small>Bremst Autos im Umkreis</small></span>
+ <span><b>Rakete</b><small>240 m Autopilot</small></span>
+ <span><b>Stern</b><small>5 s unverwundbar</small></span>
+</div>
 <div id="raceSetup" hidden>
 <nav id="courses" aria-label="Streckenauswahl">
 <button id="chooseCourse" aria-haspopup="dialog"><span aria-live="polite"><small id="courseInfo"></small><b id="courseName"></b></span><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg></button>
@@ -79,10 +92,17 @@
  <button data-move="superstar"><svg viewBox="0 0 64 40"><path d="M32 3l5 11 13 1-10 9 3 12-11-6-11 6 3-12-10-9 13-1zM4 5l6 5M60 5l-6 5M5 28l7-3m47 3-7-3"/></svg>Superstar</button>
  <button data-move="magic"><svg viewBox="0 0 64 40"><path d="M9 33l26-25 5 5-26 25zM28 15l5 5M50 4v12m-6-6h12M45 23v12m-6-6h12M13 4v10M8 9h10"/></svg>Zaubertrick</button>
  <button id="closeMoves" popovertarget="moves" popovertargetaction="hide" aria-label="Schließen">×</button>
-</div></div><div id="help"><kbd>W</kbd><kbd>S</kbd> Gas / Bremse · S im Stand zurück <kbd>A</kbd><kbd>D</kbd> Lenken <kbd>Leertaste</kbd> Drift <kbd>Shift</kbd> Nitro</div><button id="reset" hidden>Neu starten</button><button id="home" hidden>Zurück zur Lobby</button></main>
+</div></div><div id="help"><kbd>W</kbd><kbd>S</kbd> Gas / Bremse · S im Stand zurück <kbd>A</kbd><kbd>D</kbd> Lenken <kbd>Leertaste</kbd> Drift <kbd>Shift</kbd> Nitro</div><button id="reset" hidden>Neu starten</button><button id="home" hidden>Zurück zur Lobby</button>
+<div id="nextRace" hidden>
+ <b id="nextCourse"></b><span id="readyCount" aria-live="polite"></span>
+ <div><button id="nextReady"></button><button id="nextStart">Rennen starten</button></div>
+ <div><button id="nextScores">Rangliste</button><button id="nextLeave">Party verlassen</button></div>
+</div>
+</main>
 <div id="lineupLabels"></div>
 <dialog id="party" aria-labelledby="partyTitle">
  <div class="partyPanel">
+ <button id="partySettings" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"></button>
  <button id="partyClose" aria-label="Party verlassen">×</button>
  <small id="partyKicker">ONLINE  /  PRIVAT</small><h2 id="partyTitle">Party-Modus</h2>
  <div id="entry">
@@ -104,6 +124,7 @@
    <div role="group" aria-label="Rundenzahl"><small>Runden</small><div class="field picker" id="partyLaps"><button aria-label="Eine Runde weniger">&#10094;</button><b aria-live="polite"></b><button aria-label="Eine Runde mehr">&#10095;</button></div></div>
   </div>
   <div id="partyOptions">
+   <select id="partyAction" aria-label="Spielmodus"><option value="classic">Klassisch</option><option value="action">Action</option></select>
    <button id="partyMode" aria-haspopup="dialog">Meisterschaft planen</button>
    <label class="field" id="contactOption"><input type="checkbox" id="partyCollisions" checked> Kollisionen</label>
   </div>
@@ -143,6 +164,7 @@
  <div id="split"></div>
 </div>
 <div id="perfectAction" hidden role="status"></div>
+<div id="stunt" hidden role="status"></div>
 <div id="effect" hidden></div>
 <div id="launch" hidden>
  <div aria-hidden="true"><span></span><span></span><span></span></div>

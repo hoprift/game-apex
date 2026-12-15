@@ -1,9 +1,10 @@
+import {springbok} from './districts/safari-springbok.js'
 import {themesById} from './expansion-colors.js'
 import {crossings} from './crossings.js'
 import {junction,finishes} from './junction.js'
 import * as T from 'three'
 import {box} from './car.js'
-import {course,layout,length,patchAt,gap,extraWidth,point,roadPoint,narrowing,wrap,jumps,baseLength} from './route.js'
+import {course,layout,length,patchAt,gap,extraWidth,point,roadPoint,halfWidth,narrowing,wrap,jumps,baseLength} from './route.js'
 
 const ink=0x172137,amber=0xffac27,cream=0xfff1bc
 const surfaces={
@@ -40,8 +41,8 @@ export function buildRoutes(scene,props){
   scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({color,side:T.DoubleSide})))
  }
  junction(scene,props,anchor,ribbon)
- const edge=d=>9.5-narrowing(d)+extraWidth(d)
- ribbon(cut,160,d=>-9.5+narrowing(d),edge,.055,.055,surfaces[course.id]??themesById[course.id].soil)
+ const edge=d=>halfWidth-narrowing(d)+extraWidth(d)
+ ribbon(cut,160,d=>-halfWidth+narrowing(d),edge,.055,.055,surfaces[course.id]??themesById[course.id].soil)
  const [,rail,light]=finishes[course.id]
  const rough=[1,2,7,9].includes(z)
  ribbon(cut,160,-1.6,-1.6,.04,rough?.26:.64,rail)
@@ -63,13 +64,13 @@ export function buildRoutes(scene,props){
    box(g,z===7?0xffdb2d:cream,patch.x,.12,0,patch.width*1.7,.03,.13).rotation.y=Math.sin(i)*.45
   }
   for(let j=0;j<5;j++){
-   const x=(Math.sin(i*42+j*17)*.5+.5)*(edge(cut+i)+8.5-narrowing(cut+i))-9+narrowing(cut+i)
+   const x=(Math.sin(i*42+j*17)*.5+.5)*(edge(cut+i)+halfWidth-1-narrowing(cut+i))-halfWidth+.5+narrowing(cut+i)
    box(g,j%2?0xffe6bc:0x544850,x,.074,j*.34,.13,.025,.36).rotation.y=i+j
   }
   if(i%8===0)for(const x of [-.9,edge(cut+i)-.5])box(g,cream,x,.089,0,.17,.025,3)
  }
  // Each driver's breakaway screen is restored on the next lap.
- const width=7.65-narrowing(cut+5)
+ const width=halfWidth-1.85-narrowing(cut+5)
  const screen=anchor(cut+5,-1.72-width/2,scene)
  const pieces=z===4?6:z===9?22:14
  for(let i=0;i<pieces;i++){
@@ -140,16 +141,16 @@ export function buildRoutes(scene,props){
    const glass=new T.MeshBasicMaterial({color:0x14bbdc,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide})
    for(let i=0;i<course.tube[0]-course.tube[1];i+=4){
     const g=anchor(start+i,0,scene)
-    box(g,glass,0,8,0,20,.14,4.2)
+    box(g,glass,0,8,0,2*halfWidth+1,.14,4.2)
     const ocean=anchor(start+i)
     box(ocean,0x126b99,0,13,0,34,.5,5)
     for(const s of [-1,1]){
      box(ocean,i%8?0x125783:0x155b89,s*15,5,0,.4,22,5)
-     for(let j=0;j<3;j++)rock(ocean,0x3aa991,s*13,.3+j*.26,.35+j*.21).scale.y=2+Math.sin(i+j)
+     for(let j=0;j<3;j++)rock(ocean,0x3aa991,s*14,.3+j*.26,.35+j*.21).scale.y=2+Math.sin(i+j)
     }
-    for(const s of [-1,1])box(g,glass,s*10,4,0,.16,8,4.2)
+    for(const s of [-1,1])box(g,glass,s*(halfWidth+.5),4,0,.16,8,4.2)
     if(i%12===0){
-     const fish=rock(g,i%24?0xffbd36:0x42eaff,i%24?-12:12,4,1)
+     const fish=rock(g,i%24?0xffbd36:0x42eaff,i%24?-14:14,4,1)
      fish.scale.set(.4,.65,1.7)
      moves.push(t=>{fish.position.y=4+Math.sin(t+i);fish.position.z=4*Math.cos(t*.7+i)})
     }
@@ -240,17 +241,14 @@ export function buildRoutes(scene,props){
  if(z===9){
   for(let i=0;i<14;i++){
    const g=anchor(cut+i*11,i%2?11:-11,scene)
-   box(g,0x693225,0,1.42,0,.67,.75,1.8)
-   box(g,0xd38744,0,2,-.92,.49,.93,.49).rotation.x=-.44
-   for(const s of [-1,1])box(g,ink,s*.14,2.64,-1,.064,.58,.08).rotation.z=s*.28
-   const legs=[]
-   for(const x of [-.24,.24])for(const a of [-.6,.6])legs.push(box(g,0x693225,x,.67,a,.12,1.2,.14))
+   const animal=springbok()
+   g.name='savanna/springbok'
+   g.add(animal)
    moves.push(t=>{
     const d=cut+(i*11+8*t)%160
     const {p,q}=point(d,i%2?11+extraWidth(d):-11)
     g.position.copy(p);g.quaternion.copy(q)
-    g.position.y+=.15*Math.sin(t*9+i)
-    legs.forEach((leg,j)=>leg.rotation.x=.64*Math.sin(t*9+i+j*3))
+    animal.userData.update(t+i*.34)
    })
   }
  }

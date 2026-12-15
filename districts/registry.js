@@ -16,4 +16,6 @@ import * as pirate from './pirate.js'
 import * as medieval from './medieval.js'
 import * as jungle from './jungle.js'
 import * as factory from './factory.js'
-export const districts={factory,pirate,medieval,jungle,santorini,vegas,atlantis,coast2,alpine,mesa,port,dubai,sakura,lava,hawaii,savanna,moon,sole}
+import * as leipzig from './leipzig.js'
+import * as rio from './rio.js'
+export const districts={rio,leipzig,factory,pirate,medieval,jungle,santorini,vegas,atlantis,coast2,alpine,mesa,port,dubai,sakura,lava,hawaii,savanna,moon,sole}

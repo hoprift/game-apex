@@ -1,11 +1,15 @@
 import * as T from 'three'
-import {courses,course,length,layout,roadPoint,wrap,point,citySplit,extraWidth,jumps,ramp} from './route.js'
+import {checkpoints} from './specials.js'
+import {blocks,courses,course,length,layout,roadPoint,wrap,point,citySplit,extraWidth,jumps,ramp} from './route.js'
 import {loadCourse,newDriver} from './driving.js'
 import {world} from './track.js'
-import {paint,nightfall} from './sky.js'
+import {paint,nightfall,sunset} from './sky.js'
 import {districts} from './districts/registry.js'
 const el=id=>document.getElementById(id)
 const spots={
+ // Rio's high pass crosses the river between the uphill and downhill bends.
+ rio:[[60,'Copacabana'],[680,'Anstieg zur Favela'],[960,'Hangviertel'],[1410,'Cristo Redentor'],[2440,'Stadion'],[3080,'Lianenwald'],[3280,'Serra'],[3406,'Wasserfall'],[3570,'Flusstal'],[4030,'Karneval'],[4650,'Strandpromenade']],
+ leipzig:[[0,'Altes Rathaus'],[307,'MDR-Tower'],[450,'Augustusplatz'],[585,'Regionalzug'],[815,'Messe'],[937,'Panoramabrücke'],[1330,'Völkerschlachtdenkmal'],[1618,'Blick zum Uniriesen'],[1950,'Mädler-Passage'],[2170,'Elstersprung'],[2245,'Clara-Zetkin-Park'],[2390,'Elsterbrücke'],[2800,'Riesenrad'],[3140,'Sommerfest'],[3400,'Bootshaus'],[3695,'Red Bull Arena'],[3810,'RB Leipzig · Heimkurve'],[4030,'Tramring']],
  santorini:[[790,'Windmühlen'],[920,'Glockenarkaden'],[1700,'Fähranleger'],[1850,'Segelboote'],[2456,'Blütengasse']],
  vegas:[[145,'Fontänen'],[228,'LED-Kugel'],[908,'Parkdeck'],[1450,'Spielsaal'],[2190,'Valet']],
  jungle:[[100,'Elefanten'],[780,'Schwimmender Markt'],[960,'Bambussteg'],[1510,'Tempel']],
@@ -22,7 +26,7 @@ const spots={
  sakura:[[210,'Unterstadt'],[970,'Tempel und Teich'],[1820,'Marktviertel'],[4090,'Rückkehr']],
  lava:[[790,'Kraftwerk'],[920,'Rohrgalerie'],[1010,'Turbinenhalle'],[2210,'Rücklauf'],[2600,'Wärmestation']],
  hawaii:[[990,'Bootshalle'],[2260,'Gezeitenstrand'],[3309,'Piermarkt'],[3448,'Kanus']],
- savanna:[[1210,'Furt'],[1540,'Flussinseln'],[1880,'Flusspferde'],[2676,'Schilfdach'],[3280,'Lodge']],
+ savanna:[[125,'Zebraweide'],[415,'Rangerpatrouille'],[645,'Elefanten'],[1210,'Furt'],[1540,'Flussinseln'],[1880,'Flusspferde'],[2530,'Passauffahrt'],[2676,'Schilfdach'],[2830,'Felstunnel'],[3035,'Seeabfahrt'],[3310,'Uferkurven'],[3840,'Obere Kehre'],[4260,'Zielspurt']],
  moon:[[900,'Forschungsstation'],[990,'Versorgungstunnel'],[1040,'Magnetbahn'],[1358,'Druckschleuse'],[1594,'Stationsausgang'],[2650,'Gewächshäuser'],[3540,'Startplatz']],
  sole:[[62,'Markthalle'],[179,'Brunnen'],[430,'Motorroller'],[530,'Weinberge'],[820,'Traktor'],[1807,'Seilbahn'],[1930,'Gipfel'],[2077,'Bergstation'],[2183,'Talblick'],[3092,'Loggia'],[3343,'Querstraße'],[3392,'Blumenmarkt']]
 }
@@ -37,8 +41,9 @@ el('status').textContent='APEX RUSH   /   '+ids.length+' VON '+courses.length+' 
 el('play').href=(location.protocol==='file:'?'./Apex-Rush.html':'./')+'?track='+course.id
 const {fork,cut,span}=layout
 const stops=[[0,'Start'],[fork-55,'Wegwahl'],[fork+span*.5,layout.name+' / '+layout.low],[fork+span-30,'Zusammenführung'],[cut-30,'Geheimweg'],[course.sector.start-25,course.sector.name],...jumps.map((d,i)=>[d-50,'Sprung '+(i+1)]),...(spots[course.id]||[])]
+for(const b of blocks())if(b.name)stops.push([b.center-b.span-35,b.name+' · Anfahrt'],[b.center-22,b.left+' / '+b.right])
 if(course.express)stops.push([122,'Expressweg'])
-if(course.tube)stops.push([length-course.tube[0]-25,'Tunnel'])
+if(course.tube&&course.id!=='savanna')stops.push([length-course.tube[0]-25,'Tunnel'])
 for(const [d,name] of stops.sort((a,b)=>a[0]-b[0]))section.add(new Option(Math.round(d)+' m  ·  '+name,d))
 const renderer=new T.WebGLRenderer({antialias:true}),scene=new T.Scene(),camera=new T.PerspectiveCamera(63,1,.1,440)
 document.body.append(renderer.domElement)
@@ -48,14 +53,21 @@ function resize(){
 }
 resize();addEventListener('resize',resize)
 const night=course.zone===4||course.zone===13
-scene.fog=new T.FogExp2(course.fog,course.id==='sole'?.00235:course.zone===10?.0031:.0046)
+scene.fog=new T.FogExp2(course.fog,course.id==='savanna'?.00158:course.id==='rio'?.00185:['sole','leipzig'].includes(course.id)?.00235:course.zone===10?.0031:.0046)
 const sun=new T.DirectionalLight(({10:0xf5f8ff,13:0xff96c2,4:0xff96c2,7:0xff7458,5:0xffdfae,1:0xfffaff})[course.zone]??0xffcab1,night?1.35:2.1)
 const ambient=new T.HemisphereLight(night?0xa9b8ff:0xffffff,0x98bbee,1.65)
 sun.position.set(-5,9,-6);scene.add(sun,ambient)
+if(course.id==='rio')sunset(sun,ambient)
 const animate=world(scene),sky=paint(scene),driver=newDriver()
 let d=wrap(Number(query.get('m'))||0),time=d/52,last=performance.now(),playing=!query.has('pause')
 slider.max=Math.floor(length)
 if(query.get('lane')==='right')lane.value='1'
+if(course.id==='rio'||course.id==='savanna'){
+ view.add(new Option('Ortsansicht','4'))
+ if(query.has('view'))view.value=query.get('view')
+ camera.far=course.id==='savanna'?1250:950
+ camera.updateProjectionMatrix()
+}
 let yaw=0,tilt=0,drag
 const canvas=renderer.domElement
 canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,tilt];canvas.setPointerCapture(e.pointerId)}
@@ -72,7 +84,16 @@ section.onchange=()=>seek(+section.value)
 function pause(){el('toggle').textContent=playing?'Pause':'Weiter'}
 pause()
 el('toggle').onclick=()=>{playing=!playing;pause()}
+const tour=course.id==='savanna'&&query.has('tour')
+const line=[[0,0],[295,0],[360,1.8],[520,-1.8],[680,1.8],[785,0],[1040,0],
+ [fork,-4.75],[fork+span,-4.75],...checkpoints,[1875,5],[1910,5],[2000,0],
+ [2430,1.5],[cut-10,0],[cut+48,4],[cut+156,4],[2850,0],[length,0]]
 function offset(a){
+ if(tour){
+  const i=line.findIndex(([m])=>m>a)
+  const [from,x]=line[i-1],[to,y]=line[i]
+  return T.MathUtils.lerp(x,y,T.MathUtils.smoothstep(a,from,to))
+ }
  const s=+lane.value,street=citySplit(a,38)
  if(street)return s*4.75*(1-T.MathUtils.smoothstep(Math.abs(a-street.center),street.span,street.span+38))
  if(course.zone===8&&a>2150&&a<2410&&s>0)return 1.28*extraWidth(a)
@@ -106,8 +127,38 @@ renderer.setAnimationLoop(now=>{
  if(mode===1){
   camera.up.set(0,1,0);camera.position.copy(point(d-65,38).p);camera.position.y+=108
   target.copy(point(d+25).p)
+ }else if(mode===4&&course.id==='savanna'){
+  camera.up.set(0,1,0)
+  const [eye,aim]=d<950?[[997,100,-152],[565,34,-290]]:
+   d<1430?[[206,115,-521],[146,19,-292]]:
+   d<2270?[[-245,98,143],[-64,8,-96]]:
+   d<2840?[[236,118,115],[484,58,420]]:
+   d<3140?[[400,127,339],[529,50,478]]:
+   d<3320?[[641,62,81],[662,52,353]]:
+   d<3410?[[649,7,203],[644,-1,185]]:
+   d<3620?[[726,21,159],[680,1,198]]:
+   d<4120?[[1077,191,397],[672,30,313]]:[[990,72,218],[817,12,-95]]
+  camera.position.set(...eye);target.set(...aim)
+ }else if(mode===4){
+  camera.up.set(0,1,0)
+  const [eye,aim]=d<350?[[-105,54,97],[23,28,-170]]:
+   d<740?[[422,108,-405],[708,120,-255]]:
+   d<820?[[540,35,-439],[548,27,-424]]:
+   d<1220?[[436,148,-553],[638,78,-399]]:
+   d<1940?[[595,233,-138],[790,191,-230]]:
+   d<2380?[[471,152,-36],[165,33,-150]]:
+   d<2780?[[146,122,53],[260,9,155]]:
+   d<3320?[[765,320,257],[982,85,195]]:
+   d<3460?[[966,111,250],[1028,99,266]]:
+   d<3940?[[866,213,494],[887,77,345]]:
+   d<4260?[[425,8,400],[378,4,392]]:[[103,120,350],[-35,18,40]]
+  camera.position.set(...eye);target.set(...aim)
  }else if(mode>=2)target.addScaledVector(pose.right,mode===2?-46:46)
- camera.lookAt(target);camera.rotateY(yaw);camera.rotateX(tilt)
+ const lakeLook=tour&&mode===0?.19*T.MathUtils.smoothstep(d,3090,3210)*(1-T.MathUtils.smoothstep(d,3370,3460)):0
+ const wildlifeLook=tour&&mode===0?
+  -.33*T.MathUtils.smoothstep(d,2280,2358)*(1-T.MathUtils.smoothstep(d,2358,2418))
+  +.25*T.MathUtils.smoothstep(d,3270,3330)*(1-T.MathUtils.smoothstep(d,3330,3375)):0
+ camera.lookAt(target);camera.rotateY(yaw+lakeLook+wildlifeLook);camera.rotateX(tilt)
  Object.assign(driver,{distance:d,x,time,v:+el('speed').value,lift})
  if(course.zone===0){
   const n=nightfall(time)

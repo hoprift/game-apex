@@ -1,6 +1,6 @@
 import {courses,layout,drivingTurn} from './route.js'
 import {loadCourse,newDriver,driveCar,advanceBots,brakeSpeed} from './driving.js'
-import {islands} from './sole-map.js'
+import {blocks,length,halfWidth,narrowing,limits,widening,driveLimit,roadPoint} from './route.js'
 import {chase} from './effects.js'
 import * as T from 'three'
 import {test} from 'node:test'
@@ -13,7 +13,7 @@ test('both lines stay drivable from the entry through the merge, with a finite c
   const {fork,span,cut}=layout
   const splits=[[fork,fork+span,0],[cut,cut+160,-1.6]]
   if(c.express)splits.push([183,258,9.5])
-  if(c.id==='sole')for(const {center,span} of islands)splits.push([center-span,center+span,0])
+  for(const {center,span} of blocks())splits.push([center-span,center+span,0])
   for(const [a,b,divider] of splits)for(const side of [-1,1]){
    const x=divider===9.5?(side===1?14:4):side*4.4
    const info=c.id+' '+a+' '+side
@@ -38,6 +38,30 @@ test('both lines stay drivable from the entry through the merge, with a finite c
     }
    }
    assert.ok(car.distance>b&&bot.d>b,info)
+  }
+ }
+})
+
+test('wider approaches and town streets join the fixed decks and shortcuts smoothly',()=>{
+ for(const c of courses){
+  loadCourse(c)
+  let wide=0
+  for(let d=0;d<length;d++){
+   const gain=widening(d)
+   if(halfWidth-narrowing(d)===12)wide++
+   assert.ok(Math.abs(gain-widening(d-1))<.08,c.id+' taper '+d)
+   assert.ok(Math.abs(gain-widening(d+length))<1e-8)
+  }
+  assert.equal(halfWidth,12)
+  assert.deepEqual(limits(0,0),[-10.9,10.9],c.id)
+  assert.ok(wide>length/2,c.id)
+  assert.equal(widening(layout.fork+50),0)
+  assert.equal(widening(layout.cut+60),0)
+  assert.equal(widening(c.sector.start),[4,5].includes(c.zone)?2.5:0,c.id)
+  for(const {center} of blocks())for(const s of [-1,1]){
+   const edge=limits(center,s*5)[s>0?1:0]
+   assert.equal(edge,s*(driveLimit))
+   assert.ok(roadPoint(center,edge).p.distanceTo(roadPoint(center,s*1.32).p)>8.5)
   }
  }
 })

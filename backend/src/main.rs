@@ -39,6 +39,10 @@ struct Player {
     points: u32,
 }
 struct Room {
+    action: bool,
+    items: HashMap<u32, u8>,
+    powers: HashMap<u32, Instant>,
+    boxes: HashMap<u64, Instant>,
     collisions: bool,
     cooldown: HashMap<(u32, u32), Instant>,
     players: Vec<Player>,
@@ -51,6 +55,20 @@ struct Room {
     series: Vec<(String, u64)>,
     completed: usize,
     standings: Vec<Value>,
+}
+
+fn item_for_roll(mut roll: u8) -> u8 {
+    static CHANCES: OnceLock<[u8; 5]> = OnceLock::new();
+    let chances = CHANCES.get_or_init(|| {
+        serde_json::from_str(include_str!("../item-chances.json")).unwrap()
+    });
+    for (kind, &chance) in chances.iter().enumerate() {
+        if roll < chance {
+            return kind as u8;
+        }
+        roll -= chance;
+    }
+    unreachable!("Invalid item roll")
 }
 
 fn course_len(track: &str) -> Option<f64> {
@@ -95,7 +113,7 @@ impl Room {
             .map(|(track, laps)| json!({"track":track,"laps":laps}))
             .collect();
         self.notify(json!({
-            "type":"room","collisions":self.collisions,"players":players,
+            "type":"room","action":self.action,"collisions":self.collisions,"players":players,
             "track":self.track,"laps":self.laps,"phase":self.phase,"race":self.race,
             "series":series,"completed":self.completed,"standings":self.standings,"points":POINTS
         }),None);
@@ -152,14 +170,20 @@ impl Room {
             p.last = None;
         }
         self.cooldown.clear();
+        self.items.clear();
+        self.powers.clear();
+        self.boxes.clear();
         self.places = 0;
     }
     // Compare at the same instant, including when a faster driver laps another one.
     fn resolve_contacts(&mut self, i: usize, now: Instant) {
         let lap = course_len(&self.track).unwrap();
         let a = &self.players[i];
+        if self.powers.get(&a.id).is_some_and(|t| *t > now) {
+            return;
+        }
         for b in &self.players {
-            if a.id == b.id || b.result.is_some() {
+            if a.id == b.id || b.result.is_some() || self.powers.get(&b.id).is_some_and(|t| *t > now) {
                 continue;
             }
             let Some(last) = b.last else { continue };
@@ -215,6 +239,45 @@ impl Room {
                 now + Duration::from_millis(if rear { 175 } else { 95 }),
             );
         }
+    }
+    fn item(&mut self, i: usize, v: &Value) {
+        let p = &self.players[i];
+        let now = Instant::now();
+        if !self.action || p.result.is_some() || now < self.start || p.last.is_none() {
+            return;
+        }
+        let id = p.id;
+        let m = p.motion;
+        let d = p.distance;
+        if v["type"] == "throw" {
+            if let Some(kind) = self.items.remove(&id) {
+                if kind >= 3 {
+                    let ms = if kind == 3 { 2400 } else { 5000 };
+                    self.powers.insert(id, now + Duration::from_millis(ms));
+                }
+                let back = kind < 3 && v["back"].as_bool().unwrap_or(false);
+                self.notify(json!({"type":"throw","race":self.race,"id":id,"kind":kind,
+                    "back":back,"d":d,"x":m.x,"speed":m.speed,"lift":m.lift}), None);
+            }
+            return;
+        }
+        static ROWS: OnceLock<Value> = OnceLock::new();
+        let rows = ROWS.get_or_init(|| serde_json::from_str(include_str!("../action.json")).unwrap());
+        let Some(key) = v["box"].as_u64() else { return };
+        let Some(row) = rows[&self.track][(key / 3) as usize].as_f64() else { return };
+        let lane = (key % 3) as f64 * 5. - 5.;
+        if self.items.contains_key(&id)
+            || self.powers.get(&id).is_some_and(|t| *t > now)
+            || self.boxes.get(&key).is_some_and(|t| *t > now)
+            || (d % course_len(&self.track).unwrap() - row).abs() > 14.
+            || (m.x - lane).abs() > 3. || m.lift > 3.
+        {
+            return;
+        }
+        let kind = item_for_roll(rand::random_range(0..100));
+        self.items.insert(id, kind);
+        self.boxes.insert(key, now + Duration::from_secs(3));
+        self.notify(json!({"type":"pickup","race":self.race,"id":id,"kind":kind,"box":key}), None);
     }
     fn handle(&mut self, id: u32, v: &Value) {
         let Some(i) = self.players.iter().position(|p| p.id == id) else {
@@ -272,6 +335,7 @@ impl Room {
                 if let Some(on) = v["collisions"].as_bool() {
                     self.collisions = on;
                 }
+                self.action = v["action"].as_bool().unwrap_or(self.action);
                 (self.track, self.laps) = series.first().cloned().unwrap_or((track, laps));
                 self.series = series;
                 self.reset_scores();
@@ -303,6 +367,9 @@ impl Room {
             "ready" if self.phase == "loading" && v["race"] == self.race => {
                 self.players[i].ready = true;
                 self.update()
+            }
+            "pickup" | "throw" if self.phase == "racing" && v["race"] == self.race => {
+                self.item(i, v);
             }
             "state" if self.phase == "racing" && v["race"] == self.race => {
                 let now = Instant::now();
@@ -354,7 +421,7 @@ impl Room {
                     p.result = Some(self.places);
                 }
                 self.notify(
-                    json!({"type":"pose","id":id,"pose":a,"race":self.race}),
+                    json!({"type":"pose","id":id,"pose":a,"race":self.race,"at":v["at"].as_u64()}),
                     Some(id),
                 );
                 if self.collisions && !finished {
@@ -409,6 +476,10 @@ fn enter(rooms: &mut HashMap<String, Room>, tx: &Tx, id: u32, v: &Value) -> Opti
             key.clone(),
             Room {
                 collisions: true,
+                action: v["action"].as_bool().unwrap_or(false),
+                items: HashMap::new(),
+                powers: HashMap::new(),
+                boxes: HashMap::new(),
                 cooldown: HashMap::new(),
                 players: vec![],
                 track,
@@ -430,6 +501,15 @@ fn enter(rooms: &mut HashMap<String, Room>, tx: &Tx, id: u32, v: &Value) -> Opti
         error(tx, "Party nicht gefunden. Prüfe den Code.");
         return None;
     };
+    if !room.series.is_empty()
+        && (room.phase != "lobby" || (room.completed > 0 && room.completed < room.series.len()))
+    {
+        error(
+            tx,
+            "Die Meisterschaft läuft bereits. Beitritt nach dem Finale möglich.",
+        );
+        return None;
+    }
     if room.phase != "lobby" {
         error(tx, "Das Rennen läuft bereits.");
         return None;
@@ -544,6 +624,37 @@ mod tests {
         list.remove(&code).unwrap()
     }
     #[test]
+    fn action_item_chances() {
+        let mut counts = [0; 5];
+        for roll in 0..100 {
+            counts[item_for_roll(roll) as usize] += 1;
+        }
+        assert_eq!(counts, [30, 30, 30, 5, 5]);
+    }
+    #[test]
+    fn action_pickups_are_exclusive_and_reset() {
+        let mut r = room(2);
+        r.phase = "racing";
+        r.start = Instant::now();
+        for p in &mut r.players {
+            p.last = Some(r.start);
+            p.distance = 125.;
+        }
+        let take = json!({"type":"pickup","race":r.race,"box":1});
+        r.handle(1, &take);
+        assert!(r.items.is_empty());
+        r.action = true;
+        r.handle(1, &take);
+        r.handle(2, &take);
+        assert_eq!(r.items.len(), 1);
+        assert!(r.items[&1] < 5);
+        r.handle(1, &json!({"type":"throw","race":r.race}));
+        r.handle(1, &take);
+        assert!(r.items.is_empty());
+        r.reset_grid();
+        assert!(r.boxes.is_empty());
+    }
+    #[test]
     fn everyone_consents_for_each_race_and_settings_change() {
         let mut r = room(2);
         let start = json!({"type":"start"});
@@ -583,9 +694,12 @@ mod tests {
         let (tx, mut rx) = mpsc::channel(8);
         r.players[0].tx = tx;
         r.handle(1, &pose(goal - 1.));
-        r.handle(2, &pose(300.));
+        let mut sample = pose(300.);
+        sample["at"] = json!(59980);
+        r.handle(2, &sample);
         let msg: Value = serde_json::from_str(&rx.try_recv().unwrap()).unwrap();
         assert_eq!(msg["type"], "pose");
+        assert_eq!(msg["at"], 59980);
         assert_eq!(msg["id"], 2);
         assert_eq!(r.players[0].distance, goal);
         assert_eq!(r.players[0].result, Some(1));
@@ -709,6 +823,30 @@ mod tests {
         }
         assert_eq!(r.phase, "lobby");
         assert!(r.players.iter().all(|p| !p.lobby_ready));
+    }
+
+    #[test]
+    fn championship_locks_invites_until_final() {
+        let mut r = room(1);
+        r.handle(
+            1,
+            &json!({"type":"setup","track":"mesa","laps":1,
+            "series":[{"track":"mesa","laps":1},{"track":"lava","laps":1}]}),
+        );
+        let mut list = HashMap::from([("ABCDEF".to_owned(), r)]);
+        let (tx, _rx) = mpsc::channel(128);
+        let join = json!({"type":"join","name":"guest","code":"ABCDEF"});
+        assert!(enter(&mut list, &tx, 2, &join).is_some());
+        let r = list.get_mut("ABCDEF").unwrap();
+        consent(r);
+        r.handle(1, &json!({"type":"start"}));
+        assert!(enter(&mut list, &tx, 3, &join).is_none());
+        let r = list.get_mut("ABCDEF").unwrap();
+        r.handle(1, &json!({"type":"cancel","race":1}));
+        run_stage(r, &[1, 2]);
+        assert!(enter(&mut list, &tx, 3, &join).is_none());
+        run_stage(list.get_mut("ABCDEF").unwrap(), &[2, 1]);
+        assert!(enter(&mut list, &tx, 3, &join).is_some());
     }
 
     #[test]

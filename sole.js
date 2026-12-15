@@ -3,7 +3,7 @@ import {staticBatch} from './scenery-lod.js'
 import {box} from './car.js'
 import {islands,islandWidth} from './sole-map.js'
 import {streetLife} from './sole-streets.js'
-import {point,length,layout,narrowing,roadPoint} from './route.js'
+import {point,length,layout,halfWidth,narrowing,roadPoint} from './route.js'
 
 const cream=0xffe6af,brick=0xc25132,teal=0x186362,wood=0x753f30,ink=0x21394a,gold=0xffb52b
 
@@ -220,7 +220,7 @@ export function buildSole(scene,heightAt){
   }
   for(const s of [-1,1]){
    if(s<0&&t>=0&&t<=layout.span)continue
-   const {p,angle}=point(d,s*(10.15-narrowing(d)+islandWidth(d)))
+   const {p,angle}=point(d,s*(halfWidth+.65-narrowing(d)+islandWidth(d)))
    if(p.x>265){
     put(0xaa7757,p.x,p.y-.6,p.z,.96,2.3,4.85,angle)
     put(d%12?cream:brick,p.x,p.y+.58,p.z,1,.28,4.2,angle)

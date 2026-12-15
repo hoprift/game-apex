@@ -50,7 +50,7 @@ test('engine pitch follows remote shifts, reverse and fifth-gear boost',()=>{
   assert.ok(engineRev(speed)<engineRev(speed-.1))
  }
  assert.equal(engineRev(-8),engineRev(8,-1))
- assert.ok(engineRev(89,5)>engineRev(75,5))
+ assert.ok(engineRev(280/3.6,5)>engineRev(240/3.6,5))
 })
 
 test('held controls trigger launch and handbrake sounds only once',()=>{
@@ -90,7 +90,7 @@ test('Neon Coast stays green over three laps with rivals',()=>{
   if(Math.abs(curve)>.013)keys.add(' ')
   driveCar(car,keys,dt)
   advanceBots(rivals,car,frame*dt,dt)
-  assert.ok(Math.abs(car.x)<=driveLimit+.01&&car.v>=0&&car.v<=74)
+  assert.ok(Math.abs(car.x)<=driveLimit+.01&&car.v>=0&&car.v<=car.spec.top)
   zones.add(biome(car.distance))
  }
  assert.ok(car.distance>=3*length)
@@ -131,7 +131,7 @@ test('pads activate once on crossing and leave a path around them',()=>{
   driveCar(car,new Set('w'),.016)
   assert.equal(car.pad,pad)
   const speed=car.v
-  assert.ok(pad===1?speed>52:pad===-1?speed<30:Math.abs(speed-40)<1)
+  assert.ok(pad===1?Math.abs(speed-48)<.2:pad===-1?speed<30:Math.abs(speed-40)<1)
   driveCar(car,new Set('w'),.016)
   assert.ok(Math.abs(car.v-speed)<1)
  }
@@ -142,7 +142,7 @@ test('all roads stay upright with a continuous centerline',()=>{
    loadCourse(c)
    for(let d=0;d<length;d+=.5){
     const {p,up,right}=point(d)
-    assert.ok(up.y>.94&&Math.abs(right.y)<1e-6,c.name)
+    assert.ok(up.y>.94&&Math.abs(right.y)<.2&&Math.abs(up.dot(right))<1e-6,c.name)
     assert.ok(p.distanceTo(point(d+.5).p)<.6,c.name)
    }
   }
@@ -161,7 +161,7 @@ test('models share acceleration, braking and boost while solo handling varies',(
    run(c,keys,frames)
    assert.equal(c.v,cars[0].v)
    assert.equal(c.nitro,cars[0].nitro)
-   assert.equal(c.spec.top,74)
+   assert.equal(c.spec.top,240/3.6)
   }
  }
  for(const c of cars)run(c,['w','a',' '],20)
@@ -196,7 +196,7 @@ test('every grid slot matches normal and timed starts through gear changes',()=>
 test('nitro adds thrust, is finite, and braking overrides it',()=>{
  const c=newDriver()
  run(c,['w','shift'],30)
- assert.ok(c.boost&&c.nitro<22&&c.v>17)
+ assert.ok(c.boost&&c.nitro<22&&c.v>12&&c.v<13)
  const charge=c.nitro
  run(c,['shift','s'],3)
  assert.ok(!c.boost&&charge===c.nitro)
@@ -257,7 +257,7 @@ test('a timed launch accelerates for free, early and late throttle stay normal',
  const timed=newDriver(),early=newDriver(),late=newDriver()
  launch(timed,launchWindow);launch(early,.6);launch(late,-.3)
  for(const c of [timed,early,late])run(c,['w'],30)
- assert.ok(timed.v>early.v+6&&timed.boost)
+ assert.ok(timed.v>early.v+5&&timed.v<early.v+6&&timed.boost)
  assert.equal(early.v,late.v)
  assert.equal(timed.nitro,35)
  run(timed,['s'],1)
@@ -292,7 +292,7 @@ test('overtake boost requires a clean pass at close range',()=>{
 test('all ramps have room to land on both sides at maximum nitro speed',()=>{
  for(const lip of jumps)for(const x of [-6,0,6]){
   const c=Object.assign(newDriver('muscle'),{distance:lip-20,x,gear:5,nitro:100})
-  c.v=c.spec.top+15
+  c.v=c.spec.nitroTop
   const keys=new Set(['w','shift'])
   let flying=false
   for(let i=0;i<150;i++){
@@ -301,7 +301,7 @@ test('all ramps have room to land on both sides at maximum nitro speed',()=>{
    if(c.air)flying=true
    else if(flying)break
   }
-  assert.ok(flying&&!c.air&&c.v>c.spec.top+14&&Math.abs(c.x-x)<1)
+  assert.ok(flying&&!c.air&&c.v>c.spec.nitroTop-1&&Math.abs(c.x-x)<1)
  }
 })
 
@@ -329,14 +329,15 @@ test('each course supports three laps, racing opponents and full-speed jumps',()
   for(const course of courses.slice(1)){
    loadCourse(course)
    const result=simulate(true)
-   assert.ok(result.t<300&&result.rank>=1&&result.rank<=6,course.name)
+   assert.equal(result.laps,3,course.name)
+   assert.ok(result.rank>=1&&result.rank<=6,course.name)
    assert.equal(result.jumps,jumps.length*3)
    assert.ok(point(length).p.distanceTo(point(0).p)<.001)
    for(const lip of jumps)for(const x of [-6,0,6]){
     const c=Object.assign(newDriver('muscle'),{distance:lip-20,x,gear:5,nitro:100})
-    c.v=c.spec.top+15
+    c.v=c.spec.nitroTop
     run(c,['w','shift'],course.id==='moon'?126:110)
-    assert.ok(!c.air&&!c.hit&&c.v>c.spec.top+14&&Math.abs(c.x-x)<2,course.name+' '+lip)
+    assert.ok(!c.air&&!c.hit&&c.v>c.spec.nitroTop-1&&Math.abs(c.x-x)<2,course.name+' '+lip)
    }
   }
  }finally{loadCourse(courses[0])}
@@ -545,9 +546,10 @@ test('party impacts transfer speed, separate cars and respect the road edge',()=
  assert.equal(c.distance,118.5)
  assert.equal(c.v,31)
  assert.equal(c.combo,0)
- c.x=-driveLimit+.1
+ const [left]=limits(c.distance,-1)
+ c.x=left+.1
  partyImpact(c,{dx:-.5,dv:0,back:0,hard:false})
- assert.equal(c.x,-driveLimit)
+ assert.equal(c.x,left)
  assert.equal(c.v,31)
 })
 
@@ -628,12 +630,19 @@ test('each shortcut rewards precision and breakaway screens only pay once per cr
 
 test('all eight motors reach identical straight-line limits with and without nitro',()=>{
  for(const type of Object.keys(models))for(const boost of [false,true]){
-  const c=Object.assign(newDriver(type),{v:boost?74:73,gear:5,nitro:100})
+  const c=Object.assign(newDriver(type),{v:240/3.6-(boost?0:1),gear:5,nitro:100})
   for(let i=0;i<60;i++){
    c.distance=0
    driveCar(c,new Set(boost?['w','shift']:['w']),1/60)
   }
-  assert.equal(c.v,boost?89:74,type)
+  assert.equal(c.v,(boost?280:240)/3.6,type)
+  if(boost){
+   for(let i=0;i<90;i++){
+    c.distance=0
+    driveCar(c,new Set('w'),1/60)
+   }
+   assert.equal(c.v,240/3.6,type)
+  }
  }
 })
 test('standing burnout holds the grid, analog inputs scale acceleration and steering',()=>{
@@ -681,8 +690,8 @@ test('a handbrake transfer preserves unbanked points through zero slip',()=>{
 test('standing acceleration and braking stay consistent at common update rates',()=>{
  for(const hz of [60,120,144]){
   const c=newDriver()
-  while(c.v<100/3.6&&c.time<4)driveCar(c,new Set('w'),1/hz)
-  assert.ok(c.time>2.8&&c.time<3.2)
+  while(c.v<100/3.6&&c.time<5)driveCar(c,new Set('w'),1/hz)
+  assert.ok(c.time>4&&c.time<4.3)
   Object.assign(c,{distance:0,v:100/3.6})
   for(let i=0;i<hz*2;i++)driveCar(c,new Set('s'),1/hz)
   assert.ok(c.v===0&&c.distance>23&&c.distance<25)

@@ -1,9 +1,10 @@
 import {expansion} from './expansion.js'
-import {monteSole,hillside,islandAt,islandWidth} from './sole-map.js'
+import {plazas} from './places.js'
+import {monteSole,hillside,islands} from './sole-map.js'
 import {Vector3,Quaternion,Euler,CatmullRomCurve3,MathUtils} from 'three'
 
 // Smooth the control polygon twice to ease the transition into each bend.
-export const halfWidth=9.5,driveLimit=halfWidth-1.1
+export const fixedHalfWidth=9.5,halfWidth=12,driveLimit=halfWidth-1.1
 export const courses=[
  {id:'coast2',name:'Neon Coast',zone:0,fog:0x9bdffc,water:0x13b5cf,express:true,tube:[532,386],peaks:[[.272,.216,22],[.49,.087,8],[.798,.103,12]],
   sector:{start:1680,end:2100,name:'BAY HOTEL',color:0xff4185},
@@ -46,11 +47,16 @@ export const courses=[
   bends:[[320,516,-29],[710,915,33],[1020,1210,-24],[1370,1570,32],[1740,1950,-31],[2100,2300,19]],
   jumps:[555,2400],
   line:[[0,0],[0,-220],[170,-375],[350,-375],[540,-375],[730,-375],[882,-230],[773,-70],[563,-122],[410,13],[523,190],[780,185],[842,363],[647,447],[408,328],[209,425],[0,132]]},
- {id:'savanna',alignJumps:true,name:'Afrika Safari',zone:9,fog:0xffce93,water:0x388b90,mirror:true,peaks:[[.12,.083,21],[.29,.085,18],[.47,.115,32],[.648,.09,26],[.84,.12,37]],
+ {id:'savanna',alignJumps:true,name:'Afrika Safari',zone:9,fog:0xffce93,water:0x388b90,mirror:true,peaks:[],
+  // Keep the checkpoint ridge and the ford in race metres when the return
+  // leg climbs to the Cape pass, doubles back to the lake and climbs again.
+  hills:[[408,283,21],[986,289,18],[1598,391,32],[2203,306,26],[2930,435,49],[3660,370,36]],
+  tube:[1680,1496],
   sector:{start:1940,end:2280,name:'FLUSSFURT',color:0xadee58},
   bends:[[337,520,26],[724,930,-32],[1190,1380,27],[1510,1720,-30],[1930,2150,34],[2320,2520,-25]],
-  jumps:[950,2980],
-  line:[[0,0],[0,-205],[-108,-358],[115,-460],[342,-237],[610,-428],[907,-351],[990,-122],[746,40],[933,269],[701,404],[503,169],[327,410],[102,286],[0,144]]},
+  jumps:[950,3570],
+  line:[[0,0],[0,-205],[-108,-358],[115,-460],[342,-237],[610,-428],[907,-351],[990,-122],[746,40],[933,269],[701,404],[503,169],
+   [380,257],[430,457],[327,521],[209,442],[283,250],[99,215],[17,480],[-170,524],[-207,398],[-18,234],[14,152]]},
  {id:'moon',name:'Moon Drift',zone:10,fog:0x555c78,gravity:18,landingExtension:30,alignJumps:true,
   peaks:[[.22,.17,35],[.415,.12,48],[.66,.15,26],[.84,.105,32]],
   sector:{start:1330,end:1650,name:'MONDBASIS',color:0x50faff},
@@ -137,10 +143,10 @@ export function selectCourse(next){
  jumps=course.jumps.map(stations)
  baseLength=path.getLength()
  length=baseLength
+ buildRelief()
 }
 for(const c of expansion){layouts[c.id]=c.split;junctions[c.id]=c.deck}
 courses.push(monteSole,...expansion)
-selectCourse(courses[0])
 export const wrap=d=>MathUtils.euclideanModulo(d,length)
 export function inSector(d){
  const a=wrap(d)
@@ -154,23 +160,76 @@ export function pickup(index,lap){
 export function biome(){return course.zone}
 export function waterfront(d){
  if(course.zone===8)return wrap(d)/baseLength<.38||wrap(d)/baseLength>.62
- if(course.zone===9)return wrap(d)/baseLength>.42&&wrap(d)/baseLength<.58
+ if(course.zone===9)return wrap(d)>1420&&wrap(d)<1972
  if(course.zone===4||course.zone===5)return true
  if(course.zone===7)return wrap(d)/baseLength<.62
  if(course.zone!==0)return false
  const t=wrap(d)/baseLength
  return t<.16||t>.91||t>.55&&t<.67
 }
+// Build once in road metres so scenery, vehicle poses and physics share the profile.
+let rises,banks
+export let crests
+function buildRelief(){
+ rises=new Float32Array(Math.ceil(length)+2)
+ banks=new Float32Array(rises.length)
+ crests=[]
+ const candidates=[]
+ for(let d=180;d<length-125;d+=10){
+  if(jumps.some(j=>d>j-140&&d<j+265))continue
+  let clear=true
+  for(let u=d-95;u<=d+95;u+=10){
+   if(forked(u)||citySplit(u)||inSector(u)||dirt(u)||interior(u)||tunnel(u)||extraWidth(u)||divided(u)||Math.abs(grade(u))>.195){clear=false;break}
+  }
+  if(clear)candidates.push({d,bend:turn(d),severity:Math.max(...[-30,0,30].map(k=>Math.abs(turn(d+k))))})
+ }
+ const used=[]
+ // The port's final quay is the only uninterrupted stretch past the metro.
+ if(course.id==='port'){
+  const d=2805
+  for(let k=-52;k<=52;k++){
+   banks[d+k]=-.105*(1+Math.cos(Math.PI*k/52))*.5
+   rises[d+k]=-12*banks[d+k]
+  }
+  candidates.splice(0,candidates.length,{d:2650,severity:Math.abs(turn(2650)),bend:0})
+ }
+ function choose(list,count,paint){
+  for(const c of list){
+   if(used.some(d=>Math.abs(d-c.d)<205))continue
+   used.push(c.d)
+   paint(c)
+   if(!--count)break
+  }
+ }
+ choose(candidates.sort((a,b)=>a.severity-b.severity),1,({d,severity})=>{
+  const h=course.crestHeight??(course.id==='leipzig'||course.id==='sole'?3.2:8)
+  for(let k=-92;k<=92;k++)rises[d+k]=h*(1+Math.cos(Math.PI*k/92))*.5
+  if(severity<.009)crests.push(d)
+ })
+ choose(candidates.filter(c=>Math.abs(c.bend)>.002).sort((a,b)=>Math.abs(b.bend)-Math.abs(a.bend)),3,({d,bend})=>{
+  const roll=MathUtils.clamp(bend*13,-.19,.19)
+  for(let k=-85;k<=85;k++){
+   banks[d+k]=roll*(1+Math.cos(Math.PI*k/85))*.5
+   rises[d+k]=Math.abs(banks[d+k])*12
+  }
+ })
+}
+function sample(values,d){
+ const i=Math.floor(d)
+ return MathUtils.lerp(values[i],values[i+1],d-i)
+}
+export const banking=d=>sample(banks,wrap(d))
 function altitude(d){
  const a=wrap(d),t=a/baseLength
- if(course===monteSole)return hillside(path.getPointAt(t).x)
- let height=0
+ let height=sample(rises,a)
+ if(course===monteSole)return height+hillside(path.getPointAt(t).x)
+ if(course.elevation)return height+course.elevation(path.getPointAt(t).x)
  if(course.zone===2)height-=14*MathUtils.smoothstep(a,2720,2870)*(1-MathUtils.smoothstep(a,3000,3150))
  if(course.zone===6)height+=43*MathUtils.smoothstep(a,2430,2770)*(1-MathUtils.smoothstep(a,3010,baseLength-248))
  if(course.zone===4)height+=11*MathUtils.smoothstep(a,1880,2080)*(1-MathUtils.smoothstep(a,2270,2390))
  if(course.id==='dubai'){
   const delta=wrap(d)-jumps[0]
-  height=38*MathUtils.smoothstep(delta,-352,-38)*(1-MathUtils.smoothstep(delta,84,446))
+  height+=38*MathUtils.smoothstep(delta,-352,-38)*(1-MathUtils.smoothstep(delta,84,446))
  }
  for(const [m,w,h] of course.hills??[])if(Math.abs(a-m)<w)height+=h*.5*(1+Math.cos(Math.PI*(a-m)/w))
  for(const [center,width,peak] of course.peaks){
@@ -193,7 +252,7 @@ export function point(d,x=0){
  const v=center(d+1).sub(center(d-1))
  const angle=Math.atan2(-v.x,-v.z)
  const pitch=Math.atan2(v.y,Math.hypot(v.x,v.z))
- const q=new Quaternion().setFromEuler(new Euler(pitch,angle,0,'YXZ'))
+ const q=new Quaternion().setFromEuler(new Euler(pitch,angle,banking(d),'YXZ'))
  const right=new Vector3(1,0,0).applyQuaternion(q)
  const up=new Vector3(0,1,0).applyQuaternion(q)
  p.addScaledVector(right,x)
@@ -218,6 +277,10 @@ export const moonLip=2290
 export function updateFlight(vehicle,from,to,speed,dt){
  vehicle.landing=Math.max(0,(vehicle.landing||0)-dt)
  const progress=ramp(from)
+ if(!vehicle.air&&speed>52&&to>from&&crests.some(d=>wrap(from)<d&&wrap(from)+to-from>=d)){
+  vehicle.air=vehicle.crestAir=true
+  vehicle.vertical=(speed-52)*.14
+ }
  if(course.zone===10&&!vehicle.air&&vehicle.x>3&&speed>32&&wrap(from)<moonLip&&wrap(from)+to-from>=moonLip){
   vehicle.air=vehicle.orbit=true
   vehicle.vertical=11.4
@@ -234,7 +297,7 @@ export function updateFlight(vehicle,from,to,speed,dt){
   vehicle.lift+=vehicle.vertical*dt
   vehicle.tilt=Math.atan2(vehicle.vertical,Math.max(34,speed))*.65
   if(vehicle.lift<=0){
-   vehicle.air=vehicle.orbit=false;vehicle.lift=vehicle.tilt=0;vehicle.landing=.23
+   vehicle.air=vehicle.orbit=vehicle.crestAir=false;vehicle.lift=vehicle.tilt=0;vehicle.landing=.23
   }
  }else{
   vehicle.lift=1.6*ramp(to)**2
@@ -264,10 +327,32 @@ export function dirt(d){
  const t=wrap(d)-layout.cut
  return t>=0&&t<160
 }
+// Open up the approaches, keeping the fixed-width bridge decks, portals
+// and breakaway shortcuts at their designed clearances.
+export function widening(d){
+ const a=wrap(d)
+ const {fork,span,cut}=layout
+ const {start,end}=course.sector
+ // Distance to the nearest fixed structure, including across the lap seam.
+ const outside=(l,r)=>Math.min(Math.max(l-a,a-r,0),length-a+l,a+length-r)
+ let margin=Math.min(outside(fork-18,fork+span+10),course.zone===4||course.zone===5?Infinity:outside(start-8,end+8),outside(cut-45,cut+195))
+ if(course.express)margin=Math.min(margin,outside(179,262))
+ switch(course.id){
+  case 'leipzig':
+   margin=Math.min(margin,outside(1940,2100),outside(2405,2550),outside(3390,3510),outside(3750,3970))
+   break
+  case 'medieval':margin=Math.min(margin,outside(720,802));break
+  case 'factory':margin=Math.min(margin,outside(744,1150));break
+ }
+ let gain=(halfWidth-fixedHalfWidth)*MathUtils.smoothstep(margin,0,48)
+ if(course.id==='atlantis')gain=Math.min(gain,.75+(halfWidth-fixedHalfWidth-.75)*MathUtils.smoothstep(outside(295,625),0,48))
+ return gain
+}
 export function narrowing(d){
  const t=wrap(d)-layout.cut
- if(course.zone===1||course.zone===9)return 0
- return (course.zone===6?2.8:1.55)*MathUtils.smoothstep(t,-45,15)*(1-MathUtils.smoothstep(t,135,195))
+ const trim=halfWidth-fixedHalfWidth-widening(d)
+ if(course.zone===1||course.zone===9)return trim
+ return trim+(course.zone===6?2.8:1.55)*MathUtils.smoothstep(t,-45,15)*(1-MathUtils.smoothstep(t,135,195))
 }
 export function limits(d,x){
  const edge=driveLimit-narrowing(d)
@@ -296,14 +381,24 @@ export function magneticRoll(d){
  const t=wrap(d)-layout.fork
  return Math.PI*(MathUtils.smootherstep(t,32,142)+MathUtils.smootherstep(t,158,268))
 }
-export const citySplit=(d,lead=0)=>course===monteSole&&islandAt(wrap(d),lead)
+export const blocks=()=>course===monteSole?islands:plazas[course.id]??[]
+export function citySplit(d,lead=0){
+ const a=wrap(d)
+ return blocks().find(i=>a>=i.center-i.span-lead&&a<i.center+i.span)
+}
+export function islandWidth(d){
+ const i=citySplit(d)
+ return i?i.width*(1-MathUtils.smoothstep(Math.abs(wrap(d)-i.center),i.flat,i.span)):0
+}
 export function roadPoint(d,x,upper=x*layout.side>0){
  if(citySplit(d)){
   const a=wrap(d),s=x>0?1:-1
   const lane=u=>point(u,x+s*islandWidth(u))
   const pose=lane(a),v=lane(a+1).p.sub(lane(a-1).p)
   pose.angle=Math.atan2(-v.x,-v.z)
-  pose.q.setFromAxisAngle(pose.up,pose.angle)
+  pose.pitch=Math.atan2(v.y,Math.hypot(v.x,v.z))
+  pose.q.setFromEuler(new Euler(pose.pitch,pose.angle,0,'YXZ'))
+  pose.up.set(0,1,0).applyQuaternion(pose.q)
   pose.right.set(1,0,0).applyQuaternion(pose.q)
   return pose
  }
@@ -376,3 +471,4 @@ export function surface(d){
  if(inSector(a)&&course.zone===8)return .044*Math.sin(a*2.7)
  return .016*Math.sin(a*.64)+.009*Math.sin(a*1.12)+.058*Math.max(0,1-Math.abs(a%112-72)/2)
 }
+selectCourse(courses[0])

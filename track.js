@@ -1,7 +1,8 @@
 import {themesById,hex} from './expansion-colors.js'
 import {buildDistrict} from './districts/index.js'
+import {leipzigLight} from './districts/leipzig-light.js'
 import {buildSole} from './sole.js'
-import {islandWidth} from './sole-map.js'
+import {blocks,islandWidth,roadPoint} from './route.js'
 import {nightfall} from './sky.js'
 import {sceneLife} from './scene-life.js'
 import {attractions} from './attractions.js'
@@ -18,16 +19,19 @@ import {box,car} from './car.js'
 import {crossingBank,layout,forked,waterfront,gap,narrowing,extraWidth,course,length,point,biome,interior,inSector,halfWidth as w,jumps,rampLength} from './route.js'
 import {propsAlongRoad} from './scenery.js'
 import {staticBatch,sceneryDetail} from './scenery-lod.js'
+import {roadTiles} from './road-geometry.js'
 export function world(scene){
  const theme=themesById[course.id]
+ const dividedRoad=blocks().length>0
  const sole=course.id==='sole'
  const heightAt=landscape(scene)
  buildRamps(scene)
  buildPads(scene)
  const n=Math.ceil(length/.95)
+ const road=roadTiles(scene)
  const samples=Array.from({length:n+1},(_,i)=>point(length*i/n))
  function strip(l,r,h,k,color,repeat=1,inside=false,u0=0,u1=1){
-  if(sole&&!inside&&l<0&&r>0){
+  if(dividedRoad&&!inside&&l<0&&r>0){
    strip(l,0,h,k,color,repeat,false,0,.5)
    strip(0,r,h,k,color,repeat,false,.5,1)
    return
@@ -35,17 +39,14 @@ export function world(scene){
   const vertices=[],uv=[],indices=[]
   samples.forEach(({p,right,up},i)=>{
    const extra=extraWidth(i*length/n),trim=narrowing(i*length/n)
-   const offset=sole?Math.sign(l+r)*islandWidth(i*length/n):0
+   const offset=dividedRoad?Math.sign(l+r)*islandWidth(i*length/n):0
    for(let a of [l,r])vertices.push(...p.clone().addScaledVector(right,offset+(a>0?a+extra-trim:a<0?a+trim:0)).addScaledVector(up,a===l?h:k).toArray())
    uv.push(u0,i/n*repeat,u1,i/n*repeat)
    const j=i*2
    const hidden=l*r>0&&(interior(i*length/n)||l*layout.side>0&&forked((i-.5)*length/n))
    if(i&&!hidden&&!gap((i-.5)*length/n)&&inSector((i-.5)*length/n)===inside)indices.push(j-2,j-1,j,j,j-1,j+1)
   })
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
-  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(indices)
-  scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({...(color.isTexture?{map:color}:{color}),side:T.DoubleSide})))
+  road.add(2,vertices,indices,uv,color)
  }
  const asphalt=document.createElement('canvas');asphalt.width=asphalt.height=1024
  const c=asphalt.getContext('2d')
@@ -85,36 +86,61 @@ export function world(scene){
  const map=new T.CanvasTexture(asphalt);map.colorSpace=T.SRGBColorSpace;map.wrapT=T.RepeatWrapping;map.anisotropy=8
  strip(-w,w,0,0,map,Math.round(length/13))
 
- if(course.zone!==15&&course.water!=null)box(scene,course.water,425,theme?-3.25:-2.3,0,2000,.5,2000)
+ if(course.zone!==15&&course.id!=='savanna'&&course.water!=null)box(scene,course.water,425,theme?-3.25:-2.3,0,2000,.5,2000)
  // The terrain follows the road elevation, then drops to the water.
  for(const s of [-1,1]){
   const verts=[],colors=[],faces=[]
   const widths=[w,w+1,w+4,w+7,w+10,w+14]
   const N=widths.length
-  samples.forEach(({p,angle},i)=>{
+  samples.forEach(({p,angle,right},i)=>{
    const d=i/n*length,zone=biome(d)
    const water=s===1&&waterfront(d)
    widths.forEach((width,j)=>{
-    const a=(width-narrowing(d))*s+(s>0?extraWidth(d):0)
+    const a=(width-narrowing(d)+(theme?islandWidth(d):0))*s+(s>0?extraWidth(d):0)
     const hill=Math.sin(d*.079+j)*.5+Math.cos(d*.145)*.45
-    const y=water&&j>=(zone===5?3:2)?-2.5:p.y-.065-(j===5?2.8:j===4?.38:0)
+    const y=water&&j>=(zone===5?3:2)?-2.5:p.y+right.y*a-.065-(j===5?2.8:j===4?.38:0)
     verts.push(p.x+a*Math.cos(angle),y,p.z-a*Math.sin(angle))
     const color=new T.Color(theme?theme.ground:sole?(p.x<265?0xd4ad80:0x9ca34c):[0x63c653,0xdce9f7,0xd88c55,0x419755,0x45495b,0xf7ca88,0x649e50,0x39263a,0xffdb91,0xdfa341,0x9396a4][zone])
     color.multiplyScalar(.84+.19*hill+(j%2)*.12)
     colors.push(...color.toArray())
     const k=i*N+j
-    const paved=sole&&p.x<235&&Math.abs(p.z)<412
+    const paved=course.id==='leipzig'||sole&&p.x<235&&Math.abs(p.z)<412||
+     course.riverBridge&&d>=course.riverBridge[0]&&d<=course.riverBridge[1]
     if(i&&j&&!paved&&!gap(d)&&!(zone===5&&crossingBank(d))&&!inSector(d)&&!inSector(d-length/n))faces.push(k-N-1,k-N,k,k-N-1,k,k-1)
    })
   })
+  road.add(N,verts,faces,colors)
+ }
+ const props=new T.Group()
+ if(theme)for(const {center,span} of blocks()){
+  // Follow the same cross sections as the two drivable strips, including on slopes.
+  const verts=[],colors=[],faces=[]
+  for(let i=0;i<=span*2;i++){
+   const d=center-span+i,r=islandWidth(d),{p,right}=point(d)
+   const edge=Math.min(.32,r*.4)
+   const row=[[-r,.01],[-r,.23],[-r+edge,.23],[r-edge,.23],[r,.23],[r,.01]]
+   for(const [j,[x,h]] of row.entries()){
+    const k=verts.length/3
+    verts.push(p.x+x*right.x,p.y+h,p.z+x*right.z)
+    const color=(j===2||j===3)?theme.soil:(i%6<3?theme.light:theme.rail)
+    colors.push(...new T.Color(color).toArray())
+    if(i&&j)faces.push(k-7,k-1,k,k-7,k,k-6)
+   }
+  }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(verts,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(faces)
   scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
+  for(const s of [-1,1])for(const lead of [18,32]){
+   const g=new T.Group(),{p,q}=point(center-span-lead,s*4)
+   props.add(g);g.position.copy(p);g.quaternion.copy(q);g.rotateY(-s*.36)
+   box(g,0xfff3cf,0,.043,0,.3,.03,3)
+   for(const a of [-1,1])box(g,0xfff3cf,a*.52,.043,-.93,.31,.03,1.58).rotation.y=a*.77
+  }
  }
- const props=new T.Group()
+ const startWidth=w-narrowing(0)
  for(let row=0;row<2;row++)for(let i=0;i<34;i++){
-  box(props,(row+i)%2?0x17142a:0xffeafa,(i-16.5)*w/17+point(0).p.x,.022,point(0).p.z-2.45+row*.55,w/17,.01,.55)
+  box(props,(row+i)%2?0x17142a:0xffeafa,(i-16.5)*startWidth/17+point(0).p.x,.022,point(0).p.z-2.45+row*.55,startWidth/17,.01,.55)
  }
  for(let s of [-1,1]){
   const neon=theme?theme.light:sole?0xffcd54:course.zone===8?(s===1?0x33ffff:0xff5463):course.zone===9?(s===1?0xffb52b:0xff5926):course.zone===7?(s===1?0xffaf20:0xff4512):course.zone===6?(s===1?0xff779e:0xffceac):course.zone===5?(s===1?0x4effee:0xffbc41):s===1?0x46efff:0xff1570
@@ -137,6 +163,7 @@ export function world(scene){
   }
  }
  const sector=buildSector(scene,props,strip)
+ road.finish()
  const animate=theme?null:sole?buildSole(scene,heightAt):propsAlongRoad(props,scene,heightAt)
  const special=theme||sole?null:destinations(props,scene,heightAt)
  const transit=theme||sole?null:landmarks(props,scene)
@@ -181,6 +208,7 @@ export function world(scene){
  for(const [key,list] of groups)scene.add(new T.Mesh(mergeGeometries(list),key.startsWith('palm')?palm:key.startsWith('light')?neon:material))
  const unitBox=new T.BoxGeometry(),painted=new T.MeshLambertMaterial({flatShading:true})
  for(const items of boxes.values())scene.add(staticBatch(unitBox,painted,items))
+ if(course.id==='leipzig')leipzigLight(scene)
  const detail=sceneryDetail(scene)
  return (dt,time,d,camera,driver,laps=1)=>{
   detail(camera)
@@ -217,7 +245,7 @@ function buildRamps(scene){
   for(let i=0;i<=40;i++){
    const t=i/40,d=lip-rampLength*(1-t)
    for(const side of [-1,1]){
-    const {p}=point(d,side*(w+.3))
+    const {p}=point(d,side*(w+.3-narrowing(d)))
     vertices.push(p.x,p.y+.02+1.6*t*t,p.z)
     uv.push((side+1)/2,t)
    }
@@ -249,7 +277,7 @@ function buildPads(scene){
   const material=new T.MeshBasicMaterial({map})
   for(const [d,x,type] of pads){
    if(type!==effect)continue
-   const {p,q,up}=point(d,x)
+   const {p,q,up}=roadPoint(d,x)
    const pad=new T.Mesh(new T.PlaneGeometry(2.85,4.8),material)
    pad.position.copy(p).addScaledVector(up,.058)
    pad.quaternion.copy(q);pad.rotateX(-Math.PI/2)

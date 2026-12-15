@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {box} from './car.js'
-import {baseLength,course,point} from './route.js'
+import {halfWidth,fixedHalfWidth,baseLength,course,point} from './route.js'
 
 const ink=0x17203a,gold=0xf4af47,ivory=0xffefce,steel=0x65738a,cyan=0x43faff,pink=0xff298e
 const colors=[0xd74032,0xd4e2eb,0x2457a5,0xffac20,0x408885,0x392952]
@@ -173,6 +173,7 @@ function disco(g,i){
  }
 }
 export function venues({scene,props,move}){
+ const extra=halfWidth-fixedHalfWidth
  const metro=course.zone===4?baseLength-course.tube[0]:0
  const sets={
   0:[['hotel',1680,1840,12,0xe3bd8f,lobby],['club',1840,2100,13,0x231440,disco]],
@@ -195,28 +196,29 @@ export function venues({scene,props,move}){
  }
  for(const [type,start,end,h,floor,decorate] of sets[course.zone]||[]){
   const club=type==='club',mall=type==='mall',hotel=type==='hotel',station=type==='metro',parking=type==='garage'
+  const shift=hotel||club?0:extra
   const accent=club?pink:station?cyan:gold
   const n=Math.round((end-start)/16),step=(end-start)/n
-  roadSkin(scene,start,end,-20,20,.034,floor)
+  roadSkin(scene,start,end,-20-shift,20+shift,.034,floor)
   if(hotel)roadSkin(scene,start,end,-5,5,.049,0x9d253b)
   for(const s of [-1,1]){
-   for(const a of hotel?[4.8,5.2,9.3]:[9.2])roadSkin(scene,start,end,s*a,s*(a+.19),.062,accent)
-   if(station)for(const a of [12,14])roadSkin(scene,start,end,s*a,s*(a+.19),.085,0xadbfd6)
+   for(const a of hotel?[4.8,5.2,9.3]:[9.2+shift])roadSkin(scene,start,end,s*a,s*(a+.19),.062,accent)
+   if(station)for(const a of [12+shift,14+shift])roadSkin(scene,start,end,s*a,s*(a+.19),.085,0xadbfd6)
   }
   for(const d of [start,end]){
    const g=place(group(props),d)
    for(const s of [-1,1]){
-    box(g,floor,15*s,h*.5,0,10,h,1)
-    for(let j=0;j<5;j++)box(g,accent,(11+j*1.8)*s,h*.5,0,.23,h,1.25)
+    box(g,floor,(15+shift)*s,h*.5,0,10,h,1)
+    for(let j=0;j<5;j++)box(g,accent,(11+shift+j*1.8)*s,h*.5,0,.23,h,1.25)
    }
-   box(g,ink,0,(h+6)/2,0,40,h-6,1.1)
-   box(g,accent,0,6,0,21,.21,1.28)
+   box(g,ink,0,(h+6)/2,0,40+2*shift,h-6,1.1)
+   box(g,accent,0,6,0,21+2*shift,.21,1.28)
   }
   if(!hotel)label(start-1,0,7.12,10,{mall:'OASIS  GALLERIA',club:'PULSE   /   LIVE',metro:'M  •  DOCKLANDS',garage:'P   /   B2   ↓',factory:'DOCK  04'}[type])
   for(let i=0;i<n;i++){
    const d=start+(i+.5)*step,g=place(group(props),d)
-   box(g,club?0x170933:mall?0x9fdfff:hotel?ivory:steel,0,h,0,41,.75,step+7)
-   box(g,hotel?gold:ink,0,h-.51,0,39,.63,.54)
+   box(g,club?0x170933:mall?0x9fdfff:hotel?ivory:steel,0,h,0,41+2*shift,.75,step+7)
+   box(g,hotel?gold:ink,0,h-.51,0,39+2*shift,.63,.54)
    if(mall||hotel)for(let k=-3;k<=3;k++)box(g,ivory,k*3,h-.44,0,.25,.24,19)
    if(mall||hotel||club)for(let j=-3;j<=3;j++){
     box(g,club?0x51288a:0xc19676,j*3,.062,0,.045,.02,step)
@@ -236,19 +238,19 @@ export function venues({scene,props,move}){
     }
    }
    for(const s of [-1,1]){
-    const side=group(g);side.rotation.y=s===1?0:Math.PI
+    const side=group(g,s*shift);side.rotation.y=s===1?0:Math.PI
     box(side,hotel?0xbf8255:club?ink:station?0xd4e1f3:steel,19,h/2,0,1,h+1,step+10)
     box(side,club?cyan:ivory,5,h-.9,0,.55,.13,step*.82)
     decorate?.(side,i+(s<0?1:0))
-    if(mall&&(i+(s<0?1:0))%4!==2)label(d,12.7*s,5.25,7,['VELVET','LUMI','ORO','NOVA'][i%4],-s*1.56)
-    if(parking)label(d-7*s-.7,11*s,3.36,2.8,'P   B2')
+    if(mall&&(i+(s<0?1:0))%4!==2)label(d,(12.7+shift)*s,5.25,7,['VELVET','LUMI','ORO','NOVA'][i%4],-s*1.56)
+    if(parking)label(d-7*s-.7,(11+shift)*s,3.36,2.8,'P   B2')
     if(hotel&&[1,6].includes(i+(s<0?1:0)))label(d,11*s,4.9,8,'RECEPTION',-s*1.2)
     if(station){
      box(side,ivory,10,.41,0,.85,.77,19)
      box(side,gold,10,.86,0,.98,.15,19)
      box(side,0x207ac4,18.3,3.21,0,.82,1.85,23)
      box(side,ink,10,7,0,.82,4,.72)
-     if(i%2===0)label(d,9*s,5.4,7,'M   •   QUAY   2')
+     if(i%2===0)label(d,(9+shift)*s,5.4,7,'M   •   QUAY   2')
     }
     if(club){
      const rig=place(group(scene),d,12*s,7)
@@ -265,7 +267,7 @@ export function venues({scene,props,move}){
    const depth=Math.min(1,(a+40)/40,(220-a)/40)
    for(const s of [-1,1]){
     box(g,steel,s*21,4,0,3,14*depth,12)
-    if(a<0||a>180)box(g,ink,s*11,3*depth,0,1.45,7*depth,11)
+    if(a<0||a>180)box(g,ink,s*(11+extra),3*depth,0,1.45,7*depth,11)
    }
    if(a<4||a>175)continue
    box(g,0x30374c,0,10.12,0,44,2,12)
@@ -283,7 +285,7 @@ export function venues({scene,props,move}){
    move.push(t=>{
     const d=metro+193-(t*19+270-i*10.8)%270
     car.visible=d>metro+5&&d<metro+174
-    place(car,d,13)
+    place(car,d,13+extra)
    })
   }
  }

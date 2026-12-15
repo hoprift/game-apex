@@ -16,9 +16,9 @@ export function soundtrack(ac,output){
   osc.start(time);osc.stop(time+duration)
  }
  const chords=[[38,53,57,60,64],[34,53,57,62,65],[41,53,57,60,67],[36,55,60,62,64]]
- return mode=>{
+ return (mode,flow=0)=>{
   const now=ac.currentTime
-  const target=['menu','solo','garage'].includes(mode)?'lobby':mode==='end'?'podium':''
+  const target=mode==='race'&&flow>1?'flow':['menu','solo','garage'].includes(mode)?'lobby':mode==='end'?'podium':''
   if(scene!==target){
    scene=target
    bus.gain.setTargetAtTime(scene?1:0,now,scene?.22:.06)
@@ -26,9 +26,10 @@ export function soundtrack(ac,output){
   }
   if(!scene)return
   if(next<now)next=now
-  const win=scene==='podium',beat=win?.13:.18
+  const win=scene==='podium',beat=scene==='flow'?.12:win?.13:.18
   while(next<now+.12){
    const chord=chords[Math.floor(step/16)%4],i=step%16
+   if(scene==='flow'&&i%2===1)voice(next,chord[1+i%4]+12,beat,.012*flow,'triangle')
    if(i===0)for(const n of chord.slice(1)){
     voice(next,n,beat*19,.026,'triangle',-4)
     voice(next,n,beat*18,.024,'sine',5)

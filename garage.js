@@ -47,7 +47,7 @@ export function garage(player,canvas,close,onChange){
   try{localStorage.setItem(key,JSON.stringify(options))}catch{}
  }
  const groups=[]
- let page=0
+ let page=0,activePage=0,zoom=true,angle=.38
  function choices(title,field,items){
 
   const group=document.createElement('div')
@@ -78,6 +78,18 @@ export function garage(player,canvas,close,onChange){
  page=2
  choices('Felgenfarbe','rim',rims)
  choices('Felgendesign','wheel',spokes)
+ const view=document.createElement('div')
+ const zoomButton=document.createElement('button')
+ zoomButton.className='textChoice'
+ zoomButton.textContent='Zoom'
+ zoomButton.setAttribute('aria-pressed',zoom)
+ zoomButton.onclick=()=>{
+  zoom=!zoom
+  zoomButton.setAttribute('aria-pressed',zoom)
+ }
+ view.append(zoomButton)
+ groups.push([view,page])
+ document.getElementById('options').append(view)
  choices('Bremssättel','brake',{Rot:'#ff3926',Gelb:'#ffcc00',Blau:'#0982ff',Mint:'#00edab',Orange:'#ff7017',Schwarz:'#121525'})
  page=3
  choices('Scheinwerfer','lamps',{Warm:'#fffbc7',Eis:'#99efff',Weiß:'#ffffff',Gelb:'#ffcf16',Pink:'#ff76bf'})
@@ -100,6 +112,7 @@ export function garage(player,canvas,close,onChange){
   const button=document.createElement('button')
   button.textContent=name
   button.onclick=()=>{
+   activePage=index
    for(const [group,tab] of groups)group.hidden=tab!==index
    for(const tab of tabs.children)tab.setAttribute('aria-pressed',tab===button)
    panel.scrollTop=0
@@ -110,6 +123,7 @@ export function garage(player,canvas,close,onChange){
  tabs.firstChild.click()
  refresh()
  document.getElementById('done').onclick=close
+ const target=new T.Vector3()
  let rotation=-.68,last=null
  canvas.onpointerdown=e=>{
   if(panel.hidden)return
@@ -117,7 +131,10 @@ export function garage(player,canvas,close,onChange){
  }
  canvas.onpointermove=e=>{
   if(last===null||panel.hidden)return
-  rotation+=(e.clientX-last)*.012;last=e.clientX
+  const delta=(e.clientX-last)*.012
+  if(activePage===2&&zoom)angle=T.MathUtils.clamp(angle+delta,-1.1,1.1)
+  else rotation+=delta
+  last=e.clientX
  }
  canvas.onlostpointercapture=()=>last=null
  return (renderer,phase)=>{
@@ -130,8 +147,17 @@ export function garage(player,canvas,close,onChange){
   camera.position.set(distance*.42*sweep,distance*(.36-.095*sweep),distance*(1-.18*sweep))
   camera.lookAt(0,options.type==='surf'||options.type==='safari'?1.16:.76,0)
   const offset=compact?0:-Math.min(innerWidth*.195,innerWidth*.025+176)
-  camera.setViewOffset(innerWidth,innerHeight,offset,compact?innerHeight*.19:0,innerWidth,innerHeight)
-  model.rotation.y=rotation
+  const closeUp=activePage===2&&zoom
+  camera.setViewOffset(innerWidth,innerHeight,offset,compact?innerHeight*(closeUp?.24:.19):0,innerWidth,innerHeight)
+  if(closeUp){
+   model.rotation.y=angle-Math.PI/2
+   const wheel=model.userData.frontWheel
+   wheel.getWorldPosition(target)
+   const range=target.y*(compact?Math.max(7,4.3/camera.aspect):Math.max(4.6,7/camera.aspect))
+   camera.position.copy(target).addScaledVector(camera.up,.12*range)
+   camera.position.z+=range
+   camera.lookAt(target)
+  }else model.rotation.y=rotation
   renderer.render(stage,camera)
  }
 }

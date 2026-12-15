@@ -8,8 +8,8 @@ export default defineConfig(({mode})=>{
   name:'social-image-url',
   transformIndexHtml(html){
    if(!site) return html
-   const image=new URL('/apex-rush-hyper.jpg',site)
-   return html.replaceAll('content="/apex-rush-hyper.jpg"',`content="${image.href}"`)
+   const image=new URL('/apex-rush-leipzig.jpg',site)
+   return html.replaceAll('content="/apex-rush-leipzig.jpg"',`content="${image.href}"`)
   }
  }],
  server:{

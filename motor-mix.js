@@ -1,6 +1,7 @@
+import {handling} from './fleet.js'
 export const gt={idle:785,redline:5550}
 const clamp=x=>Math.max(0,Math.min(1,x))
-const thresholds=[0,17,30,44,59,75]
+const thresholds=[0,17,30,44,59,handling.top]
 export function engineRev(speed,gear,slip=0){
  if(gear===-1||speed<0)return clamp(Math.abs(speed)/12)
  // Network poses have speed but no gear.
@@ -11,7 +12,7 @@ export function engineRev(speed,gear,slip=0){
  const low=thresholds[gear-1],high=thresholds[gear]
  const fraction=clamp((speed-low)/(high-low))
  const rev=gear===1?fraction:.56+.44*fraction
- return clamp(rev+Math.abs(slip)*.11)+(gear===5?.09*clamp((speed-high)/14):0)
+ return clamp(rev+Math.abs(slip)*.11)+(gear===5?.09*clamp((speed-high)/(handling.nitroTop-high)):0)
 }
 export function mix([on,off],rev,load,volume,apply){
  const rpm=gt.idle+Math.max(0,Math.min(1.09,rev))*(gt.redline-gt.idle)

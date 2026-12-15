@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;overflow:hidden}button{position:absolute;bottom:15px;left:15px;color:white;background:#103344;padding:10px 18px;border:0;border-radius:8px;cursor:pointer}</style><button>Pause</button>
+<script type="module">
+import * as T from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {animalProp} from '../districts/safari-animals.js'
+const [kind,name]=location.search.slice(1).split('=')
+import {tableMountain} from '../districts/safari-terrain.js'
+import {springbok} from '../districts/safari-springbok.js'
+import {plantProp} from '../districts/safari-flora.js'
+import {villageProp} from '../districts/safari-village.js'
+const builders={animal:n=>n==='springbok'?springbok():animalProp(n),village:villageProp,plant:plantProp,terrain:tableMountain}
+const model=builders[kind](name)
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.01,2000),renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+document.body.append(renderer.domElement)
+scene.background=new T.Color(0x304b42)
+const key=new T.DirectionalLight(0xffefd7,2.2);key.position.set(4,7,5)
+scene.add(model,key,new T.HemisphereLight(0xfaffff,0xa4c6ff,1.9))
+const controls=new OrbitControls(camera,renderer.domElement),box=new T.Box3().setFromObject(model),s=box.getSize(new T.Vector3())
+box.getCenter(controls.target)
+function size(){
+renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+camera.position.set(...(kind==='animal'?[1.6,.42,-1]:name==='jetty'?[1.6,1,1]:[.35,name==='table'?.48:.31,1])).normalize().multiplyScalar(1.95*Math.max(s.y,s.x/Math.min(camera.aspect,1),s.z)).add(controls.target)
+controls.update()}
+size();window.onresize=size
+let playing=true,t=0,last=performance.now()
+document.querySelector('button').onclick=e=>{playing=!playing;e.target.textContent=playing?'Pause':'Weiter'}
+controls.autoRotateSpeed=.9
+renderer.setAnimationLoop(now=>{
+if(playing)t+=Math.max(0,now-last)/1000
+controls.autoRotate=playing;controls.update(Math.max(0,now-last)/1000);last=now
+model.userData.update?.(t);renderer.render(scene,camera)})
+</script>
+
+
+
+
+
+
+

@@ -32,7 +32,7 @@ export default function medieval({scene,put,heightAt,clear}){
  function gate(d,h){
   const pose=point(d),a=frame(pose)
   for(const s of S){
-   tower(d,s*17,h,6.6)
+   tower(d,s*18.6,h,6.6)
    a(red,s*15,10,6.8,3.8,9,.24)
    a(gold,s*15,11,7,2.3,2.3,.22,'box',pi/4)
    a(pale,s*10,11,0,3.5,9,7,'box',s*.68)
@@ -121,14 +121,155 @@ export default function medieval({scene,put,heightAt,clear}){
    for(let j=0;j<8;j++)a(lit,2*Math.cos(j*pi/4),10,2*Math.sin(j*pi/4),.35,1,.35)
   }
  }
+ // The mill race steps down the same slope as the two routes. Water is
+ // contained by stone-lined channels, with rapids between the steps.
+ const mill=frame(point(2870))
+ mill(pale,1,6,0,14,23,21)
+ mill(0x9a422d,1,20,0,18,8,24,'roof')
+ mill(stone,5,21,-4,2,11,2)
+ for(const s of S){
+  for(const z of [-8,-4,0,4,8]){
+   mill(oak,1+s*7,8,z,.5,19,.46)
+   mill(lit,1+s*7,13,z+1.6,.19,2.7,1.8)
+  }
+  for(const h of [6,10,16])mill(oak,1+s*7,h,0,.49,.5,21)
+  for(const x of [-4,0,4]){
+   mill(oak,x,7,s*10.51,.64,20,.36)
+   mill(dark,x+1.8,13,s*10.5,2,2.6,.3)
+  }
+ }
+ for(let d=2780;d<=2958;d+=2){
+  const a=frame(point(d))
+  const x=-Math.min(10.3,1.5+(d-2780)*.24,1.5+(2958-d)*.24)
+  const w=Math.min(6.5,1.4+(d-2780)*.15,1.4+(2958-d)*.15)
+  a(0x2a93ad,x,.35,0,w,.49,2.67)
+  if(d%6===0)a(0x94e7e5,x,.636,0,w*.8,.12,.4)
+  for(const s of S)a(stone,x+s*w/2,.32,0,.52,1,2.72)
+ }
+ const hub=new T.Group(),wheel=new T.Group()
+ hub.position.copy(point(2870,-10).p);hub.rotation.y=point(2870).angle
+ wheel.position.y=6.9;hub.add(wheel);scene.add(hub)
+ mill(oak,-9,6.9,0,9,.97,.97)
+ const paddles=new T.InstancedMesh(cube,materials.get(oak),54)
+ const tmp=new T.Object3D()
+ for(let k=0;k<18;k++){
+  const v=2*pi*k/18
+  for(let i=0;i<3;i++){
+   const r=i===0?6.6:i===1?3.2:5.7
+   tmp.position.set(0,r*Math.cos(v),r*Math.sin(v))
+   tmp.rotation.x=v
+   if(i===0)tmp.scale.set(4.44,1.6,.36)
+   if(i===1)tmp.scale.set(.6,6,.45)
+   if(i===2)tmp.scale.set(4.12,.4,2.35)
+   tmp.updateMatrix();paddles.setMatrixAt(k*3+i,tmp.matrix)
+  }
+ }
+ wheel.add(paddles)
+ moves.push(t=>wheel.rotation.x=-t*.73)
+ // The loading bay spans the right road, with two racks of freshly cut trunks.
+ for(let d=2830;d<=2910;d+=5){
+  const a=frame(point(d))
+  a(oak,20,10,0,15,.8,6.2)
+  a(0x893c28,20,12,0,17,5,7,'roof')
+  for(const x of [13,26.8]){
+   a(oak,x,3,0,.86,15,.88)
+   a(pale,x,7,0,1.2,.7,1.2)
+  }
+  if(d%10===0){
+   a(dark,20,9,0,.28,2,.28)
+   a(lit,20,8,0,1,1,1)
+  }
+  for(let k=0;k<5;k++)a(k%2?0xa95930:oak,30+k%3*1.35,1+Math.floor(k/3)*1.3,0,1.3,1.3,4.81)
+  a(stone,31,-2,0,8,5,6.6)
+ }
+ for(const d of [2800,2837,2894,2932]){
+  const a=frame(point(d,41))
+  a(0xaa693c,0,1,0,13,16,22)
+  a(tile,0,11,0,15,7,24,'roof')
+  for(const s of S)a(oak,-6.5,3,s*4,.7,9,7)
+ }
+ // Merchants approach the town hall from the arcade, visitors from the
+ // tournament field. Each face of the clock shows the same time.
+ const hall=frame(point(3560))
+ hall(0xcd7353,0,8,0,15,19,33)
+ hall(tile,0,21,0,19,9,37,'roof')
+ hall(pale,0,17,12,10,30,10)
+ hall(tile,0,38,12,14,17,14,'cone')
+ hall(gold,0,46,12,1.7,1.7,1.7,'tree')
+ hall(dark,0,5,17,6,9,.8)
+ hall(oak,0,5,17.4,4.8,8.5,.4)
+ for(const s of S){
+  hall(red,4*s,12,17.5,1.6,8,.35)
+  for(let k=-14;k<16;k+=4){
+   hall(oak,7.53*s,9,k,.4,17,.4)
+   hall(lit,7.55*s,12,k+1.5,.4,3,1.8)
+   hall(dark,7.55*s,5,k+1.5,.45,6,1.8)
+  }
+ }
+ const clock=new T.Group()
+ clock.position.copy(point(3560).p);clock.rotation.y=point(3560).angle
+ scene.add(clock)
+ part(clock,gold,0,26,17.2,1,1,1,new T.CylinderGeometry(4,4,.4,20).rotateX(pi/2))
+ for(let j=0;j<12;j++)hall(oak,3.37*Math.sin(j*pi/6),26+3.37*Math.cos(j*pi/6),17.55,.47,.47,.21)
+ for(const speed of [.32,.32/12]){
+  const hand=new T.Group(),r=speed>.1?3:2
+  clock.add(hand);hand.position.set(0,26,17.8)
+  part(hand,dark,0,r/2,0,.41,r,.19)
+  moves.push(t=>hand.rotation.z=-t*speed)
+ }
+ for(let d=3528;d<=3592;d+=4){
+  const a=frame(point(d))
+  a(stone,-17,9,0,15,1.6,4.8)
+  a(0x9d3e2e,-17,11,0,17,5,5,'roof')
+  for(const x of [-24.4,-10]){
+   a(pale,x,3,0,.93,12,.98)
+   a(oak,x,6.5,0,1.4,.51,1.49)
+   a(red,x,7.5,0,.97,2,1.05)
+  }
+  a(0xdb9657,-28,3,0,9,13,5)
+  a(d%8?tile:dark,-23.48,3,0,.3,5,2.5)
+  a(oak,-28,11,0,10,5,5,'roof')
+  // Stepped stands, coloured tabards, and pennants on the open side.
+  a(0xc59b61,31,-1,0,18,2,5)
+  for(let j=0;j<3;j++){
+   const x=34+j*2
+   a(oak,x,j-3,0,2.4,9,4.35)
+   for(const z of [-1,1]){
+    a((j+d/4+z)%2?red:tile,x,j+2,z,.79,1.18,.74)
+    a(0xf3b682,x,j+2.9,z,.65,.65,.65,'tree')
+   }
+  }
+  a(pale,24,1,0,.39,3,.43)
+  a(oak,24,1.9,0,.3,.28,4.44)
+  if(d%16===0){
+   a(oak,24,4,0,.29,10,.29)
+   a(d%32?red:tile,24,7,1.8,.26,2,3.5)
+  }
+ }
+ const pony=new T.Group()
+ scene.add(pony)
+ part(pony,0x964e2c,0,1.68,0,1.84,1.94,4.5,gem)
+ part(pony,oak,0,2.44,-1.7,1.14,2.74,1.37,gem).rotation.x=-.44
+ part(pony,0x964e2c,0,3.38,-2.36,1.1,1.2,1.95,gem)
+ part(pony,red,0,2.91,0,1.25,1.76,1.22)
+ part(pony,pale,0,4.13,0,1.04,1.12,1.04,gem)
+ const hooves=[]
+ for(const s of S)for(const z of S)hooves.push(part(pony,oak,s*.5,.92,z*1.26,.36,1.91,.37))
+ moves.push((t,d)=>{
+  const u=t*.58,{p,angle}=point(3560+Math.sin(u)*26,28+3*Math.cos(u))
+  pony.position.copy(p);pony.rotation.y=angle+Math.atan2(3*Math.sin(u),26*Math.cos(u))
+  hooves.forEach((m,i)=>m.rotation.x=Math.sin(t*9+i*pi*.7)*.38)
+  pony.visible=Math.abs(d%length-3560)<380
+ })
  // Town and outlying hamlets. Foundations extend into the hillside.
  for(let d=0;d<length;d+=16){
-  if(d>677&&d<1880||Math.abs(d-3880)<25)continue
+  if(d>677&&d<1880||Math.abs(d-3880)<25||Math.abs(d-2870)<126)continue
   const town=d<374||d>3370,market=d<271||d>3660
   for(const s of S){
-   if(s<0&&(Math.abs(d-393)<69||Math.abs(d-3020)<69))continue
+   if(s<0&&(Math.abs(d-393)<69||Math.abs(d-3070)<69))continue
    if(!town&&rand()>.42)continue
    for(let row=0;row<(town?3:1);row++){
+    if(Math.abs(d-3560)<60&&row<2)continue
     const pose=point(d+rand()*4,s*((market?28:20)+row*21+rand()*7))
     const {x,z}=pose.p
     if(!clear(x,z,9))continue
@@ -142,7 +283,7 @@ export default function medieval({scene,put,heightAt,clear}){
     a(oak,-s*w/2,1.35,2,.45,3,2)
    }
    if(market){
-    const a=frame(point(d,s*14))
+    const a=frame(point(d,s*15.25))
     a(oak,0,.2,0,4,2.2,7)
     for(const k of S)a(oak,0,1.9,k*3,.26,4,.26)
     for(let k=-4;k<=4;k++){
@@ -157,7 +298,7 @@ export default function medieval({scene,put,heightAt,clear}){
   const a=frame(point(d))
   for(const s of S)for(let k=0;k<3;k++)a(0xd89635,s*(14+k*2),.2,k*4,4,4+k,4,'cylinder')
  }
- for(const d of [393,3020]){
+ for(const d of [393,3070]){
   const cart=new T.Group();scene.add(cart)
   part(cart,oak,0,1.2,0,3,.6,5)
   part(cart,0xe7ac4e,0,2.5,0,3.8,3,6,gem)
@@ -209,5 +350,5 @@ export default function medieval({scene,put,heightAt,clear}){
   wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*.52*Math.sin(3*t))
   tail.forEach((m,i)=>{m.position.x=i*.48*Math.sin(2*t-i*.4);m.position.y=i*.4})
  })
- return time=>{for(const move of moves)move(time)}
+ return (time,d=0)=>{for(const move of moves)move(time,d)}
 }

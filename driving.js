@@ -5,6 +5,8 @@ import {citySplit,layout,drivingTurn,onDeck,forked,dirt,limits,deckHeight,pickup
 import {chassis,roadContact,gripFactor} from './chassis.js'
 import {handling,setupFor} from './fleet.js'
 import {MathUtils} from 'three'
+import {ROCKET} from './action.js'
+import {driftShow} from './stunts.js'
 const {clamp,damp}=MathUtils
 const gears=[0,17,30,44,59]
 export const launchWindow=.42
@@ -53,9 +55,9 @@ export function loadCourse(next){
   if(citySplit(d))return drivingTurn(d,4.75)
   return forked(d)?drivingTurn(d,layout.side*4.75):bend
  })
- const speeds=path=>Array.from({length:5},(_,i)=>profile(path,handling.grip*(.58+i*.06),handling.brake*(.73+i*.055),61+i*2.6))
- advice=profile(bends,handling.grip*.92,handling.brake*.82,89)
- upperAdvice=profile(raised,handling.grip*.92,handling.brake*.82,89)
+ const speeds=path=>Array.from({length:5},(_,i)=>profile(path,handling.grip*(.46+i*.085),handling.brake*(.62+i*.075),54+i*4))
+ advice=profile(bends,handling.grip*.92,handling.brake*.82,handling.nitroTop)
+ upperAdvice=profile(raised,handling.grip*.92,handling.brake*.82,handling.nitroTop)
  plans=speeds(bends)
  upperPlans=speeds(raised)
 }
@@ -95,6 +97,7 @@ function skills(c,curve,dt){
    }
    const earned=Math.round(c.driftPoints*c.combo)
    c.score+=earned
+   if(perfect)driftShow(c)
    reward(c,'DRIFT ×'+c.combo+' · '+earned,Math.min(32,Math.round(6+earned/22)))
   }
   c.driftPoints=c.precision=0
@@ -117,33 +120,92 @@ function skills(c,curve,dt){
 
 export const signedSpeed=car=>car.gear===-1?-car.v:car.v
 export const reverseLimit=12
+function settleSlide(car){
+ car.driftDir=car.kick=car.counterTime=car.oversteer=car.prevSteer=0
+ car.slip*=.25
+ car.lock=(car.lock||0)*.25
+ car.releaseTime=.24
+}
+function sideContact(car,side,closing,offset,blocked){
+ // Only remove motion into the other car. Repeated overlap corrections
+ // must not add another kick when both vehicles are already separating.
+ if(closing<=0)return
+ const rebound=blocked?0:Math.min(2.6,closing*.18)
+ car.lateral=side*rebound
+ car.yawRate+=clamp(side*offset*closing*.028,-.65,.65)
+ if(closing>5){
+  settleSlide(car)
+  car.hit=Math.max(car.hit,.18+.14*MathUtils.smoothstep(closing,5,14))
+ }
+}
 export function partyImpact(car,{dx,dv,back,hard}){
  const reverse=car.gear===-1
  const speed=signedSpeed(car)
  car.distance=Math.max(-length,car.distance-Math.sign(speed)*back)
- car.v=clamp(car.v+(reverse?-dv:dv),0,reverse?reverseLimit:car.spec.top+15)
+ car.v=clamp(car.v+(reverse?-dv:dv),0,reverse?reverseLimit:car.boost?car.spec.nitroTop:Math.max(car.v,car.spec.top))
  if(dx){
   car.x=clamp(car.x+dx,...limits(car.distance,car.x))
-  car.lateral=Math.sign(dx)*Math.min(5,Math.abs(dx)*6+1.5)
-  car.yawRate+=dx*.45
+  const side=Math.sign(dx)
+  const [left,right]=limits(car.distance,car.x)
+  const blocked=side>0?car.x>=right:car.x<=left
+  sideContact(car,side,-car.lateral*side,0,blocked)
+  if(!blocked&&car.lateral*side>=0)car.lateral=side*Math.max(Math.abs(car.lateral),Math.min(1.6,Math.abs(dx)*2))
  }
+ if(hard)settleSlide(car)
  if(hard&&dv>0)car.yawRate+=clamp((dx||car.steer)*dv*.06,-1,1)
  car.hit=Math.max(car.hit,hard?.42:.15)
  car.contact=true
  breakChain(car)
 }
+// Keep the acceleration curve independent of the electronic speed limits.
+const powerReference=74
 function engineThrust(v,shift){
- return shift<.085?handling.accel*(1-.82*(v/handling.top)**1.55):-6
+ return shift<.085?handling.accel*(1-.82*(v/powerReference)**1.55):-6
 }
 function changeGear(car,v){
  if(car.gear<5&&v>=gears[car.gear]){car.gear++;car.shift=.17}
  if(car.gear>1&&v<gears[car.gear-1]-2.5){car.gear--;car.shift=.14}
 }
-const turboThrust=15
+const turboThrust=11,nitroThrust=18
+// Follow the local road frame, including the selected side of a split.
+function poweredDrive(car,old,v,gas,brake,input,dt){
+ const rocket=car.power.kind===ROCKET
+ const speed=rocket?100:brake?Math.max(0,v-32*dt):gas?Math.max(v,Math.min(78,v+55*gas*dt)):Math.max(0,v-6*dt)
+ const d=old+speed*Math.min(car.power.left,dt)
+ const [lo,hi]=limits(d,car.x)
+ const axis=rocket?0:input
+ const target=clamp(0,lo+.9,hi-.9)
+ car.x=clamp(axis?car.x+axis*Math.min(speed,13)*dt:damp(car.x,target,2.8,dt),lo,hi)
+ car.yaw=axis*.1
+ car.steer=axis
+ car.boost=rocket||speed>55
+ car.gear=Math.max(1,car.gear)
+ car.shift=Math.max(0,car.shift-dt)
+ changeGear(car,speed)
+ updateFlight(car,old,d,speed,dt)
+ // Hand control back at a speed suitable for the next bend.
+ const exit=car.power.left<=dt+1e-8
+ return {d,speed:exit?Math.min(speed,Math.max(35,brakeSpeed(d+12,car.x))):speed}
+}
 export function driveCar(car,keys,dt){
  let {distance,x,v,steer,lateral,slip,yaw,spec}=car
- const input=Number(keys.has('d'))-Number(keys.has('a'))||keys.axis||0
+ let input=Number(keys.has('d'))-Number(keys.has('a'))||keys.axis||0
+ // Key presses overlap during a quick reversal. The Set retains press order.
+ if(keys.has('a')&&keys.has('d')){
+  for(const key of keys)if(key==='a'||key==='d')input=key==='d'?1:-1
+ }
  const s=keys.has('s')?1:keys.brake||0,w=keys.has('w')?1:keys.gas||0
+ if(car.power){
+  const result=poweredDrive(car,distance,v,w,s,input,dt)
+  car.time+=dt
+  Object.assign(car,{distance:result.d,v:result.speed,furthest:Math.max(car.furthest,result.d),
+   rearDistance:result.d,prevGas:car.power.kind===ROCKET?1:w,prevSteer:car.steer,
+   hit:0,contact:false,slow:0,scrape:0,wallSide:0,lateral:0,slip:0,yawRate:0,
+   airPitch:0,airRoll:0,bodyRoll:0,pitch:0,turbo:0,padTime:0,notice:0,driftDir:0,
+   driftPoints:0,handbrake:false,wheelspin:0,unsettled:0,limiter:0})
+  recordLap(car,distance,dt)
+  return
+ }
  // A held brake must never turn into throttle when the wheels stop.
  if(v===0&&!car.air&&s&&!w&&!car.brakeHeld){
   car.gear=-1;car.shift=0;car.driftDir=0;breakChain(car)
@@ -185,25 +247,40 @@ export function driveCar(car,keys,dt){
  car.unsettled=Math.max(0,car.unsettled-dt*2.8)
  car.scrape=Math.max(0,car.scrape-dt)
  car.near=Math.max(0,car.near-dt)
+ car.releaseTime=Math.max(0,(car.releaseTime||0)-dt)
  const ready=!burnout&&!reverse&&!braking&&!car.air&&car.hit<.25
- const free=car.turbo>0&&ready&&gas>0
+ // Use the braking line for the selected branch. Ease off progressively
+ // before tight bends, leaving the last part of braking to the driver.
+ const approachSpeed=brakeSpeed(distance+v*.3,x)
+ const excessSpeed=v-approachSpeed
+ // Ease the throttle back in after a late entry. Drivers who brake
+ // before the bend can use the full engine immediately at the apex.
+ const assist=MathUtils.smoothstep(excessSpeed,0,3)
+ car.limiter=braking>=.65||reverse||car.air?0:Math.max(assist,(car.limiter||0)-dt*.72)
+ const load=Math.max(car.limiter,MathUtils.smoothstep(excessSpeed,-4,4)*.55)
+ const loaded=load>.3||car.exitTime>0&&Math.abs(curve)*v*v>spec.grip*.86
+ const free=car.turbo>0&&ready&&gas>0&&!loaded
  const manual=!free&&ready&&keys.has('shift')&&car.nitro>0
  car.boost=free||manual
- car.turbo=braking?0:Math.max(0,car.turbo-dt)
+ car.turbo=braking?0:Math.max(0,car.turbo-(loaded&&!car.air?0:dt))
  if(manual)car.nitro=Math.max(0,car.nitro-29*dt)
  if(reverse){
-  const accel=braking?-spec.brake*braking:gas?9.5*gas+9.81*grade(distance):-7
+  const accel=braking?-spec.brake*braking:gas?spec.accel*gas+9.81*grade(distance):-7
   v=clamp(v+dt*accel,0,reverseLimit)
   if(v===0&&!gas)car.gear=1
  }else if(burnout){v=0; lateral=0}
  else if(!car.air){
-  const drive=(gas||car.boost)&&car.hit<.39
-  const thrust=drive?engineThrust(v,car.shift)*(car.boost?1:gas):-3.6
+  const drive=(gas||car.boost)&&car.hit<.48
+  const thrust=drive?engineThrust(v,car.shift)*(car.boost?1:gas):-5.6
   const tow=drive&&!car.boost?car.tow*gas:0
   const drag=car.boost?0:Math.max(0,v-spec.top)*2.7
   const slope=grade(distance)+(x*layout.side>0?(deckHeight(distance+1)-deckHeight(distance-1))/2:0)
-  const accel=braking?-spec.brake*braking*Math.sqrt(road.grip):thrust-9.81*slope+(manual?24:free?(car.perfect&&car.turboLabel==='PERFEKTER DRIFT'?22:turboThrust):0)+5.5*tow-drag
-  const cap=manual?spec.top+15:Math.max(v,spec.top)
+  const power=thrust+4*tow+(manual?nitroThrust:free?(car.perfect&&car.turboLabel==='PERFEKTER DRIFT'?15:turboThrust):0)
+  const pull=manual?power:MathUtils.lerp(power,-10,load)
+  const brakeForce=Math.max(spec.brake*braking*Math.sqrt(road.grip),10*load)
+  const accel=braking?-brakeForce:pull-9.81*slope-drag
+  // Carry momentum briefly, then return to the normal limit even at full throttle.
+  const cap=manual?spec.nitroTop:Math.max(v-10*dt,spec.top)
   v=clamp(v+dt*(accel-Math.abs(slip)*(gas?3.2:8)-road.drag),0,cap)
   changeGear(car,v)
  }
@@ -216,8 +293,8 @@ export function driveCar(car,keys,dt){
  if(!car.air){
   // Scrub speed progressively when a drift exceeds the available grip.
   const excess=Math.max(0,Math.abs(demand)-traction)
-  const scrub=car.recovery*Math.min(15,excess*1.35)
-  v=Math.max(0,v-dt*(excess*.39+scrub))
+  const scrub=car.recovery*Math.min(19,excess*1.55)
+  v=Math.max(0,v-dt*(excess*.39+scrub+Math.min(11,excess*.9)*(1-car.recovery)))
  }
  x+=lateral*dt
  car.bodyRoll=damp(car.bodyRoll,car.air?0:curbSide*curbLoad*.048-force*.034*spec.roll/spec.spring,spec.spring*.65,dt)
@@ -229,23 +306,30 @@ export function driveCar(car,keys,dt){
  const left=min+space,right=max-space
  if(x<left||x>right){
   const side=x<left?-1:1,normal=Math.max(0,side*lateral)
+  const fresh=car.wallSide!==side||!car.releaseTime
   car.contact=true
-  if(v>12){car.scrape=.12;car.wallSide=side}
+  car.wallSide=side
+  if(v>12)car.scrape=.12
+  if(fresh){
+   settleSlide(car)
+   slip=car.slip
+   if(side*steer>0)steer*=.35
+  }else car.releaseTime=.24
   x=clamp(x,left,right)
   if(normal>0){
    // Separate the short impact from sustained scraping. Only damp motion
    // into the barrier, so countersteering can pull the car away immediately.
    const severity=MathUtils.smoothstep(normal,1.5,12)
-   if(car.hit===0){
+   if(fresh){
     v*=1-.65*severity
-    if(normal>5)car.hit=.38+.46*severity
+    if(normal>5)car.hit=Math.max(car.hit,.29+.55*severity)
    }
-   lateral=-side*Math.min(v,normal*(.04+.17*severity))
+   lateral=-side*Math.min(v,2.7,normal*(.07+.15*severity))
    if(side*car.yawRate>0)car.yawRate*=.35
-   car.yawRate-=side*severity*1.35
-   if(side*yaw>0)yaw=damp(yaw,0,12+severity*8,dt)
+   if(fresh)car.yawRate-=side*severity*.85
+   if(side*yaw>0)yaw=damp(yaw,0,18+severity*8,dt)
    const pressure=Math.max(0,side*demand-traction)+Math.max(0,side*steer)*traction*.25*MathUtils.smoothstep(v,10,35)
-   v=Math.max(0,v-dt*(1.3+.06*v+.1*Math.abs(demand)+3*pressure))
+   v=Math.max(0,v-dt*(1.3+.06*v+.1*Math.abs(demand)+4*pressure))
   }
  }
  const upper=onDeck(distance,car.x)
@@ -293,7 +377,7 @@ export function driveCar(car,keys,dt){
  if(effect){
   car.padTime=.85;car.pad=effect
   car.onCue?.('pad',effect)
-  v=effect>0?Math.max(v,Math.min(spec.top,v+13)):v*.71
+  v=effect>0?Math.max(v,Math.min(spec.top,v+8)):v*.71
  }
  if(impact&&car.time>=(car.clearAt??0)){
   car.clearAt=car.time+.85;v*=.61
@@ -329,13 +413,13 @@ export function driveCar(car,keys,dt){
    }
   }
  }
- const wasFlying=car.air
+ const wasFlying=car.air,crest=car.crestAir
  updateFlight(car,car.distance,distance,v,dt)
- if(car.air){
+ if(car.air&&!car.crestAir){
   car.airPitch=damp(car.airPitch,(Number(braking)-Number(gas))*.17,4,dt)
   car.airRoll=damp(car.airRoll,steer*.36,4,dt)
   car.tilt+=car.airPitch
- }else if(wasFlying){
+ }else if(wasFlying&&!crest){
   if(Math.abs(car.airRoll)<.11&&Math.abs(car.airPitch)<.09&&Math.abs(lateral)<6&&!car.contact){
    reward(car,'PERFEKTE LANDUNG',16)
    car.onCue?.('perfectLanding')
@@ -359,6 +443,10 @@ export function driveCar(car,keys,dt){
  car.rearDistance=distance+car.spin
  Object.assign(car,{distance,x,v,steer,lateral,slip,yaw})
  skills(car,curve,dt)
+ recordLap(car,oldDistance,dt)
+}
+function recordLap(car,oldDistance,dt){
+ const distance=car.distance
  if(distance>=(car.lapTimes.length+1)*length){
   const crossing=finishTime(car.time,dt,distance,(car.lapTimes.length+1)*length,oldDistance)
   car.rings=0
@@ -395,6 +483,12 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
   const gap=relative(b.d,car.distance)
   const style=b.style??styles[b.i]
   b.time=elapsed
+  if(b.power){
+   const old=b.d
+   Object.assign(b,poweredDrive(b,old,b.speed,1,0,0,dt))
+   if(b.d>=goal)b.finish=finishTime(elapsed,dt,b.d,goal,old)
+   continue
+  }
   b.reserve??=style==='strategist'?2.8:1.75
   const spec=handling
   let speed=Math.min(spec.top,(alternate(b.d,b.x)?upperPlans:plans)[b.i][index(b.d)])
@@ -407,6 +501,7 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
   let lane=side*3.4-clamp(curve*114,-2.1,2.1)
   const straight=Math.abs(curve)<.004&&Math.abs(turn(old+60))<.006
   const attacking=gap<0&&gap>-36
+  const counter=attacking&&elapsed<b.counterUntil
   const last=goal-old<430
   if(style==='blocker'&&gap>6&&gap<23)lane=clamp(car.x,-5,5)
   if(style==='technician'){
@@ -420,14 +515,15 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
    }
   }
   if(style==='hunter'&&gap<0&&gap>-30&&gap<-10)lane=car.x
-  const deploy=style==='strategist'?last:attacking||last||style==='risk'&&old>280
+  const deploy=counter||(style==='strategist'?last:attacking||last||style==='risk'&&old>280)
+  if(counter&&gap< -7)lane=car.x+(car.x>0?-3.4:3.4)
   // Match a timed start without spending the rival's nitro reserve.
   if(car.launched&&!b.launched)launch(b,0)
   const starting=b.turbo>0
   b.turbo=Math.max(0,(b.turbo??0)-dt)
   const nitro=!starting&&b.reserve>0&&straight&&!b.air&&deploy
   b.boost=starting||nitro
-  if(nitro){b.reserve-=dt;speed=Math.min(spec.top+15,speed+15)}
+  if(nitro){b.reserve-=dt;speed=Math.min(spec.nitroTop,speed+(spec.nitroTop-spec.top))}
   // Pick a clear side to pass. Stay in lane alongside the player.
   let nearest=28,blocker
   for(const other of bots){
@@ -467,27 +563,39 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
   }
   const a=wrap(old)
   if(a>=layout.fork-108&&a<layout.fork+layout.span){
-   if(forked(old)?b.x*layout.side>0:style==='risk'||style==='technician'){
+   if(forked(old)?b.x*layout.side>0:style==='risk'||style==='technician'||counter&&car.x*layout.side<0){
     lane=(deckGates.find(([offset])=>a<layout.fork+offset+3)??deckGates.at(-1))[1]
    }else lane=-3.3*layout.side
   }
-  if(a>=layout.cut-88&&a<layout.cut+160)lane=style==='risk'?-4.5:2
+  if(a>=layout.cut-88&&a<layout.cut+160)lane=style==='risk'||style==='hunter'&&(counter||dirt(old)&&b.x< -1.6)?-4.5:2
   lane=eventLane(old,b.x,b.speed,elapsed,style)??lane
   if(course.express&&a>=88&&a<258&&style==='risk'){
    const when=elapsed+(221-a)/Math.max(20,b.speed||0)
    lane=gateLane(when)>15?11.8:18.3
   }
-  if(citySplit(old,78))lane=4.75*(citySplit(old)?(b.x>0?1:-1):side)
+  // Commit to the current side before the island. At low speed a late
+  // lane change could otherwise carry the car across the divider.
+  if(citySplit(old,78))lane=4.75*(citySplit(old,22)?Math.sign(b.x)||side:side)
   const [left,right]=limits(old,b.x)
+  const drift=!b.air&&b.speed>31&&Math.abs(curve)>.009&&!block&&!citySplit(old)&&!forked(old)&&!dirt(old)
+  const overcook=drift&&style==='risk'&&Math.sin(elapsed*1.6)>.64
+  if(overcook){
+   lane=Math.sign(curve)*(curve>0?right:-left)
+   b.reaction='?!';b.reactionUntil=elapsed+.6
+  }
+  const target=drift?-Math.sign(curve)*(overcook?.46:style==='technician'?.26:.15):0
+  b.slip=damp(b.slip||0,target,6,dt)
+  b.bodyRoll=damp(b.bodyRoll||0,-b.slip*.19,7,dt)
   lane=clamp(lane,left+.25,right-.25)
   const oldX=b.x
   if(!b.air&&Math.abs(gap)>5){const step=dt*freedom*(style==='risk'?7:5);b.x+=clamp(lane-b.x,-step,step)}
-  b.yaw=damp(b.yaw||0,Math.atan2(b.x-oldX,dt*(b.speed+15||15)),7,dt)
+  b.yaw=damp(b.yaw||0,b.slip+Math.atan2(b.x-oldX,dt*(b.speed+15||15)),7,dt)
   b.gear??=1
   b.shift=Math.max(0,(b.shift??0)-dt)
   if(!b.air){
    const v=b.speed??0
-   const accel=engineThrust(v,b.shift)-9.81*grade(b.d)+(starting?turboThrust:nitro?24:0)
+   const tow=counter&&gap< -5&&Math.abs(b.x-car.x)<2.1?4:0
+   const accel=engineThrust(v,b.shift)+tow-9.81*grade(b.d)+(starting?turboThrust:nitro?nitroThrust:0)
    b.speed=Math.max(0,v-dt*spec.brake,Math.min(v+dt*accel,speed))
    changeGear(b,b.speed)
   }
@@ -505,7 +613,7 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
    if(a<gate&&a+b.d-old>=gate&&Math.abs(b.x-lane)>2.1)b.speed*=.74
   }
   for(const other of bots){
-   if(other===b||Math.abs(other.x-b.x)>2.35)continue
+   if(other===b||other.power||Math.abs(other.x-b.x)>2.35)continue
    const gapBefore=relative(other.d,old)
    if(gapBefore>0&&gapBefore<4.4+b.speed*dt){
     b.d=old+Math.max(0,gapBefore-4.4)
@@ -519,12 +627,14 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
    if(a<mark&&a+b.d-old>=mark&&Math.abs(b.x-target)>4.5)b.speed*=.84
   }
   const effect=b.air?0:padAt(old,b.d,b.x)
-  if(effect)b.speed=effect>0?Math.min(spec.top,b.speed+13):b.speed*.71
+  if(effect)b.speed=effect>0?Math.max(b.speed,Math.min(spec.top,b.speed+8)):b.speed*.71
   if(!b.air&&contact(old,b.d,b.x,elapsed)==='hit')b.speed*=.72
   updateFlight(b,old,b.d,b.speed,dt)
   if(Math.floor(b.d/length)>Math.floor(old/length))b.reserve=style==='strategist'?2.8:1.75
   if(b.d>=goal){b.finish=finishTime(elapsed,dt,b.d,goal,old);continue}
+  if(car.power){b.previousGap=undefined;continue}
   const dx=car.x-b.x
+  const separation=relative(b.d,car.distance)
   if(b.previousGap>0&&gap<=0&&gap>-3&&Math.abs(dx)>2.35&&Math.abs(dx)<3.65&&car.v>26&&!car.hit&&!car.contact&&!car.air&&!b.air&&elapsed>(b.rewardAt||0)){
    burst(car,'ÜBERHOLBOOST',.32)
    car.near=.32
@@ -532,24 +642,44 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
    reward(car,'KNAPP VORBEI',12);b.rewardAt=elapsed+6
   }
   b.previousGap=gap
-  if(Math.abs(gap)<4.16&&Math.abs(dx)<2.33&&Math.abs(car.lift-b.lift)<1.35){
+  if(Math.abs(separation)<4.16&&Math.abs(dx)<2.33&&Math.abs(car.lift-b.lift)<1.35){
    b.rewardAt=elapsed+6
    const share=spec.mass/(spec.mass+car.spec.mass)
-   const closing=(signedSpeed(car)-b.speed)*Math.sign(gap)
-   if(Math.abs(gap)>3.55&&closing>0){
-    const impulse=closing*1.08*Math.sign(gap)
+   const direction=Math.sign(separation)
+   const closing=(signedSpeed(car)-b.speed)*direction
+   const depth=4.18-Math.abs(separation)
+   const overlap=2.35-Math.abs(dx)
+   // A bumper stays a bumper even after the speeds have equalised.
+   // A glancing corner clips the side instead of stopping the pass.
+   if(depth<overlap&&Math.abs(separation)>2.5){
+    b.d+=direction*depth
+    if(closing<=0)continue
+    const impulse=closing*1.08*direction
     car.v=car.gear===-1?Math.max(0,car.v+impulse*share):clamp(car.v-impulse*share,0,Math.max(car.v,car.spec.top))
-    b.speed=Math.max(0,b.speed+impulse*(1-share))
-    b.d+=Math.sign(gap)*(4.18-Math.abs(gap))
-    if(closing>5){car.yawRate+=clamp(dx*closing*.035,-1.2,1.2);car.hit=.42;breakChain(car)}
+    b.speed=clamp(b.speed+impulse*(1-share),0,b.boost?spec.nitroTop:Math.max(b.speed,spec.top))
+    if(closing>5){
+     car.yawRate+=clamp(dx*closing*.024,-.8,.8)
+     car.hit=Math.max(car.hit,.42)
+     settleSlide(car)
+     car.contact=true
+     breakChain(car)
+    }
    }else{
     const side=Math.sign(dx)||1
-    const overlap=2.34-Math.abs(dx)
-    car.x=clamp(car.x+side*overlap*share,...limits(car.distance,car.x))
-    b.x=clamp(car.x-side*2.34,...limits(b.d,b.x))
-    if(car.lateral*side<0)car.lateral*=-.22
-    car.lateral+=side*Math.min(2,overlap*4)
-    car.yawRate+=clamp(side*gap*overlap,-.7,.7)
+    car.rubUntil=elapsed+.16
+    car.rubSide=-side
+    b.bodyRoll-=side*.045
+    const [lo,hi]=limits(car.distance,car.x)
+    const [botLo,botHi]=limits(b.d,b.x)
+    const margin=Math.min(Math.abs(Math.sin(car.yaw))*1.6,(hi-lo)*.4)
+    const room=Math.max(0,side>0?hi-margin-car.x:car.x-lo-margin)
+    const botRoom=Math.max(0,side>0?b.x-botLo:botHi-b.x)
+    const push=Math.min(room,Math.max(overlap*share,overlap-botRoom))
+    const sideSpeed=dt>0?(b.x-oldX)/dt:0
+    car.x+=side*push
+    b.x-=side*Math.min(botRoom,overlap-push)
+    sideContact(car,side,side*(sideSpeed-car.lateral),separation,room<=push)
+    car.contact=true
     breakChain(car)
    }
   }

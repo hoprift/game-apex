@@ -75,9 +75,43 @@ export function foley(ac,out,ambient){
  const road=loop(.65),grit=loop(1),tires=loop(4),scrape=loop(1.7)
  const wind=[loop(.65,ambient),loop(.69,ambient)],air=loop(1),turbine=loop(29),whine=loop(48)
  const nature=loop(.7,ambient),shop=loop(2,ambient)
- let chirp=0,tool=0
- function ambience(mode,zone,speed,t,inside){
+ let chirp=0,tool=0,lastD=null,bell,ringAt=-Infinity
+ function leipzig(d,time,t,bed){
+  // Reuse the two ambience filters. The train crosses at 733 m, and its
+  // lateral position follows the same clock as the carriages on the viaduct.
+  const offset=118*Math.sin(time*.25)-16
+  const pass=Math.exp(-(((d-733)/54)**2+(.007*offset)**2))
+  const pan=Math.tanh(offset/58)
+  const crowd=.5+.5*Math.cos(Math.PI*Math.min(1,Math.abs(d-3860)/144))
+  const chant=crowd*(.82+.13*Math.sin(time*4)+.05*Math.cos(time*7))
+  nature(bed+.094*chant+.077*pass,650+chant*810+pass*340,.43*Math.sin(t*.43)*(1-pass)+pan*pass)
+  const wheels=.8+.2*Math.cos(time*32)
+  shop(.16*chant+.125*pass*wheels,425+52*chant+pass*(255-155*Math.tanh((d-733)/25)),pass*pan-crowd*.34)
+  // Ring once going forwards past the platform, never on a seek or restart.
+  if(lastD!==null&&lastD<4090&&d>=4090&&d-lastD<30&&t-ringAt>4){
+   ringAt=t
+   bell=ac.createGain()
+   bell.connect(ambient)
+   for(const delay of [0,.205]){
+    pulse(870,862,.018,.83,delay,-.64,bell)
+    pulse(2020,2012,.007,.41,delay,-.64,bell)
+   }
+  }
+  lastD=d
+ }
+ function ambience(mode,zone,speed,t,inside,cityD=null,raceTime=t){
   if(!['race','coast','count','highlight','replay'].includes(mode))wind.forEach(w=>w(0,800))
+  const bed=(.09-speed*.047)*(.68+.32*Math.sin(t*.83+zone))
+  if(bell&&t-ringAt>1.1){
+   bell.disconnect()
+   bell=null
+  }
+  if(cityD!==null)return leipzig(cityD,raceTime,t,bed)
+  if(bell){
+   smooth(bell.gain,0,.009)
+   bell=null
+  }
+  lastD=null
   const garage=mode==='garage'
   shop(garage?.072:0,175+7*Math.sin(t),-.32)
   if(garage&&t>tool){
@@ -87,9 +121,8 @@ export function foley(ac,out,ambient){
    sample('Generic_light',.07,1.1,lr,.15,ambient)
   }
   const outside=!inside&&['race','count','coast','solo'].includes(mode)
-  const hz=[530,1460,730,0,230,340,1220,112,690,950,78,0,585,250,1040,105,635,140,432][zone]
-  const swell=.68+.32*Math.sin(t*.83+zone)
-  nature(outside?(.09-speed*.047)*swell:0,hz||500,.43*Math.sin(t*.43))
+  const hz=[530,1460,730,0,230,340,1220,112,690,950,78,0,585,250,1040,105,635,140,432,650][zone]
+  nature(outside?bed:0,hz||500,.43*Math.sin(t*.43))
   if(outside&&t>chirp){
    chirp=t+3+Math.random()*9
    const lr=Math.random()*1.8-.9

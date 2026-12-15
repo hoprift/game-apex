@@ -27,6 +27,7 @@ button{color:white;cursor:pointer;background:var(--secondary);border:1px solid v
 button:enabled:active{translate:0 2px;opacity:.85}
 button:focus-visible,.field:focus-within::before{outline:2px solid white;outline-offset:2px;box-shadow:0 0 0 5px #101114}
 .tools button,footer button,#options button{transform:var(--compact-angle)}
+body[data-mode=paused] .tools{position:relative;z-index:2}
 /* Tilt each switch once, including its frame and buttons. */
 #garageTabs,#model,#courses,#laps{transform:var(--action-angle)}
 :is(#garageTabs,#model,#raceSetup) button{transform:none}
@@ -107,6 +108,7 @@ body:after{pointer-events:none}
 .burning #fill{background:white;box-shadow:0 0 10px #ffffff90}
 #reward,#split{white-space:nowrap;position:absolute;left:50%;transform:translateX(-50%);font:900 italic clamp(16px,1.55vw,28px) Barlow;text-shadow:0 2px 5px #05082a,0 0 15px #101934}
 #reward{bottom:calc(100% + 13px);color:white}
+#stunt{position:absolute;top:34%;left:50%;transform:translateX(-50%) skewX(-7deg);color:#fff3b1;background:linear-gradient(90deg,transparent,#21132cdf 18% 82%,transparent);padding:.3em 2em;font:900 italic clamp(13px,1.35vw,24px) Barlow;white-space:nowrap;pointer-events:none;text-shadow:0 1px 5px #ff7145}
 #split{bottom:73vh}
 #effect{font-size:clamp(12px,1.1vw,18px)}
 footer button[data-key=shift]{background:var(--hover)}
@@ -471,7 +473,27 @@ html[data-showroom=out]::view-transition-old(root),html[data-showroom=out]::view
 @media(max-width:759px){#options>div:has(.textChoice){width:100%}#garageTabs button{font-size:12px}}
 
 /* Party race plan and standings */
-#party.lineup #partyOptions{grid-column:1/3;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;gap:12px;min-width:0}
+#gameModes{display:flex;justify-content:center;gap:6px;margin:0 auto 2vh}
+#gameModes button{width:clamp(142px,19vw,240px);height:clamp(44px,7vh,65px);align-content:center;gap:3px}
+#gameModes button:hover{background:var(--hover)}
+#gameModes [aria-pressed=true]{border-color:#56f4c2;box-shadow:inset 0 -3px #56f4c2;background:#102a26f5;color:#56f4c2}
+#gameModes b{font:900 clamp(12px,1.1vw,17px) Orbitron;text-transform:uppercase}
+#gameModes small{color:white;font-size:clamp(10px,1vw,14px)}
+#itemGuide{display:flex;width:fit-content;max-width:96vw;margin:-1vh auto 1.6vh;background:var(--secondary);border-radius:7px;padding:8px 0}
+#itemGuide span{display:grid;grid-template-columns:auto auto;column-gap:9px;text-align:left;padding:0 12px;font:900 italic 15px Barlow}
+#itemGuide span+span{border-left:1px solid var(--edge)}
+#itemGuide small{grid-column:2;font:700 12px Barlow;color:var(--muted)}
+#itemGuide span:before{content:'';grid-row:1/3;align-self:center;width:22px;height:22px;border-radius:50%;background:#ff2694;clip-path:polygon(0 25%,35% 29%,42% 0,62% 25%,99% 7%,82% 55%,100% 90%,61% 76%,32% 100%,26% 69%,0 64%)}
+#itemGuide span:nth-child(2):before{clip-path:none;background:linear-gradient(35deg,#fa8412 40%,white 41% 52%,#ffa724 53%)}
+#itemGuide span:nth-child(3):before{clip-path:none;background:radial-gradient(circle at 30% 25%,white,transparent 25%),#21eaff55;box-shadow:inset 0 0 0 2px #21eaff}
+#itemGuide span:nth-child(4):before{background:linear-gradient(45deg,#ff6735 26%,#8268ff 27% 44%,#a7faff 45%);clip-path:polygon(0 100%,15% 68%,1% 55%,43% 42%,65% 12%,100% 0,89% 36%,58% 61%,46% 99%,33% 85%)}
+#itemGuide span:nth-child(5):before{background:#ffdf35;clip-path:polygon(50% 0,64% 34%,100% 38%,72% 62%,81% 100%,50% 79%,19% 100%,28% 62%,0 38%,36% 34%)}
+@media(max-width:900px){#itemGuide small{display:none}#itemGuide{flex-wrap:wrap;justify-content:center;row-gap:6px}}
+@media(max-width:560px),(max-height:550px){#itemGuide small{display:none}#itemGuide span{font-size:12px;padding:0 5px;column-gap:4px}#itemGuide span:before{width:14px;height:14px}}
+#throwItem{position:absolute;top:32%;right:3.5vw;width:auto;padding:0 16px;color:#56f4c2;border-color:currentColor;font:900 italic clamp(13px,1.2vw,18px) Barlow}
+#party.lineup #partyOptions{grid-column:1/3;grid-row:2;display:grid;grid-template-columns:auto minmax(0,1fr) max-content;align-items:center;gap:12px;min-width:0}
+#partyAction{font:700 14px Barlow;border-radius:5px;background:var(--secondary);border:1px solid var(--edge);color:#56f4c2;height:38px;transform:var(--action-angle)}
+@media(max-width:650px){#partyAction{font-size:11px}#party.lineup #partyOptions #partyMode{padding:0 3px;white-space:normal}}
 #party.lineup #partyMode{min-width:0;height:38px;color:white;font-size:clamp(10px,1vw,13px)}
 #party.lineup #contactOption{grid-area:auto;right:0;gap:6px;width:auto}
 #seriesPreview{grid-column:1/-1}

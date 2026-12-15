@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {length,point,roadPoint,layout,narrowing} from '../route.js'
+import {length,point,roadPoint,layout,halfWidth,narrowing,wrap} from '../route.js'
 import {tide} from '../expansion.js'
 
 export default function pirate({scene,put,heightAt,clear}){
@@ -21,7 +21,7 @@ export default function pirate({scene,put,heightAt,clear}){
   return pose
  }
  // White lime beacon towers set on the rocky headlands.
- for(const d of [345,1320,2810]){
+ for(const d of [345,1320,2870]){
   const pose=site(d,-21,8)
   if(!pose)continue
   const f=frame(pose)
@@ -34,6 +34,7 @@ export default function pirate({scene,put,heightAt,clear}){
  // Painted timber shopfronts and canvas awnings along the two quays.
  for(const x of [23,-20,42,61,83])for(let d=0;d<length;d+=17+rand()*6){
   if(d>320&&d<3130&&!(d>670&&d<850)&&!(d>1110&&d<1260)&&!(d>2500&&d<2670))continue
+  if(d>2590&&d<2810||d>3130&&d<3410&&x<80)continue
   const pose=site(d,x,9)
   if(!pose)continue
   const f=frame(pose),side=-Math.sign(x),h=6+Math.floor(rand()*3)*3.6
@@ -55,6 +56,157 @@ export default function pirate({scene,put,heightAt,clear}){
    f(plank,side*7.2,1.1,0,2.5,1.3,9)
    for(let j=0;j<10;j++)f(j%2?0xf97314:gold,side*7.6,1.9,j*.75-3.4,.74,.68,.75,'tree')
   }
+ }
+ // The shipyard climbs from the beach to the headland. Build the keel on
+ // blocks, leaving the western drive under the working timber gantries.
+ const limestone=0xecbd82,brick=0xad6342,slate=0x594654
+ const yard=frame(point(2700))
+ yard(oak,0,-1,0,15,4,50)
+ for(let i=-6;i<=6;i++){
+  const w=12-.22*i*i,z=i*3.4
+  yard(tar,0,2,z,w*.67,3,3.55)
+  for(const s of [-1,1]){
+   yard(oak,s*w*.42,4.8,z,1.3,5,3.55,'box',-.33*s)
+   yard(plank,s*(w*.42+1.35),7,z,.68,9,.67,'box',-.24*s)
+   yard(cream,s*(w*.42+1.1),6.8,z,.29,.45,3.6)
+  }
+ }
+ for(let d=2650;d<=2750;d+=10){
+  const f=frame(roadPoint(d,-5.55))
+  for(const s of [-1,1]){
+   f(oak,s*6.6,-1,0,1.3,24,1.35)
+   f(plank,s*5,9.3,0,.78,5,1.22,'box',s*.69)
+   f(gold,s*6.6,2.1,0,1.39,.54,1.43)
+   f(oak,s*6.6,11,0,1,1.25,10.6)
+  }
+  f(oak,0,11.8,0,14,1.27,1.5)
+  if(d%20===0)f(red,0,12.7,0,14,.32,9)
+ }
+ // Animated cargo uses one dynamic batch. Local X always follows the
+ // cross street so the pulley and its moving load stay on the same axis.
+ const moving=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),160)
+ moving.frustumCulled=false
+ scene.add(moving)
+ const obj=new T.Object3D(),tint=new T.Color(),machines=[]
+ let count=0
+ function machinery(d,x,animate){
+  const {p,angle}=point(d,x),s=Math.sin(angle),c=Math.cos(angle)
+  function draw(color,u,y,z,w,h,b,roll=0){
+   obj.position.set(p.x+u*c+z*s,p.y+y,p.z+z*c-u*s)
+   obj.rotation.set(0,angle,roll,'YXZ');obj.scale.set(w,h,b);obj.updateMatrix()
+   moving.setMatrixAt(count,obj.matrix);moving.setColorAt(count++,tint.setHex(color))
+  }
+  machines.push((time,a)=>animate(draw,time,wrap(d-a+length/2)-length/2))
+ }
+ for(const d of [2685,2715]){
+  const f=frame(point(d))
+  for(const x of [-36,-8]){
+   f(oak,x,0,0,2,43,2)
+   f(plank,x,17,0,2.5,1.55,2.5)
+  }
+  f(oak,-22,21,0,33,1.8,2)
+  f(plank,-22,22,0,33,.52,2.2)
+  machinery(d,0,(b,t)=>{
+   const x=-22+10*Math.sin(t*.68+d),h=1.5+3*(.5+.5*Math.cos(t*1.36+d*2))
+   b(tar,x,20,0,3.1,1.6,2.5)
+   for(const z of [-1,1])b(cream,x,19.5-h/2,z,.17,h,.17)
+   b(plank,x,18.3-h,0,3.5,2.8,3.4)
+   for(const z of [-1,1])b(tar,x,18.3-h,z,3.58,2.89,.3)
+  })
+ }
+ for(let d=2648;d<2760;d+=8){
+  const f=frame(roadPoint(d,6.7)),paint=[red,lagoon,0xf59a23][(d/8)%3]
+  f(brick,10,-4,0,10,8.5,9)
+  f(plank,9,.9,0,4,1.3,6.6)
+  for(const z of [-3,3])f(oak,9,2.5,z,.3,5,.3)
+  for(let k=0;k<8;k++){
+   f(k%2?paint:cream,9,4.67,k-3.5,7,.35,1,'box',.2)
+   f(k%3?gold:red,8,1.9,k*.76-2.7,.8,.82,1,'tree')
+  }
+  f(cream,11.5,2.2,0,1,1.8,1)
+  f(oak,11.5,3.3,0,.82,.82,.82,'tree')
+  f(paint,11.5,3.75,0,1.5,.4,1.5,'cone')
+ }
+ // Terraces of warehouses with transverse stairs between the yards.
+ for(let d=2590;d<=3020;d+=31){
+  for(const x of [54,89]){
+   const pose=site(d+(x===89?12:0),x,14)
+   if(!pose)continue
+   const f=frame(pose),h=9+rand()*8
+   f(limestone,0,h/2-5,0,21,h+10,23)
+   f(d%2?red:slate,0,h+3,0,24,7,26,'roof')
+   for(const z of [-7,0,7]){
+    f(oak,-10.65,3,z,.5,6,5)
+    f(tar,-10.65,7.8,z,.6,2,3.3)
+   }
+  }
+ }
+ for(let d=2820;d<=3000;d+=45){
+  const f=frame(point(d))
+  for(let k=0;k<14;k++){
+   const x=12.8+k*2
+   f(limestone,x,k*.34-2.99,0,2.12,6,8)
+   if(k%2===1)for(const z of [-4,4])f(oak,x,k*.34,z,.32,2.8,.32)
+  }
+  f(brick,41,.43,0,6,8,11)
+  f(plank,41,4.52,0,6,.22,11)
+  for(const z of [-4,4])f(oak,25,3.39,z,28,.26,.26,'box',.168)
+  f(oak,43.8,5.25,0,.35,1.3,11)
+ }
+ // The fort sits on a sea wall with two gates and an open muster court.
+ function bastion(d,x,h,r){
+  const f=frame(point(d,x))
+  f(brick,0,-4,0,2*r+2,11,2*r+2,'cylinder')
+  f(limestone,0,h/2,0,2*r,h,2*r,'cylinder')
+  f(brick,0,h,0,2*r+1,2.2,2*r+1,'cylinder')
+  for(let i=0;i<10;i++){
+   const a=i*Math.PI/5
+   f(limestone,Math.sin(a)*r,h+1.9,Math.cos(a)*r,2.5,2,2.5)
+   f(slate,Math.sin(a)*(r-.12),h-3,Math.cos(a)*(r-.12),1.25,2.1,1.25)
+  }
+  f(oak,0,h+4,0,.35,10,.35)
+  f(red,2.6,h+7,0,5.2,3,.18)
+  f(gold,2.1,h+7,.12,1,1,.22,'box',.78)
+ }
+ for(const d of [3232,3308]){
+  bastion(d,0,24,8)
+  bastion(d,36,19,7)
+  const f=frame(point(d))
+  f(limestone,20.75,12.8,0,30,8,10)
+  f(brick,20.75,16.9,0,30,1,10.2)
+  for(let i=0;i<7;i++)f(limestone,8+i*4.3,18.3,0,2.3,2,9)
+  for(const x of [10.3,31.2])f(brick,x,4,0,2,10,9.5)
+  machinery(d,0,(b,t,a)=>{
+   const open=1-T.MathUtils.smoothstep(Math.abs(a-25),15,56)
+   for(let j=0;j<12;j++)b(tar,12.6+j*1.45,9+open*2.7,4.8,.22,6,.25)
+   b(oak,20.6,7+open*2.7,4.8,17,.5,.5)
+  })
+ }
+ for(let d=3230;d<=3310;d+=4){
+  const f=frame(point(d))
+  f(limestone,0,4.4,0,9,11.6,4.5)
+  f(brick,0,10.4,0,10,.9,4.5)
+  f(limestone,0,11.5,0,10,1.5,2.2)
+  f(limestone,36,2,0,9,17,4.6)
+  f(oak,30,8,0,.5,5,.5)
+  f(red,29.3,7,0,1.4,3,.32)
+ }
+ for(let d=3170;d<=3370;d+=4){
+  const f=frame(roadPoint(d,-6.7))
+  f(brick,-7,-4.3,0,4,9,4.65)
+  f(limestone,-7,.45,0,4,.65,4.65)
+  if(d%12===2)f(oak,-6,1.2,0,.88,2,.88,'cylinder')
+ }
+ // Gulls lift from the quay as the pack comes around the headland.
+ for(const d of [180,782,2250,2550,3210]){
+  machinery(d,0,(b,t,a)=>{
+   const flight=1-T.MathUtils.smoothstep(Math.abs(a+32),28,105)
+   for(let j=0;j<7;j++){
+    const wing=.7*Math.sin(t*7+j)
+    const x=(d===3210?-32:-15)-j*.9+flight*(19+8*Math.sin(t+j)),y=1.4+flight*(18+5*Math.sin(j))+Math.cos(t*2+j)*.5
+    for(const s of [-1,1])b(cream,x+s*.73,y,j*2.8,1.75,.2,.6,s*wing)
+   }
+  })
  }
  // The elevated lane forms the deck. Follow its tangent for each hull section.
  for(let t=56;t<=246;t+=3){
@@ -97,7 +249,7 @@ export default function pirate({scene,put,heightAt,clear}){
    f(d%2?0x594049:0x705349,s*22,4,0,19,roof*2,16,'tree')
    f(d%2?0x4e3843:0x594049,s*16,roof+4,0,27,17,20,'tree')
    f(0x917573,s*(6+rand()*5),roof-4,0,3,5+rand()*3,3,'cone',Math.PI)
-   f(0x6e4a36,s*13,-.75,0,7,2,6)
+   f(0x6e4a36,s*13.6,-.75,0,7,2,6)
    if(d%15===2){
     f(oak,s*11,1.3,0,1.9,1.7,3)
     f(oak,s*12,2.8,0,.34,1.6,3,'box',-s*.25)
@@ -138,6 +290,7 @@ export default function pirate({scene,put,heightAt,clear}){
  }
  for(let d=0;d<length;d+=6)for(const x of [-18,17+rand()*9,35+rand()*85,85+rand()*70]){
   if(d>1410&&d<1770||d>870&&d<1172&&x>0&&x<34)continue
+  if(d>2580&&d<3020&&x<95||d>3130&&d<3410&&x<70)continue
   const pose=site(d,x,5)
   if(!pose)continue
   const f=frame(pose),h=6+rand()*12
@@ -151,7 +304,7 @@ export default function pirate({scene,put,heightAt,clear}){
  const pos=[],idx=[]
  for(let i=0;i<=160;i++){
   const d=layout.cut+i
-  for(const x of [-9.5+narrowing(d),-1.74])pos.push(...point(d,x).p.toArray())
+  for(const x of [-halfWidth+narrowing(d),-1.74])pos.push(...point(d,x).p.toArray())
   const j=i*2
   if(i)idx.push(j-2,j-1,j,j-1,j,j+1)
  }
@@ -159,7 +312,11 @@ export default function pirate({scene,put,heightAt,clear}){
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx)
  const surf=new T.Mesh(geo,new T.MeshBasicMaterial({color:0x25dadd,transparent:true,opacity:.64,side:T.DoubleSide}))
  scene.add(surf)
- return time=>{
+ return (time,distance=0)=>{
+  count=0
+  for(const run of machines)run(time,distance)
+  moving.count=count
+  moving.instanceMatrix.needsUpdate=moving.instanceColor.needsUpdate=true
   surf.position.y=tide(time)*.78-.23
   for(const {ship,d,wreck} of flotilla){
    ship.position.y=(wreck?-5:-3)+.35*Math.sin(time+d)

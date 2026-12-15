@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leipzig Stadtring · Live</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1120;color:#f6f7fa;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1420px,94%);margin:26px auto}header,nav,.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #ffffff25;padding-bottom:18px}h1{margin:0;font:italic 950 clamp(28px,4vw,58px)/1 Arial;letter-spacing:-.055em}
+b,#time,small{font:700 12px monospace;text-transform:uppercase;letter-spacing:.085em}
+#state{color:#7df6ba}#state:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:8px;box-shadow:0 0 15px #65ffcc}
+#time,small{color:#a7bacd}a,button{cursor:pointer;background:#172439;border:1px solid #435069;color:white;text-decoration:none;padding:10px 15px;font:700 14px system-ui;border-radius:7px}
+a:hover,button:hover,.on{background:#ffcf38;color:#111927;border-color:#ffcf38}header a{margin-left:auto}
+section{display:grid;grid-template-columns: minmax(0,1fr) 320px;gap:24px;padding-top:24px}
+h2{font-size:clamp(20px,2vw,30px);line-height:1.15;margin:12px 0}article p{color:#c9d7e8;margin:0 0 20px}
+img,iframe{border:0;width:100%;display:block;aspect-ratio:16/9;border-radius:9px;background:#172439}iframe{min-height:560px}
+aside{padding-left:22px;border-left:1px solid #ffffff20}aside b{color:#ffcf38}ol{list-style:none;padding:0;margin:0}li{margin:16px 0;border-top:1px solid #ffffff20;padding-top:14px}li p{font-size:14px;margin:6px 0}
+nav{margin:16px 0;gap:7px}nav button{padding:7px 12px}#hint{font-size:13px;color:#91aac5}#still{display:block;padding:0;border:0}
+[hidden]{display:none!important}@media(max-width:950px){section{grid-template-columns:1fr}aside{border-left:0;padding:0}header a{margin:0}}
+</style>
+<main>
+<header><h1>LEIPZIG STADTRING</h1><b id="state">Live</b><span id="time"></span><a href="Apex-Rush.html?track=leipzig">Zum Rennen ↗</a></header>
+<section><article>
+<div class="top"><small>APEX RUSH &nbsp; / &nbsp; 4,33 KM</small></div>
+<h2 id="title">Streckenprüfung</h2><p id="desc"></p>
+<a id="still" target="_blank"><img id="shot" alt="Aktuelle Spielansichten"></a>
+<iframe id="preview" title="Streckenvorschau" hidden></iframe>
+<nav id="views"></nav><div id="hint">Neue Bilder und Meldungen erscheinen automatisch. Bild anklicken zum Vergrößern.</div>
+</article><aside><b>Werkstattprotokoll</b><ol id="news"></ol></aside></section>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+let version='',active='',playing=false
+function refresh(data){
+ if(version===data[0].stamp)return
+ version=data[0].stamp
+ $('state').textContent=data[0].done?'Abgeschlossen':'Live'
+ $('time').textContent=version+' Uhr'
+ $('news').replaceChildren()
+ for(const row of data){
+  const li=document.createElement('li'),time=document.createElement('small'),msg=document.createElement('p')
+  time.textContent=row.stamp+' Uhr'
+  msg.textContent=row.message
+  li.append(time,msg);$('news').append(li)
+ }
+ const views=$('views')
+ views.replaceChildren()
+ function choose(row){
+  playing=false
+  $('preview').hidden=true;$('preview').removeAttribute('src');$('still').hidden=false
+  $('title').textContent=row.title;$('desc').textContent=row.caption
+  $('shot').src=$('still').href='Streckenbilder/Leipzig/'+row.image+'.png?v='+row.stamp
+  for(const btn of views.children)btn.classList.toggle('on',btn.textContent===row.name)
+ }
+ const names=new Set()
+ for(const row of data){
+  if(!row.image||names.has(row.name))continue
+  names.add(row.name)
+  const btn=document.createElement('button');btn.textContent=row.name
+  btn.onclick=()=>{active=row===data[0]?'':row.name;choose(row)}
+  views.append(btn)
+ }
+ const run=document.createElement('button')
+ run.textContent='Vorschau starten ↗'
+ run.onclick=()=>{
+  playing=true;active='';$('preview').hidden=false;$('still').hidden=true
+  $('title').textContent='Leipzig aus der Fahrerperspektive'
+  $('desc').textContent='Wähle einen Abschnitt oder wechsle zwischen den Fahrspuren. Zum Laden einer neuen Version die Vorschau erneut starten.'
+  $('preview').src='Strecken-Vorschau.html?track=leipzig&m=3660&v='+version
+ }
+ views.append(run)
+ if(!playing)choose(data.find(r=>r.name===active)||data.find(r=>r.image))
+ if(data[0].done)$('hint').textContent='Letzter geprüfter Stand. Bild anklicken zum Vergrößern.'
+}
+function load(){
+ const s=document.createElement('script')
+ s.src='Streckenbilder/Leipzig/status.js?v='+Date.now()
+ s.onload=s.onerror=()=>s.remove()
+ document.body.append(s)
+}
+load();setInterval(load,7000)
+</script>
+</html>

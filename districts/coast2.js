@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {point,layout,deckOffset,narrowing,wrap} from '../route.js'
+import {point,layout,deckOffset,halfWidth,narrowing,wrap} from '../route.js'
 
 // Landward blocks share a grid between the outward and return trips.
 // The inner bay and the sight line to the yacht remain open.
@@ -119,7 +119,7 @@ export default function coast({scene,heightAt,clear,put}){
  // The gravel shortcut is the service side of the beach club. A roof follows
  // the left lane while the right lane stays open through to the merge.
  for(let d=layout.cut+12;d<layout.cut+140;d+=6){
-  const left=-9.5+narrowing(d),a=at(d,left)
+  const left=-halfWidth+narrowing(d),a=at(d,left)
   const w=-1.6-left
   a(ink,-.57,2.53,0,.33,7.44,.33)
   a(pearl,w*.5-.55,6.45,0,w+1.18,.46,7)

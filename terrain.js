@@ -2,9 +2,12 @@ import {themesById} from './expansion-colors.js'
 import {trainD} from './specials.js'
 import {reserved} from './districts/index.js'
 import {hillside} from './sole-map.js'
+import {rioGround,rioTint,rioGrove} from './rio-terrain.js'
+import {riverBed} from './rio-river.js'
+import {safariHeight,safariTint,waterLevel} from './safari-terrain.js'
 import * as T from 'three'
 import {staticBatch} from './scenery-lod.js'
-import {crossingBank,deckOffset,gap,interior,inSector,waterfront,stations,course,length,point,biome,extraWidth} from './route.js'
+import {widening,islandWidth,crossingBank,deckOffset,gap,interior,inSector,waterfront,stations,course,length,point,biome,extraWidth} from './route.js'
 
 const {smoothstep,lerp}=T.MathUtils
 const step=5,nx=321,nz=281,x0=-320,z0=-700
@@ -18,10 +21,10 @@ export function terrainField(){
  const zone=new Uint8Array(size).fill(course.zone)
  const deck=new Float32Array(size).fill(Infinity)
  for(let d=0;d<length;d+=4){
-  const {p,right}=point(d)
-  const y=p.y,abyss=gap(d),offset=deckOffset(d),city=course.zone===5&&crossingBank(d)
+  const {p,right,up}=point(d)
+  const y=p.y-Math.abs(right.y)*14,abyss=gap(d),offset=deckOffset(d),city=course.zone===5&&crossingBank(d)
   const extra=extraWidth(d),b=biome(d),shore=waterfront(d)
-  const clearance=interior(d)?35:21
+  const clearance=interior(d)?35:21+islandWidth(d)+widening(d)
   const pier=course.zone===8&&inSector(d)
   const center=at(p.x,p.z)
   for(let dz=-46;dz<=46;dz++)for(let dx=-46;dx<=46;dx++){
@@ -29,6 +32,15 @@ export function terrainField(){
    const x=X(i)-p.x,z=Z(i)-p.z
    const inside=x*right.x+z*right.z>0
    const r=Math.sqrt(x*x+z*z)-(inside?extra:0)
+   // Project the nearest section onto its road plane. Taking the minimum
+   // over the entire 21 m radius cuts a trench on the long Rio climbs.
+   if(course.id==='rio'||course.id==='savanna'){
+    if(r>=dist[i])continue
+    dist[i]=r
+    datum[i]=p.y-(x*up.x+z*up.z)/up.y
+    deck[i]=r<clearance?datum[i]-.7:Infinity
+    continue
+   }
    if(pier&&r<60)deck[i]=Math.min(deck[i],-6)
    if(offset&&r<20+Math.abs(offset)&&inside===(offset>0))deck[i]=Math.min(deck[i],y-.6)
    if(city&&r<73)deck[i]=Math.min(deck[i],-4)
@@ -51,6 +63,17 @@ export function terrainField(){
  const heights=new Float32Array(size)
  for(let i=0;i<size;i++){
   const x=X(i),z=Z(i),r=dist[i],b=zone[i]
+  if(course.id==='leipzig'){heights[i]=-.6;continue}
+  if(course.id==='savanna'){
+   heights[i]=safariHeight(x,z,r,datum[i])
+   sea[i]=heights[i]<waterLevel
+   continue
+  }
+  if(course.id==='rio'){
+   heights[i]=lerp(datum[i]-.85,rioGround(x,z,r),smoothstep(r,13,x<0?19:31))
+   sea[i]=heights[i]<-3
+   continue
+  }
   const ridges=Math.sin(x*.025+Math.sin(z*.023))*Math.cos(z*.034)+.42*Math.sin(x*.075+z*.051)+.17*Math.cos(z*.128-x*.1)
   const broad=Math.sin(x*.014-z*.009)+Math.cos(z*.013+x*.008)
   const rise=smoothstep(r,19,116)
@@ -67,7 +90,6 @@ export function terrainField(){
    relief=6+10*ridges+6*broad
    relief+=(bowl+rim)
   }
-  if(b===9)relief=7+4*ridges+3*broad
   if(b===7)relief=26+30*ridges+14*broad
   if(b===13||b===17)relief=1+ridges
   if(b===15)relief=6*ridges+3*broad
@@ -89,6 +111,7 @@ export function terrainField(){
    heights[i]=Math.min(deck[i],prev[i]*.4+.15*(prev[i-1]+prev[i+1]+prev[i-nx]+prev[i+nx]))
   }
  }
+ if(course.id==='rio')for(let i=0;i<size;i++)heights[i]=riverBed(X(i),Z(i),heights[i],dist[i])
  function heightAt(x,z){
   const u=(x-x0)/step,v=(z-z0)/step
   const i=Math.floor(u)+Math.floor(v)*nx,a=u%1,b=v%1
@@ -108,11 +131,11 @@ export function landscape(scene){
  for(let i=0;i<heights.length;i++){
   const y=heights[i],b=zone[i]
   const slope=Math.abs(y-heights[i+1]||0)+Math.abs(y-heights[i+nx]||0)
-  let tint=palette[b]??themesById[course.id].ground
+  let tint=course.id==='rio'?rioTint(X(i),Z(i),y,slope):palette[b]??themesById[course.id].ground
   if(b===8&&(sea[i]||dist[i]<19))tint=0xffdf99
   if(b===8&&slope>6)tint=0x336353
   if(b===10&&slope>3)tint=0x65677a
-  if(b===9&&slope>3)tint=0xad673b
+  if(b===9)tint=safariTint(X(i),Z(i),y,slope)
   if(dist[i]>25){
    if(b===1&&slope>5&&y<66)tint=0x7890a1
    if(b===3&&slope>5)tint=0x7c8971
@@ -138,6 +161,33 @@ export function landscape(scene){
   geo.setIndex(idx);geo.computeVertexNormals()
   scene.add(new T.Mesh(geo,ground))
  }
+ // Continue the perimeter beyond the aerial camera footprint. The two
+ // island maps instead meet an open sea outside the coastal shelf.
+ if([9,13,14,15,17,18].includes(course.zone)||course.id==='rio'){
+  const verts=[],rgb=[],idx=[]
+  const edge=(start,count,stride,dx,dz)=>{
+   for(let j=0;j<count;j++){
+    const i=start+j*stride,k=verts.length/3
+    for(let r=0;r<=6;r++){
+     const rio=course.id==='rio'
+     const radial=rio||course.id==='savanna'
+     const x=X(i)+r*(radial?(X(i)-480)*.1:dx),z=Z(i)+r*(radial?Z(i)*.1:dz)
+     const y=r===0?heights[i]:rio?rioGround(x,z,500):course.id==='savanna'?safariHeight(x,z,500,0):course.zone===15?-24+14*Math.sin(x*.021+z*.014):
+      6+Math.min(r,3)*(16+9*Math.sin(x*.026+z*.024)+6*Math.cos(z*.051-x*.022))
+     verts.push(x,y,z);rgb.push(colors[3*i],colors[3*i+1],colors[3*i+2])
+     if(j&&r){const v=k+r;idx.push(v-8,v-1,v,v-8,v,v-7)}
+    }
+   }
+  }
+  edge(0,nx,1,0,-70);edge(nx*(nz-1),nx,1,0,70)
+  edge(0,nz,nx,-70,0);edge(nx-1,nz,nx,70,0)
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  geo.setIndex(idx);geo.computeVertexNormals()
+  const distant=ground.clone();distant.side=T.DoubleSide
+  scene.add(new T.Mesh(geo,distant))
+ }
  // Per-sector instances share geometry and material but retain individual colours.
  const crossings=(course.rails||[]).map(d=>point(stations(d)))
  function onRail(x,z){
@@ -161,6 +211,10 @@ export function landscape(scene){
  }
  for(let i=0;i<heights.length;i++){
   const r=dist[i],y=heights[i],x=X(i),z=Z(i),b=zone[i]
+  if(course.id==='rio'){
+   rioGrove(add,foliage,random,x,z,y,r,Math.abs(y-heights[i+1])+Math.abs(y-heights[i+nx]))
+   continue
+  }
   if(b>=12||reserved(x,z))continue
   if(b===10){
    if(r>14&&r<210&&random()<.12){

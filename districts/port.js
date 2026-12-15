@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {point,stations,extraWidth,course,deckOffset,deckHeight,length,interior,inSector,gap,forked,crossingBank,narrowing,layout} from '../route.js'
+import {point,stations,extraWidth,course,deckOffset,deckHeight,length,interior,inSector,gap,forked,crossingBank,halfWidth,narrowing,layout} from '../route.js'
 
 // Keep the shipping channel and the customs buildings clear of the generic skyline.
 export const reserve=(x,z)=>x>58&&x<824&&z>-286&&z<277||
@@ -60,7 +60,7 @@ export default function port({scene,put,clear,heightAt}){
  // road stays in the open, with the old breakable crates and merge untouched.
  for(let t=12;t<=108;t+=12){
   const d=layout.cut+t,{p,angle}=point(d)
-  const f=frame(p.x,p.y,p.z,angle),edge=10.4-narrowing(d)
+  const f=frame(p.x,p.y,p.z,angle),edge=halfWidth+.9-narrowing(d)
   f(steel,-edge,2.4,0,.62,9,.68)
   f(amber,-edge,2.07,0,.73,1.52,.79)
   f(ink,-(edge+1.6)/2,7.05,0,edge-1.25,.56,1.2)

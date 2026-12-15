@@ -2,7 +2,7 @@
 
 Arcade-Rennspiel im Browser mit Three.js und einem Rust-Server für private Rennen. Fahre solo gegen die KI oder in einer privaten Party mit insgesamt zwei bis sechs Fahrern.
 
-![Apex Rush – gelbes Hypercar an der Küste](public/apex-rush-hyper.jpg)
+![Apex Rush – rotes Sportcoupé am Leipziger Riesenrad](public/apex-rush-leipzig.jpg)
 
 Klicke auf den Streckennamen und wähle eine der 18 Strecken. Jede Karte zeigt ein Vorschaubild, den Streckenverlauf und die Länge. Fahre eine bis drei Runden. In der Garage kannst du Fahrzeugtyp, Lackierung und Anbauteile ändern. In einer Party sehen die anderen Fahrer deine Änderungen direkt in der Lobby.
 
@@ -44,9 +44,9 @@ Unter **Steuerung** klickst du auf eine Taste und drückst die neue. Bei einer D
 
 ### Fahrtechnik
 
-Alle Modelle teilen sich Motorleistung, Getriebe, Bremskraft und Nitro. Die Höchstgeschwindigkeit beträgt 266 km/h und mit manuellem Nitro 320 km/h. Im Solorennen unterscheiden sich Lenkung, Federung und Driftverhalten. In einer Party fahren alle mit der Abstimmung des Sportcoupés.
+Alle Modelle teilen sich Motorleistung, Getriebe, Bremskraft und Nitro. Die Höchstgeschwindigkeit beträgt 240 km/h und mit manuellem Nitro 280 km/h. Im Solorennen unterscheiden sich Lenkung, Federung und Driftverhalten. In einer Party fahren alle mit der Abstimmung des Sportcoupés.
 
-- **Kurven** – Vor der Kurve bremsen, beim Einlenken die Bremse lösen und am Scheitelpunkt wieder Gas geben. Eine saubere Ideallinie mit Gas am Ausgang bringt einen kurzen Boost.
+- **Kurven** – Die Kurvenhilfe nimmt bei zu hohem Tempo automatisch Gas weg. Vor engen Kurven trotzdem auf den Bremshinweis achten und selbst anbremsen. Beim Einlenken die Bremse lösen und am Scheitelpunkt wieder Gas geben. Manuelles Nitro übersteuert die Kurvenhilfe.
 - **Drift** – Beim Einlenken kurz die Leertaste drücken, dann mit Gas den Winkel halten. Zum Korrigieren kurz gegenlenken und wieder in die Kurve lenken. Zum Beenden die Lenkung loslassen. Für eine S-Kurve die Handbremse erneut ziehen und die Gegenrichtung länger halten.
 - **Lastwechsel** – In schnellen Kurven kurz vom Gas gehen und wieder beschleunigen, um das Heck zu lösen. Für einen Pendeldrift erst kurz in die Gegenrichtung lenken.
 - **Burnout** – Im Stand zuerst die Leertaste halten und Gas geben. Zum Losfahren die Leertaste lösen.

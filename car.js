@@ -1,5 +1,6 @@
 import {axles,bodyShell,batchParts} from './body.js'
-import {models} from './fleet.js'
+import {rimFace} from './rims.js'
+import {models,spokes} from './fleet.js'
 import * as T from 'three'
 export function box(parent,color,x,y,z,w,h,d){
  const mesh=new T.Mesh(new T.BoxGeometry(w,h,d),color.isMaterial?color:new T.MeshBasicMaterial({color}))
@@ -27,6 +28,7 @@ export function car(color,player,showroom=false,deferModel=false){
    if(active)root.remove(active)
    root.add(next);active=next
    root.userData.shade=active.userData.shade
+   root.userData.frontWheel=active.userData.frontWheel
   }
   root.userData.options={...options}
   root.userData.type=type
@@ -231,7 +233,7 @@ function buildCar(color,player,type,showroom){
    cover.position.set(0,1.27,2.02);m.add(cover)
   }
  }
- const wheelFaces=[]
+
 
  part(black,0,.65,2.104,2.14,.36,.065)
  part(metal,0,.444,2.143,1.83,.023,.023)
@@ -256,29 +258,16 @@ function buildCar(color,player,type,showroom){
     tire.position.set(0,0,0)
     carrier.position.sub(pivot.position)
    }
-   wheels.push({carrier,wheel,s,z,pivot})
+
    disc(carrier,metal,0,0,.004,.222)
    disc(carrier,trim,0,0,.008,.14)
    box(carrier,brake,.155,.018,.017,.082,.182,.018).rotation.z=-.12
-   const ring=new T.Mesh(new T.TorusGeometry(.26,.021,8,36),rim)
-   ring.position.z=.036;wheel.add(ring)
    disc(wheel,metal,0,0,.004,.331,.324)
-   for(const [style,count,blade] of [['star',5,.055],['turbo',12,.036],['cross',4,.093],['split',5,.023]]){
-    const face=new T.Group()
-    wheel.add(face);wheelFaces.push({face,style})
-    for(let i=0;i<count;i++){
-     const a=i*Math.PI*2/count
-     for(const side of style==='split'?[-1,1]:[0]){
-      const angle=a+side*.17
-      box(face,rim,Math.cos(angle)*.15,Math.sin(angle)*.15,.041,.221,blade,.022).rotation.z=angle+side*.15+(style==='turbo'?.34:0)
-     }
-    }
-    batchParts(face)
-   }
-   disc(wheel,rim,0,0,.055,.081)
-   disc(wheel,trim,0,0,.057,.049)
-   disc(wheel,edge,0,0,.059,.03)
-   batchParts(wheel);batchParts(carrier)
+   const face=rimFace(rim)
+   wheel.add(face.group)
+   if(s===1&&z<0)m.userData.frontWheel=wheel
+   wheels.push({carrier,wheel,s,z,pivot,face})
+   batchParts(carrier)
   }
   const mirrorZ=surf?-1.7:-.72
   part(trim,s*1.054,.973,mirrorZ,.26,.056,.075)
@@ -395,7 +384,8 @@ function buildCar(color,player,type,showroom){
   fins.visible=options.wing==='gt'
   spoiler.position.y=baseWing
   spoiler.scale.set(fins.visible?1.13:1,1,fins.visible?1.05:1)
-  for(const {face,style} of wheelFaces)face.visible=style===(options.wheel||'star')
+  const style=Object.values(spokes).includes(options.wheel)?options.wheel:'star'
+  for(const {face} of wheels)face.select(style)
   neon.visible=glowMat.userData.enabled=!!options.neon&&options.neon!=='off'
   if(neon.visible)glowMat.color.set(options.neon)
   lampColor.copy(led.color)

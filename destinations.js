@@ -5,7 +5,7 @@ import {box} from './car.js'
 import {jumps,forked,gap,course,length,point,interior,inSector,extraWidth,waterfront,turn} from './route.js'
 
 export function destinations(props,scene,heightAt){
- if(course.zone<5)return ()=>{}
+ if(course.zone<5||course.zone===9)return ()=>{}
  let seed=547
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  const gold=0xffce73,ivory=0xfff0ce,glass=0x508da3,ink=0x211c30,red=0xc42d28
@@ -141,53 +141,17 @@ export function destinations(props,scene,heightAt){
    cloth.rotation.y=s*Math.PI/2
   }
  }
- function giraffe(g){
-  const coat=0xf2ad43,spot=0x9c461d
-  box(g,coat,0,2.65,0,2.1,1,.85)
-  for(const s of [-1,1]){
-   for(const x of [-.8,.8]){
-    box(g,coat,x,1,s*.31,.22,2.65,.2)
-    box(g,spot,x,.14,s*.31,.24,.46,.22)
-    box(g,spot,x*.88,2.66,s*.43,.46,.48,.03)
-   }
-   box(g,spot,0,2.9,s*.43,.45,.43,.03)
-   box(g,ink,1.55,5.44,s*.28,.14,.12,.04)
-   box(g,spot,1.32,5.8,s*.18,.1,.38,.1)
-  }
-  box(g,coat,1.12,4,0,.58,2.94,.52).rotation.z=-.23
-  for(let k=0;k<4;k++)box(g,spot,.92+k*.12,3.25+k*.51,0,.38,.27,.54).rotation.z=.34
-  box(g,coat,1.7,5.34,0,1.06,.53,.55)
-  box(g,spot,2.18,5.22,0,.3,.34,.54)
- }
- if(course.zone===8||course.zone===9){
+ if(course.zone===8){
   for(let d=18,i=0;d<length;d+=17,i++){
    if(interior(d)||inSector(d)||gap(d)||forked(d))continue
    for(const s of [-1,1]){
     if(s<0&&(d<510||Math.abs(d-713)<64)||s>0&&(extraWidth(d)||Math.abs(d-792)<50))continue
     if(s>0&&waterfront(d)){
-     if(course.zone===8&&i%5===1)catamaran(at(d,28+rand()*19),i)
+     if(i%5===1)catamaran(at(d,28+rand()*19),i)
      continue
     }
-    if(course.zone===8){
-     if(s<0&&i%4===0)beachHut(at(d,-18),i)
-     else palm(at(d,s*(14+rand()*4)),shape,6+rand()*5)
-    }else if(i%11===(s>0?2:6)){
-     for(let k=0;k<2;k++){
-      const animal=at(d+k*5,s*(15+k*2))
-      animal.rotation.y+=(s>0?Math.PI:0)+rand()*.65
-      animal.scale.setScalar(k?.72:1.16)
-      giraffe(animal)
-     }
-    }else if(rand()<.43)broadleaf(at(d,s*(17+rand()*3)),shape,4+rand()*3,'acacia')
-    else for(let j=0;j<5;j++){
-     const grass=at(d+j*2,s*(12+rand()*4))
-     const h=1+rand()
-     grass.rotation.y=h*6
-     for(const k of [-1,0,1]){
-      const blade=shape(grass,new T.ConeGeometry(.32,h*(k?.79:1),3),[0xcb8023,0xffcd48,0xe89c28][k+1],k*.31,.31,0)
-      blade.rotation.z=-k*.42
-     }
-    }
+    if(s<0&&i%4===0)beachHut(at(d,-18),i)
+    else palm(at(d,s*(14+rand()*4)),shape,6+rand()*5)
    }
   }
   return

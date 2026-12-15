@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {length,point,roadPoint,layout,course} from '../route.js'
+import {length,point,roadPoint,layout,course,islandWidth,wrap} from '../route.js'
 
 const aqua=0x5dfff5,bronze=0xd49d54,stone=0x94daca,dark=0x163850,pearl=0xffedcb
 const sides=[-1,1],circle=Math.PI*2
@@ -42,9 +42,10 @@ export default function atlantis({scene,put,heightAt,clear}){
  }
  const kraken=roadPoint(layout.fork+136,-4.75).p
  kraken.y=Math.max(kraken.y,point(layout.fork+136).p.y+layout.height)+25
- const swimmers=[390,469,555,1190,1410,2130,2560,length-135].map(d=>point(d))
+ const swimmers=[390,469,555,1160,1425,2130,2520,length-135].map(d=>point(d))
  for(const s of sides)for(let d=0;d<length;d+=8+6*rng()){
   const urban=d<270||d>length-480||d>1115&&d<1480
+  if(d>1195&&d<1368||d>2550&&d<2775)continue
   const {p,angle}=point(d,s*(16+rng()*12)),{x,z}=p,y=heightAt(x,z)
   if(!(d>1490&&d<1850)&&clear(x,z,3)){
    const h=Math.max(2,p.y-y+2)+rng()*4
@@ -61,8 +62,127 @@ export default function atlantis({scene,put,heightAt,clear}){
   if(!clear(far.x,far.z,r*1.12)||Math.hypot(far.x-kraken.x,far.z-kraken.z)<r+46||
      swimmers.some(({p})=>Math.hypot(p.x-far.x,p.z-far.z)<r+36))continue
   const bottom=heightAt(far.x,far.z)
+  if(!Number.isFinite(bottom))continue
   if(urban)palace(far.x,bottom,far.z,r,8+rng()*39)
   else put(rng()>.5?0x25516b:0x32677e,far.x,bottom,far.z,2*r,16+rng()*66,2*r,0,'tree')
+ }
+
+ // The west processional route crosses a colonnade below the palace.
+ // On the east side the broken reef remains open to the shoals above.
+ const indigo=0x28446a,ivory=0xffefc9,jade=0x1b948e,amber=0xffb13b
+ const local=(d,s,offset=0)=>s*(islandWidth(d)+4.75)+offset
+ function column(d,x,h,r){
+  at(d,x,h*.5-2,stone,r,h+4,r,'cylinder')
+  for(const y of [.35,1.1,h-1,h-.26]){
+   at(d,x,y,y<1||y>h-.5?bronze:ivory,r*1.52,.62,r*1.52,'cylinder')
+  }
+  at(d,x,h-.1,ivory,r*1.85,.54,r*1.85)
+ }
+ for(let d=1230;d<=1330;d+=10){
+  const x=local(d,-1,-.8)
+  for(const s of sides){
+   column(d,x+6.95*s,10,1.33)
+   at(d,x+s*6.6,10.6,bronze,2,1.3,12)
+   at(d,x+s*6.6,11.3,aqua,2.1,.2,12)
+   at(d,x+s*6.6,11.9,ivory,2.2,1,12)
+   at(d,x+s*3.9,10.7,stone,.68,5.6,1.27,'box',-.94*s)
+  }
+  at(d,x,12.42,indigo,13.7,.98,12.4)
+  at(d,x,12.05,aqua,3.8,.44,1.35)
+  if(d===1230||d===1330)at(d,x,13.2,jade,15,6,14,'roof')
+ }
+ // The pearl sits on a shell of gold and ceramic, visible from both routes.
+ for(const d of [1252,1280,1308]){
+  for(let i=0;i<4;i++)at(d,0,i*.53+.38,i%2?stone:bronze,17-i*2,.63,17-i*2,'cylinder')
+  if(d!==1280){
+   column(d,0,16,3.6)
+   at(d,0,18,amber,5.4,6,5.4,'tree')
+  }else{
+   for(let i=0;i<14;i++){
+    const a=i*circle/14,{p}=point(d)
+    put(i%2?bronze:jade,p.x+4*Math.sin(a),p.y+5,p.z+4*Math.cos(a),1.8,9,1.8,a,'cone',.48)
+   }
+  }
+ }
+ for(const [d,x,r,h] of [[1210,-61,18,23],[1280,-69,25,37],[1344,-57,16,22],[1270,-121,21,49],[1370,-115,15,18]]){
+  const {p}=point(d,x)
+  if(clear(p.x,p.z,r+1))palace(p.x,heightAt(p.x,p.z),p.z,r,h)
+ }
+ // Radial stairways taper into the hill under each colonnade.
+ for(let i=0;i<19;i++){
+  const x=-27-i*1.6
+  at(1280,x,i*.83-6,stone,1.8,12,16)
+  for(const s of sides)at(1280+s*8,x,i*.83+.25,bronze,2,.8,.82)
+ }
+ const reef=[0xfa865c,0x33eac9,0xc577e7,0xffd359,0xfd526e]
+ function garden(d,x,h,k){
+  at(d,x,h*.25-3,0x2d6171,5.7,h*.6+6,6,'tree')
+  for(let j=-2;j<=2;j++){
+   const a=j*.44,r=h*(.36+.07*Math.cos(j+k))
+   const u=x+r*Math.sin(a),v=.45*h+r*Math.cos(a)
+   at(d,(x+u)*.5,v-r*.53*Math.cos(a),reef[k%5],.67,r*1.4,.62,'cylinder',-a)
+   for(const s of sides){
+    at(d,u+s*.4,v,reef[k%5],.52,2.1,.55,'cylinder',-.44*s)
+    at(d,u+s*.83,v+.9,ivory,.52,.52,.52,'tree')
+   }
+  }
+ }
+ for(let i=0;i<19;i++){
+  const d=1210+i*8
+  garden(d,20+islandWidth(d),6+i%6,i)
+  if(i%2===0)garden(d,35+islandWidth(d),11+i%8,i+2)
+ }
+ for(let i=0;i<22;i++){
+  const d=2576+i*8
+  garden(d,-21-islandWidth(d),5+i%7,i+3)
+  if(i%3===0)garden(d,-36-islandWidth(d),17,i)
+ }
+ // Scenic pressure lock with a raised transfer cylinder out to the lab.
+ // Its spinning seals are annular, with a permanent open driving envelope.
+ const seals=[]
+ const torus=new T.TorusGeometry(8.15,.42,6,24)
+ const sealMat=new T.MeshBasicMaterial({color:aqua})
+ const gearGeo=new T.BoxGeometry(.78,1.38,.8)
+ const gearMat=new T.MeshLambertMaterial({color:amber})
+ for(let d=2612;d<=2708;d+=8){
+  const x=local(d,1,.95)
+  const bulkhead=(d-2612)%48===0
+  for(const s of sides){
+   at(d,x+7.05*s,4,dark,2,16,9.7)
+   at(d,x+6.09*s,5,0x257483,.24,7,9.56)
+   for(const y of [2.4,7.7])at(d,x+5.92*s,y,aqua,.23,.26,9.5)
+   at(d,x+5.96*s,4.7,indigo,.3,7,.6)
+   if(bulkhead)at(d,x+8.6*s,5,amber,2.45,17,3.2)
+  }
+  at(d,x,11.7,indigo,16.9,2,9.7)
+  at(d,x,10.67,pearl,6,.22,1.5)
+  if(bulkhead){
+   const {p,angle}=point(d,x)
+   const ring=new T.Mesh(torus,sealMat)
+   ring.position.copy(p);ring.position.y+=4.5;ring.rotation.y=angle
+   const teeth=new T.InstancedMesh(gearGeo,gearMat,12)
+   for(let j=0;j<12;j++){
+    const a=j*circle/12
+    teeth.setMatrixAt(j,new T.Matrix4().makeRotationZ(a).setPosition(-Math.sin(a)*8.27,Math.cos(a)*8.27,0))
+   }
+   ring.add(teeth)
+   seals.push(ring);scene.add(ring)
+  }
+ }
+ for(const [d,x,h,r] of [[2636,0,24,16],[2684,0,17,14],[2610,61,23,21],[2684,61,17,25],[2735,54,10,17],[2684,112,21,26]]){
+  at(d,x,h*.5-6,dark,r,h+12,r,'cylinder')
+  for(const y of [h-7,h-1]){
+   at(d,x,y,pearl,r+2,1.7,r+2,'cylinder')
+   at(d,x,y+1.1,aqua,r+2,.5,r+2,'cylinder')
+  }
+  at(d,x,h-4,0x1595ab,r+.48,4,r+.48,'cylinder')
+  at(d,x,h,amber,r,r*.44,r,'tree')
+  for(const s of sides)at(d,x+s*3,h+3,pearl,.44,8,.44,'cylinder')
+ }
+ for(let j=0;j<2;j++){
+  const d=j?2684:2636
+  at(d,32,14.7,indigo,53,4.65,4.65,'cylinder',Math.PI/2)
+  for(let i=8;i<56;i+=5)at(d,i,14.7,i%2?aqua:amber,5.4,.65,5.4,'cylinder',Math.PI/2)
  }
  // Sunken avenue. The central chips in the capitals mark the direction home.
  for(let d=length-296;d<length+205;d+=23)for(const s of sides){
@@ -88,7 +208,7 @@ export default function atlantis({scene,put,heightAt,clear}){
   for(const s of sides)at(d,11*s,1.8,aqua,.45,1.48,1)
  }
  // A crack in the inspection gallery spills into the racing channel.
- const water=skin(457,586,[[-9,.11],[9,.11]],0x22edfc,.49)
+ const water=skin(457,586,[[-10.25,.11],[10.25,.11]],0x22edfc,.49)
  const {cut}=layout
  const pool=skin(cut+3,cut+157,[[-7.93,.115],[-1.7,.115]],0x3cdffd,.59)
  for(let d=cut;d<=cut+160;d+=16){
@@ -96,7 +216,7 @@ export default function atlantis({scene,put,heightAt,clear}){
   at(d,-11,6.6,bronze,3.5,.9,3.5)
   at(d,-10,3.7,aqua,.35,1.5,1.2)
  }
- for(const d of [495,497,500,504])at(d,-10.65,2.1,0x79f6fc,.17,5.6,.19,'box',-.28)
+ for(const d of [495,497,500,504])at(d,-11.65,2.1,0x79f6fc,.17,5.6,.19,'box',-.28)
  // A split-open ocean liner. The hull has missing plates and a passage
  // between the load-bearing ribs, not a closed tunnel with a name on it.
  const {start,end}=course.sector
@@ -139,7 +259,7 @@ export default function atlantis({scene,put,heightAt,clear}){
 
  // Articulated sea life. All bodies, fins, eyes, bubbles and tentacles
  // share a single instance buffer which is rewritten from absolute time.
- const body=new T.InstancedMesh(new T.IcosahedronGeometry(.5,1),new T.MeshBasicMaterial(),480)
+ const body=new T.InstancedMesh(new T.IcosahedronGeometry(.5,1),new T.MeshBasicMaterial(),700)
  body.frustumCulled=false;scene.add(body)
  const pose=new T.Object3D(),color=new T.Color()
  let count=0,first=true
@@ -151,8 +271,41 @@ export default function atlantis({scene,put,heightAt,clear}){
   count++
  }
  const vents=[497,501,532,cut+21,cut+88,cut+130].map(d=>point(d,d<620?-9.2:-7.9).p)
- return time=>{
+ const shoals=[[256,-1],[1278,1],[1902,1],[2200,-1],[2664,-1]].map(([d,s])=>({d,s,...point(d,local(d,s))}))
+ const orb=point(1280).p
+ const sub=point(2660,32)
+ return (time,distance=0)=>{
   count=0
+  for(let i=0;i<seals.length;i++)seals[i].rotation.z=time*(i%2?.46:-.38)
+  const yOrb=orb.y+12.75+.8*Math.sin(time*1.35)
+  part(aqua,orb.x,yOrb,orb.z,9,9,9,time)
+  for(let i=0;i<18;i++){
+   const a=i*circle/18+time*.56
+   part(i%2?amber:ivory,orb.x+6*Math.cos(a),yOrb+3*Math.sin(a),orb.z+5*Math.sin(a),1.2,1.2,1.2)
+  }
+  // These fish drift above the lane until the approaching cars scatter them.
+  for(const {d,p,angle,s} of shoals){
+   const gap=wrap(d-distance+length/2)-length/2
+   const flee=T.MathUtils.smoothstep(gap,-122,-45)*(1-T.MathUtils.smoothstep(gap,8,90))
+   for(let j=0;j<14;j++){
+    const v=j*.74+time*1.7,u=j%4*2-3+Math.sin(v)+flee*4*s,w=j-7+Math.sin(v*.71)
+    const x=p.x+u*Math.cos(angle)+w*Math.sin(angle),z=p.z-u*Math.sin(angle)+w*Math.cos(angle)
+    const y=p.y+6.2+j%3+.58*Math.sin(v)+flee*(4+j%5)
+    const yaw=angle-.38*Math.sin(v)-s*flee*.51
+    part(j%2?amber:aqua,x,y,z,.58,.96,2,yaw)
+    part(j%2?ivory:jade,x+Math.sin(yaw)*1.1,y,z+Math.cos(yaw)*1.1,.2,1.1,.74,yaw+Math.sin(7*v)*.44)
+   }
+  }
+  // A survey sub shuttles between the roof of the lock and the outer lab.
+  const u=time*.45,a=sub.angle+u
+  const sx=sub.p.x+30*Math.sin(a),sy=sub.p.y+40+2.6*Math.cos(u*2),sz=sub.p.z+30*Math.cos(a)
+  const yaw=a-Math.PI*.5
+  part(amber,sx,sy,sz,5.6,5.3,14,yaw)
+  part(0x24dbff,sx-4.2*Math.sin(yaw),sy+.56,sz-4.2*Math.cos(yaw),4.3,4,6,yaw)
+  part(pearl,sx,sy+2,sz,2,4,3,yaw)
+  part(dark,sx,sy+4,sz,.59,3.8,.59)
+  part(amber,sx,sy+6,sz,1.3,1.3,1.3)
+  part(bronze,sx+7*Math.sin(yaw),sy,sz+7*Math.cos(yaw),.4,4,.5,yaw,time*8)
   water.position.y=.23+.22*Math.sin(time*.36)
   pool.position.y=.14+.12*Math.sin(time*.64)
   for(const v of vents)for(let k=0;k<11;k++){

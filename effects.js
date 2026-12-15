@@ -2,6 +2,54 @@ import * as T from 'three'
 import {roadPoint as point,drivingTurn,ramp} from './route.js'
 const {damp,smoothstep}=T.MathUtils
 
+export function raceAtmosphere(scene){
+ const labels=['!','?!'].map(text=>{
+  const canvas=document.createElement('canvas')
+  canvas.width=128;canvas.height=96
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='#ffcf39'
+  ctx.beginPath();ctx.roundRect(10,4,108,76,24);ctx.fill()
+  ctx.beginPath();ctx.moveTo(45,76);ctx.lineTo(54,95);ctx.lineTo(71,76);ctx.fill()
+  ctx.fillStyle='#201731';ctx.textAlign='center';ctx.font='italic 900 68px sans-serif'
+  ctx.fillText(text,64,67)
+  const map=new T.CanvasTexture(canvas)
+  map.colorSpace=T.SRGBColorSpace
+  return new T.SpriteMaterial({map,depthWrite:false})
+ })
+ const bubbles=Array.from({length:5},()=>{
+  const sprite=new T.Sprite(labels[0])
+  sprite.scale.set(1.45,1.08,1);sprite.visible=false
+  scene.add(sprite)
+  return sprite
+ })
+ const geometry=new T.BufferGeometry()
+ const points=new T.Float32BufferAttribute(new Float32Array(12*6),3)
+ geometry.setAttribute('position',points)
+ const wake=new T.LineSegments(geometry,new T.LineBasicMaterial({color:0x9cffff,transparent:true,depthWrite:false}))
+ wake.visible=false;wake.frustumCulled=false;scene.add(wake)
+ return (active,mesh,car,bots,time,online)=>{
+  bubbles.forEach((sprite,i)=>{
+   const b=bots[i]
+   sprite.visible=active&&!online&&!!b&&time<b.reactionUntil&&Math.abs(b.d-car.distance)<42
+   if(!sprite.visible)return
+   sprite.material=labels[Number(b.reaction==='?!')]
+   sprite.position.copy(b.mesh.position)
+   sprite.position.y+=2.6+.3*Math.sin((b.reactionUntil-time)*Math.PI)
+  })
+  wake.visible=active&&car.draft
+  if(!wake.visible)return
+  wake.position.copy(mesh.position);wake.quaternion.copy(mesh.quaternion)
+  wake.material.opacity=car.tow*.68
+  for(let i=0;i<12;i++){
+   const z=(time*36+i*3.71)%13-11
+   const x=(i%2?1:-1)*(1.27+.26*Math.cos(i)+.026*z)
+   points.setXYZ(i*2,x,.38+i%3*.33,z)
+   points.setXYZ(i*2+1,x,.38+i%3*.33,z+1.6)
+  }
+  points.needsUpdate=true
+ }
+}
+
 // Camera height and forward offset follow the different windshield positions.
 const hoodMounts={
  surf:[1.65,2.02],safari:[1.4,1.42],pickup:[1.4,1.35],hyper:[1.24,.82],

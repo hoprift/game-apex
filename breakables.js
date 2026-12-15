@@ -1,0 +1,129 @@
+import * as T from 'three'
+import {course,length,wrap,limits,roadPoint,citySplit,divided,dirt,forked,gap,jumps,turn} from './route.js'
+import {actionRows} from './action-rows.js'
+import {obstacles} from './obstacles.js'
+import {pads} from './pads.js'
+
+// Local cargo, accent and contents. All pieces are cosmetic, including online.
+const themes={
+ rio:['fruit',0x995d35,0xffb01f],
+ coast2:['cooler',0xff4185,0x33ffff],alpine:['ice',0x66cbff,0xdfffff],
+ mesa:['barrel',0x8c4122,0xe29b50],port:['cargo',0x206ba0,0xffbc22],
+ dubai:['case',0x263552,0xffca38],sakura:['fruit',0x9b4838,0xff7796],
+ lava:['ore',0x4d3344,0xff5100],hawaii:['fruit',0xad6226,0xffce25],
+ savanna:['cargo',0x777237,0xeac677],moon:['case',0xdce9ed,0x368aff],
+ sole:['fruit',0xc48143,0xff6021],santorini:['jar',0xffffff,0x1773cd],
+ vegas:['chips',0xee225f,0xffdb55],jungle:['fruit',0x804523,0x9bd92a],
+ atlantis:['jar',0x199688,0xffcd6e],pirate:['barrel',0x864723,0xffbf47],
+ factory:['paint',0x33394c,0x13ebcc],medieval:['barrel',0xb97237,0x373340],
+ leipzig:['cone',0xff5511,0xffffff]
+}
+function model(kind,base,accent){
+ const parts=[]
+ const add=(shape,color,y,w,h,z=w,x=0,depth=0)=>parts.push({shape,color,y,w,h,z,x,depth})
+ if(kind==='cone'){
+  add('box',0x303443,.07,.87,.14)
+  add('cone',base,.66,.72,1.14)
+  add('round',accent,.57,.45,.16)
+ }else if(kind==='fruit'||kind==='ore'){
+  for(let i=0;i<3;i++)add('box',i===1?base:0x99552e,.12+i*.24,1.46,.21,1)
+  for(const x of [-.61,.61])add('box',0xe8b976,.36,.15,.72,1.05,x)
+  for(const x of [-.42,0,.42])for(const z of [-.24,.24])add('ball',accent,.8,.42,.46,.42,x,z)
+ }else if(kind==='ice'){
+  for(const x of [-.38,.38])add('box',base,.34,.72,.68,.85,x)
+  add('box',accent,.99,.8,.61)
+ }else if(['paint','jar','barrel','chips'].includes(kind)){
+  add('round',base,.58,1,1.14)
+  for(const y of [.22,.89])add('round',accent,y,1.05,.105)
+  if(kind==='jar'){add('round',base,1.22,.55,.2);add('round',accent,1.35,.72,.1)}
+  if(kind==='chips')for(const y of [.38,.55,.72,1.06])add('round',0xffffff,y,1.02,.06)
+  if(kind==='paint')add('round',accent,1.16,.94,.045)
+ }else{
+  add('box',base,.5,1.55,1,1.1)
+  add('box',kind==='cooler'?0xffffff:accent,1.05,1.62,.16,1.15)
+  for(const x of [-.5,.5])add('box',accent,.52,.13,1.05,1.13,x)
+  add('box',0xffffff,.55,.45,.28,1.12)
+ }
+ return parts
+}
+
+export function breakables(parent){
+ const [kind,base,accent]=themes[course.id]
+ const parts=model(kind,base,accent),objects=[],rows=actionRows()
+ for(let d=155;d<length-65;d+=13){
+  if([d-9,d,d+9].some(u=>gap(u)||citySplit(u)||forked(u)||divided(u)||dirt(u)))continue
+  if(rows.some(r=>Math.abs(r-d)<13)||jumps.some(j=>d>j-35&&d<j+145)||
+     obstacles.some(o=>Math.abs(o.d-d)<21)||pads.some(([p])=>Math.abs(p-d)<10))continue
+  const side=Math.abs(turn(d))>.004?-Math.sign(turn(d)):objects.length%2?1:-1
+  const edge=limits(d,0)[side>0?1:0]
+  for(let j=0;j<3;j++){
+   const x=edge-side*(.25+j*1.35),s=d+j*1.6
+   objects.push({d:s,x,hit:null,speed:0,side:0,...roadPoint(s,x)})
+  }
+  d+=128
+ }
+ // A low paper streamer across the last takeoff tears along its entire span.
+ const lip=jumps.at(-1),width=limits(lip,0)[1]+1.1
+ const posts=new T.InstancedMesh(new T.BoxGeometry(.12,2.7,.12),new T.MeshStandardMaterial({color:base}),2)
+ for(const side of [-1,1]){
+  const {p,q,up}=roadPoint(lip,side*width)
+  posts.setMatrixAt(side===1?1:0,new T.Matrix4().compose(p.addScaledVector(up,1.35),q,new T.Vector3(1,1,1)))
+ }
+ parent.add(posts)
+ const ribbon=[]
+ for(let i=0;i<32;i++)ribbon.push({shape:'box',color:i%2?accent:0xffffff,
+  x:width*((i+.5)/16-1),y:2.27,depth:0,w:width/16,h:.38,z:.035})
+ objects.push({d:lip,x:0,hit:null,speed:0,side:0,ribbon,...roadPoint(lip,0)})
+ const batches={},material=new T.MeshStandardMaterial({roughness:.72,flatShading:true})
+ const geometry={box:()=>new T.BoxGeometry(),round:()=>new T.CylinderGeometry(.5,.5,1,12),
+  cone:()=>new T.ConeGeometry(.5,1,12),ball:()=>new T.IcosahedronGeometry(.5,0)}
+ for(const shape of new Set(['box',...parts.map(p=>p.shape)])){
+  const mesh=new T.InstancedMesh(geometry[shape](),material,objects.length*parts.filter(p=>p.shape===shape).length+(shape==='box'?ribbon.length:0))
+  mesh.frustumCulled=false
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  parent.add(mesh)
+  batches[shape]=mesh
+ }
+ const temp=new T.Object3D(),color=new T.Color(),meshes=Object.values(batches)
+ function draw(time,distance,field=[],onSmash){
+  let smash=false
+  for(const mesh of meshes)mesh.count=0
+  for(const o of objects){
+   if(o.hit==null)for(const car of field){
+    if(car.gone||!Number.isFinite(car.distance??car.d))continue
+    if(!o.ribbon&&(car.lift>1||Math.abs(car.x-o.x)>1.65))continue
+    const delta=wrap((car.distance??car.d)-o.d+length/2)-length/2
+    if(delta< -2.45||delta>Math.max(3,(car.v??car.speed)*.1))continue
+    o.hit=time
+    o.speed=T.MathUtils.clamp((car.v??car.speed)*.42,-6,27)
+    if(car.distance!=null)smash=o.ribbon?'paper':kind
+    o.side=Math.sign(o.x-car.x)||1
+    break
+   }
+   const t=o.hit==null?0:Math.max(0,time-o.hit)
+   if(t>1.45||wrap(o.d-distance+65)>455)continue
+   const pieces=o.ribbon??parts
+   for(let i=0;i<pieces.length;i++){
+    const p=pieces[i],mesh=batches[p.shape],id=mesh.count++
+    const seed=i*7.7+o.d
+    const flight=.56+.47*Math.abs(Math.sin(seed))
+    const bounce=t<flight?t:(t-flight)%(.36)
+    const y=10*bounce*((t<flight?flight:.36)-bounce)
+    temp.position.set(p.x+t*(o.side*3+Math.sin(seed)*5),p.y+y,p.depth-o.speed*t*(.66+.31*Math.cos(seed)))
+    temp.position.applyQuaternion(o.q).add(o.p)
+    temp.quaternion.copy(o.q)
+    temp.rotateX(-t*(4+i));temp.rotateZ(t*6*Math.sin(seed))
+    temp.scale.set(p.w,p.h,p.z).multiplyScalar(1-T.MathUtils.smoothstep(t,1,1.45))
+    temp.updateMatrix()
+    mesh.setMatrixAt(id,temp.matrix)
+    mesh.setColorAt(id,color.setHex(p.color))
+   }
+  }
+  if(smash)onSmash?.(smash)
+  for(const mesh of meshes){
+   mesh.instanceMatrix.needsUpdate=true
+   if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+  }
+ }
+ return {draw,objects,kind,reset(){for(const o of objects)o.hit=null}}
+}
