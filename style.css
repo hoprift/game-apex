@@ -478,6 +478,7 @@ body[data-mode=solo] #headline{font:900 italic clamp(23px,4vh,46px) Barlow;text-
  padding:clamp(10px,2.4vh,25px);place-items:start;align-content:end;gap:4px;
  text-align:left;white-space:normal;box-shadow:0 12px 30px #0005
 }
+#classicBest{position:absolute;top:6%;left:5%;padding:4px 8px;border-radius:6px;background:#060613df;color:var(--accent);font:700 clamp(11px,1.9vh,18px) Barlow;font-variant-numeric:tabular-nums}
 #gameModes [data-mode=action]{--accent:#ffcb46}
 #gameModes img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right;z-index:-2}
 #gameModes button:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,#090921bd 74%,#060613);z-index:-1}
@@ -512,8 +513,17 @@ body[data-mode=solo] #headline{font:900 italic clamp(23px,4vh,46px) Barlow;text-
 @media(max-width:560px),(max-height:550px){#itemGuide small{display:none}#itemGuide span{font-size:12px;padding:0 5px;column-gap:4px}#itemGuide span:before{width:14px;height:14px}}
 #throwItem{position:absolute;top:32%;right:3.5vw;width:auto;padding:0 16px;color:#56f4c2;border-color:currentColor;font:900 italic clamp(13px,1.2vw,18px) Barlow}
 #party.lineup #partyOptions{grid-column:1/3;grid-row:2;display:grid;grid-template-columns:auto minmax(0,1fr) max-content;align-items:center;gap:12px;min-width:0}
-#partyAction{font:700 14px Barlow;border-radius:5px;background:var(--secondary);border:1px solid var(--edge);color:#56f4c2;height:38px;transform:var(--action-angle)}
-@media(max-width:650px){#partyAction{font-size:11px}#party.lineup #partyOptions #partyMode{padding:0 3px;white-space:normal}}
+#party #partyAction{
+ display:flex;justify-content:space-between;align-items:center;width:124px;height:38px;
+ font:700 14px Barlow;color:#56f4c2;border-color:var(--edge)
+}
+#partyAction::before,#partyAction::after,.picker.trackPicker button::after{
+ content:'';flex:none;width:12px;height:8px;background:currentColor;
+ clip-path:polygon(0 22%,14% 0,50% 56%,86% 0,100% 22%,50% 100%)
+}
+#partyAction::before{transform:rotate(90deg)}
+#partyAction::after{transform:rotate(-90deg)}
+@media(max-width:650px){#party #partyAction{width:88px;font-size:11px}#party.lineup #partyOptions #partyMode{padding:0 3px;white-space:normal}}
 #party.lineup #partyMode{min-width:0;height:38px;color:white;font-size:clamp(10px,1vw,13px)}
 #party.lineup #contactOption{grid-area:auto;right:0;gap:6px;width:auto}
 #seriesPreview{grid-column:1/-1}

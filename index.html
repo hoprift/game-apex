@@ -45,7 +45,7 @@
  </details>
 </div></div></dialog>
 <div id="gameModes" role="group" aria-label="Spielmodus" hidden>
- <button data-mode="classic"><img src="/apex-rush-leipzig.jpg" alt=""><b>Klassisch</b><small>Rennen ohne Items</small></button>
+ <button data-mode="classic"><img src="/apex-rush-leipzig.jpg" alt=""><b>Klassisch</b><small>Rennen ohne Items</small><span id="classicBest" hidden></span></button>
  <button data-mode="action"><img src="/apex-rush-hyper.jpg" alt=""><b>Action</b><small>Items sammeln und werfen</small></button>
 </div>
 <button id="throwItem" hidden></button>
@@ -120,11 +120,11 @@
   <div id="roster"></div>
   <div class="row" id="settings">
    <div id="seriesPreview" hidden><small></small><b></b></div>
-   <div role="group" aria-label="Strecke"><small>Strecke</small><div class="field picker trackPicker" id="partyTrack"><button aria-haspopup="dialog"><b></b> ⌄</button></div></div>
+   <div role="group" aria-label="Strecke"><small>Strecke</small><div class="field picker trackPicker" id="partyTrack"><button aria-haspopup="dialog"><b></b></button></div></div>
    <div role="group" aria-label="Rundenzahl"><small>Runden</small><div class="field picker" id="partyLaps"><button aria-label="Eine Runde weniger">&#10094;</button><b aria-live="polite"></b><button aria-label="Eine Runde mehr">&#10095;</button></div></div>
   </div>
   <div id="partyOptions">
-   <select id="partyAction" aria-label="Spielmodus"><option value="classic">Klassisch</option><option value="action">Action</option></select>
+   <button type="button" id="partyAction" aria-live="polite"><b></b></button>
    <button id="partyMode" aria-haspopup="dialog">Meisterschaft planen</button>
    <label class="field" id="contactOption"><input type="checkbox" id="partyCollisions" checked> Kollisionen</label>
   </div>

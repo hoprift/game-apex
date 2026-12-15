@@ -24,7 +24,7 @@ export function championship(apply){
    if(!editable)return el
    const button=document.createElement('button')
    button.setAttribute('aria-haspopup','dialog')
-   button.append(value,' ⌄')
+   button.append(value)
    button.onclick=()=>chooseTrack(button,race.track,c=>{race.track=c.id;display()})
    el.append(button)
    return el

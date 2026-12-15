@@ -1,5 +1,6 @@
 import {prepareCourse,formaAssets,prepareForma} from './forma-assets.js'
-import {prefs,settings,action,binding,frameLimiter} from './settings.js'
+import {bestLap,saveLap} from './records.js'
+import {prefs,savePreferences,settings,action,binding,frameLimiter} from './settings.js'
 import {t} from './language.js'
 import {chooseTrack} from './course-picker.js'
 import {adaptiveResolution} from './adaptive.js'
@@ -137,6 +138,9 @@ function buildWorld(){
  showCourse()
 }
 function showCourse(){
+ const best=bestLap(course.id)
+ $('classicBest').hidden=!best
+ $('classicBest').textContent=best?t('Beste Runde')+' · '+clock(best):''
  $('courseName').textContent=$('mapName').textContent=course.name.toUpperCase()
  $('courseInfo').textContent=t('STRECKE')+' '+String(courses.indexOf(course)+1).padStart(2,'0')+' / '+String(courses.length).padStart(2,'0')+'   ·   '+(length/1000).toFixed(2).replace('.',prefs.lang==='en'?'.':',')+' KM'
 }
@@ -171,7 +175,7 @@ const viewer=spectator(()=>party.returnToLobby())
 let phase=0
 const createMixer=mixerControls($('levels'))
 let context,limiter,cues,mix
-let mode='menu',driver,elapsed,count,rank,prior,audio,sky,sound=true
+let mode='menu',driver,elapsed,count,rank,prior,audio,sky,sound=prefs.sound
 let useAction=false,items,itemView
 $('actions').before($('raceSetup'),$('gameModes'),$('itemGuide'))
 const modeButtons=[...$('gameModes').children]
@@ -254,13 +258,14 @@ $('chooseCourse').onclick=()=>{
  chooseTrack($('chooseCourse'),course.id,selectSolo)
 }
 resize();window.addEventListener('resize',resize)
-let podium,finishSolo,partyResult
+let podium,finishSolo,partyResult,recordLabel,previousBest
 function showResults(){
  podium??=createPodium()
  podium.show(player,driver,finishSolo?.(),online?partyResult??party:null)
 }
 function reset(randomize=true){
  prepareItems(false)
+ recordLabel=undefined
  finishSolo=partyResult=null
  for(const o of obstacles)o.hit=undefined
  film.reset()
@@ -323,19 +328,8 @@ const preview=garage(player,renderer.domElement,closeGarage,()=>{
  party?.carChanged()
 })
 $('custom').onclick=()=>openGarage()
-let recordLabel,previousBest
-function finishReport(refresh=false){
+function finishReport(){
  const best=Math.min(...driver.lapTimes)
- if(!refresh)try{
-  recordLabel=''
-  const key='apex-sprint-v2-best-'+course.id+'-'+driver.type
-  const previous=Number(localStorage.getItem(key))||Infinity
-  if(best<previous){
-   localStorage.setItem(key,String(best));recordLabel='Neuer Rekord'
-   if(sound&&Number.isFinite(previous))cues?.race('record')
-  }
-  else {recordLabel='Rekord';previousBest=clock(previous)}
- }catch{}
  const record=recordLabel?' · '+t(recordLabel)+(recordLabel==='Rekord'?' '+previousBest:''):''
  return course.name+(online?'':'  ·  '+clock(driver.lastLap))+(laps>1?'  ·  '+laps+' '+t('Runden')+'\n'+t('Beste Runde')+'  '+clock(best):'')+record+'\n'+driver.score+' '+t('Punkte')
 }
@@ -449,13 +443,17 @@ document.addEventListener('click',e=>{
  if(button&&!button.dataset.move&&!button.hasAttribute('data-key')&&!['start','reset'].includes(button.id))enableAudio()?.click()
 })
 $('sound').onclick=()=>{
- sound=!sound
+ prefs.sound=sound=!sound
+ savePreferences()
  if(!sound)cues?.mute()
  if(sound)enableAudio()
+ showSound()
+}
+function showSound(){
  $('waves').setAttribute('d',sound?'M16 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6-6 6')
  $('sound').ariaLabel=t(sound?'Ton ausschalten':'Ton einschalten')
 }
-let view='chase'
+let view=prefs.view
 const heldCodes=new Map()
 settings(()=>{
  keys.clear();heldCodes.clear()
@@ -465,12 +463,13 @@ settings(()=>{
   updateLabels()
   if(mode==='end'&&online)party.podiumControls()
   if(party?.open&&party.room)party.refresh()
-  if(mode==='end'){showResults();$('result').textContent=finishReport(true)}
+  if(mode==='end'){showResults();$('result').textContent=finishReport()}
   if(mode==='garage')$('model').querySelector('strong').textContent=t(models[player.userData.type])
   if(mode==='solo')showCourse()
   $('sound').ariaLabel=t(sound?'Ton ausschalten':'Ton einschalten')
  }
 })
+showSound()
 let pressedAt
 function press(k){
  if(k==='w'&&!keys.has(k)){
@@ -509,7 +508,8 @@ window.addEventListener('keydown',e=>{
  const k=action(e)
  if(k||e.key===' ')e.preventDefault()
  if(['chase','hood','bumper'].includes(k)&&['race','paused','count','solo'].includes(mode)){
-  view=k
+  prefs.view=view=k
+  savePreferences()
   return
  }
  if(e.key==='Enter'||(e.key===' '&&mode==='menu')){e.preventDefault();start()}
@@ -555,7 +555,17 @@ function drive(dt){
  driveCar(driver,controls,dt)
  if(driver.notice>previousNotice&&driver.message.startsWith('IDEALLINIE'))perfectAction('line')
  driver.topSpeed=Math.max(driver.topSpeed,driver.v)
- if(sound&&completed<driver.lapTimes.length&&driver.lapTimes.length===laps-1)cues?.race('lastLap')
+ if(completed<driver.lapTimes.length){
+  if(sound&&driver.lapTimes.length===laps-1)cues?.race('lastLap')
+  const result=saveLap(course.id,driver.lapTimes.at(-1),online,useAction)
+  if(result?.improved){
+   recordLabel='Neuer Rekord'
+   if(sound&&result.previous)cues?.race('record')
+  }else if(result&&!recordLabel){
+   recordLabel='Rekord'
+   previousBest=clock(result.previous)
+  }
+ }
  const goal=laps*length
  if(online){networkStep(dt,goal);updateDraft(driver,bots,dt)}
  else advanceBots(bots,driver,elapsed,dt,goal)

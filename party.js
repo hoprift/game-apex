@@ -159,7 +159,9 @@ export function initParty(game){
   const total=room.series.length,done=room.completed
   const final=total>0&&done===total
   $('partyCollisions').disabled=!lobby||!host()||done>0
-  $('partyAction').value=room.action?'action':'classic'
+  const modeName=partyText(room.action?'Action':'Klassisch')
+  $('partyAction').querySelector('b').textContent=modeName
+  $('partyAction').ariaLabel=partyText('Spielmodus')+' · '+modeName
   $('partyAction').disabled=$('partyCollisions').disabled||room.action==null
   $('partyResume').hidden=waiting||room.phase!=='racing'
   $('partyClose').hidden=busy
@@ -236,11 +238,15 @@ export function initParty(game){
    if(m.type==='pose')game.pose(m.id,m.pose,m.at)
   }
  }
+ function saveName(){
+  try{localStorage.setItem('apex-name',$('nickname').value.trim())}catch{}
+ }
+ $('nickname').oninput=saveName
  function connect(type){
   const name=$('nickname').value.trim(),key=$('joinCode').value.trim().toUpperCase()
   if(!name){$('nickname').focus();return status('Bitte gib einen Fahrernamen ein.')}
   if(type==='join'&&!/^[A-Z0-9]{6}$/.test(key))return status('Der Code hat sechs Zeichen.')
-  try{sessionStorage.setItem('apex-name',name)}catch{}
+  saveName()
   game.audio()
   clearInterval(ping);clearTimeout(timeout);socket?.close()
   showPing(null);delay=0
@@ -256,11 +262,11 @@ export function initParty(game){
   s.onmessage=e=>{if(socket===s)receive(JSON.parse(e.data))}
   s.onclose=()=>{if(socket===s)leave('Verbindung zum Party-Server verloren. Bitte erneut verbinden.')}
  }
- function setup(track=room.track,laps=room.laps,plan=room.series){
-  if(host()&&room.phase==='lobby')send({type:'setup',action:$('partyAction').value==='action',collisions:$('partyCollisions').checked,track,laps,series:plan.length?plan:undefined})
+ function setup(track=room.track,laps=room.laps,plan=room.series,action=room.action){
+  if(host()&&room.phase==='lobby')send({type:'setup',action,collisions:$('partyCollisions').checked,track,laps,series:plan.length?plan:undefined})
  }
  $('partyCollisions').onchange=()=>setup()
- $('partyAction').onchange=()=>setup()
+ $('partyAction').onclick=()=>setup(room.track,room.laps,room.series,!room.action)
  function renderSettings(){
   const index=courses.findIndex(c=>c.id===room.track)
   const total=room.series.length
@@ -336,7 +342,11 @@ export function initParty(game){
   $('joinCode').value=key
   $('createParty').hidden=!!key
   $('entry').classList.toggle('invited',!!key)
-  try{$('nickname').value=sessionStorage.getItem('apex-name')||''}catch{}
+  try{
+   const saved=localStorage.getItem('apex-name')
+   $('nickname').value=saved??sessionStorage.getItem('apex-name')??''
+   if(saved===null&&$('nickname').value)saveName()
+  }catch{}
   $('nickname').focus()
   status(key?'Einladung erhalten. Gib deinen Namen ein und tritt bei.':'Private Rennen mit 2 bis 6 Fahrern.')
  }

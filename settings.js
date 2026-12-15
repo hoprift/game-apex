@@ -8,11 +8,12 @@ const defaults={
 }
 const labels={w:'Gas',s:'Bremsen / Rückwärts',a:'Links',d:'Rechts',' ':'Drift',shift:'Nitro',p:'Pause',chase:'Verfolgerkamera',hood:'Motorhaube',bumper:'Stoßstange'}
 const storage='apex-preferences-v1'
-export const prefs={cap:0,showFps:false,shake:true,hud:100,fov:innerWidth<innerHeight?72:60,lang:'de',keys:structuredClone(defaults)}
+export const prefs={sound:true,view:"chase",cap:0,showFps:false,shake:true,hud:100,fov:innerWidth<innerHeight?72:60,lang:'de',keys:structuredClone(defaults)}
 try{
  const saved=JSON.parse(localStorage.getItem(storage))
  if(saved){
-  for(const id of ['showFps','shake'])if(typeof saved[id]==='boolean')prefs[id]=saved[id]
+  if(['chase','hood','bumper'].includes(saved.view))prefs.view=saved.view
+  for(const id of ['sound','showFps','shake'])if(typeof saved[id]==='boolean')prefs[id]=saved[id]
   if(saved.lang==='en')prefs.lang='en'
   if([0,30,45,60,90,120,144,165,240].includes(saved.cap))prefs.cap=saved.cap
   for(const [id,min,max] of [['hud',70,135],['fov',40,110]])if(Number.isInteger(saved[id])&&saved[id]>=min&&saved[id]<=max)prefs[id]=saved[id]
@@ -21,7 +22,7 @@ try{
    &&codes.every(c=>typeof c==='string'&&/^[A-Za-z0-9]+$/.test(c))&&new Set(codes).size===codes.length)prefs.keys=saved.keys
  }
 }catch{}
-function save(){
+export function savePreferences(){
  try{localStorage.setItem(storage,JSON.stringify(prefs))}catch{}
 }
 export const action=e=>Object.keys(defaults).find(k=>prefs.keys[k].includes(e.code))
@@ -87,9 +88,9 @@ export function settings(onOpen,onChange){
   const other=action(e)
   if(other)prefs.keys[other][prefs.keys[other].indexOf(e.code)]=prefs.keys[k][i]
   prefs.keys[k][i]=e.code
-  save();drawKeys()
+  savePreferences();drawKeys()
  })
- $('resetKeys').onclick=()=>{prefs.keys=structuredClone(defaults);save();drawKeys()}
+ $('resetKeys').onclick=()=>{prefs.keys=structuredClone(defaults);savePreferences();drawKeys()}
  const tabs=[...$('prefTabs').children]
  for(const tab of tabs)tab.onclick=()=>{
   cancel()
@@ -124,7 +125,7 @@ export function settings(onOpen,onChange){
   field.oninput=()=>{
    prefs[id]=checked?field.checked:id==='lang'?field.value:Number(field.value)
    if(id==='lang'){setLanguage(prefs.lang);drawKeys()}
-   save();apply();onChange(id)
+   savePreferences();apply();onChange(id)
   }
  }
  setLanguage(prefs.lang)
