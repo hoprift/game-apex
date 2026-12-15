@@ -1,6 +1,6 @@
 FROM rust:1-bookworm AS build
 WORKDIR /app
-COPY Cargo.toml Cargo.lock tracks.json ./
+COPY Cargo.toml Cargo.lock tracks.json item-chances.json action.json ./
 COPY src ./src
 RUN cargo build --locked --release
 
