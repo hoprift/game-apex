@@ -1,3 +1,4 @@
+import {formaPaths} from './paths.js'
 import {watch} from 'node:fs'
 import {execFile} from 'node:child_process'
 import {resolve} from 'node:path'
@@ -21,7 +22,13 @@ export function formaSync(run = runSync) {
     apply: 'serve',
     async configureServer(server) {
       const root = server.config.root
-      const library = resolve(root, process.env.FORMA_LIBRARY || '../agent-threejs-os/library')
+      const paths = formaPaths(root)
+      if (!paths) {
+        server.config.logger.info('[Forma] No sibling studio found. Using checked-in track packages.')
+        return
+      }
+      const {library} = paths
+      server.config.logger.info('[Forma] Watching ' + library)
       let ids
       const warn = error => server.config.logger.warn(error.stderr || '[Forma] ' + error.message)
       async function refresh() {

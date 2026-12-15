@@ -4,6 +4,8 @@ import {mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, statSync} f
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {setTimeout as delay} from 'node:timers/promises'
+import {fileURLToPath} from 'node:url'
+import {formaPaths} from './paths.js'
 import {createServer} from 'vite'
 import {courses, models} from './catalog.js'
 import {sync} from './sync.js'
@@ -11,6 +13,32 @@ import {formaSync} from './dev.js'
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const write = (file, value) => writeFileSync(file, JSON.stringify(value))
+const studioPaths = formaPaths(fileURLToPath(new URL('../', import.meta.url)), '')
+function mockStudio(dir) {
+  mkdirSync(join(dir, 'src/core'), {recursive: true})
+  mkdirSync(join(dir, 'library'), {recursive: true})
+  for (const file of ['package.json', 'quality.ts', 'catalog.ts', 'src/core/meta.ts'])
+    writeFileSync(join(dir, file), '{}')
+}
+
+test('detects both studio names, prefers forma and keeps library overrides', async t => {
+  const temp = mkdtempSync(join(tmpdir(), 'forma paths-'))
+  t.after(() => rmSync(temp, {recursive: true, force: true}))
+  const root = join(temp, 'racing'), current = join(temp, 'forma'), old = join(temp, 'agent-threejs-os')
+  mkdirSync(root)
+  mkdirSync(current)
+  assert.equal(formaPaths(root, ''), null)
+  let calls = 0
+  const plugin = formaSync(async () => { calls++ })
+  await plugin.configureServer({config: {root, logger: {info() {}}}})
+  assert.equal(calls, 0)
+  mockStudio(old)
+  assert.deepEqual(formaPaths(root, ''), {studio: old, library: join(old, 'library')})
+  mockStudio(current)
+  assert.deepEqual(formaPaths(root, ''), {studio: current, library: join(current, 'library')})
+  assert.deepEqual(formaPaths(root, '../custom'), {studio: current, library: join(temp, 'custom')})
+})
+
 const data = read(new URL('./sole.json', import.meta.url))
 
 for (const course of courses) test(course + ' package', () => {
@@ -34,30 +62,34 @@ for (const course of courses) test(course + ' package', () => {
 test('temporary Vite server syncs approvals, ignores drafts and retains a valid package on errors', async t => {
   const temp = mkdtempSync(join(tmpdir(), 'racing-sole-'))
   t.after(() => rmSync(temp, {recursive: true, force: true}))
-  const library = join(temp, 'library')
+  const root = join(temp, 'racing')
+  mkdirSync(root)
+  mockStudio(join(temp, 'forma'))
+  const library = join(temp, 'forma', 'library')
   mkdirSync(join(library, 'meta'), {recursive: true})
   const target = join(temp, 'sole.json')
   const name = 'Sole Scooter'
   const {id} = data[name]
   const meta = join(library, 'meta', id + '.json')
   const notes = join(library, 'Racing-test.md')
-  const model = read(new URL('../../agent-threejs-os/library/' + id + '.2.json', import.meta.url))
+  const model = read(join(studioPaths.library, id + '.2.json'))
   const revision = n => join(library, id + '.' + n + '.json')
   writeFileSync(notes, '| Sole Scooter | sole-streets.js | ' + id + ' |')
   write(revision(2), model)
   let calls = 0
-  const plugin = formaSync(async () => {
-    await sync(library, target)
+  const plugin = formaSync(async (_, detected) => {
+    assert.equal(detected, library)
+    await sync(detected, target)
     calls++
   })
   const previous = process.env.FORMA_LIBRARY
-  process.env.FORMA_LIBRARY = library
+  delete process.env.FORMA_LIBRARY
   t.after(() => {
     if (previous === undefined) delete process.env.FORMA_LIBRARY
     else process.env.FORMA_LIBRARY = previous
   })
   const server = await createServer({
-    root: temp, configFile: false, plugins: [plugin], server: {middlewareMode: true},
+    root, configFile: false, plugins: [plugin], server: {middlewareMode: true},
     optimizeDeps: {noDiscovery: true}, logLevel: 'silent'
   })
   t.after(() => server.close())
@@ -94,7 +126,6 @@ for (const course of courses) test(course + ' fresh export reproduces the checke
   const temp = mkdtempSync(join(tmpdir(), 'racing-export-'))
   t.after(() => rmSync(temp, {recursive: true, force: true}))
   const target = join(temp, 'sole.json')
-  const {fileURLToPath} = await import('node:url')
-  await sync(fileURLToPath(new URL('../../agent-threejs-os/library/', import.meta.url)), target, course)
+  await sync(studioPaths.library, target, course)
   assert.ok(readFileSync(target).equals(readFileSync(new URL('./' + course + '.json', import.meta.url))))
 })

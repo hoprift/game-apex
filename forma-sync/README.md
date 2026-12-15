@@ -1,9 +1,17 @@
 # Streckenmodelle aus Forma
 
 Das Spiel lädt pro Strecke ein Paket aus `forma-sync/<id>.json` bei Bedarf. Jedes Paket gehört ins Repository. Der normale Build braucht weder das Studio noch dessen
-Abhängigkeiten. Für den Sync muss der Nachbarordner `../agent-threejs-os` mit
-installierten Abhängigkeiten vorhanden sein. `FORMA_LIBRARY` kann auf eine
-alternative Bibliothekskopie zeigen. Der Generator kommt immer aus dem Nachbarordner.
+Abhängigkeiten. Für den automatischen Sync beide Repositories im selben Verzeichnis klonen und in beiden Ordnern die Abhängigkeiten installieren.
+
+```sh
+git clone https://github.com/mvriu5/forma.git
+git clone https://github.com/mvriu5/racing.git
+npm --prefix forma ci
+npm --prefix racing ci
+npm --prefix racing run dev
+```
+
+Das Spiel sucht zuerst in `../forma`, dann in `../agent-threejs-os`. Der Dev-Server meldet den beobachteten Bibliothekspfad beim Start. `FORMA_LIBRARY` kann eine andere Bibliothek angeben, absolut oder relativ zum Spielordner. Der Generator kommt weiterhin aus dem erkannten Studio. Der Studio-Server muss für den Sync nicht laufen. Um Props zu bearbeiten, in einem zweiten Terminal aus dem gemeinsamen Verzeichnis `npm --prefix forma run dev` ausführen.
 
 - `npm run forma:sync` erzeugt alle Pakete vollständig neu. Im Dev-Server werden unveränderte IDs mit gleicher Revision aus der lokalen Datei übernommen. Bei einem Fehler endet der Befehl mit Status 1.
 - `npm run dev` synchronisiert beim Start und beobachtet Racing-Notizen sowie

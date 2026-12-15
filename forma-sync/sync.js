@@ -3,10 +3,12 @@ import {createRequire} from 'node:module'
 import {join, resolve} from 'node:path'
 import {fileURLToPath, pathToFileURL} from 'node:url'
 import {randomUUID} from 'node:crypto'
+import {formaPaths} from './paths.js'
 import {candidates, courses} from './catalog.js'
 
 const directory = fileURLToPath(new URL('.', import.meta.url))
-const studio = resolve(directory, '../../agent-threejs-os')
+const paths = formaPaths(resolve(directory, '..'))
+const missingStudio = 'Clone Forma next to the game as forma or agent-threejs-os and run npm ci in both projects.'
 const read = file => readFileSync(file, 'utf8')
 function optional(file) {
   try { return read(file) } catch (error) {
@@ -16,6 +18,8 @@ function optional(file) {
 
 // Load the same pre-GLB mesh generator and schemas as Forma, without starting its CLI.
 async function generator() {
+  if (!paths) throw Error(missingStudio)
+  const {studio} = paths
   const require = createRequire(join(studio, 'package.json'))
   const {register} = await import(pathToFileURL(require.resolve('tsx/esm/api')))
   const loader = register({namespace: 'racing-sole'})
@@ -119,9 +123,12 @@ export async function sync(library, target, course = 'sole', reuse = false) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const course of courses) {
+  if (!paths) {
+    console.error('[Forma] ' + missingStudio)
+    process.exitCode = 1
+  } else for (const course of courses) {
     try {
-      const changed = await sync(process.env.FORMA_LIBRARY || join(studio, 'library'),
+      const changed = await sync(paths.library,
         join(directory, course + '.json'), course, process.argv.includes('--incremental'))
       if (!changed) console.log('[Forma] ' + course + ' unchanged')
     } catch (error) {
