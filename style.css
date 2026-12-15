@@ -55,6 +55,7 @@ main,section{left:50%;transform:translateX(-50%);text-align:center;white-space:n
 #reset{margin:14px auto;width:auto;padding:0 16px;height:39px}
 section{position:absolute;top:4vh;gap:3vw;font-size:12px;letter-spacing:.16em;color:var(--muted)}
 section b{display:block;color:white;font:900 italic 26px Barlow;letter-spacing:0}
+#targetTime{color:#7cefff}
 h1{font:900 italic min(10vw,110px) Barlow;text-shadow:0 4px 20px #521035;margin:0}
 main.overlay{background:#101114ee;width:100%;height:100%;bottom:0;display:grid;place-content:center}
 h1{font-size:min(10vw,64px)}p{margin:8px 0 25px}

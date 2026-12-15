@@ -1,5 +1,6 @@
 import {prepareCourse,formaAssets,prepareForma} from './forma-assets.js'
 import {bestLap,saveLap} from './records.js'
+import {lapRecorder,loadGhost,saveGhost,ghostPose} from './ghost.js'
 import {prefs,savePreferences,settings,action,binding,frameLimiter} from './settings.js'
 import {t} from './language.js'
 import {chooseTrack} from './course-picker.js'
@@ -280,11 +281,36 @@ $('chooseCourse').onclick=()=>{
 }
 resize();window.addEventListener('resize',resize)
 let podium,finishSolo,partyResult,recordLabel,previousBest
+let recorder,ghost,ghostCar
+function showGhost(lap){
+ ghost=lap
+ if(!lap)return
+ if(!ghostCar){
+  ghostCar=car(0x66eeff,false,false,true)
+  scene.add(ghostCar)
+ }
+ ghostCar.userData.customize({type:lap.type,paint:0x66eeff,rim:0xc2faff,tint:0x227999,plate:'GHOST'})
+ ghostCar.userData.shade.visible=false
+ ghostCar.traverse(part=>{
+  if(part.isSprite)part.visible=false
+  if(!part.isMesh)return
+  const mat=part.material
+  mat.transparent=true
+  mat.opacity=.28
+  mat.depthWrite=false
+  mat.side=T.FrontSide
+  if(mat.emissive)mat.emissive.setHex(0x165461)
+ })
+}
 function showResults(){
  podium??=createPodium()
  podium.show(player,driver,finishSolo?.(),online?partyResult??party:null)
 }
 function reset(randomize=true){
+ recorder=ghost=undefined
+ if(ghostCar)ghostCar.visible=false
+ $('pos').parentElement.hidden=false
+ $('targetLap').hidden=true
  prepareItems(false)
  recordLabel=undefined
  finishSolo=partyResult=null
@@ -428,6 +454,16 @@ function setMode(next){
 }
 function startRace(){
  reset(mode!=='solo')
+ if(!online){
+  if(!useAction||!bots.length)recorder=lapRecorder(driver,length)
+  if(!bots.length){
+   const best=useAction?undefined:bestLap(course.id)
+   showGhost(loadGhost(course.id,useAction,length,best))
+   $('pos').parentElement.hidden=true
+   $('targetLap').hidden=false
+   $('targetTime').textContent=ghost?clock(ghost.time):best?clock(best):'—'
+  }
+ }
  pressedAt=undefined
  count=3
  setMode('count')
@@ -582,9 +618,22 @@ function drive(dt){
  driveCar(driver,controls,dt)
  if(driver.notice>previousNotice&&driver.message.startsWith('IDEALLINIE'))perfectAction('line')
  driver.topSpeed=Math.max(driver.topSpeed,driver.v)
+ if(completed===driver.lapTimes.length)recorder?.update()
  if(completed<driver.lapTimes.length){
   if(sound&&driver.lapTimes.length===laps-1)cues?.race('lastLap')
-  const result=saveLap(course.id,driver.lapTimes.at(-1),online,useAction)
+  const time=driver.lapTimes.at(-1)
+  const result=saveLap(course.id,time,online,useAction)
+  if(recorder){
+   if(result?.improved||(useAction&&!bots.length&&(!ghost||time<ghost.time))){
+    const lap=recorder.finish(time)
+    saveGhost(course.id,useAction,lap)
+    if(!bots.length&&driver.lapTimes.length<laps){
+     showGhost(lap)
+     $('targetTime').textContent=clock(time)
+    }
+   }
+   recorder=driver.lapTimes.length<laps?lapRecorder(driver,length):undefined
+  }
   if(result?.improved){
    recordLabel='Neuer Rekord'
    if(sound&&result.previous)cues?.race('record')
@@ -650,6 +699,11 @@ function render(dt){
 
  const {distance,x,v,yaw}=driver
  place(player,distance,x,driver,yaw)
+ if(ghostCar){
+  const pose=ghost&&mode==='race'&&ghostPose(ghost,driver.time-driver.lastLap)
+  ghostCar.visible=!!pose
+  if(pose)place(ghostCar,pose.distance,pose.x,pose,pose.yaw)
+ }
  bots.forEach(b=>place(b.mesh,b.d,b.x,b,b.yaw))
  atmosphere(mode==='race',player,driver,bots,elapsed,online)
  cargo.draw(elapsed,distance,mode==='race'?[driver,...bots]:[],sound?smashSound:null)
@@ -689,7 +743,7 @@ function render(dt){
  $('km').textContent=String(Math.round(v*3.6)).padStart(3,'0')
  bars.forEach((b,i)=>b.style.background=i<2+v*20/(driver.gear===-1?reverseLimit:driver.spec.top)?(i>16?'#ff205f':'#36eeff'):'')
  $('pos').textContent=rank+' / '+(bots.length+1);$('lap').textContent=Math.min(laps,driver.lapTimes.length+1)+' / '+laps
- $('time').textContent=clock(elapsed)
+ $('time').textContent=clock(!online&&!bots.length?elapsed-driver.lastLap:elapsed)
  $('fill').style.transform='scaleX('+driver.nitro/100+')'
  $('charge').textContent=Math.floor(driver.nitro)+'%'
  $('nitro').classList.toggle('burning',driver.boost)
