@@ -1,3 +1,4 @@
+import {formaCar} from './forma-car.js'
 import {axles,bodyShell,batchParts} from './body.js'
 import {rimFace} from './rims.js'
 import {models,spokes} from './fleet.js'
@@ -39,6 +40,8 @@ export function car(color,player,showroom=false,deferModel=false){
  return root
 }
 function buildCar(color,player,type,showroom){
+ const rig=formaCar(type,color,player,box,halo,glow)
+ if(rig)return controls(rig)
  const rally=type==='rally',muscle=type==='muscle',open=type==='roadster',truck=type==='pickup'
  const coupe=type==='coupe',hyper=type==='hyper',safari=type==='safari',surf=type==='surf'
  const m=new T.Group(),dark=0x100d20,black=0x060514
@@ -372,6 +375,10 @@ function buildCar(color,player,type,showroom){
   }
  }
  for(const group of [m,suspension,kit,spoiler,lip,fins,...Object.values(patterns)])batchParts(group)
+ return controls({m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing,wheels,neon,glowMat,glass,letter,accent,patterns,flames,surf,hood,trim,suspension,radius})
+}
+
+function controls({m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing,wheels,neon,glowMat,glass,letter,accent,patterns,flames,surf,hood,trim,suspension,radius}){
  m.userData.customize=options=>{
   paint.color.set(options.paint);rim.color.set(options.rim)
   edge.color.set(options.detail==='body'||!options.detail?options.paint:options.detail)

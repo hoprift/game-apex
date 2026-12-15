@@ -1,4 +1,4 @@
-import {prepareForma} from './forma-assets.js'
+import {prepareCourse} from './forma-assets.js'
 import {chooseTrack} from './course-picker.js'
 import {courses} from './route.js'
 import {models} from './fleet.js'
@@ -211,7 +211,7 @@ export function initParty(game){
      // Room updates can arrive while downloading, including cancellation,
      // disconnect or a different race. Only commit the latest live grid.
      preparing=m
-     await prepareForma(m.track)
+     await prepareCourse(m.track)
      if(preparing!==m||room?.phase!=='loading'||room.race!==m.race)return
      preparing=null
      game.prepare(room,me)

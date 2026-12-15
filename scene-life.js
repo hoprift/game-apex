@@ -1,4 +1,4 @@
-import {soleActor,formaActor,formaInstances} from './sole-forma.js'
+import {formaRig,soleActor,formaActor,formaInstances} from './sole-forma.js'
 import * as T from 'three'
 import {widening,course,point,extraWidth,length,wrap} from './route.js'
 import {group,place,roadSkin} from './road-geometry.js'
@@ -62,20 +62,23 @@ function wheel(g,x,y,z,r){
  drum(g,black,x,y,z,r,r*.65).rotation.z=PI/2
  drum(g,steel,x,y,z,r*.56,r*.72).rotation.z=PI/2
 }
-function birds({at},d,vulture=false){
+function birds({at,scene},d,vulture=false){
  const flock=at(d)
  for(let i=0;i<7;i++){
   const b=group(flock.g),wings=[]
   const color=vulture?0x392736:i%2?white:0x8394ae
-  oval(b,color,0,0,0,.25,.24,.84)
-  oval(b,vulture?0xc28967:gold,0,.09,-.45,.16,.13,.29)
-  for(const s of sides){
-   const wing=group(b)
-   block(wing,color,s*.41,0,0,.85,.063,.34).rotation.z=s*.22
-   block(wing,black,s*1.14,.11,.08,.72,.066,.24).rotation.y=-s*.27
-   wings.push(wing)
+  if(vulture&&formaActor(course.id,b,'Mesa Soaring Vulture',0,-.35,0,PI))scene.add(flock.g)
+  else{
+   oval(b,color,0,0,0,.25,.24,.84)
+   oval(b,vulture?0xc28967:gold,0,.09,-.45,.16,.13,.29)
+   for(const s of sides){
+    const wing=group(b)
+    block(wing,color,s*.41,0,0,.85,.063,.34).rotation.z=s*.22
+    block(wing,black,s*1.14,.11,.08,.72,.066,.24).rotation.y=-s*.27
+    wings.push(wing)
+   }
+   b.scale.setScalar(vulture?2.45:1.04)
   }
-  b.scale.setScalar(vulture?2.45:1.04)
   flock.run((t,u,lap)=>{
    const a=t*.44+i*2.7+lap
    if(vulture){
@@ -104,13 +107,14 @@ function flags({at},d){
   }
  }
 }
-function flashes({at}){
+function flashes({at,scene}){
  for(const d of [52,79,106]){
   const {g,run}=at(d)
   for(let i=0;i<9;i++){
    const row=i%4,z=2.4*i-9
    const cam=group(g,-14.64-row*1.1,1.81+row*.68,z+.26)
-   block(cam,black,0,0,0,.25,.22,.35)
+   if(formaActor('specials',cam,'Trackside Camera',0,-.15,0,PI/2))scene.add(g)
+   else block(cam,black,0,0,0,.25,.22,.35)
    const flash=group(cam,.16)
    for(let k=0;k<3;k++)block(flash,0xffffff,0,0,0,.12,.17,1.84).rotation.x=k*PI/3
    run((t,u,lap)=>flash.scale.setScalar(Math.abs(u)<52&&phase(t*.86+i*.394+lap*.22)<.076?1:.001))
@@ -178,7 +182,8 @@ function marine(ctx){
   if(!i){
    for(let j=0;j<3;j++){
     const board=group(g)
-    oval(board,[red,gold,teal][j],0,0,0,1.2,.29,4.9)
+    if(formaActor(course.id,board,'Coast Surfboard',0,-.18,0,PI/2))ctx.scene.add(g)
+    else oval(board,[red,gold,teal][j],0,0,0,1.2,.29,4.9)
     const person=group(board,0,.02);rider(person,[blue,red,black][j])
     person.rotation.y=.98;person.scale.setScalar(1.43)
     oval(board,0x24b8c2,2,-.54,0,5,2.9,13)
@@ -229,25 +234,42 @@ function horses(ctx,d){
   const animal=group(g),body=group(animal),legs=[]
   const size=1.28
   animal.scale.setScalar(size*(i===1?.79:1))
-  oval(body,c,0,1.55,0,1.13,1.27,2.52)
-  oval(body,c,0,1.65,-1.34,.83,1.03,1)
-  oval(body,c,0,2.14,-1.07,.75,1.77,.86).rotation.x=-.44
-  oval(body,black,0,2.38,-.79,.47,1.48,.46).rotation.x=-.42
-  oval(body,c,0,2.62,-1.72,.69,.78,1.21).rotation.x=-.39
-  oval(body,black,0,2.44,-2.19,.55,.44,.47)
-  for(const s of sides){
-   cone(body,c,s*.18,3.06,-1.48,.22,.52,.33)
-   oval(body,black,s*.32,2.74,-1.74,.092,.1,.13)
+  const horse=formaRig(course.id,body,'Mesa Chestnut Horse',{
+   rearLeft:[-.252,.99,-.545],rearRight:[.252,.99,-.545],
+   frontLeft:[-.252,.99,.545],frontRight:[.252,.99,.545],tail:[0,1.231,-.727]
+  })
+  let tail
+  if(horse){
+   ctx.scene.add(g)
+   horse.root.rotation.y=PI
+   horse.root.scale.setScalar(1.38)
+   tail=horse.joints.tail
+   for(const key of ['rearLeft','rearRight','frontLeft','frontRight']){
+    const hip=horse.joints[key]
+    legs.push({hip,offset:hip.position.x*hip.position.z<0?PI:0})
+   }
   }
-  for(const s of sides)for(const z of [-.78,.78]){
-   const hip=group(animal,.32*s,1.29,z)
-   const knee=group(hip,0,-.64)
-   const w=.138
-   drum(hip,c,0,-.29,0,w,.82);drum(knee,c,0,-.29,0,w*.81,.64)
-   drum(knee,black,0,-.58,0,w*1.12,.17)
-   legs.push({hip,knee,offset:z*s<0?PI:0})
+  else{
+   oval(body,c,0,1.55,0,1.13,1.27,2.52)
+   oval(body,c,0,1.65,-1.34,.83,1.03,1)
+   oval(body,c,0,2.14,-1.07,.75,1.77,.86).rotation.x=-.44
+   oval(body,black,0,2.38,-.79,.47,1.48,.46).rotation.x=-.42
+   oval(body,c,0,2.62,-1.72,.69,.78,1.21).rotation.x=-.39
+   oval(body,black,0,2.44,-2.19,.55,.44,.47)
+   for(const s of sides){
+    cone(body,c,s*.18,3.06,-1.48,.22,.52,.33)
+    oval(body,black,s*.32,2.74,-1.74,.092,.1,.13)
+   }
+   for(const s of sides)for(const z of [-.78,.78]){
+    const hip=group(animal,.32*s,1.29,z)
+    const knee=group(hip,0,-.64)
+    const w=.138
+    drum(hip,c,0,-.29,0,w,.82);drum(knee,c,0,-.29,0,w*.81,.64)
+    drum(knee,black,0,-.58,0,w*1.12,.17)
+    legs.push({hip,knee,offset:z*s<0?PI:0})
+   }
+   tail=oval(body,black,0,1.32,1.39,.17,1.28,.22);tail.rotation.x=-.57
   }
-  const tail=oval(body,black,0,1.32,1.39,.17,1.28,.22);tail.rotation.x=-.57
   run((t,u,lap)=>{
    const a=t*8+i*4.3+lap
    const walk=.26
@@ -258,8 +280,8 @@ function horses(ctx,d){
    body.rotation.x=.036*sin(a)
    tail.rotation.z=.38*sin(a)
    for(const {hip,knee,offset} of legs){
-    hip.rotation.x=.65*sin(a+offset)
-    knee.rotation.x=-Math.max(0,cos(a+offset))*.61
+    hip.rotation.x=(horse?.44:.65)*sin(a+offset)
+    if(knee)knee.rotation.x=-Math.max(0,cos(a+offset))*.61
    }
   })
  }
@@ -286,7 +308,16 @@ function vehicle(ctx,d,kind){
  g.position.setScalar(0);g.rotation.y=0
  const scooter=kind==='scooter',plow=kind==='plow',lift=kind==='lift',rover=kind==='rover',tractor=kind==='tractor'
  const c=plow?red:lift?gold:tractor?0x389042:rover?white:0xd19b56
- if(scooter){
+ const truck=lift&&formaRig(course.id,car,'Dock Cargo Forklift',{fork:[0,1.48,3.85]})
+ if(truck){
+  ctx.scene.add(g)
+  truck.root.rotation.y=PI
+  const fork=truck.joints.fork
+  if(!formaActor(course.id,fork,'Dock Banded Freight',0,.12))block(fork,0xba733c,0,1.28,0,2.34,2.26,2.34)
+  run(t=>fork.position.y=1.48+1.12*sin(t*1.6))
+ }else if(tractor&&formaActor(course.id,car,'Orchard Tractor',0,0,0,PI,1.41,1.4,1.42)){
+  ctx.scene.add(g)
+ }else if(scooter){
   // Actor roots normally stay off-scene and only feed the primitive batches.
   if(course.id==='sole'&&soleActor(car,'Sole Scooter Courier',0,0,0,PI))ctx.scene.add(g)
   else{
@@ -363,14 +394,21 @@ function rail(ctx,d,kind){
  for(let x=-span;x<=span;x+=12){
   if(!tram&&Math.abs(x)>14){
    block(line,steam?0xb47c58:steel,x,-17,0,2.7,34,4)
-   if(steam)for(const s of sides)block(line,0xc88f68,x+s*2.7,-3.3,0,2,8,4).rotation.z=-s*.83
+   if(steam&&formaActor(course.id,line,'Mesa Trestle Pier',x,-6.8,0,0,1.75,1.52,2.4))ctx.scene.add(g)
+   else if(steam)for(const s of sides)block(line,0xc88f68,x+s*2.7,-3.3,0,2,8,4).rotation.z=-s*.83
   }
-  if(tram){block(line,black,x,3,2,.14,6,.16);block(line,black,x,6,0,.12,.12,4)}
+  if(tram&&formaActor(course.id,line,'Tram Wire Mast',x,0,.65,PI/2,1.3,1.25,1.25))ctx.scene.add(g)
+  else if(tram){block(line,black,x,3,2,.14,6,.16);block(line,black,x,6,0,.12,.12,4)}
  }
  const train=group(line)
  for(let j=0;j<(tram?2:5);j++){
   const car=group(train,-j*11.3)
   if(bullet&&!j&&formaActor(course.id,car,'Sakura Bullet Cab',3.1,0,0,PI/2,1.37,1.72,1.97)){
+   ctx.scene.add(g)
+   continue
+  }
+  const coach=tram?'Old Town Tram':steam&&!j?'Mesa Steam Engine':j?'Express Rail Coach':null
+  if(coach&&formaActor(course.id,car,coach,0,.06,0,PI/2,1.48,tram?1.64:1.52,1.56)){
    ctx.scene.add(g)
    continue
   }

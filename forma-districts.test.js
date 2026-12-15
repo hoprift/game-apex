@@ -7,7 +7,7 @@ import {loadCourse,newDriver} from './driving.js'
 import {buildDistrict} from './districts/index.js'
 import {terrainField} from './terrain.js'
 import {breakables} from './breakables.js'
-import {prepareForma,formaAssets} from './forma-assets.js'
+import {prepareCourse,formaAssets} from './forma-assets.js'
 
 for(const [id,prop] of Object.entries({rio:'Rio Fruit Crate',leipzig:'Leipzig Traffic Cone',santorini:'Santorini Jar',coast2:'Neon Coast Cooler',alpine:'Alpine Ice Blocks',mesa:'Mesa Barrel',port:'Port Cargo Box',dubai:'Dubai Case',sakura:'Sakura Fruit Crate',lava:'Lava Ore Crate',hawaii:'Hawaii Fruit Crate',savanna:'Safari Cargo Box',moon:'Moon Case',vegas:'Vegas Chip Stack',jungle:'Jungle Fruit Crate',atlantis:'Atlantis Jar',pirate:'Pirate Barrel',factory:'Factory Paint Tin',medieval:'Medieval Barrel'})){
  test(id+' loads its own package, draws finite instances along the route and keeps breakables',async t=>{
@@ -22,9 +22,10 @@ for(const [id,prop] of Object.entries({rio:'Rio Fruit Crate',leipzig:'Leipzig Tr
    return new Response(await readFile(url))
   }
   loadCourse(courses.find(c=>c.id===id))
-  await prepareForma(id,request)
-  await prepareForma(id,request)
-  assert.deepEqual(requests,[id+'.json'])
+  const shared=formaAssets('specials')
+  await prepareCourse(id,request)
+  await prepareCourse(id,request)
+  assert.deepEqual(requests,shared?[id+'.json']:[id+'.json','specials.json'])
   const assets=formaAssets(id)
   assert.ok(assets[prop])
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(65,1.8,.1,480)
@@ -53,7 +54,30 @@ for(const [id,prop] of Object.entries({rio:'Rio Fruit Crate',leipzig:'Leipzig Tr
     driver.distance=d;driver.time=time
     animate(.1,time,d,camera,driver,2)
    }
-   for(const name of expected)assert.ok(scene.getObjectByName(name),name)
+   const panelName={mesa:'Mesa Breakaway Fence',alpine:'Glacier Breakaway Ice',port:'Dock Breakaway Stack',sakura:'Sakura Breakaway Shoji'}[id]
+   if(panelName){
+    const panel=scene.getObjectByName(panelName)
+    assert.ok(panel?.visible,panelName)
+    driver.smashLap=0;driver.smash=0
+    update(.2,100,camera)
+    assert.equal(panel.visible,false)
+    driver.smashLap=-1
+    update(0,100,camera)
+    assert.equal(panel.visible,true)
+   }
+   for(const [key,name,d,prop,axis] of [
+    ['mesa','Mesa Chestnut Horse/frontLeft',193,'rotation','x'],
+    ['port','Dock Cargo Forklift/fork',213,'position','y'],
+    ['port','Dock Overhead Crane Beam/trolley',1260,'position','x']
+   ])if(id===key){
+    const part=scene.getObjectByName(name)
+    assert.ok(part,name)
+    update(0,d,camera)
+    const start=part[prop][axis]
+    update(.17,d,camera)
+    assert.ok(Math.abs(start-part[prop][axis])>.001,name)
+   }
+   for(const name of [...expected,'Circuit Pickup Halo','Circuit Pickup Crystal','Circuit Finish Gantry'])assert.ok(scene.getObjectByName(name),name)
   }else update=buildDistrict(scene,new T.Group(),terrainField().heightAt)
   const objects=breakables(scene)
   assert.ok(scene.getObjectByName(prop))
@@ -104,3 +128,24 @@ for(const [id,prop] of Object.entries({rio:'Rio Fruit Crate',leipzig:'Leipzig Tr
   assert.equal(target.hit,null)
  })
 }
+
+test('arcade items use cloned Forma models and detach on clear',async t=>{
+ globalThis.document={documentElement:{lang:'de'},createElement:()=>({getContext:()=>({
+  createRadialGradient:()=>({addColorStop(){}}),fillRect(){}
+ })})}
+ t.after(()=>delete globalThis.document)
+ loadCourse(courses.find(c=>c.id==='mesa'))
+ await prepareCourse('mesa',async url=>new Response(await readFile(url)))
+ const {actionView}=await import('./action-view.js')
+ const scene=new T.Scene(),race={time:0,cars:[{car:{},kind:null}],boxes:[{d:10,x:0,ready:0}],
+  shots:[0,1,2,3,4].map(kind=>({kind,d:20,x:0,height:1,age:.1,radius:1}))}
+ const view=actionView(scene,race,[],{})
+ view.draw()
+ scene.updateMatrixWorld()
+ for(const name of Object.keys(formaAssets('specials')).filter(n=>n.startsWith('Arcade '))){
+  const item=scene.getObjectByName(name)
+  assert.ok(item?.isLOD&&item.matrixWorld.elements.every(Number.isFinite),name)
+ }
+ view.clear()
+ assert.equal(scene.children.length,0)
+})

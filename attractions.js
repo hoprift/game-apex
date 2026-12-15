@@ -48,16 +48,26 @@ function townTraffic({scene,move}){
   }
  }
 }
-function railway({scene,props,move}){
+function railway({scene,props,move,model}){
  const crossing=place(group(props),trainD)
- for(const z of [-1,1])box(crossing,0x697483,0,.052,z,170,.094,.17)
+ if(model?.(crossing,'Mesa Track Panel',-84,-.29,0,Math.PI/2)){
+  for(let x=-80;x<=84;x+=4)model(crossing,'Mesa Track Panel',x,-.29,0,Math.PI/2)
+ }else for(const z of [-1,1])box(crossing,0x697483,0,.052,z,170,.094,.17)
  for(const s of [-1,1]){
   box(crossing,0x584032,s*47,-4,0,75,8,5)
   const signal=place(group(scene),trainD-7,9.3*s)
-  box(signal,ink,0,2,0,.22,4,.22)
-  for(const a of [-1,1])box(signal,white,0,4.6,0,2.4,.34,.15).rotation.z=a*.65
-  const lamp=box(signal,amber,0,3.2,0,1.3,.74,.24)
-  move.push(t=>lamp.material.color.setHex(trainClosed(t)?Math.sin(t*13)>0?0xff2500:0xa51716:0x42ff93))
+  const lamps=[]
+  if(formaActor(course.id,signal,'Mesa Crossing Signal',0,0,0,0,1.53,1.58,1.5)){
+   for(const a of [-1,1])lamps.push(box(signal,amber,a*.366,3.17,.43,.35,.32,.06))
+  }else{
+   box(signal,ink,0,2,0,.22,4,.22)
+   for(const a of [-1,1])box(signal,white,0,4.6,0,2.4,.34,.15).rotation.z=a*.65
+   lamps.push(box(signal,amber,0,3.2,0,1.3,.74,.24))
+  }
+  move.push(t=>{
+   const color=trainClosed(t)?Math.sin(t*13)>0?0xff2500:0xa51716:0x42ff93
+   for(const lamp of lamps)lamp.material.color.setHex(color)
+  })
  }
  const train=place(group(scene),trainD)
  for(let i=0;i<6;i++){
@@ -159,6 +169,7 @@ function nightlife({scene,move}){
  for(let d=20;d<3400;d+=38){
   if(interior(d))continue
   const g=place(group(lights),d,-10.65)
+  if(formaActor(course.id,g,'Vegas Neon Corner Light',.62,0))continue
   box(g,signs[d%3],0,2.4,0,.23,4.8,.22)
   box(g,signs[(d+1)%3],.65,4.8,0,1.56,.23,.22)
  }

@@ -1,3 +1,4 @@
+import {prepareForma} from './forma-assets.js'
 import {workshop} from './workshop.js'
 import {cameraControls} from './garage-camera.js'
 import {designLibrary} from './garage-designs.js'
@@ -117,9 +118,16 @@ export function garage(player,canvas,close,onChange){
  tabs.firstChild.click()
  refresh()
  document.getElementById('done').onclick=close
- let built=false
+ let built=false,loading=false
  return (renderer,dt)=>{
-  if(!built){workshop(stage);built=true}
+  if(!built&&!loading){
+   loading=true
+   const build=()=>{workshop(stage);built=true}
+   const pending=prepareForma('workshop')
+   if(pending)pending.then(build)
+   else build()
+  }
+  if(!built)return
   controls.update(camera,dt)
   renderer.render(stage,camera)
  }

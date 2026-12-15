@@ -1,10 +1,21 @@
+import {formaActor} from './sole-forma.js'
+import {formaAssets} from './forma-assets.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {roadPoint} from './route.js'
 import {names,ROCKET,STAR} from './action.js'
 import {t} from './language.js'
 
-function templates(){
+function icon(name){
+ const pivot=new T.Group()
+ const lod=formaActor('specials',pivot,name)
+ if(!lod)return null
+ // Animation scales and rotates about the centre, Forma exports from the floor.
+ lod.position.y=-lod.levels[0].object.geometry.boundingBox.max.y/2
+ return pivot
+}
+
+function fallbackBox(){
  const canvas=document.createElement('canvas')
  canvas.width=canvas.height=256
  const ctx=canvas.getContext('2d')
@@ -23,9 +34,14 @@ function templates(){
  ctx.fillText('?',128,207)
  const map=new T.CanvasTexture(canvas)
  map.colorSpace=T.SRGBColorSpace
- const box=new T.Mesh(new RoundedBoxGeometry(2,2,2,3,.16),new T.MeshBasicMaterial({map}))
+ return new T.Mesh(new RoundedBoxGeometry(2,2,2,3,.16),new T.MeshBasicMaterial({map}))
+}
+function templates(){
+ const box=icon('Arcade Mystery Cube')??fallbackBox()
  const sphere=new T.SphereGeometry(1,24,16)
  const items=[0xff2694,0xff9d14,0x21eaff].map((color,i)=>{
+  const asset=icon(['Arcade Paint Splash','Arcade Bounce Ball','Arcade Time Bubble'][i])
+  if(asset)return asset
   const mesh=new T.Mesh(sphere,new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.42,
    transparent:i===2,opacity:i===2?.35:1,depthWrite:i!==2}))
   if(i===0){
@@ -45,30 +61,37 @@ function templates(){
   }
   return mesh
  })
- const starPath=new T.Shape()
- for(let i=0;i<10;i++){
-  const a=i*Math.PI/5,r=i%2?.61:1.25
-  starPath[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)
+ function fallbackStar(){
+  const starPath=new T.Shape()
+  for(let i=0;i<10;i++){
+   const a=i*Math.PI/5,r=i%2?.61:1.25
+   starPath[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)
+  }
+  starPath.closePath()
+  return new T.Mesh(new T.ExtrudeGeometry(starPath,{depth:.22,bevelThickness:.07,bevelSize:.06,bevelSegments:2}),
+   new T.MeshStandardMaterial({color:0xffdf35,emissive:0xff9600,emissiveIntensity:.8}))
  }
- starPath.closePath()
- const star=new T.Mesh(new T.ExtrudeGeometry(starPath,{depth:.22,bevelThickness:.07,bevelSize:.06,bevelSegments:2}),
-  new T.MeshStandardMaterial({color:0xffdf35,emissive:0xff9600,emissiveIntensity:.8}))
- const rocket=new T.Group()
- const shell=new T.Mesh(sphere,new T.MeshStandardMaterial({color:0xb8faff,emissive:0x1675ce}))
- shell.scale.set(.58,1.3,.58)
- const window=new T.Mesh(sphere,new T.MeshBasicMaterial({color:0x341784}))
- window.position.set(0,.35,.52)
- window.scale.set(.3,.3,.12)
- const plume=new T.Mesh(new T.ConeGeometry(.38,.95,12),new T.MeshBasicMaterial({color:0xff6935}))
- plume.rotation.z=Math.PI
- plume.position.y=-1.38
- rocket.add(shell,window,plume)
- for(const side of [-1,1]){
-  const fin=new T.Mesh(new T.ConeGeometry(.35,1.13,4),new T.MeshBasicMaterial({color:0x7650ff}))
-  fin.position.set(side*.55,-.56,0)
-  fin.rotation.z=side*.39
-  rocket.add(fin)
+ function fallbackRocket(){
+  const rocket=new T.Group()
+  const shell=new T.Mesh(sphere,new T.MeshStandardMaterial({color:0xb8faff,emissive:0x1675ce}))
+  shell.scale.set(.58,1.3,.58)
+  const window=new T.Mesh(sphere,new T.MeshBasicMaterial({color:0x341784}))
+  window.position.set(0,.35,.52)
+  window.scale.set(.3,.3,.12)
+  const plume=new T.Mesh(new T.ConeGeometry(.38,.95,12),new T.MeshBasicMaterial({color:0xff6935}))
+  plume.rotation.z=Math.PI
+  plume.position.y=-1.38
+  rocket.add(shell,window,plume)
+  for(const side of [-1,1]){
+   const fin=new T.Mesh(new T.ConeGeometry(.35,1.13,4),new T.MeshBasicMaterial({color:0x7650ff}))
+   fin.position.set(side*.55,-.56,0)
+   fin.rotation.z=side*.39
+   rocket.add(fin)
+  }
+  return rocket
  }
+ const star=icon('Arcade Bonus Star')??fallbackStar()
+ const rocket=icon('Arcade Comet Pickup')??fallbackRocket()
  items.push(rocket,star)
  const halo=document.createElement('canvas')
  halo.width=halo.height=128
@@ -93,9 +116,11 @@ function templates(){
  return {box,items,powers}
 }
 
-let assets
+let cached,source
 export function actionView(scene,race,meshes,button){
- assets??=templates()
+ const current=formaAssets('specials')
+ if(!cached||source!==current){cached=templates();source=current}
+ const assets=cached
  const group=new T.Group()
  scene.add(group)
  const boxes=race.boxes.map(b=>{

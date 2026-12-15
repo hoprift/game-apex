@@ -1,4 +1,4 @@
-import {prepareForma,formaAssets} from './forma-assets.js'
+import {prepareCourse,formaAssets,prepareForma} from './forma-assets.js'
 import {prefs,settings,action,binding,frameLimiter} from './settings.js'
 import {t} from './language.js'
 import {chooseTrack} from './course-picker.js'
@@ -50,6 +50,7 @@ let animate,landscape,cargo
 const atmosphere=raceAtmosphere(scene)
 const puffs=smoke(scene)
 const marks=tyreMarks(scene),drawSpeed=speedPass(renderer)
+await prepareForma("fleet")
 const player=car(0xf30935,true)
 const lobby=createLobby(player,(move,start)=>sound?cues?.emote(move,start):undefined)
 scene.add(player)
@@ -68,10 +69,10 @@ let gridSlot=0,bots=fleet,online=false,solo,goAt,partyPlace,nextSend,party
 const keys=new Set(),bars=Array.from({length:22},()=>$('bar').appendChild(document.createElement('i')))
 const ctx=$('track').getContext('2d')
 let circuit,branch,mapXY,startFlag
-let builtCourse,builtAssets
+let builtCourse,builtAssets,builtSpecials
 function buildWorld(){
- const assets=formaAssets(course.id)
- if(course===builtCourse&&assets===builtAssets){showCourse();return}
+ const assets=formaAssets(course.id),specials=formaAssets('specials')
+ if(course===builtCourse&&assets===builtAssets&&specials===builtSpecials){showCourse();return}
  if(landscape){
   scene.remove(landscape)
   const resources=new Set()
@@ -102,7 +103,7 @@ function buildWorld(){
  animate=world(landscape)
  cargo=breakables(landscape)
  sky=paint(landscape)
- builtCourse=course;builtAssets=assets
+ builtCourse=course;builtAssets=assets;builtSpecials=specials
  const samples=Array.from({length:601},(_,i)=>point(i*length/600).p)
  const bounds=new T.Box3().setFromPoints(samples),center=bounds.getCenter(new T.Vector3())
  const scale=Math.min(360/(bounds.max.x-bounds.min.x),192/(bounds.max.z-bounds.min.z))
@@ -225,7 +226,7 @@ function cancelSelection(){
 }
 async function selectSolo(next){
  const opening=mode==='menu'
- const pending=prepareForma(next.id)
+ const pending=prepareCourse(next.id)
  if(pending){
   const selection=loading={next}
   $('start').disabled=true

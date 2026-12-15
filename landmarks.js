@@ -3,7 +3,7 @@ import * as T from 'three'
 import {course,stations,point,forked} from './route.js'
 import {box} from './car.js'
 
-export function landmarks(props,scene){
+export function landmarks(props,scene,model){
  const moves=[]
  const dark=0x203248,cream=0xffecd0
  function anchor(distance,parent=props){
@@ -20,12 +20,23 @@ export function landmarks(props,scene){
   const g=anchor(d),train=anchor(d,scene)
   const clearance=forked(stations(d))?10:0
   g.position.y+=clearance;train.position.y+=clearance
-  box(g,dark,0,14,0,340,1.45,6.6)
-  for(const z of [-3,3])box(g,city?0x1af6ec:0xe89349,0,14.4,z,340,.25,.72)
-  for(let x=-144;x<=144;x+=36){
-   if(x===0)continue
-   box(g,0x586579,x,-1-clearance/2,0,2.1,30+clearance,4.7)
-   for(const s of [-1,1])box(g,dark,x+s*4,10,0,1.1,12,4).rotation.z=-s*.85
+  const viaduct=city?'Dock Express Viaduct':'Express Y Viaduct'
+  const span=model?.(g,viaduct,-144,city?-.125:-.325)
+  if(span){
+   for(let x=-108;x<=144;x+=36){
+    if(x===0)box(g,dark,0,14,0,36,1.45,6.6)
+    else model(g,viaduct,x,city?-.125:-.325)
+   }
+   for(let x=-144;x<=144;x+=36)if(x)box(g,0x586579,x,-8-clearance/2,0,2.1,17+clearance,4.7)
+  }
+  else{
+   box(g,dark,0,14,0,340,1.45,6.6)
+   for(const z of [-3,3])box(g,city?0x1af6ec:0xe89349,0,14.4,z,340,.25,.72)
+   for(let x=-144;x<=144;x+=36){
+    if(x===0)continue
+    box(g,0x586579,x,-1-clearance/2,0,2.1,30+clearance,4.7)
+    for(const s of [-1,1])box(g,dark,x+s*4,10,0,1.1,12,4).rotation.z=-s*.85
+   }
   }
   const cars=[]
   for(let j=0;j<7;j++){
@@ -47,11 +58,13 @@ export function landmarks(props,scene){
  function balloon(d,x,h,tint){
   const parent=anchor(d,scene),g=new T.Group()
   parent.add(g)
-  const globe=shape(g,new T.SphereGeometry(7,12,9),tint,0,0,0)
-  globe.scale.y=1.2
-  shape(g,new T.CylinderGeometry(7.05,7.05,2,12),cream,0,0,0)
-  box(g,0x95562c,0,-11,0,2.6,2,2.6)
-  for(const a of [-1,1])box(g,dark,a,-9,0,.12,3,.12)
+  if(!formaActor(course.id,g,'Riviera Balloon',0,-12,0,0,4,4,4)){
+   const globe=shape(g,new T.SphereGeometry(7,12,9),tint,0,0,0)
+   globe.scale.y=1.2
+   shape(g,new T.CylinderGeometry(7.05,7.05,2,12),cream,0,0,0)
+   box(g,0x95562c,0,-11,0,2.6,2,2.6)
+   for(const a of [-1,1])box(g,dark,a,-9,0,.12,3,.12)
+  }
   moves.push(t=>g.position.set(x+14*Math.sin(t*.12),h+3*Math.sin(t*.45+d),0))
  }
  for(const d of course.rails||[])rail(d,course.zone===4)

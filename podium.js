@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {formaActor} from './sole-forma.js'
 import {car} from './car.js'
 import {models} from './fleet.js'
 import {finishTimeLabel,partyOrder} from './finish-order.js'
@@ -12,22 +13,25 @@ function platform(scene,i){
  const group=new T.Group()
  const model=car(0xffffff,false,true,true)
  const height=[2.5,1.66,1.14][i],color=medals[i]
- const base=new T.Mesh(new T.BoxGeometry(5.5,height,5.5),new T.MeshPhongMaterial({color:0x252c44}))
- base.position.y=-height/2
- const rim=new T.Mesh(new T.BoxGeometry(5.54,.085,5.54),new T.MeshBasicMaterial({color}))
- rim.position.y=-.065
- const canvas=document.createElement('canvas')
- canvas.width=canvas.height=256
- const ctx=canvas.getContext('2d')
- ctx.fillStyle='#fff'
- ctx.font='italic 900 222px Barlow, sans-serif'
- ctx.textAlign='center'
- ctx.fillText(String(i+1),128,202)
- const number=new T.Mesh(new T.PlaneGeometry(1.05,1.05),new T.MeshBasicMaterial({
-  map:new T.CanvasTexture(canvas),color,transparent:true
- }))
- number.position.set(0,-.63,2.76)
- group.add(base,rim,number,model)
+ if(!formaActor('specials',group,['Podium Winner','Podium Runner Up','Podium Third Place'][i],0,-height-.01)){
+  const base=new T.Mesh(new T.BoxGeometry(5.5,height,5.5),new T.MeshPhongMaterial({color:0x252c44}))
+  base.position.y=-height/2
+  const rim=new T.Mesh(new T.BoxGeometry(5.54,.085,5.54),new T.MeshBasicMaterial({color}))
+  rim.position.y=-.065
+  const canvas=document.createElement('canvas')
+  canvas.width=canvas.height=256
+  const ctx=canvas.getContext('2d')
+  ctx.fillStyle='#fff'
+  ctx.font='italic 900 222px Barlow, sans-serif'
+  ctx.textAlign='center'
+  ctx.fillText(String(i+1),128,202)
+  const number=new T.Mesh(new T.PlaneGeometry(1.05,1.05),new T.MeshBasicMaterial({
+   map:new T.CanvasTexture(canvas),color,transparent:true
+  }))
+  number.position.set(0,-.63,2.76)
+  group.add(base,rim,number)
+ }
+ group.add(model)
  scene.add(group)
  return {group,model,height}
 }

@@ -1,3 +1,4 @@
+import {formaAssets} from './forma-assets.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -10,6 +11,8 @@ export function workshop(stage){
   const light=new T.DirectionalLight(color,2.4)
   light.position.set(x,5,z);stage.add(light)
  }
+ const assets=formaAssets('workshop')
+ if(assets&&pit(stage,assets))return
  const parts=[],lights=[]
  const steel=0x323d4d,dark=0x10141b,red=0xc30e36,silver=0x99a6b5
  function add(geo,color,x,y,z,lit=false){
@@ -95,4 +98,52 @@ export function workshop(stage){
  }
  stage.add(new T.Mesh(mergeGeometries(parts),new T.MeshLambertMaterial({vertexColors:true})),
   new T.Mesh(mergeGeometries(lights),new T.MeshBasicMaterial({vertexColors:true})))
+}
+// Batch the repeating architectural bays and equipment by model.
+function pit(stage,assets){
+ const placements=new Map()
+ function place(name,x,y,z,yaw=0,sx=1,sy=1,sz=1){
+  const obj=new T.Object3D()
+  obj.position.set(x,y,z);obj.rotation.y=yaw;obj.scale.set(sx,sy,sz);obj.updateMatrix()
+  if(!placements.has(name))placements.set(name,[])
+  placements.get(name).push(obj.matrix)
+ }
+ for(const x of [-8,0,8])for(const z of [-8,0,8])place('Pit Epoxy Floor Section',x,-.139,z)
+ place('Pit Service Bay',0,-.029,0)
+ for(const s of [-1,1]){
+  const yaw=s>0?Math.PI:0,side=-s*Math.PI/2
+  for(const z of [-8.25,-2.75,2.75,8.25])place('Pit Sidewall Bay',s*9,0,z,side,5.5/6)
+  for(const z of [-6,0,6])place('Pit Window Bank',s*8.59,2.21,z,side)
+  for(let z=-9;z<=9;z+=3)place('Pit Strip Light Post',s*8.34,0,z,side)
+  for(const x of [-6,0,6])place('Pit Sidewall Bay',x,0,s*10.91,yaw)
+  place('Pit Roller Door',0,0,s*10.27,yaw)
+  place('Pit Box Sign',0,2.4,s*9.81,yaw)
+  for(const x of [-5.66,5.66]){
+   place('Pit Drawer Chest',x,0,s*9.49,yaw)
+   place('Pit Tool Board',x,1.533,s*9.86,yaw)
+   place('Pit Inspection Light',x,3.213,s*9.79,yaw)
+   place('Pit Slick Stack',x,0,s*7.9)
+   place('Pit Single Slick',x+Math.sign(x)*1.24,0,s*8.05)
+  }
+ }
+ for(let z=-9;z<=9;z+=3){
+  place('Pit Light Truss',0,7.27,z)
+  for(const x of [-4,4])place('Pit Overhead LED Batten',x,6.9,z)
+ }
+ if([...placements.keys()].some(n=>!assets[n]))return false
+ for(const [name,transforms] of placements){
+  const {position,color,index}=assets[name].lods[0]
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(position,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(color,3))
+  g.setIndex(index);g.computeVertexNormals()
+  const lit=/Window|Light Post|Batten|Inspection|Box Sign/.test(name)
+  const Material=lit?T.MeshBasicMaterial:T.MeshLambertMaterial
+  const mesh=new T.InstancedMesh(g,new Material({...(lit?{}:{flatShading:true}),vertexColors:true,side:T.DoubleSide}),transforms.length)
+  transforms.forEach((transform,i)=>mesh.setMatrixAt(i,transform))
+  mesh.name=name;stage.add(mesh)
+ }
+ const ceiling=new T.Mesh(new T.BoxGeometry(18,.2,22),new T.MeshLambertMaterial({color:0x10141b}))
+ ceiling.position.y=8;stage.add(ceiling)
+ return true
 }

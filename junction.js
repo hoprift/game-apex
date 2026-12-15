@@ -280,6 +280,7 @@ export function junction(scene,props,anchor,ribbon,model){
   // Timber trusses on both sides, following the curvature instead of spanning corners.
   for(const x of [.1,9.4])for(let t=0;t<span;t+=8){
    const a=fork+t,b=Math.min(a+8,fork+span)
+   if(model?.(top(t+(b-a)/2,x),'Mesa Bypass Timber Truss',0,.02,0,Math.PI/2,(b-a+.3)/8.51,.97,1))continue
    const pin=(d,h)=>position(d,x,h,true)
    beam(props,pin(a,3.9),pin(b,3.9),.29,rail)
    beam(props,pin(a,.2),pin(a,3.9),.32,rail)
@@ -298,6 +299,7 @@ export function junction(scene,props,anchor,ribbon,model){
   const g=top(t,0)
   for(const a of [-1,1]){
    const edge=x+a*3.1,end=a===s?s*9.5:0,w=Math.abs(edge-end),mid=(edge+end)/2
+   if(z===4&&w>.1&&model?.(g,'Dock Lane Stop',mid,0,0,a>0?0:Math.PI,w/4.58,1,1))continue
    if(natural){
     stone(g,z===1?0xb5e0f9:z===7?0x4b2837:0x90472c,mid,.35,w*.52,1.4,w*.45)
    }else if(z===8||z===2){

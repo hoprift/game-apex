@@ -3,6 +3,8 @@ import {createRequire} from 'node:module'
 import {join, resolve} from 'node:path'
 import {fileURLToPath, pathToFileURL} from 'node:url'
 import {randomUUID} from 'node:crypto'
+import {vehicle} from './vehicle.js'
+import {sections} from './rigs.js'
 import {formaPaths} from './paths.js'
 import {candidates, courses} from './catalog.js'
 
@@ -94,17 +96,37 @@ export async function sync(library, target, course = 'sole', reuse = false) {
     if (data.id !== id || data.revision !== revision || data.asset.name !== name)
       throw Error('Revision mismatch for ' + name)
     // Each revision is immutable. Still validate the source before reusing its mesh.
+    const car = vehicle(data.asset)
+    const groups = car?.groups ?? sections(data.asset)
     const old = previous[name]
-    if (reuse && old?.id === id && old.revision === revision && old.lods?.length === 3) {
+    if (reuse && old?.id === id && old.revision === revision && old.lods?.length === 3 && (!groups || old.joints)) {
       result[name] = old
       continue
     }
-    const lods = []
-    for (const level of [0, 1, 2]) {
-      const mesh = await optimized(data.asset, level)
-      try { lods.push(pack(mesh.geometry)) } finally { dispose(mesh) }
+    async function exportPart(asset) {
+      const lods = []
+      let offset
+      for (const level of [0, 1, 2]) {
+        const mesh = await optimized(asset, level)
+        try {
+          // Undo Forma's centering so separately exported pieces share one local frame.
+          if (!level && groups) offset = mesh.userData.frame.slice(12, 15).map(x => -x)
+          lods.push(pack(mesh.geometry))
+        } finally { dispose(mesh) }
+      }
+      return {lods, offset}
     }
-    result[name] = {id, revision, lods}
+    const asset = data.asset
+    const base = await exportPart(groups ? {...asset, parts: groups.base} : asset)
+    result[name] = {id, revision, ...base}
+    if (groups) {
+      if (car?.mounts) result[name].mounts = car.mounts
+      if (!car && base.offset[1] === 0)
+        throw Error('Missing vertical frame offset for ' + name + '. Update Forma before exporting animated models.')
+      const joints = result[name].joints = {}
+      for (const [key, parts] of Object.entries(groups))
+        if (key !== 'base') joints[key] = await exportPart({...asset, parts})
+    }
   }
   if (JSON.stringify([...selected]) !== JSON.stringify([...plan(library, assetMeta, course)]))
     throw Error('Missing or changing approvals')

@@ -28,7 +28,7 @@ export function world(scene){
  const roadside=formaScenery(course.id,scene)
  const heightAt=landscape(scene,roadside.place)
  buildRamps(scene)
- buildPads(scene)
+ buildPads(scene,roadside.local)
  const n=Math.ceil(length/.95)
  const road=roadTiles(scene)
  const samples=Array.from({length:n+1},(_,i)=>point(length*i/n))
@@ -136,6 +136,7 @@ export function world(scene){
   for(const s of [-1,1])for(const lead of [18,32]){
    const g=new T.Group(),{p,q}=point(center-span-lead,s*4)
    props.add(g);g.position.copy(p);g.quaternion.copy(q);g.rotateY(-s*.36)
+   if(roadside.local(g,'Fork Direction Arrow',0,.03))continue
    box(g,0xfff3cf,0,.043,0,.3,.03,3)
    for(const a of [-1,1])box(g,0xfff3cf,a*.52,.043,-.93,.31,.03,1.58).rotation.y=a*.77
   }
@@ -168,9 +169,9 @@ export function world(scene){
  road.finish()
  const animate=theme?null:sole?buildSole(scene,heightAt):propsAlongRoad(props,scene,heightAt)
  const special=theme||sole?null:destinations(props,scene,heightAt,roadside.local)
- const transit=theme||sole?null:landmarks(props,scene)
+ const transit=theme||sole?null:landmarks(props,scene,roadside.local)
  const routes=buildRoutes(scene,props,roadside.local)
- const events=raceEvents(scene,props)
+ const events=raceEvents(scene,props,roadside.local)
  const district=buildDistrict(scene,props,heightAt)
  const live=theme?null:attractions(scene,props,roadside.local),life=sceneLife(scene,car)
  props.updateMatrixWorld()
@@ -264,8 +265,20 @@ function buildRamps(scene){
 }
 
 import {pads} from './pads.js'
-function buildPads(scene){
+function buildPads(scene,model){
  for(const effect of [-1,1]){
+  const name=effect>0?'Circuit Boost Pad':'Circuit Slow Pad'
+  const frame=new T.Group()
+  let placed=false
+  for(const [d,x,type] of pads){
+   if(type!==effect)continue
+   const {p,q,up}=roadPoint(d,x)
+   frame.position.copy(p).addScaledVector(up,.04)
+   frame.quaternion.copy(q)
+   placed=model?.(frame,name)
+   if(!placed)break
+  }
+  if(placed)continue
   const canvas=document.createElement('canvas')
   canvas.width=256;canvas.height=384
   const c=canvas.getContext('2d')

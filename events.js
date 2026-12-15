@@ -1,10 +1,10 @@
-import {soleActor} from './sole-forma.js'
+import {soleActor,formaActor} from './sole-forma.js'
 import {obstacles,laneAt,eruption} from './obstacles.js'
 import * as T from 'three'
 import {box} from './car.js'
 import {halfWidth,widening,interior,layout,point,baseLength,gateLane,course,tunnel,wrap} from './route.js'
 
-export function raceEvents(scene,props){
+export function raceEvents(scene,props,model){
  const group=(d,x=0,parent=props)=>{
   const g=new T.Group(),{p,q}=point(d,x)
   g.position.copy(p);g.quaternion.copy(q);parent.add(g)
@@ -12,11 +12,13 @@ export function raceEvents(scene,props){
  }
  const navy=0x101833,mint=0x42ffce
  const gate=group(221,0,scene)
- for(let i=0;i<5;i++){
-  const block=box(gate,i%2?navy:0xff6935,(i-2)*.41,.63,0,.423,1.22,.55)
-  block.rotation.z=-.22
+ if(course.express&&!formaActor('specials',gate,'Express Lane Gate',0,0,0,0,.82,1,1)){
+  for(let i=0;i<5;i++){
+   const block=box(gate,i%2?navy:0xff6935,(i-2)*.41,.63,0,.423,1.22,.55)
+   block.rotation.z=-.22
+  }
+  box(gate,0xff3021,0,1.37,0,1.96,.14,.58)
  }
- box(gate,0xff3021,0,1.37,0,1.96,.14,.58)
  gate.visible=!!course.express
  const blocks=obstacles.map(o=>{
   const anchor=group(o.d,0,scene),body=new T.Group()
@@ -39,8 +41,12 @@ export function raceEvents(scene,props){
    }
   }
   const paint=o.travel?0xff3820:0xff9a15
-  box(body,navy,0,.68,0,2*o.w,1.36,.74)
-  box(body,paint,0,.13,0,2*o.w,.2,.77)
+  // Match the collision width and point the chevrons towards the open lane.
+  const barrier=course.id!=='sole'&&formaActor('specials',body,'Race Barricade',0,0,0,0,(o.x>0?-1:1)*o.w/2.07,1,1)
+  if(!barrier){
+   box(body,navy,0,.68,0,2*o.w,1.36,.74)
+   box(body,paint,0,.13,0,2*o.w,.2,.77)
+  }
   if(course.id==='sole'){
    // Produce carts in town, stone falls and stacked harvest crates on the pass.
    if(o.d<400||o.d>2700){
@@ -56,14 +62,17 @@ export function raceEvents(scene,props){
   const lamps=[]
   for(const s of [-1,1]){
    const x=s*(o.w-.23)
-   box(body,paint,x,.76,0,.24,1.54,.8)
-   lamps.push(box(body,0xfffdac,x,1.6,0,.38,.28,.45))
+   if(barrier)lamps.push(box(body,0xfffdac,s*1.804*o.w/2.07,1.68,.165,.25*o.w/2.07,.2,.052))
+   else{
+    box(body,paint,x,.76,0,.24,1.54,.8)
+    lamps.push(box(body,0xfffdac,x,1.6,0,.38,.28,.45))
+   }
    if(!o.travel)for(let j=0;j<3;j++){
     const g=group(o.d-6-j*4,o.x+s*(o.w-.25))
     box(g,paint,0,.045,0,.24,.05,2.1)
    }
   }
-  const count=Math.floor(o.w*1.35)
+  const count=barrier?0:Math.floor(o.w*1.35)
   for(let i=0;i<count;i++){
    const x=(i-(count-1)/2)*1.3
    const dir=o.x?-Math.sign(o.x):Math.sign(x)||1
@@ -107,6 +116,7 @@ export function raceEvents(scene,props){
  box(group(151,19.5),navy,0,2.7,0,.25,5.6,.24)
  for(let i=183;i<258;i+=3){
   const g=group(i,9.5)
+  if(model?.(g,'Express Mint Divider',0,0,0,Math.PI/2))continue
   box(g,navy,0,.47,0,.42,.95,3.2)
   box(g,mint,0,.95,0,.45,.12,3.2)
  }
@@ -115,6 +125,7 @@ export function raceEvents(scene,props){
  const [entry,exit]=course.tube
  for(let d=baseLength-entry;d<baseLength-exit;d+=4){
   const g=group(d)
+  if(course.zone!==0&&model?.(g,'Circuit Tunnel Section',0,-.08,0,0,(halfWidth+1)/11,1,1))continue
   box(g,navy,0,8,0,2*halfWidth+2,.55,course.zone===0?.34:4.35)
   for(const s of [-1,1]){
    box(g,0x243457,s*(halfWidth+.5),3.8,0,.48,8,course.zone===0?.34:4.45)
@@ -126,17 +137,21 @@ export function raceEvents(scene,props){
  }
  const {start,name,color}=course.sector
  sign(start-1,0,6.65,18,name,'#'+color.toString(16).padStart(6,'0'))
- for(const s of [-1,1])box(group(start,s*(10+widening(start))),navy,0,3.55,0,.4,7.1,.4)
- box(group(start),navy,0,6.65,0,20+2*widening(start),2.7,.45)
+ if(!model?.(group(start),'Circuit Sector Portal',0,0,0,0,(10.15+widening(start))/10,1,1)){
+  for(const s of [-1,1])box(group(start,s*(10+widening(start))),navy,0,3.55,0,.4,7.1,.4)
+  box(group(start),navy,0,6.65,0,20+2*widening(start),2.7,.45)
+ }
  const fans=[]
  // Bleachers, spectators and marshals near the line.
  if(course.zone!==10&&course.id!=='sole')for(const d of [52,79,106]){
   const stand=course.id==='leipzig'?-31:-15
   const g=group(d,stand)
+  const seats=model?.(g,'Home Straight Bleachers',-1.08,-.06,0,Math.PI/2)
   for(let row=0;row<4;row++){
-   box(g,0x283954,-row*1.1,row*.68,0,1.3,1.65,25)
+   if(!seats)box(g,0x283954,-row*1.1,row*.68,0,1.3,1.65,25)
    for(let j=0;j<20;j++){
     const z=j*1.2-11.4,y=row*.68+1.25
+    if(j%3&&model?.(g,'Grandstand Fan',-row*1.1,y-.42,z,Math.PI/2,.72,.87,.82))continue
     const shirt=[0x1badec,0xff285e,0xffcb53,0x5b4cd6,0xeaf0ff][(j*7+row+d)%5]
     box(g,shirt,-row*1.1,y,z,.42,.88,.52)
     box(g,j%3?0xffbe86:0xa55735,-row*1.1,y+.62,z,.34,.36,.33)
@@ -146,18 +161,23 @@ export function raceEvents(scene,props){
     }
    }
   }
-  for(const z of [-11,11])box(g,navy,-3.6,3,z,.29,7,.25)
-  box(g,0xd1e4fa,-1,6.35,0,6,.22,25)
+  if(!seats){
+   for(const z of [-11,11])box(g,navy,-3.6,3,z,.29,7,.25)
+   box(g,0xd1e4fa,-1,6.35,0,6,.22,25)
+  }
   const steward=group(d,-11.3-widening(d))
+  if(model?.(steward,'Circuit Marshal',0,0,0,.55))continue
   box(steward,navy,0,.4,0,.45,.8,.39)
   box(steward,0xff721b,0,1.14,0,.68,.77,.48)
   box(steward,0xffffff,0,1.21,0,.69,.14,.49)
   box(steward,0xfab477,0,1.69,0,.4,.4,.4)
  }
  const gantry=group(0)
- for(const s of [-1,1])box(gantry,navy,s*(10.4+widening(0)),4.5,0,.45,9,.5)
- box(gantry,navy,0,8.5,0,21+2*widening(0),.85,.55)
- sign(-.36,0,8.5,20,'APEX   RUSH','#ff437c')
+ if(!model?.(gantry,'Circuit Finish Gantry',0,0,0,0,(10.4+widening(0))/10.4,1,1)){
+  for(const s of [-1,1])box(gantry,navy,s*(10.4+widening(0)),4.5,0,.45,9,.5)
+  box(gantry,navy,0,8.5,0,21+2*widening(0),.85,.55)
+ }
+ sign(-.7,0,8.5,20,'APEX   RUSH','#ff437c')
  const dust=course.zone===2||course.zone===9,snow=course.zone===1,petals=course.zone===6,embers=course.zone===7
  const count=snow?630:390
  const positions=new Float32Array(count*3)

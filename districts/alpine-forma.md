@@ -12,7 +12,7 @@ Die IDs und Revisionen stehen im lokalen Paket forma-sync/alpine.json.
 | Abzweig und Eis | Glacier Bypass Ridge, Glacier Crystal Spire, Alpine Ice Blocks |
 | Bewegung | Glacier Snowplow, Glacier Downhill Racer |
 
-Je sechs Gondeln folgen den beiden Seilen jeder der fünf Anlagen. Skifahrer und Räumfahrzeug verwenden weiterhin die Bewegungsfunktionen des Spiels. Zaunfelder richten sich nach den bisherigen Endpunkten entlang der Steigung. Die Lawine, der zerbrechliche Eisschirm und Wegweiser behalten ihre prozedurale Darstellung. Ski und Teile der Stationen sind bereits in größeren Modellen enthalten.
+Je sechs Gondeln folgen den beiden Seilen jeder der fünf Anlagen. Skifahrer und Räumfahrzeug verwenden weiterhin die Bewegungsfunktionen des Spiels. Zaunfelder richten sich nach den bisherigen Endpunkten entlang der Steigung. Lawinenkugeln, Eisschirm und Eiszapfen kommen aus Forma. Wegweiser und Bruchstücke erzeugt das Spiel. Ski und Teile der Stationen sind bereits in größeren Modellen enthalten.
 
 ## Prüfung
 

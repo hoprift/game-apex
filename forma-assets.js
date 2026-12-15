@@ -3,6 +3,9 @@
 const packages=new Map(import.meta.solePreview ? [
  ['sole',()=>new URL('./forma-sync/sole.json',import.meta.url)]
 ] : [
+ ['fleet',()=>new URL('./forma-sync/fleet.json',import.meta.url)],
+ ['workshop',()=>new URL('./forma-sync/workshop.json',import.meta.url)],
+ ['specials',()=>new URL('./forma-sync/specials.json',import.meta.url)],
  ['lava',()=>new URL('./forma-sync/lava.json',import.meta.url)],
  ['hawaii',()=>new URL('./forma-sync/hawaii.json',import.meta.url)],
  ['savanna',()=>new URL('./forma-sync/savanna.json',import.meta.url)],
@@ -35,6 +38,13 @@ function validLevel({position,color,index}={}){
    index.every(i=>Number.isInteger(i)&&i>=0&&i<position.length/3))
 }
 
+function validModel(asset){
+ return Array.isArray(asset?.lods)&&asset.lods.length===3&&asset.lods.every(level=>level&&validLevel(level))
+}
+function validPart(asset){
+ return validModel(asset)&&Array.isArray(asset.offset)&&asset.offset.length===3&&asset.offset.every(Number.isFinite)
+}
+
 async function readPackage(url,request){
  if(url.hash.startsWith('#forma-'))return JSON.parse(document.getElementById(url.hash.slice(1)).textContent)
  const response=await request(url,{signal:AbortSignal.timeout(10000)})
@@ -47,7 +57,7 @@ async function download(id,url,request){
   const data=await readPackage(url(),request)
   const assets=Object.create(null)
   for(const [name,asset] of Object.entries(data)){
-   if(Array.isArray(asset?.lods)&&asset.lods.length===3&&asset.lods.every(level=>level&&validLevel(level)))assets[name]=asset
+   if(asset?.joints?validPart(asset)&&Object.values(asset.joints).every(validPart):validModel(asset))assets[name]=asset
   }
   if(!Object.keys(assets).length)throw Error('No valid models')
   loaded.set(id,assets)
@@ -62,4 +72,12 @@ export function prepareForma(id,request=fetch){
  if(!enabled||!url||loaded.has(id))return
  if(!pending.has(id))pending.set(id,download(id,url,request).finally(()=>pending.delete(id)))
  return pending.get(id)
+}
+
+// Only race entry points need the shared props. Keep the menu and isolated previews lazy.
+export function prepareCourse(id,request=fetch){
+ if(!packages.has(id)||id==='specials')return
+ const track=prepareForma(id,request),shared=prepareForma('specials',request)
+ if(track&&shared)return Promise.all([track,shared])
+ return track||shared
 }

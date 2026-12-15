@@ -14,7 +14,7 @@ Die 22 Modelltypen sind in forma-sync/mesa.json mit ID und Revision hinterlegt.
 
 Die Bergwerkssiedlung nutzt die bisherigen Höhenproben und Sockel. Zwei Förderkörbe folgen dem bisherigen Hub. Die Seillänge ergibt sich aus der Position des Korbs. Die Wagen folgen den vorhandenen Zügen. Das Signal bleibt dynamisch. Beim Treffer zerfällt das Fass in die bisherigen Bruchstücke.
 
-Kurvenabhängige Träger, die einzeln aufklappenden Bretter, Pferde und Vögel bleiben prozedural. Einzelne Beschläge und Anbauten sind schon in den Gesamtmodellen enthalten. Das Paket enthält die 22 verwendeten Modelltypen.
+Die Kurve bestimmt die Position der Träger und Einzelbretter. Pferde, Geier, Klappbretter, Träger und der zerbrechliche Zaun kommen aus Forma. Das Paket enthält 31 Modelltypen.
 
 ## Prüfung
 

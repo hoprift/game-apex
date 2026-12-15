@@ -10,7 +10,7 @@ export function candidates(library, course = 'sole') {
   for (const file of readdirSync(library).filter(f => /^Racing-.*\.md$/i.test(f)).sort()) {
     for (const line of readFileSync(join(library, file), 'utf8').split('\n')) {
       const [, name, source, id] = line.split('|').map(s => s.trim())
-      if (!id || source?.startsWith('car.js') || !required.has(name)) continue
+      if (!id || (course !== 'fleet' && source?.startsWith('car.js')) || !required.has(name)) continue
       if (!/^[\da-f-]{36}$/i.test(id) || (names.has(name) && names.get(name) !== id))
         throw Error('Invalid or ambiguous Forma ID for ' + name)
       names.set(name, id)

@@ -31,7 +31,7 @@ Die Datei `models.json` nennt die Modelle pro Strecke einschließlich benötigte
 
 Wie beim Forma-Export mit `@approved` bestimmt `meta/<id>.json` über
 `approvedRevision` die exakte Revisionsdatei. Neuere Entwürfe bleiben außen vor.
-Für die 181 älteren Einträge in `legacy.json` gelten explizite Basisrevisionen aus Racing-02 (Revision 2) bzw. Racing-03 bis Racing-08 (Revision 1). Eine spätere
+Für die 194 älteren Einträge in `legacy.json` gelten explizite Basisrevisionen aus Racing-02 (Revision 2) bzw. Racing-03 bis Racing-08 (Revision 1). Eine spätere
 Freigabe hat Vorrang. Fehlt diese danach, verhindert der Abgleich mit dem
 lokalen Paket den Rückfall auf eine ältere Basisrevision.
 
@@ -54,6 +54,18 @@ Nachkommastellen gerundet. Für die Darstellung wie im Studio ein Material
 mit `vertexColors`, `flatShading` und `DoubleSide` verwenden. Die LEDs,
 Animationen und Spielphysik gehören zum Spiel.
 
+## Gemeinsame und bewegliche Modelle
+
+Beim ersten Streckenaufruf lädt prepareCourse parallel specials.json mit 27 gemeinsamen Modellen. Dazu gehören die Tore, Pickups, Arcade-Items und das Podium. Weitere Strecken verwenden das bereits geladene Paket. Insgesamt stehen 717 Modelltypen in 20 Streckenpaketen und dem gemeinsamen Paket.
+
+Für Pferd, Stapler und Kran ordnet rigs.js Teile des Forma-Modells den beweglichen Gruppen in joints zu. Jede Gruppe erhält drei Detailstufen und einen offset im ursprünglichen Koordinatensystem. Für den Export die Forma-Version mit korrigierter Bodenhöhe in model.ts verwenden. Bei einer Änderung von Bauteiltypen oder Positionen vor der Freigabe die Zuordnung und Drehpunkte im Spiel prüfen und die Signatur aktualisieren. Farbänderungen bleiben automatisch synchronisierbar.
+
+## Garage und Fahrzeuge
+
+Das Hauptspiel lädt fleet.json vor dem ersten Fahrzeug. Die acht Karosserien und acht Radsätze nutzen dieselben IDs wie die statischen Modelle in Forma. workshop.json enthält die 14 Werkstattmodelle und wird beim ersten Öffnen der Garage geladen. Dazu kommen die 717 Strecken- und Spezialmodelle.
+
+Beim Export ordnet vehicle.js die Farbslots und die Achspunkte zu. Die festen Räder, fest modellierte Dekore und das Kennzeichen entfallen für die anpassbaren Versionen. Die Spiellogik steuert Lack, Scheiben, Scheinwerfer, drehende Felgen, Bremssättel, Aufhängung und Anbauteile. Bei Änderungen der Modellstruktur die Zuordnung in vehicle.js und die Montagepunkte prüfen. Mit node --test forma-car.test.js alle 64 Rad- und Fahrzeugkombinationen prüfen. Bei fehlenden Paketen oder mit ?forma=0 verwendet das Spiel die bisherigen Modelle.
+
 ## Prüfung der Strecken
 
 Mit `npm test` die Platzierung, Sichtbarkeit, Animationen und Treffer prüfen. Die Testdatei `forma-districts.test.js` lädt jedes geprüfte Paket über den regulären Loader und fährt die Strecken in 40-Meter-Schritten ab. Für Sichtvergleiche `strecken.html?track=atlantis&m=380&pause` öffnen und für die prozedurale Version `&forma=0` ergänzen.
@@ -61,7 +73,7 @@ Mit `npm test` die Platzierung, Sichtbarkeit, Animationen und Treffer prüfen. D
 | Strecke | ID | Modelle im Paket | Prüfstelle in Metern |
 | --- | --- | ---: | ---: |
 | Volcanic Rift | lava | 20 | 790 |
-| Hawaii Breakers | hawaii | 21 | 990 |
+| Hawaii Breakers | hawaii | 22 | 990 |
 | Afrika Safari | savanna | 32 | 645 |
 | Moon Drift | moon | 21 | 990 |
 | Vegas Jackpot | vegas | 37 | 1450 |

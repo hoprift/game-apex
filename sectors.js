@@ -1,4 +1,4 @@
-import {formaActor} from './sole-forma.js'
+import {formaActor,formaRig} from './sole-forma.js'
 import {themesById,hex} from './expansion-colors.js'
 import * as T from 'three'
 import {course,point,pickup,wrap,length,halfWidth as w} from './route.js'
@@ -99,7 +99,7 @@ export function buildSector(scene,props,strip,model){
     shape(g,new T.DodecahedronGeometry(1),i%2?0x438bbb:0x66bddd,s*15,2).scale.set(5,10,7)
     if(!model?.(g,'Glacier Crystal Spire',s*10.9,-h*.06,0,0,1,h/7.06,1))
      shape(g,new T.ConeGeometry(1.7,h,5),0xbefaff,s*10.9,h*.44)
-    shape(g,new T.ConeGeometry(.9,4+i%4,6),0x92dbff,s*6.8,9).rotation.z=Math.PI
+    if(!model?.(g,'Glacier Pendant Ice',s*6.8,5.25,0,0,.85,.66,1))shape(g,new T.ConeGeometry(.9,4+i%4,6),0x92dbff,s*6.8,9).rotation.z=Math.PI
    }else if(z===2){
     box(g,timber,s*10.3,4,0,.9,9,.85)
     box(g,timber,s*8.9,6.9,0,.64,4,.66).rotation.z=s*.78
@@ -153,6 +153,15 @@ export function buildSector(scene,props,strip,model){
    }
   }
   if(z===4&&i>3&&i%6===2){
+   const rig=formaRig(course.id,anchor(d,scene),'Dock Overhead Crane Beam',{trolley:[0,0,0]})
+   if(rig){
+    rig.root.position.y=7
+    const trolley=rig.joints.trolley
+    if(!formaActor(course.id,trolley,'Dock Freight Container',0,-3.1,0,Math.PI/2,2.38,1.59,1.7))
+     cargo(trolley,0,-1.55,0xe65628)
+    anim.push(t=>trolley.position.x=7*Math.sin(t+i))
+    continue
+   }
    box(g,0xffb141,0,13,0,30,1,2)
    const crane=anchor(d,scene)
    cargo(crane,0,0,0xe65628)
@@ -171,8 +180,11 @@ export function buildSector(scene,props,strip,model){
  }
  const rings=[0,1,2].map(i=>{
   const g=anchor(pickup(i,0).d,scene)
-  const ring=shape(g,new T.TorusGeometry(1.85,.13,7,32),0x42ffdb,0,1.45)
-  const spark=shape(g,new T.OctahedronGeometry(.57),0xffed63,0,1.4)
+  const ring=formaActor('specials',g,'Circuit Pickup Halo',0,1.45-2.035)||shape(g,new T.TorusGeometry(1.85,.13,7,32),0x42ffdb,0,1.45)
+  const spark=new T.Group()
+  g.add(spark)
+  if(!formaActor('specials',spark,'Circuit Pickup Crystal',0,-.575))
+   shape(spark,new T.OctahedronGeometry(.57),0xffed63,0,0)
   return {ring,spark}
  })
  return (t,driver)=>{

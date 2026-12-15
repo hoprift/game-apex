@@ -2,8 +2,8 @@ import * as T from 'three'
 import {formaAssets} from './forma-assets.js'
 
 // The world builder runs synchronously after the course package settles.
-function model(id,name){
- const levels=formaAssets(id)?.[name]?.lods
+function model(id,name,part){
+ const levels=(part??formaAssets(id)?.[name]??formaAssets('specials')?.[name])?.lods
  if(!levels?.[0]?.position?.length)return null
  const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
  const geometries=levels.slice(0,3).map(({position,color,index})=>{
@@ -12,6 +12,7 @@ function model(id,name){
   g.setAttribute('color',new T.Float32BufferAttribute(color,3))
   if(index?.length)g.setIndex(index)
   g.computeVertexNormals()
+  g.computeBoundingBox()
   g.computeBoundingSphere()
   return g
  })
@@ -21,7 +22,9 @@ function model(id,name){
 // Moving props stay in their existing local animation frames.
 export const soleActor=(...args)=>formaActor('sole',...args)
 export function formaActor(id,parent,name,x=0,y=0,z=0,yaw=0,sx=1,sy=1,sz=1){
- const asset=model(id,name)
+ return actor(parent,name,model(id,name),x,y,z,yaw,sx,sy,sz)
+}
+function actor(parent,name,asset,x,y,z,yaw=0,sx=1,sy=1,sz=1){
  if(!asset)return null
  const lod=new T.LOD()
  lod.name=name
@@ -29,6 +32,23 @@ export function formaActor(id,parent,name,x=0,y=0,z=0,yaw=0,sx=1,sy=1,sz=1){
  asset.geometries.forEach((g,i)=>lod.addLevel(new T.Mesh(g,asset.material),[0,55,155][i],.08))
  parent.add(lod)
  return lod
+}
+
+// The returned joint groups rotate around recipe-space pivots, not their bounding boxes.
+export function formaRig(id,parent,name,pivots){
+ const asset=formaAssets(id)?.[name]
+ if(!asset?.joints||Object.keys(pivots).some(k=>!asset.joints[k]))return null
+ const root=new T.Group(),joints={}
+ actor(root,name,model(id,name,asset),...asset.offset)
+ for(const [key,pivot] of Object.entries(pivots)){
+  const part=asset.joints[key],joint=joints[key]=new T.Group()
+  joint.position.fromArray(pivot)
+  joint.name=name+'/'+key
+  root.add(joint)
+  actor(joint,joint.name+'/mesh',model(id,name,part),...part.offset.map((x,i)=>x-pivot[i]))
+ }
+ parent.add(root)
+ return {root,joints}
 }
 
 export function formaInstances(id,parent,name,count){
@@ -47,15 +67,15 @@ export function formaInstances(id,parent,name,count){
 // especially for the thousands of vine segments behind the camera.
 export const soleScenery=scene=>formaScenery('sole',scene)
 export function formaScenery(id,scene){
- const assets=formaAssets(id),groups=new Map(),tmp=new T.Object3D()
+ const assets=formaAssets(id),shared=formaAssets('specials'),groups=new Map(),tmp=new T.Object3D()
  function place(name,x,y,z,yaw=0,sx=1,sy=1,sz=1,tint,tilt=0){
-  if(!assets?.[name])return false
+  if(!assets?.[name]&&!shared?.[name])return false
   tmp.position.set(x,y,z);tmp.rotation.set(0,yaw,tilt,'YXZ');tmp.scale.set(sx,sy,sz);tmp.updateMatrix()
   return add(name,tmp.matrix,tint)
  }
  // Road frames are direct children of the untransformed static props root.
  function local(frame,name,x=0,y=0,z=0,yaw=0,sx=1,sy=1,sz=1){
-  if(!assets?.[name])return false
+  if(!assets?.[name]&&!shared?.[name])return false
   frame.updateMatrix()
   tmp.position.set(x,y,z);tmp.rotation.set(0,yaw,0);tmp.scale.set(sx,sy,sz);tmp.updateMatrix()
   return add(name,tmp.matrix.premultiply(frame.matrix))

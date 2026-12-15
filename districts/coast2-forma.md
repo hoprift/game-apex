@@ -33,7 +33,7 @@ Skyline, Tunnel, Boote und Breakables werden dort verwaltet.
 
 ## Gemeinsame Spielmodule
 
-Zusätzlich verwendet Neon Coast zwölf Modelltypen aus dem Paket coast2.json. Die Skyline nutzt Coast Drum Hotel, Coast Triple Terrace, Coast Coral Fins und Coast Ribbon Apartments. Am Abzweig stehen Coast Bypass Hotel Bay und Coast Promenade Light. Dazu kommen Neon Coast Light Tower, Coast Day Sailer, Coast Jet Ski, Coast Twin Motorboat, Coast Party Yacht und Neon Coast Cooler. Die Boote behalten ihre Wasserbewegung und Kielwellen. Die Rotoren, Tunnel und Sprungrampen bleiben prozedural.
+Zusätzlich verwendet Neon Coast zwölf Modelltypen aus dem Paket coast2.json. Die Skyline nutzt Coast Drum Hotel, Coast Triple Terrace, Coast Coral Fins und Coast Ribbon Apartments. Am Abzweig stehen Coast Bypass Hotel Bay und Coast Promenade Light. Dazu kommen Neon Coast Light Tower, Coast Day Sailer, Coast Jet Ski, Coast Twin Motorboat, Coast Party Yacht und Neon Coast Cooler. Die Boote behalten ihre Wasserbewegung und Kielwellen. Klappbrücke, Pfeiler, Träger und Aquariumtunnel verwenden Forma-Modelle. Die Fahrfläche der Sprungrampen folgt dem Streckenprofil.
 
 ## Prüfung
 

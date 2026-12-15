@@ -722,5 +722,57 @@
   "Village Hay Wagon": {
     "id": "0faede29-b95f-4f04-b786-3aa855729cda",
     "revision": 1
+  },
+  "Race Barricade": {
+    "id": "db03b3c8-0578-410d-aa1e-28c6ab1d037a",
+    "revision": 1
+  },
+  "Riviera Balloon": {
+    "id": "887ea0b5-804c-4c9a-826b-c32cbe7c48ad",
+    "revision": 1
+  },
+  "Express Rail Coach": {
+    "id": "ca12a2be-9935-4f98-9982-400fe8b83639",
+    "revision": 1
+  },
+  "Vegas Neon Corner Light": {
+    "id": "288e084b-bac5-4283-97e0-6d9e3aa645a3",
+    "revision": 1
+  },
+  "Mesa Track Panel": {
+    "id": "ff41655e-d3f1-4413-aef0-97772593cd41",
+    "revision": 1
+  },
+  "Mesa Crossing Signal": {
+    "id": "b904e3a7-cbab-47bc-a28b-e9442d0290ab",
+    "revision": 1
+  },
+  "Old Town Tram": {
+    "id": "c8d645a3-a1fe-415f-888c-7dc5bbc67446",
+    "revision": 1
+  },
+  "Tram Wire Mast": {
+    "id": "50dd2b8c-0498-4247-815e-26b4d5e209d0",
+    "revision": 1
+  },
+  "Orchard Tractor": {
+    "id": "8ae42f6d-4da3-4cbf-b693-b9917e3eac2e",
+    "revision": 1
+  },
+  "Mesa Steam Engine": {
+    "id": "3d3b1920-3f7f-4bff-a85b-ae9133ffe880",
+    "revision": 1
+  },
+  "Mesa Trestle Pier": {
+    "id": "aeae9a84-1302-4cc0-ad5e-f851a63e3116",
+    "revision": 1
+  },
+  "Coast Surfboard": {
+    "id": "9286fdfb-df14-4c74-8fa1-3abff3f61d0f",
+    "revision": 1
+  },
+  "Mesa Chestnut Horse": {
+    "id": "e2763096-3643-4af5-8b33-4864e01bceea",
+    "revision": 1
   }
 }

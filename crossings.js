@@ -34,6 +34,7 @@ export function crossings(scene,anchor,rock,moves,model){
  // foundations so the landing never reads as an asphalt sheet floating in space.
  for(const d of [-3,41]){
   const bank=at(d)
+  if(z===0&&model?.(bank,'Bay Jump Abutment',0,-31.2))continue
   const paint=z===2?0x83452c:z===8?0x76513e:navy
   box(bank,paint,0,-15.08,0,20.3,30,6.6)
   box(bank,z===2?0xda985e:z===5?cream:z===8?0xf9d479:gold,0,-.52,0,20.6,.74,6.72)
@@ -53,30 +54,33 @@ export function crossings(scene,anchor,rock,moves,model){
    // Each leaf pivots around its long outside hinge, exposing its truss.
    const hinge=at(19,s*10.15,scene)
    const leaf=new T.Group();hinge.add(leaf)
-   box(leaf,0x293a5b,-s*5.07,-.29,0,10.15,.54,38.2)
-   for(let j=-18;j<=18;j+=3){
-    box(leaf,0x597294,-s*5.08,.005,j,10,.045,.15)
-    box(leaf,cream,-s*6.8,.025,j,.18,.04,1.58)
-    for(const a of [-1,1])box(leaf,cyan,-s*4.4+a*.67,.03,j,.2,.05,1.8).rotation.y=a*.86
-   }
-   for(const x of [.33,9.9])box(leaf,coral,-s*x,.05,0,.32,.11,38)
-   for(const x of [.36,4.95,9.78]){
-    box(leaf,0x6a8daf,-s*x,-.62,0,.42,.29,38)
-    box(leaf,x===4.95?cyan:coral,-s*x,-.79,0,.17,.12,38)
-   }
-   for(let j=0;j<6;j++){
-    const a=-18.9+j*6.3,b=a+6.3
-    for(const half of [0,1]){
-     const x=half*4.74+.3
-     strut(leaf,0x6387ad,[-s*x,-.66,a],[-s*(x+4.74),-.66,b],.31)
-     strut(leaf,0x415272,[-s*x,-.66,b],[-s*(x+4.74),-.66,a],.24)
+   if(!formaActor(course.id,leaf,'Bay Bridge Leaf',-s*5.075,-.905,0,0,-s,1,1)){
+    box(leaf,0x293a5b,-s*5.07,-.29,0,10.15,.54,38.2)
+    for(let j=-18;j<=18;j+=3){
+     box(leaf,0x597294,-s*5.08,.005,j,10,.045,.15)
+     box(leaf,cream,-s*6.8,.025,j,.18,.04,1.58)
+     for(const a of [-1,1])box(leaf,cyan,-s*4.4+a*.67,.03,j,.2,.05,1.8).rotation.y=a*.86
     }
-    box(leaf,cream,-s*5,-.74,a,9.7,.26,.23)
-    box(leaf,cyan,-s*5,-.92,a,1.08,.16,.29)
+    for(const x of [.33,9.9])box(leaf,coral,-s*x,.05,0,.32,.11,38)
+    for(const x of [.36,4.95,9.78]){
+     box(leaf,0x6a8daf,-s*x,-.62,0,.42,.29,38)
+     box(leaf,x===4.95?cyan:coral,-s*x,-.79,0,.17,.12,38)
+    }
+    for(let j=0;j<6;j++){
+     const a=-18.9+j*6.3,b=a+6.3
+     for(const half of [0,1]){
+      const x=half*4.74+.3
+      strut(leaf,0x6387ad,[-s*x,-.66,a],[-s*(x+4.74),-.66,b],.31)
+      strut(leaf,0x415272,[-s*x,-.66,b],[-s*(x+4.74),-.66,a],.24)
+     }
+     box(leaf,cream,-s*5,-.74,a,9.7,.26,.23)
+     box(leaf,cyan,-s*5,-.92,a,1.08,.16,.29)
+    }
    }
    moves.push((t,car)=>{leaf.rotation.z=-s*open(car)*2.12})
    for(const d of [-1,39]){
     const p=at(d,11.65*s)
+    if(model?.(p,'Bay Bridge Beacon Pier',0,-19.7))continue
     box(p,navy,0,-3,0,2.1,33,2.3)
     box(p,cream,0,12.9,0,2.8,1.5,2.9)
     box(p,coral,0,14,0,1.45,.88,1.55)
@@ -84,6 +88,7 @@ export function crossings(scene,anchor,rock,moves,model){
     box(p,cream,0,1,0,3.2,2,3.3)
    }
    const side=at(19,s*11.7)
+   if(model?.(side,'Bay Bridge Side Beam',0,-1.54,0,Math.PI/2))continue
    box(side,navy,0,-.73,0,2.85,1.62,40)
    for(let j=-17;j<=17;j+=4)box(side,coral,0,.16,j,2.8,.2,.63)
   }
@@ -94,8 +99,10 @@ export function crossings(scene,anchor,rock,moves,model){
   }
   for(const y of [-2,-3.3,-4.6])box(at(39),coral,0,y,1.48,18,.21,.56)
   const exit=at(39)
-  box(exit,navy,0,12.5,0,24,1.75,2)
-  label(scene,exit,'BAY  HOTEL',coral,14,12.6)
+  if(!model?.(exit,'Bay Hotel Exit Beam',0,11.35)){
+   box(exit,navy,0,12.5,0,24,1.75,2)
+   label(scene,exit,'BAY  HOTEL',coral,14,12.6)
+  }
  }
  if(z===2){
   const wood=0x693520,rope=0xe0aa67
@@ -112,10 +119,13 @@ export function crossings(scene,anchor,rock,moves,model){
    }
    const g=at(19,10.4*s)
    box(g,wood,0,-.58,0,.88,1.1,43)
+   let truss=false
    for(let k=0;k<12;k++){
     const a=k*3-18,b=a+3,y=a*a*.011+1.6,v=b*b*.011+1.6
     strut(g,rope,[0,y,a],[0,v,b],.16)
     box(g,wood,0,y/2,a,.19,y,.19)
+    if(k%2===0)truss=model?.(g,'Mesa Rope Truss',0,-3,a+3,Math.PI/2,1,.62,1)
+    if(truss)continue
     strut(g,wood,[0,-.2,a],[0,-3,b],.38)
     strut(g,wood,[0,-3,a],[0,-.2,b],.38)
    }
@@ -130,9 +140,11 @@ export function crossings(scene,anchor,rock,moves,model){
   for(let i=0;i<24;i++)for(const s of [-1,1]){
    const d=(i+.5)*38/24,knot=1.6*Math.sin(i*17),w=10.4-s*knot
    const hinge=at(d,s*10.4,scene),board=new T.Group();hinge.add(board)
-   box(board,[0xb36937,0x914828,0xd18c52][i%3],-s*w/2,-.18,0,w,.36,1.56)
-   box(board,wood,-s*1,-.38,0,1.23,.17,1.54)
-   box(board,rope,-s*.55,.014,0,.35,.035,1.37)
+   if(!formaActor(course.id,board,'Mesa Split Plank',-s*w/2,-.49,0,0,-s*w/10.4,1,.91)){
+    box(board,[0xb36937,0x914828,0xd18c52][i%3],-s*w/2,-.18,0,w,.36,1.56)
+    box(board,wood,-s*1,-.38,0,1.23,.17,1.54)
+    box(board,rope,-s*.55,.014,0,.35,.035,1.37)
+   }
    moves.push((t,car)=>{
     const a=wrap(car.distance)-lip
     const f=open(car)*smoothstep(a,d-22,d+1)
@@ -148,6 +160,7 @@ export function crossings(scene,anchor,rock,moves,model){
    for(const d of [-1,39]){
     const frame=at(d)
     const x=s*12.7
+    if(model?.(frame,'Dock Lift Tower',s*10.55,-6,0,s>0?0:Math.PI))continue
     box(frame,navy,x,-1,0,3.5,10,5.1)
     box(frame,gold,x,10,0,1.86,23,2.35)
     box(frame,cream,x,21.5,0,2.26,.55,2.55)
@@ -207,6 +220,7 @@ export function crossings(scene,anchor,rock,moves,model){
  if(z===5){
   for(const d of [-27,63]){
    const deck=at(d)
+   if(model?.(deck,'Sky Lobby Approach Deck',0,-2.23))continue
    box(deck,navy,0,-1.23,0,20,2,27)
    for(const s of [-1,1])box(deck,gold,s*9.85,-.37,0,.4,.59,27)
   }

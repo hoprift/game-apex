@@ -129,3 +129,17 @@ for (const course of courses) test(course + ' fresh export reproduces the checke
   await sync(studioPaths.library, target, course)
   assert.ok(readFileSync(target).equals(readFileSync(new URL('./' + course + '.json', import.meta.url))))
 })
+
+test('animated sections retain their recipe coordinates and three levels',()=>{
+ const port=read(new URL('./port.json',import.meta.url)),mesa=read(new URL('./mesa.json',import.meta.url))
+ const truck=port['Dock Cargo Forklift'],beam=port['Dock Overhead Crane Beam'],horse=mesa['Mesa Chestnut Horse']
+ assert.ok(Math.abs(truck.joints.fork.offset[1]-1.36)<.15)
+ assert.ok(Math.abs(beam.offset[1]-5.365)<.15)
+ assert.equal(Object.keys(horse.joints).length,5)
+ for(const rig of [horse,truck,beam])for(const part of [rig,...Object.values(rig.joints)]){
+  assert.equal(part.offset.length,3)
+  assert.ok(part.offset.every(Number.isFinite))
+  assert.equal(part.lods.length,3)
+  for(const lod of part.lods)assert.ok(lod.position.length&&lod.position.every(Number.isFinite))
+ }
+})

@@ -54,7 +54,7 @@ export function buildRoutes(scene,props,model){
    const tint=z===1?0xc1f3ff:z===7?0x512436:z===2?0xa65230:0xa46226
    rock(g,tint,-1.6,.21,.53).scale.set(.82,1+Math.sin(i)*.45,3.8)
   }
-  if(i%12===0&&!rough){
+  if(i%12===0&&!rough&&!model?.(g,'Shortcut Edge Beacon',-1.6,.02)){
    box(g,rail,-1.6,.5,0,.24,1,.28)
    box(g,light,-1.6,1,0,.27,.12,.32)
   }
@@ -74,7 +74,7 @@ export function buildRoutes(scene,props,model){
  const width=halfWidth-1.85-narrowing(cut+5)
  const screen=anchor(cut+5,-1.72-width/2,scene)
  // The intact screen gives way to independently animated fragments on impact.
- const barrier={7:['Caldera Fracture Screen',4.93],8:['Breakers Surfboard Screen',1.58],9:['Savanna Split Reed Fence',3.24]}[z]
+ const barrier={1:['Glacier Breakaway Ice',5.32],2:['Mesa Breakaway Fence',4.83],4:['Dock Breakaway Stack',6.01],6:['Sakura Breakaway Shoji',3.45],7:['Caldera Fracture Screen',4.93],8:['Breakers Surfboard Screen',1.58],9:['Savanna Split Reed Fence',3.24]}[z]
  const panels=[]
  if(barrier){
   const [name,size]=barrier,count=Math.max(1,Math.round(width/size))
@@ -90,6 +90,7 @@ export function buildRoutes(scene,props,model){
  const pieces=z===4?6:z===9?22:14
  for(let i=0;i<pieces;i++){
   const shard=new T.Group()
+  shard.visible=!panels.length
   screen.add(shard)
   const w=width/pieces
   shard.position.x=(i-(pieces-1)/2)*w
@@ -160,10 +161,12 @@ export function buildRoutes(scene,props,model){
     const g=anchor(start+i,0,scene)
     box(g,glass,0,8,0,2*halfWidth+1,.14,4.2)
     const ocean=anchor(start+i)
-    box(ocean,0x126b99,0,13,0,34,.5,5)
-    for(const s of [-1,1]){
-     box(ocean,i%8?0x125783:0x155b89,s*15,5,0,.4,22,5)
-     for(let j=0;j<3;j++)rock(ocean,0x3aa991,s*14,.3+j*.26,.35+j*.21).scale.y=2+Math.sin(i+j)
+    if(!model?.(ocean,'Coast Aquarium Tunnel',0,-.4,0,0,1,1,.81)){
+     box(ocean,0x126b99,0,13,0,34,.5,5)
+     for(const s of [-1,1]){
+      box(ocean,i%8?0x125783:0x155b89,s*15,5,0,.4,22,5)
+      for(let j=0;j<3;j++)rock(ocean,0x3aa991,s*14,.3+j*.26,.35+j*.21).scale.y=2+Math.sin(i+j)
+     }
     }
     for(const s of [-1,1])box(g,glass,s*(halfWidth+.5),4,0,.16,8,4.2)
     if(i%12===0){
@@ -177,7 +180,12 @@ export function buildRoutes(scene,props,model){
   if(z===1){
    for(let i=0;i<48;i++){
     const g=anchor(cut+28+i*2,0,scene)
-    const snow=rock(g,i%2?0xc6e8fa:0xffffff,-15,0,1.3+i%4*.53)
+    const radius=1.3+i%4*.53
+    const snow=new T.Group()
+    g.add(snow)
+    const scale=radius/2.08
+    if(!formaActor(course.id,snow,'Glacier Avalanche Ball',0,-radius,0,0,scale,scale,scale))
+     rock(snow,i%2?0xc6e8fa:0xffffff,0,0,radius)
     moves.push((t,car)=>{
      const drop=T.MathUtils.smoothstep(wrap(car.distance),cut+i*2-55,cut+i*2+12)
      snow.position.x=-14-(1-drop)*19-i%3

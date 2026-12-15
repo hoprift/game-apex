@@ -2,7 +2,7 @@ import * as T from 'three'
 import {checkpoints} from './specials.js'
 import {blocks,courses,course,length,layout,roadPoint,wrap,point,citySplit,extraWidth,jumps,ramp} from './route.js'
 import {loadCourse,newDriver} from './driving.js'
-import {prepareForma} from './forma-assets.js'
+import {prepareCourse} from './forma-assets.js'
 import {world} from './track.js'
 import {paint,nightfall,sunset} from './sky.js'
 import {districts} from './districts/registry.js'
@@ -60,7 +60,7 @@ const sun=new T.DirectionalLight(({10:0xf5f8ff,13:0xff96c2,4:0xff96c2,7:0xff7458
 const ambient=new T.HemisphereLight(night?0xa9b8ff:0xffffff,0x98bbee,1.65)
 sun.position.set(-5,9,-6);scene.add(sun,ambient)
 if(course.id==='rio')sunset(sun,ambient)
-await prepareForma(course.id)
+await prepareCourse(course.id)
 const animate=world(scene),sky=paint(scene),driver=newDriver()
 let d=wrap(Number(query.get('m'))||0),time=d/52,last=performance.now(),playing=!query.has('pause')
 slider.max=Math.floor(length)
