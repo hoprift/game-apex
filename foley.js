@@ -100,7 +100,7 @@ export function foley(ac,out,ambient){
   lastD=d
  }
  function ambience(mode,zone,speed,t,inside,cityD=null,raceTime=t){
-  if(!['race','coast','count','highlight','replay'].includes(mode))wind.forEach(w=>w(0,800))
+  if(!['race','count','replay'].includes(mode))wind.forEach(w=>w(0,800))
   const bed=(.09-speed*.047)*(.68+.32*Math.sin(t*.83+zone))
   if(bell&&t-ringAt>1.1){
    bell.disconnect()
@@ -120,7 +120,7 @@ export function foley(ac,out,ambient){
    sample('Metal_medium',.055,1.3,lr,0,ambient)
    sample('Generic_light',.07,1.1,lr,.15,ambient)
   }
-  const outside=!inside&&['race','count','coast','solo'].includes(mode)
+  const outside=!inside&&['race','count','solo'].includes(mode)
   const hz=[530,1460,730,0,230,340,1220,112,690,950,78,0,585,250,1040,105,635,140,432,650][zone]
   nature(outside?bed:0,hz||500,.43*Math.sin(t*.43))
   if(outside&&t>chirp){

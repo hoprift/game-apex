@@ -1,10 +1,31 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {Group} from 'three'
+import {Group,PerspectiveCamera} from 'three'
+import {broadcast,photoAt} from './broadcast.js'
 import {courses,crests,banking,length,updateFlight,limits} from './route.js'
 import {newDriver,loadCourse} from './driving.js'
 import {drivingStunts,driftShow} from './stunts.js'
 import {breakables} from './breakables.js'
+
+test('finish photo holds the interpolated crossing while the camera orbits',()=>{
+ const film=broadcast(),car={distance:length-50,x:0,driftPoints:130,angle:25}
+ film.record(car,[],3)
+ car.distance=length-1
+ film.record(car,[],3.98)
+ car.distance=length+1
+ film.record(car,[],4.02,true)
+ film.finish({...car,lastLap:4})
+ const cam=new PerspectiveCamera(),mesh=new Group()
+ const replay=time=>film.replay(cam,time,[mesh],(m,d)=>m.position.set(0,0,d-length))
+ assert.ok(replay(0).distance<length)
+ assert.equal(replay(photoAt).distance,length)
+ const photo=cam.position.clone()
+ const frozen=replay(photoAt)
+ assert.deepEqual(replay(photoAt+1),frozen)
+ assert.ok(cam.position.distanceTo(photo)>2)
+ assert.ok(cam.position.z<photo.z)
+ assert.equal(car.distance,length+1)
+})
 
 test('all themes have breakable cargo, banked roads and speed-sensitive crest flights',()=>{
  try{

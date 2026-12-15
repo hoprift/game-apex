@@ -44,9 +44,9 @@
  <p>Aufprall · <a href="https://kenney.nl/assets/impact-sounds" target="_blank" rel="noopener">Impact Sounds von Kenney</a> (CC0)</p>
  </details>
 </div></div></dialog>
-<div id="gameModes" role="group" aria-label="Spielmodus">
- <button aria-pressed="true"><b>Klassisch</b><small>Rennen ohne Items</small></button>
- <button aria-pressed="false"><b>Action</b><small>Items sammeln und werfen</small></button>
+<div id="gameModes" role="group" aria-label="Spielmodus" hidden>
+ <button data-mode="classic"><img src="/apex-rush-leipzig.jpg" alt=""><b>Klassisch</b><small>Rennen ohne Items</small></button>
+ <button data-mode="action"><img src="/apex-rush-hyper.jpg" alt=""><b>Action</b><small>Items sammeln und werfen</small></button>
 </div>
 <button id="throwItem" hidden></button>
 <div id="itemGuide" hidden>
@@ -92,7 +92,7 @@
  <button data-move="superstar"><svg viewBox="0 0 64 40"><path d="M32 3l5 11 13 1-10 9 3 12-11-6-11 6 3-12-10-9 13-1zM4 5l6 5M60 5l-6 5M5 28l7-3m47 3-7-3"/></svg>Superstar</button>
  <button data-move="magic"><svg viewBox="0 0 64 40"><path d="M9 33l26-25 5 5-26 25zM28 15l5 5M50 4v12m-6-6h12M45 23v12m-6-6h12M13 4v10M8 9h10"/></svg>Zaubertrick</button>
  <button id="closeMoves" popovertarget="moves" popovertargetaction="hide" aria-label="Schließen">×</button>
-</div></div><div id="help"><kbd>W</kbd><kbd>S</kbd> Gas / Bremse · S im Stand zurück <kbd>A</kbd><kbd>D</kbd> Lenken <kbd>Leertaste</kbd> Drift <kbd>Shift</kbd> Nitro</div><button id="reset" hidden>Neu starten</button><button id="home" hidden>Zurück zur Lobby</button>
+</div></div><div id="help" hidden></div><button id="reset" hidden>Neu starten</button><button id="home" hidden>Zurück zur Lobby</button>
 <div id="nextRace" hidden>
  <b id="nextCourse"></b><span id="readyCount" aria-live="polite"></span>
  <div><button id="nextReady"></button><button id="nextStart">Rennen starten</button></div>

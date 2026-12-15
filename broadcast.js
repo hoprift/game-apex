@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {point,length} from './route.js'
+import {point} from './route.js'
 const {smoothstep,lerp}=T.MathUtils
 // Orbit around the customized car, blending into the live chase pose at the start.
 export function showcase(cam,driver,mode,t){
@@ -20,19 +20,11 @@ export function showcase(cam,driver,mode,t){
  cam.updateProjectionMatrix()
 }
 
-export function finishCamera(cam,driver,t){
- const {p,q}=point(driver.distance,driver.x)
- const offset=new T.Vector3(driver.x>0?-7:7,2.7,4-t*5).applyQuaternion(q)
- cam.position.copy(p).add(offset)
- cam.lookAt(p.add(new T.Vector3(0,.65,0)))
- cam.fov=cam.aspect<1?77:49
- cam.updateProjectionMatrix()
-}
+export const photoAt=1.15,photoEnd=photoAt+1.5
 
-// Keep only the most recent two seconds. Replaying poses leaves the simulation untouched.
 export function broadcast(){
  const tape=[]
- let crossing=0,focus=0,highlight=null,best=0
+ let crossing=0,side=1
  function record(c,bots,time,force=false){
   if(!force&&tape.length&&time-tape.at(-1).time<1/45)return
   const cars=[c,...bots].map(v=>({
@@ -41,24 +33,16 @@ export function broadcast(){
    bodyRoll:v.bodyRoll||0,pitch:v.pitch||0,steer:v.steer||0,airRoll:v.airRoll||0,boost:v.boost,time
   }))
   tape.push({time,cars})
-  if(!crossing&&time>2){
-   const value=c.slow>0?300:c.driftPoints
-   if(value>=120&&value>best&&!c.contact){
-    best=value
-    highlight={frames:tape.slice(-50),time,label:c.slow>0?'KNAPP VORBEI':'DRIFT  /  '+c.angle+'°'}
-   }
-  }
-  while(tape.length&&time-tape[0].time>2.6)tape.shift()
+  while(tape.length&&time-tape[0].time>1)tape.shift()
  }
  return {
-  reset(){tape.length=0;crossing=0;highlight=null;best=0},
-  get highlight(){return highlight?.label},
+  reset(){tape.length=0;crossing=0},
   record,
-  finish(c){crossing=c.lastLap;focus=c.x},
-  replay(cam,t,meshes,place,clip=false){
-   const frames=clip?highlight.frames:tape
-   // Track the approach, freeze at the interpolated crossing, then let the field pass.
-   const time=clip?highlight.time-.92+t*.55:crossing+Math.min(0,(t-1.15)*.64)+Math.max(0,t-1.98)*.53
+  finish(c){crossing=c.lastLap;side=c.x>0?-1:1},
+  replay(cam,t,meshes,place){
+   const frames=tape
+   // Hold the interpolated crossing until the results appear.
+   const time=crossing+Math.min(0,(t-photoAt)*.64)
    let i=frames.findIndex(f=>f.time>=time)
    if(i<0)i=frames.length-1
    const a=frames[Math.max(0,i-1)],b=frames[i]
@@ -70,24 +54,16 @@ export function broadcast(){
     place(mesh,v.distance,v.x,v,v.yaw)
     if(!j)driver=v
    })
-   if(clip){
-    const pose=a.cars[0]
-    const {q,up}=point(pose.distance)
-    const target=meshes[0].position.clone().addScaledVector(up,.6)
-    cam.position.copy(target).add(new T.Vector3(pose.x>0?-4:4,1.4+t,Math.max(6,5/cam.aspect)).applyQuaternion(q))
-    cam.quaternion.setFromRotationMatrix(new T.Matrix4().lookAt(cam.position,target,up))
-    cam.fov=53;cam.updateProjectionMatrix()
-    return driver
-   }
-   const {p,right,up,q}=point(length,focus)
-   const side=focus>0?-1:1
-   const range=Math.max(8,6/cam.aspect)
-   cam.position.copy(p).addScaledVector(right,range*side).addScaledVector(up,4.6)
-   const target=meshes[0].position.clone().addScaledVector(up,.65)
-   const offset=new T.Vector3(0,0,1).applyQuaternion(q)
-   cam.position.addScaledVector(offset,(target.z-p.z)*.92-1.8)
+   // Pass broadside at the line, then orbit the frozen car towards its nose.
+   const {up,q}=point(driver.distance)
+   const target=meshes[0].position.clone().addScaledVector(up,.72)
+   const travel=smoothstep(t,0,photoEnd)
+   const angle=(travel-smoothstep(photoAt,0,photoEnd))*1.36
+   const radius=lerp(8.7,6.3,travel)*Math.max(1,1.08/cam.aspect)
+   const offset=new T.Vector3(side*Math.cos(angle)*radius,lerp(.65,2.1,travel),-Math.sin(angle)*radius)
+   cam.position.copy(target).add(offset.applyQuaternion(q))
    cam.lookAt(target)
-   cam.fov=51
+   cam.fov=lerp(54,48,travel)
    cam.updateProjectionMatrix()
    return driver
   }

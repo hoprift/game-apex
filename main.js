@@ -14,7 +14,7 @@ import {initParty} from './party.js'
 import {queuePose,moveRemote} from './remote-motion.js'
 import {spectator} from './spectator.js'
 import {approach,obstacles} from './obstacles.js'
-import {showcase,broadcast,finishCamera,confetti} from './broadcast.js'
+import {showcase,broadcast,confetti,photoAt,photoEnd} from './broadcast.js'
 import {mountedCamera,chase,tyreMarks,speedPass} from './effects.js'
 import {randomGrid,models} from './fleet.js'
 import {garage} from './garage.js'
@@ -165,19 +165,17 @@ for(const [id,delta] of [['fewer',-1],['more',1]]){
 }
 const film=broadcast()
 const viewer=spectator(()=>party.returnToLobby())
-let phase=0,rollout=0
+let phase=0
 const createMixer=mixerControls($('levels'))
 let context,limiter,cues,mix
 let mode='menu',driver,elapsed,count,rank,prior,audio,sky,sound=true
 let useAction=false,items,itemView
-$('actions').before($('gameModes'))
-$('actions').before($('itemGuide'))
+$('actions').before($('raceSetup'),$('gameModes'),$('itemGuide'))
 const modeButtons=[...$('gameModes').children]
-modeButtons.forEach((button,i)=>button.onclick=()=>{
- useAction=i===1
- $('itemGuide').hidden=!useAction
- modeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
- button.blur()
+modeButtons.forEach(button=>button.onclick=()=>{
+ if(mode!=='solo')return
+ useAction=button.dataset.mode==='action'
+ startRace()
 })
 function prepareItems(enabled){
  itemView?.clear()
@@ -231,7 +229,6 @@ function reset(randomize=true){
  finishSolo=partyResult=null
  for(const o of obstacles)o.hit=undefined
  film.reset()
- rollout=0
  cargo?.reset()
  for(const b of bots)Object.assign(b,{counterUntil:0,reactionUntil:0,slip:0,bodyRoll:0,crestAir:false})
  const rotation=Math.floor(Math.random()*5)
@@ -308,17 +305,19 @@ function finishReport(refresh=false){
 }
 function updateLabels(){
  $('home').textContent=t(online?'Weiter zur Lobby':'Zurück zur Lobby')
- $('label').textContent=t(mode==='paused'?'WEITER':mode==='end'?'NOCHMAL':mode==='solo'?'STARTEN':'SOLO')
+ $('label').textContent=t(mode==='paused'?'WEITER':mode==='end'?'NOCHMAL':'SPIELEN')
+ $('headline').textContent=mode==='paused'?'PAUSE':mode==='solo'?t('Spielmodus'):''
  if(mode==='end')$('placement').textContent=t(['','ERSTER','ZWEITER','DRITTER','VIERTER','FÜNFTER','SECHSTER'][rank])
 }
 function setMode(next){
  if(next!=='race')$('perfectAction').hidden=true
  mode=next
  $('stunt').hidden=true
- $('gameModes').hidden=mode!=='menu'&&mode!=='solo'
- $('itemGuide').hidden=!useAction||$('gameModes').hidden
+ $('gameModes').hidden=mode!=='solo'
+ $('itemGuide').hidden=mode!=='solo'
+ $('actions').hidden=mode==='solo'
  if(mode==='count'&&!online&&!items)prepareItems(useAction)
- if(mode==='coast')prepareItems(false)
+ if(mode==='replay')prepareItems(false)
  if(mode!=='race')$('throwItem').hidden=true
  viewer.show(mode==='spectate',!!party?.room?.series.length)
  phase=0
@@ -355,12 +354,14 @@ function setMode(next){
  $('home').hidden=!paused&&!end&&mode!=='solo'
  $('nextRace').hidden=true
  if(end&&online)party.podiumControls()
- $('headline').textContent=paused?'PAUSE':''
  $('result').textContent=end?finishReport():''
- $('help').hidden=end||mode==='menu'
+ const raceMenu=online&&mode==='race'
+ if(raceMenu)$('partyResume').before($('help'))
+ else $('reset').before($('help'))
+ $('help').hidden=!paused&&!raceMenu
  $('awards').hidden=!end
- $('cameraLabel').hidden=!['coast','replay','highlight'].includes(mode)
- $('cameraLabel').textContent=mode==='highlight'?t(film.highlight):mode==='coast'?t('ZIEL')+'   /   '+clock(driver.lastLap):t('FOTOFINISH')+'   /   '+driver.lastLap.toFixed(3).replace('.',prefs.lang==='en'?'.':',')+' S'
+ $('cameraLabel').hidden=mode!=='replay'
+ if(mode==='replay')$('cameraLabel').textContent=t('FOTOFINISH')+'   /   '+driver.lastLap.toFixed(3).replace('.',prefs.lang==='en'?'.':',')+' S'
  if(end){
   showResults()
   $('awards').style.color=['','#ffda64','#dfedff','#ffae79'][rank]||'white'
@@ -373,21 +374,29 @@ function setMode(next){
  $('launch').hidden=mode!=='count'
  if(!running)keys.clear()
 }
+function startRace(){
+ reset(mode!=='solo')
+ pressedAt=undefined
+ count=3
+ setMode('count')
+}
 function start(){
  if(online||party?.open)return
  if(sound)enableAudio()
  if(mode==='menu'){
   buildWorld()
   if(fleet.length<5){ensureFleet(5);reset()}
-  setMode('solo');return
+  setMode('solo')
+  modeButtons[Number(useAction)].focus({preventScroll:true})
+  return
  }
  if(mode==='paused')setMode(count>0?'count':'race')
- else if(mode==='solo'||mode==='end'){reset(mode==='end');pressedAt=undefined;count=3;setMode('count')}
+ else if(mode==='end')startRace()
 }
 $('home').onclick=()=>{if(online)return party.returnToLobby();reset();setMode('menu')}
 $('start').onclick=start
 $('pause').onclick=()=>setMode('paused')
-$('reset').onclick=()=>{reset();setMode('solo');start()}
+$('reset').onclick=startRace
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 function enableAudio(){
  if(!sound||!window.AudioContext)return
@@ -443,7 +452,12 @@ window.addEventListener('keydown',e=>{
  if($('preferences').open||$('courseList').open)return
  if($('moves').matches(':popover-open')||e.target===$('emote')&&e.key===' ')return
  if(e.repeat||party?.open)return
- if(e.target.closest('#gameModes')&&['Enter',' '].includes(e.key))return
+ if(mode==='solo'&&e.target.tagName==='BUTTON'&&['Enter',' '].includes(e.key))return
+ if(mode==='solo'&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault()
+  modeButtons[Number(e.key==='ArrowRight')].focus()
+  return
+ }
  if(mode==='spectate'){viewer.key(e);return}
  if(online&&mode==='end'&&['Enter','Escape',' '].includes(e.key)){
   if($('cupDialog').open||e.target.tagName==='BUTTON'&&e.key!=='Escape')return
@@ -525,23 +539,9 @@ function drive(dt){
   if(!online)rank=1+bots.filter(b=>b.finish&&b.finish<driver.lastLap).length
   if(sound)cues?.finish()
   film.finish(driver)
-  rollout=elapsed
   driver.boost=false
-  setMode('coast')
+  setMode('replay')
  }
-}
-function coast(dt){
- rollout+=dt
- for(const v of [driver,...bots]){
-  const playerCar=v===driver
-  const speed=playerCar?'v':'speed',d=playerCar?'distance':'d'
-  v[speed]*=Math.exp(-1.85*dt)
-  v[d]+=dt*v[speed]
-  for(const key of ['yaw','steer','slip','bodyRoll','pitch','travel'])if(v[key])v[key]*=Math.exp(-6*dt)
-  v.boost=false
- }
- film.record(driver,bots,rollout)
- if(phase>=1.35)setMode(film.highlight?'highlight':'replay')
 }
 function place(mesh,d,lateral,vehicle,yaw=0){
  const {p,q,up}=roadPoint(d,lateral)
@@ -573,7 +573,7 @@ function render(dt){
  }
  if(mode==='garage'){
   audio?.update(driver,bots,false,mode,sound)
-  preview(renderer,showroomMove?phase:1);return
+  preview(renderer,dt);return
  }
  const turbo=driver.turbo>0&&driver.boost&&driver.padTime<=0
  $('effect').hidden=mode!=='race'||(!turbo&&driver.padTime<=0)
@@ -584,9 +584,9 @@ function render(dt){
  place(player,distance,x,driver,yaw)
  bots.forEach(b=>place(b.mesh,b.d,b.x,b,b.yaw))
  atmosphere(mode==='race',player,driver,bots,elapsed,online)
- cargo.draw(mode==='race'?elapsed:rollout||elapsed,distance,mode==='race'?[driver,...bots]:[],sound?smashSound:null)
+ cargo.draw(elapsed,distance,mode==='race'?[driver,...bots]:[],sound?smashSound:null)
  const stunt=driver.stunt
- $('stunt').hidden=!stunt||!['race','coast'].includes(mode)||driver.time>=stunt.until
+ $('stunt').hidden=!stunt||mode!=='race'||driver.time>=stunt.until
  if(!$('stunt').hidden)$('stunt').textContent=t(stunt.name)+'  +'+stunt.earned+' PTS'+(stunt.flow>1?'  ·  FLOW ×'+stunt.flow:'')
  if(mode==='race'||mode==='count')itemView?.draw()
  chase(camera,driver,mode==='race'?dt:0,prefs)
@@ -594,13 +594,12 @@ function render(dt){
  $('draftMeter').hidden=!driver.draft
  if(driver.draft)$('draftMeter').style.setProperty('--tow',Math.round(driver.tow*100)+'%')
  if(mode==='solo'||mode==='count')showcase(camera,driver,mode,mode==='count'?3-count:phase)
- if(mode==='coast')finishCamera(camera,driver,phase)
  let replay
- if(mode==='replay'||mode==='highlight'){
-  const pose=film.replay(camera,phase,[player,...bots.map(b=>b.mesh)],place,mode==='highlight')
+ const freeze=mode==='replay'&&phase>=photoAt
+ if(mode==='replay'){
+  const pose=film.replay(camera,phase,[player,...bots.map(b=>b.mesh)],place)
   const inverse=camera.quaternion.clone().invert()
   const local=player.position.clone().sub(camera.position).applyQuaternion(inverse)
-  const freeze=mode==='replay'&&phase>=1.15&&phase<1.98
   const field=bots.filter(b=>!b.gone).map(b=>({
    car:b,local:b.mesh.position.clone().sub(camera.position).applyQuaternion(inverse)
   }))
@@ -613,8 +612,8 @@ function render(dt){
   sun.intensity=2.1-1.6*night
   ambient.color.setHex(0xffffff).lerp(new T.Color(0xbab5ff),night)
  }
- animate(mode==='paused'?0:dt,mode==='solo'?phase:elapsed,distance,camera,driver,laps)
- puffs(driver,mode==='race'?dt:0,mode==='coast')
+ animate(mode==='paused'||freeze?0:dt,mode==='solo'?phase:elapsed,distance,camera,driver,laps)
+ puffs(driver,mode==='race'?dt:0,mode==='replay')
  $('gear').textContent=driver.gear===-1?'R':'G'+driver.gear
  $('gear').hidden=mode!=='race'
  $('gear').style.color=driver.shift>0?'#29ffe9':'white'
@@ -658,10 +657,8 @@ function frame(now){
  let dt=Math.min(.1,(now-(prior||now))/1000);prior=now
  if(mode==='race'||mode==='count')pollControls()
  phase+=dt
- if(mode==='coast')coast(dt)
  if(finishSolo&&mode!=='end')finishSolo(40)
- if(mode==='highlight'&&phase>1.67)setMode('replay')
- if(mode==='replay'&&phase>2.65)setMode(online&&party.room.phase==='racing'?'spectate':'end')
+ if(mode==='replay'&&phase>photoEnd)setMode(online&&party.room.phase==='racing'?'spectate':'end')
  if(mode==='spectate'&&party.room.phase!=='racing')setMode('end')
  if(!online&&mode==='race'&&driver.slow>0)dt*=.58
  if(mode==='count'){
@@ -674,7 +671,7 @@ function frame(now){
    if(sound)cues?.count(tick)
    hint.dataset.tick=tick
   }
-  const gas=controls!==keys?'RT':matchMedia('(pointer:coarse)').matches?t('GAS'):binding('w')
+  const gas=!online?t('GAS'):controls!==keys?'RT':matchMedia('(pointer:coarse)').matches?t('GAS'):binding('w')
   const prompt=held&&pressedAt<=launchWindow?t('BEREIT!'):
    held?(prefs.lang==='en'?'RELEASE '+gas:gas+' LOSLASSEN'):open?t('JETZT')+' '+gas+'!':gas+' '+t('BEI GRÜN')
   if(hint.lastElementChild.value!==prompt)hint.lastElementChild.value=prompt

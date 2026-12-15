@@ -8,6 +8,7 @@ function offlineScript(path){
  })
 }
 const html=read('index.html')
+ .replace(/src="\/(apex-rush-[\w-]+\.jpg)"/g,(_,file)=>'src="data:image/jpeg;base64,'+readFileSync('dist/'+file).toString('base64')+'"')
  .replace(/<link rel="stylesheet"[^>]+href="\/([^"]+)"[^>]*>/,(_,path)=>{
    const css=read(path).replace(/url\(\/?(assets\/[^)]+)\)/g,(_,font)=>{
     const data=readFileSync('dist/'+font).toString('base64')

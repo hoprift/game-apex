@@ -32,10 +32,15 @@ export const binding=k=>keyName(prefs.keys[k][0])
 function help(){
  const el=$('help')
  el.replaceChildren()
- for(const [key,text] of [['w','Gas'],['s','Bremse'],['a',''],['d','Lenken'],[' ','Drift'],['shift','Nitro']]){
-  const keycap=document.createElement('kbd')
-  keycap.textContent=binding(key)
-  el.append(keycap,t(text))
+ for(const [text,...keys] of [['Gas','w'],['Bremse','s'],['Lenken','a','d'],['Drift',' '],['Nitro','shift']]){
+  const group=document.createElement('span')
+  for(const key of keys){
+   const keycap=document.createElement('kbd')
+   keycap.textContent=binding(key)
+   group.append(keycap)
+  }
+  group.append(t(text))
+  el.append(group)
  }
 }
 export function settings(onOpen,onChange){

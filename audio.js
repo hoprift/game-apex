@@ -92,16 +92,17 @@ export function createAudio(ac,mix,cues){
   position=rank
  }
  function update(car,bots,gas,mode,on,rank,replay){
-  const t=ac.currentTime,playing=['race','coast','count'].includes(mode)
+  const t=ac.currentTime,playing=['race','count'].includes(mode)
   const live=playing&&on,film=replay&&on
   if(mode!=='garage'||!on)previewStart=-Infinity
   const age=t-previewStart,preview=age<1.6
   const c=replay?.pose??car
   const inside=tunnel(c.distance)
   smooth(master.gain,on?1:0,.009)
-  smooth(road.gain,live||film||preview?.86:0)
+  // Both engine banks feed road, including the tunnel echoes.
+  smooth(road.gain,live||preview?.86:0,film?.005:.05)
   smooth(drive.gain,live?.9:film?.73:0)
-  smooth(wet.gain,inside&&(live||film)?1:0,.11)
+  smooth(wet.gain,inside&&live?1:0,film?.005:.11)
   mix.musicUpdate(on?mode:'',car.time<car.flowUntil?car.flow:0)
   const city=live&&course.id==='leipzig'&&mode!=='count'
   sound.ambience(on?mode:'',biome(c.distance),Math.min(1,c.v/85),t,inside,city?wrap(c.distance):null,c.time)
@@ -137,12 +138,10 @@ export function createAudio(ac,mix,cues){
    })
   }else{
    previous=null
-   if(['race','count','coast'].includes(priorMode))opponents.forEach(voice=>voice())
+   if(['race','count'].includes(priorMode))opponents.forEach(voice=>voice())
    if(preview){
     const rev=.07+.65*Math.min(1,age/.46)*Math.exp(-3.3*Math.max(0,age-.46))
     engine(previewType,rev,age<.48?1:0,.51*Math.min(1,(1.6-age)/.44))
-   }else if(film){
-    engine(car.type,engineRev(c.v,c.gear,c.slip),c.boost?1:.65,.46*replay.volume,replay.pan)
    }else engine()
   }
   if(live||film){

@@ -1,10 +1,13 @@
 // Translate interface strings only. Player names, codes and plates are never dictionary keys.
 const en={
+ Rad:'Wheel','Vorherige Ansicht':'Previous view','Nächste Ansicht':'Next view',
+ Kameraposition:'Camera view',Schrägansicht:'Three-quarter',Seite:'Side',Heck:'Rear',Dach:'Roof',Bodenperspektive:'Ground level','Freie Kamera':'Free camera','Automatische Drehung':'Auto rotate',Verkleinern:'Zoom out',Vergrößern:'Zoom in','Kamera zurücksetzen':'Reset camera',
+ Designname:'Design name',Speichern:'Save','Speichern fehlgeschlagen':'Save failed','Noch keine Designs':'No designs yet',Geladen:'Loaded',Löschen:'Delete','Design löschen?':'Delete design?','Design überschreiben?':'Overwrite design?',Gespeichert:'Saved','Designs nicht verfügbar':'Designs unavailable',
  LACKKRATZER:'CLOSE SHAVE',DOPPELSCHLAG:'DOUBLE PASS',DRAUFGÄNGER:'DAREDEVIL',
  Rakete:'Rocket',Stern:'Star','240 m Autopilot':'240 m autopilot','5 s unverwundbar':'5 s invincibility',
  'Linksklick vor · Rechtsklick zurück':'Left click forward · Right click backward','Klick zum Aktivieren':'Click to activate',
  'Bringt Autos ins Rutschen':'Makes cars skid','Schubst Autos zur Seite':'Pushes cars sideways','Bremst Autos im Umkreis':'Slows nearby cars',
- Spielmodus:'Game mode',Klassisch:'Classic','Rennen ohne Items':'Race without items','Items sammeln und werfen':'Collect and throw items',
+ SPIELEN:'PLAY',Spielmodus:'Game mode',Klassisch:'Classic','Rennen ohne Items':'Race without items','Items sammeln und werfen':'Collect and throw items',
  Farbklecks:'Paint splat',Gummiball:'Rubber ball',Zeitblase:'Time bubble','Linksklick zum Werfen':'Left-click to throw',
  'Zu wenige Fahrer. Bitte starte eine neue Party.':'Too few drivers. Please start a new party.',
  'Die Meisterschaft läuft bereits. Beitritt nach dem Finale möglich.':'The championship is underway. You can join after the final race.',
