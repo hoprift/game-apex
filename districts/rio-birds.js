@@ -22,7 +22,7 @@ export function birds({scene}){
   }),true)
   const speed=(10+meter%5)/path.getLength()
   const members=Array.from({length:4},(_,i)=>{
-   const bird=macaw((meter+i)%4)
+   const bird=macaw((meter+i)%4,true)
    flock.add(bird)
    bird.scale.setScalar(.85+.07*i)
    return bird

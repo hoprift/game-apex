@@ -1,0 +1,726 @@
+{
+  "Sole Fruit Crate": {
+    "id": "e58ecac5-cb22-4069-814b-86dc48c54d00",
+    "revision": 2
+  },
+  "Sole Scooter": {
+    "id": "97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed",
+    "revision": 2
+  },
+  "Sole Flower Box": {
+    "id": "3571c151-3b93-4701-91bb-8b9789e6bbd6",
+    "revision": 2
+  },
+  "Sole Piazza Bench": {
+    "id": "a6912822-3d3f-4ed6-8aee-8588af4b205c",
+    "revision": 2
+  },
+  "Sole Cafe Set": {
+    "id": "0568cdf7-f0f1-4929-a2a5-de3e522f46ad",
+    "revision": 2
+  },
+  "Sole Piazza Lamp": {
+    "id": "86a048e8-2173-46e8-b1f9-38fbe833a7dd",
+    "revision": 2
+  },
+  "Sole Road Chevron": {
+    "id": "1e3bee55-9289-4c7b-8c7e-b97dd13ed25d",
+    "revision": 2
+  },
+  "Sole Produce Cart": {
+    "id": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75",
+    "revision": 1
+  },
+  "Rio Fruit Crate": {
+    "id": "e41b94f0-2ce3-4325-8015-3a781d64c895",
+    "revision": 2
+  },
+  "Santorini Jar": {
+    "id": "f5550b09-2a98-4ef0-943a-088914fbc295",
+    "revision": 2
+  },
+  "Leipzig Traffic Cone": {
+    "id": "4a2cec22-cd30-4d3e-8074-568cb93f44e1",
+    "revision": 2
+  },
+  "Rio Beach Chair": {
+    "id": "f2ab665c-af8b-4b49-bd1b-a639b4b33c64",
+    "revision": 2
+  },
+  "Rio Beach Table": {
+    "id": "b3ed3f73-9570-4a38-926e-848aae6e4f1d",
+    "revision": 2
+  },
+  "Rio Promenade Bench": {
+    "id": "dc34905f-60a7-4d95-b877-1b790a64515b",
+    "revision": 2
+  },
+  "Rio Shrub Pot": {
+    "id": "21aa8fed-9ed6-4511-bdec-a7dbd5d5583d",
+    "revision": 2
+  },
+  "Rio Flower Bed": {
+    "id": "71a8b922-33eb-42f0-853a-973f062a1974",
+    "revision": 2
+  },
+  "Rio Banner Lamp": {
+    "id": "fa8c3ba7-0f63-4aa0-b1cb-56f4bfc10fd4",
+    "revision": 2
+  },
+  "Rio Bus Stop": {
+    "id": "9751485b-aa56-4dc0-8ab0-97068ead1efe",
+    "revision": 2
+  },
+  "Rio Taxi": {
+    "id": "7284dd6e-7809-44f5-8887-15ae40f6bb80",
+    "revision": 2
+  },
+  "Leipzig Park Bench": {
+    "id": "3e3a6c30-a63d-4ab8-92eb-d9a204c0cecd",
+    "revision": 2
+  },
+  "Rio Heliconia": {
+    "id": "8bc3548e-7d8e-42cd-9a20-05bf1df8f172",
+    "revision": 1
+  },
+  "Rio Futsal Goal": {
+    "id": "c93eb5e4-2fe5-441e-96da-18dd26b0f543",
+    "revision": 1
+  },
+  "Rio Match Ball": {
+    "id": "61b4c5df-a349-466b-ba1c-bb9cb7a7a0ac",
+    "revision": 1
+  },
+  "Caldera Cable Car": {
+    "id": "9830d29b-b36a-449e-b641-7be020ac4cfa",
+    "revision": 1
+  },
+  "Volcanic Vineyard Wall": {
+    "id": "37312d66-3218-470d-95aa-2c18e2a42bfc",
+    "revision": 1
+  },
+  "Santorini Olive": {
+    "id": "d7acb67f-485b-4633-a715-7d06904d5a50",
+    "revision": 1
+  },
+  "Aegean Bell": {
+    "id": "31f98776-2870-4135-82a6-5e08de8f4bca",
+    "revision": 1
+  },
+  "Oia Blue Door": {
+    "id": "e1a0c595-9827-4a24-9592-25e6bbdb12e9",
+    "revision": 1
+  },
+  "Cyclades Shutter": {
+    "id": "7797b49c-9ae3-4efd-ab44-7f0fa4c266cb",
+    "revision": 1
+  },
+  "Rio Juice Kiosk": {
+    "id": "ae7ce9b1-6f5d-4885-839e-2b66a57aea4e",
+    "revision": 1
+  },
+  "Rio Festival Line": {
+    "id": "db1da371-ebc8-40b6-9d10-781223638f94",
+    "revision": 1
+  },
+  "Favela Laundry": {
+    "id": "0ece19a2-9db7-4df7-a795-29be15a3d1e8",
+    "revision": 1
+  },
+  "Favela Roof Cistern": {
+    "id": "b211d927-f8b8-4e83-a629-e12482ddbd2b",
+    "revision": 1
+  },
+  "Rio Canopy Door": {
+    "id": "256d0aa5-969d-45ea-a265-e6fee661a3cf",
+    "revision": 1
+  },
+  "Rio Flamboyant": {
+    "id": "8183c0cc-a1e4-46db-8bea-5bb701ec4722",
+    "revision": 1
+  },
+  "Rio Quaresmeira": {
+    "id": "baf2fc58-d7ee-493b-98f3-1a1c17df403a",
+    "revision": 1
+  },
+  "Rio Golden Ipe": {
+    "id": "dd8a11db-610b-442f-ad2f-005946917522",
+    "revision": 1
+  },
+  "Sol Parade Float": {
+    "id": "50d551ec-31bf-4be0-8044-5ca52059db4d",
+    "revision": 1
+  },
+  "Arara Parade Float": {
+    "id": "3afc8f82-8034-4b2d-8443-8089931e3952",
+    "revision": 1
+  },
+  "Leipzig Zebra Crossing": {
+    "id": "8beacb43-b5dd-4208-9f4a-2921b51bd064",
+    "revision": 1
+  },
+  "Augustusplatz City Bike": {
+    "id": "fa3e20a8-a72d-4d68-9d4a-a57899aeee74",
+    "revision": 1
+  },
+  "Augustusplatz Bike Shelter": {
+    "id": "bef3c4dd-4817-4c5f-9b1f-ab66f7a50105",
+    "revision": 1
+  },
+  "Cycle Hire Terminal": {
+    "id": "83f1499e-157d-494e-af89-0c285161fec5",
+    "revision": 1
+  },
+  "Leipzig Double Decker": {
+    "id": "b170d32e-99fe-46b1-9bb7-faf84cf5b241",
+    "revision": 1
+  },
+  "Opera Bistro Chair": {
+    "id": "b804a5bf-ceb9-4844-b36e-263239cd6ac0",
+    "revision": 1
+  },
+  "Opera Bistro Table": {
+    "id": "b8576ee3-50fe-4498-b706-6c60dfc02db5",
+    "revision": 1
+  },
+  "Opera Terrace Parasol": {
+    "id": "77d5cf18-38ea-4e32-a9bf-9e3858f663f2",
+    "revision": 1
+  },
+  "Opera Coffee Cup": {
+    "id": "66422c18-4e49-4fd2-809b-162b446338bd",
+    "revision": 1
+  },
+  "Augustusplatz Rose Bed": {
+    "id": "87a297ff-1aab-4e00-aa7e-e93331497309",
+    "revision": 1
+  },
+  "Leipzig Flower Stall": {
+    "id": "618f739f-56d7-4fb0-aaf8-546586f767ca",
+    "revision": 1
+  },
+  "Bandstand Speaker": {
+    "id": "5199e2a8-a2ad-44bd-8961-3dc3bac86a8b",
+    "revision": 1
+  },
+  "Bandstand Pipe Organ": {
+    "id": "e736cdc8-edb3-4ca3-a342-4c5ec07b71e2",
+    "revision": 1
+  },
+  "Park Brass Trumpet": {
+    "id": "9ef77a64-7cdb-40d5-98a2-7d039c12ff2c",
+    "revision": 1
+  },
+  "Clara Park Lantern": {
+    "id": "072b201f-e963-4f0a-b7e6-82c978658fb1",
+    "revision": 1
+  },
+  "Riverside Fair Tent": {
+    "id": "f69a4848-c281-4ca3-bc54-6b400f99d7c9",
+    "revision": 1
+  },
+  "Elster Racing Four": {
+    "id": "603f54a1-7bb9-4254-9757-0121d30ed349",
+    "revision": 1
+  },
+  "Elster Quay Post": {
+    "id": "31be6d96-b8cd-44ba-9ad8-688b250389ca",
+    "revision": 1
+  },
+  "Elster Canal Banner": {
+    "id": "1e2d5ec9-5013-4ca1-aaa6-0ac564607c22",
+    "revision": 1
+  },
+  "Elster Passenger Launch": {
+    "id": "716b756d-6fc2-4e6d-9c9a-f1594e050b2e",
+    "revision": 1
+  },
+  "Mende Obelisk": {
+    "id": "3fabeb02-7953-4722-a5dd-a5f7f2cf5059",
+    "revision": 1
+  },
+  "Leipzig Corner Flag": {
+    "id": "71fcf0b3-641b-4a70-99a1-f5fbbc64c317",
+    "revision": 1
+  },
+  "Arena Player Tunnel": {
+    "id": "fddff781-d934-4bf2-88c8-0f53cd59fcc2",
+    "revision": 1
+  },
+  "Neon Coast Cooler": {
+    "id": "3b29ecf0-52db-47bc-b3d3-0d51aa8e8ec1",
+    "revision": 2
+  },
+  "Alpine Ice Blocks": {
+    "id": "fa43b680-cded-49eb-a492-aa73daeeecc2",
+    "revision": 2
+  },
+  "Mesa Barrel": {
+    "id": "80aa98fc-393b-4aeb-9f42-7587bdc927b4",
+    "revision": 2
+  },
+  "Mesa Flowering Cactus": {
+    "id": "ec7986ad-4c1a-4f39-a760-da53560ce167",
+    "revision": 1
+  },
+  "Alpine Snow Rocks": {
+    "id": "2476c191-7a46-4f73-9e3b-1cd7b72e1198",
+    "revision": 1
+  },
+  "Alpine Rail Fence": {
+    "id": "210b894a-e6f8-4ba7-a17b-b01f4d79c0cb",
+    "revision": 1
+  },
+  "Coast Day Sailer": {
+    "id": "0224144f-5440-43b8-b9fc-22f18eab8109",
+    "revision": 1
+  },
+  "Coast Jet Ski": {
+    "id": "6702cadf-75a4-4b86-92f6-985bf430c807",
+    "revision": 1
+  },
+  "Coast Twin Motorboat": {
+    "id": "c1125963-b75e-4153-b914-b3f2dfab44ac",
+    "revision": 1
+  },
+  "Coast Party Yacht": {
+    "id": "5af32c03-86dd-4d25-932b-d811ab8cd26b",
+    "revision": 1
+  },
+  "Mesa Tumbleweed": {
+    "id": "07870853-e5f4-4377-9d69-e617e06ae61b",
+    "revision": 1
+  },
+  "Mesa Diesel Engine": {
+    "id": "36fc25e3-d59e-40a0-a789-cf439b0134c9",
+    "revision": 1
+  },
+  "Mesa Boxcar": {
+    "id": "252ad6b9-9ceb-4cd8-ad2d-5121b4bb6a7c",
+    "revision": 1
+  },
+  "Glacier Snowplow": {
+    "id": "e6fdef38-e951-413e-a3dc-1525d3df82f1",
+    "revision": 1
+  },
+  "Copper Mine Cage": {
+    "id": "71cbb80e-face-4d99-b56a-b5714190f2f1",
+    "revision": 1
+  },
+  "Alpine Lift Cabin": {
+    "id": "e50d2842-af46-4fec-b6c3-f5f26edc51fa",
+    "revision": 1
+  },
+  "Glacier Gallery Bay": {
+    "id": "3b8ba409-b244-4caf-a3d5-14d89f3c29b6",
+    "revision": 1
+  },
+  "Alpine Chalet Chimney": {
+    "id": "4cf84531-ddb7-41bc-b0e0-f2b0178509ad",
+    "revision": 1
+  },
+  "Chalet Balcony": {
+    "id": "b4697925-7f51-4f87-93aa-c48da45f7bb4",
+    "revision": 1
+  },
+  "Glacier Timber Chalet": {
+    "id": "4a767dda-c598-47bd-ae3f-1bf567dd25c1",
+    "revision": 1
+  },
+  "Port Cargo Box": {
+    "id": "dc400498-766c-4616-8128-cc202fd77004",
+    "revision": 2
+  },
+  "Dubai Case": {
+    "id": "1e14ca76-2641-453b-a2a4-f75c1414f3ee",
+    "revision": 2
+  },
+  "Sakura Fruit Crate": {
+    "id": "c0156e74-d89d-4e92-b3f8-e8062bae55ff",
+    "revision": 2
+  },
+  "Port Mast Light": {
+    "id": "55a359ce-2787-454d-9920-e226fda020d7",
+    "revision": 1
+  },
+  "Sakura Sky Lantern": {
+    "id": "4756cfd1-94c2-4a3c-aea2-493bb9047c24",
+    "revision": 1
+  },
+  "Dockside Sling Load": {
+    "id": "d29769a0-e41e-4994-9a7b-45a69bd9d46c",
+    "revision": 1
+  },
+  "Quay Rubber Fender": {
+    "id": "109aaa83-2134-4d18-a49a-ca71baee0814",
+    "revision": 1
+  },
+  "Port Pilot Launch": {
+    "id": "e09eab0b-f25e-447a-a3fe-7bd1a747a798",
+    "revision": 1
+  },
+  "Sakura Bullet Cab": {
+    "id": "4e5f3119-bd26-43e0-a3cd-a1ca2f460553",
+    "revision": 1
+  },
+  "Dubai Passenger Jet": {
+    "id": "7ea1e920-7bf8-47db-abec-adc7a6b819c1",
+    "revision": 1
+  },
+  "Harbour Container Ship": {
+    "id": "1ae2869f-994b-490d-acd1-a01453ae0067",
+    "revision": 1
+  },
+  "Dock Freight Container": {
+    "id": "a9e06e1d-170d-41fe-9511-a2f8d0daa8d0",
+    "revision": 1
+  },
+  "Port Crane Trolley": {
+    "id": "92177571-98de-41e2-95d0-8c104b03b39c",
+    "revision": 1
+  },
+  "Sakura Pond Koi": {
+    "id": "321a841d-7755-43ad-90c4-9515f0f69536",
+    "revision": 1
+  },
+  "Sakura Water Lily": {
+    "id": "c2e344f0-d87d-49ab-8588-ee4005ca7511",
+    "revision": 1
+  },
+  "Sakura Tea Pavilion": {
+    "id": "366c08d1-570a-420c-8886-e5e49bc40749",
+    "revision": 1
+  },
+  "Sakura Tea Bench": {
+    "id": "2502b134-7d17-450f-8026-e15a60a936a0",
+    "revision": 1
+  },
+  "Sakura Lattice Screen": {
+    "id": "6f5b8aae-fbac-4dc1-ae43-b2a66921ff7b",
+    "revision": 1
+  },
+  "Dubai Boulevard Shade": {
+    "id": "6e2312ea-d9d4-47b7-9657-d19bc876bafc",
+    "revision": 1
+  },
+  "Dubai Creek Ferry": {
+    "id": "c93e78e8-6e58-4c56-8b10-462c0c15e21a",
+    "revision": 1
+  },
+  "Dubai Boarding Bridge": {
+    "id": "29b73b95-36a7-4723-a30d-26d208256985",
+    "revision": 1
+  },
+  "Lava Ore Crate": {
+    "id": "c8bf6b62-47a8-410b-aaf4-051a178f8b65",
+    "revision": 2
+  },
+  "Caldera Ember Rock": {
+    "id": "689576dc-05be-42e2-851d-cb7ce4e2d643",
+    "revision": 1
+  },
+  "Caldera Lava Vent": {
+    "id": "5bdca0b5-1ed7-40ec-8d53-ea084c6578f9",
+    "revision": 1
+  },
+  "Geothermal Condenser": {
+    "id": "0be49a17-eccb-4bf1-ad3f-d0f0bfb40df2",
+    "revision": 1
+  },
+  "Geothermal Surge Tank": {
+    "id": "a594c0c3-8768-4a68-8c3c-c0ac47f7440d",
+    "revision": 1
+  },
+  "Smelter Chimney": {
+    "id": "4bdd9bd7-dda9-42be-b228-5fb256fc060e",
+    "revision": 1
+  },
+  "Geothermal Twin Pipe": {
+    "id": "cd8b1c8b-d75c-49e4-8e36-fbf3b196baa8",
+    "revision": 1
+  },
+  "Hawaii Fruit Crate": {
+    "id": "25eb9ad2-6dbd-4350-b596-48d09ec6e80d",
+    "revision": 2
+  },
+  "Breakers Dolphin": {
+    "id": "9fd3915f-74dd-4e30-aa6a-3bb8fda4daf5",
+    "revision": 1
+  },
+  "Breakers Blue Whale": {
+    "id": "2c38c118-15ae-44bb-b667-a64e84c185af",
+    "revision": 1
+  },
+  "Lagoon Floatplane": {
+    "id": "c150e559-378f-419b-93ac-ea70bab242f7",
+    "revision": 1
+  },
+  "Surf Pier Outrigger": {
+    "id": "64014cc2-ee10-4835-bc20-cd3581a6a7ce",
+    "revision": 1
+  },
+  "Breakers Canoe Rack": {
+    "id": "ae8f5623-2be0-4f21-bd6f-b77bd26cd96d",
+    "revision": 1
+  },
+  "Hawaii Beach Cottage": {
+    "id": "b462f268-7c95-4d6c-815d-620e258af816",
+    "revision": 1
+  },
+  "Surf Pier Finger Dock": {
+    "id": "65a46bd0-01c1-47ee-b77c-0bf10a1ae29b",
+    "revision": 1
+  },
+  "Safari Cargo Box": {
+    "id": "8172d614-0b4f-4d23-8294-785abf60b556",
+    "revision": 2
+  },
+  "Safari Aloe": {
+    "id": "0294359e-3f0b-46e3-a37f-5a16d2d63376",
+    "revision": 1
+  },
+  "Safari King Protea": {
+    "id": "79a834ee-cc04-4c8e-aa86-385f3d9e62b0",
+    "revision": 1
+  },
+  "Safari Golden Grass": {
+    "id": "6ee47c60-5c9b-4bd4-8c09-b9df766fa2cb",
+    "revision": 1
+  },
+  "Safari River Reeds": {
+    "id": "38bbd072-de19-42c8-ba6b-49d89cff1869",
+    "revision": 1
+  },
+  "Lake Jetty Section": {
+    "id": "cb633059-0f78-4408-b62d-bb994b4c2609",
+    "revision": 1
+  },
+  "Savanna Acacia": {
+    "id": "8c3cedbe-b0c6-4d67-ac17-d3ea24492acf",
+    "revision": 1
+  },
+  "Lagoon Flamingo": {
+    "id": "1efa54fe-65f7-497e-9a99-94f826ce2cab",
+    "revision": 1
+  },
+  "Waterhole Hippo": {
+    "id": "d87c3915-c863-4069-be20-0c09ee09c85c",
+    "revision": 1
+  },
+  "Savanna Lion": {
+    "id": "4cd9a63f-4035-4cc6-b7f1-6d3865f8e02c",
+    "revision": 1
+  },
+  "Acacia Giraffe": {
+    "id": "b7354965-6577-4043-ba55-795249663383",
+    "revision": 1
+  },
+  "Safari Checkpoint Gate": {
+    "id": "44340777-16ea-4cf4-8dcc-e1156ef88cca",
+    "revision": 1
+  },
+  "Moon Case": {
+    "id": "67db70ff-fb9d-44a9-9425-7266885f60c4",
+    "revision": 2
+  },
+  "Orbit Research Satellite": {
+    "id": "834d2e60-1d54-4545-b614-7e5aef08bba9",
+    "revision": 1
+  },
+  "Moon Landing Pod": {
+    "id": "176c1699-9e90-4455-a798-3409603a831d",
+    "revision": 1
+  },
+  "Lunar Surface Rover": {
+    "id": "ff40e54f-7f59-4309-ad15-81f109446237",
+    "revision": 1
+  },
+  "Vegas Chip Stack": {
+    "id": "d59a7a40-acb4-4e29-92dc-268625514857",
+    "revision": 2
+  },
+  "Strip Triple Seven": {
+    "id": "113febfc-11fc-4e0b-8ee7-b3fba3112464",
+    "revision": 1
+  },
+  "Casino Velvet Stool": {
+    "id": "36e1a977-56f6-4c33-a641-f1e00167c09e",
+    "revision": 1
+  },
+  "Emerald Gaming Table": {
+    "id": "121a6b4f-0641-4b27-96c6-07b2e0b91b77",
+    "revision": 1
+  },
+  "Grand Hotel Pendant": {
+    "id": "5c11679a-2ba0-4738-a507-82221cecbf13",
+    "revision": 1
+  },
+  "Strip Check In Desk": {
+    "id": "bcd7395a-c5e7-4795-b806-f84230eb15e0",
+    "revision": 1
+  },
+  "Hotel Lounge Sofa": {
+    "id": "4cb6dc51-dec5-43cb-87d1-3f2164652386",
+    "revision": 1
+  },
+  "Brass Lounge Table": {
+    "id": "4fa80bc5-f9db-43ee-8d80-6c358b43b90f",
+    "revision": 1
+  },
+  "Strip Fan Palm": {
+    "id": "92928d44-13ac-478c-864f-63edcff5e821",
+    "revision": 1
+  },
+  "Neon Supper Counter": {
+    "id": "79014d31-a8dd-4438-bb0e-d4d66ee28cca",
+    "revision": 1
+  },
+  "Jungle Fruit Crate": {
+    "id": "a31a445e-929e-48b0-b4b9-30fddb799ab7",
+    "revision": 2
+  },
+  "Canal Produce Canoe": {
+    "id": "ca8b8335-d123-433c-8403-e451f0323312",
+    "revision": 1
+  },
+  "Bamboo Bridge Post": {
+    "id": "c656d40a-f25f-44fd-9a09-596721d6339c",
+    "revision": 1
+  },
+  "Karst Moss Spire": {
+    "id": "b6d7ca1f-3e0f-4c7a-ad9a-b21ac9b2dae0",
+    "revision": 1
+  },
+  "Temple Guardian Mask": {
+    "id": "ae48e45d-86f8-4dbb-a718-9f558cf9cd6a",
+    "revision": 1
+  },
+  "Fruit Exchange Lamp": {
+    "id": "3cb0ee4d-271d-4790-b12a-56b328e35fbf",
+    "revision": 1
+  },
+  "Jungle Elephant": {
+    "id": "50d2668b-2744-4a2d-b523-e7d1bd7b39f9",
+    "revision": 1
+  },
+  "Canal Scarlet Macaw": {
+    "id": "0029352b-3dd1-4080-8439-f0ea533c3507",
+    "revision": 1
+  },
+  "Hanging Jungle Vines": {
+    "id": "814245ca-3430-42f4-bc05-f5b0daca9d41",
+    "revision": 1
+  },
+  "River Banyan": {
+    "id": "f8e686cf-15c5-4a56-852a-a20b4fc9c8fb",
+    "revision": 1
+  },
+  "Atlantis Jar": {
+    "id": "6121b484-3b23-4671-960b-c18fbc15f951",
+    "revision": 2
+  },
+  "Atlantis Pearl Shrine": {
+    "id": "b0d2c835-9995-470f-a4b8-ffc19efe3706",
+    "revision": 1
+  },
+  "Atlantis Fluted Column": {
+    "id": "1274bb87-0944-4415-86f5-b99fb13c7754",
+    "revision": 1
+  },
+  "Ivory Tip Coral": {
+    "id": "0af22dd7-90d8-4901-b404-d482ec8a0715",
+    "revision": 1
+  },
+  "Amber Shoal Fish": {
+    "id": "dcff0cca-5d17-49ab-949c-8ecaf525b6a4",
+    "revision": 1
+  },
+  "Reef Shark": {
+    "id": "65682639-b5fb-4e1a-93fd-9e5ca2b1b194",
+    "revision": 1
+  },
+  "Lagoon Manta": {
+    "id": "9eb9df5f-8de5-47f1-97dd-788fc07fb876",
+    "revision": 1
+  },
+  "Grotto Kraken": {
+    "id": "9236ec01-ff88-4a3f-b2cf-17c17a19aed0",
+    "revision": 1
+  },
+  "Atlantis Survey Sub": {
+    "id": "3ca08bac-31e6-40b1-96b4-411348a939ab",
+    "revision": 1
+  },
+  "Pirate Barrel": {
+    "id": "a515ca7e-7137-449a-aa0f-0273a33b2224",
+    "revision": 2
+  },
+  "Grotto Doubloon Chest": {
+    "id": "c426964c-f024-40d4-97a6-c4792d289142",
+    "revision": 1
+  },
+  "Cove Prism Cluster": {
+    "id": "0231952b-3f36-4efc-829f-0f2b0864a1ad",
+    "revision": 1
+  },
+  "Grotto Stalactites": {
+    "id": "1c362237-92bc-4f20-8632-5e90009a192c",
+    "revision": 1
+  },
+  "Harbour Gull": {
+    "id": "37f6a9e7-4aab-4091-8f8b-f1bba5fd2e2a",
+    "revision": 1
+  },
+  "Factory Paint Tin": {
+    "id": "6636b8c3-9575-490a-9e2f-24622df31ae8",
+    "revision": 2
+  },
+  "Assembly Line Coupe": {
+    "id": "5db2295e-7cd3-43a3-bc79-201397efac9d",
+    "revision": 1
+  },
+  "Factory Lift Truck": {
+    "id": "a2387e72-47fb-4b52-9a55-0aff001de847",
+    "revision": 1
+  },
+  "Paint Cell Robot": {
+    "id": "48bba18f-ff72-4f2a-b118-3f31f8c2b675",
+    "revision": 1
+  },
+  "Factory Roller Belt": {
+    "id": "3aa1bd3d-9181-4248-859c-c89b6ceda9bd",
+    "revision": 1
+  },
+  "Optical Inspection Rail": {
+    "id": "a80dc7b3-0c10-4fea-bb57-7755eb65b361",
+    "revision": 1
+  },
+  "Medieval Barrel": {
+    "id": "79e53ce8-9ea8-45f0-916f-f065311e1847",
+    "revision": 2
+  },
+  "Keep Candle Crown": {
+    "id": "3d984ae6-004c-4bd7-8874-5195283fac7d",
+    "revision": 1
+  },
+  "Millrace Paddle Wheel": {
+    "id": "3149cd45-bda4-4f44-8249-6377a6b25fc4",
+    "revision": 1
+  },
+  "Sawmill Log Rack": {
+    "id": "dce2421d-9052-4697-8ab3-0f5cca52c74f",
+    "revision": 1
+  },
+  "Jousting Pennant": {
+    "id": "be8ef784-974d-4046-99e9-97038e6718c0",
+    "revision": 1
+  },
+  "Harvest Sheaves": {
+    "id": "2cb67718-210d-4b77-9793-83863334dc73",
+    "revision": 1
+  },
+  "Village Hay Wagon": {
+    "id": "0faede29-b95f-4f04-b786-3aa855729cda",
+    "revision": 1
+  }
+}

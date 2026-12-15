@@ -48,7 +48,7 @@ export function lianaTree(){
  return group
 }
 
-export function rainforest({put,heightAt,clear}){
+export function rainforest({put,heightAt,clear,place}){
  let seed=298
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  for(const [a,b] of [[1090,1470],[2780,3900]])for(const side of [-1,1]){
@@ -57,7 +57,8 @@ export function rainforest({put,heightAt,clear}){
    const {p:{x,z},angle}=point(d,offset)
    if(channel(x,z,9)||!clear(x,z,6)||side<0&&d>3290&&d<3450)continue
    const h=26+rand()*14
-   canopy(put,x,heightAt(x,z),z,h,angle+(side<0?0:Math.PI),true)
+   const y=heightAt(x,z),yaw=angle+(side<0?0:Math.PI),k=h/15
+   if(!place?.('Tijuca Liana Tree',x,y-.1*h,z,yaw,k,k,k))canopy(put,x,y,z,h,yaw,true)
   }
  }
  for(let x=565;x<1170;x+=26)for(let z=-510;z<550;z+=27){
@@ -65,7 +66,8 @@ export function rainforest({put,heightAt,clear}){
   if(v<0&&u<820||Math.hypot(u-790,v+230)<95||channel(u,v,16)||rand()<.48||!clear(u,v,23))continue
   const y=heightAt(u,v)
   if(y<35||Math.abs(heightAt(u+5,v)-y)>6)continue
-  canopy(put,u,y,v,27+rand()*21,rand()*6,false)
+  const h=27+rand()*21,yaw=rand()*6,k=h/15
+  if(!place?.('Tijuca Liana Tree',u,y-.1*h,v,yaw,k,k,k))canopy(put,u,y,v,h,yaw,false)
  }
 }
 

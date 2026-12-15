@@ -1,3 +1,4 @@
+import {formaActor} from './sole-forma.js'
 import * as T from 'three'
 import {course,stations,point,forked} from './route.js'
 import {box} from './car.js'
@@ -29,6 +30,8 @@ export function landmarks(props,scene){
   const cars=[]
   for(let j=0;j<7;j++){
    const car=new T.Group();train.add(car);cars.push(car)
+   if(city&&formaActor(course.id,car,'Docklands Elevated Commuter',0,14.73,0,0,.95,1,1))continue
+   if(course.id==='mesa'&&formaActor('mesa',car,j?'Mesa Highline Freight Van':'Mesa Highline Lead Car',0,14.73,0,0,.95,1,1))continue
    box(car,dark,0,15.4,0,17,.95,4.25)
    box(car,city?0xe5e7ee:[0xc6462a,0x31567c,0xe69d31][j%3],0,17.4,0,16.3,3.4,4.1)
    if(city||!j){
@@ -57,6 +60,10 @@ export function landmarks(props,scene){
   balloon(1780,-63,46,0xff527b)
   for(const d of [112,325]){
    const g=anchor(d)
+   if(formaActor(course.id,g,'Neon Coast Light Tower',65,-2.5)) {
+    scene.add(g)
+    continue
+   }
    for(let i=0;i<5;i++)shape(g,new T.CylinderGeometry(3-i*.24,3.24-i*.24,5.1,10),i%2?0xe43b35:cream,65,i*5,0)
    shape(g,new T.CylinderGeometry(3.1,3.1,.7,10),dark,65,22.9,0)
    shape(g,new T.CylinderGeometry(1.7,1.7,3,10),0xffde81,65,24.5,0)

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {formaAssets} from '../forma-assets.js'
 
 const black=0x14182b,ivory=0xfff3d9,gold=0xffc620
 // Breast, crown, leading edge, coverts, primaries, tips, cheek, upper mandible.
@@ -84,6 +85,22 @@ function plumageMesh(id){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ return wingPoses(g,wingStart)
+}
+
+// One shared rig for all blue-and-gold flock members. The library bird
+// faces +Z, while the path tangent drives the original birds along -Z.
+function blueGold({position,color,index}){
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(position,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(color,3))
+ if(index.length)g.setIndex(index)
+ g.translate(0,-.24,-.287).rotateY(Math.PI)
+ return wingPoses(g,0,.24)
+}
+
+function wingPoses(g,wingStart,shoulderX=.1){
+ const pos=g.attributes.position.array
  g.computeVertexNormals()
  // Shoulder and wrist angles follow separate arcs. Upstroke folds and
  // sweeps the primaries back. No per-frame vertex uploads are needed.
@@ -92,9 +109,10 @@ function plumageMesh(id){
   const coords=pos.slice()
   for(let i=wingStart;i<pos.length;i+=3){
    const x=Math.abs(pos[i]),side=Math.sign(pos[i]),h=pos[i+1]-.08
-   const inner=Math.max(0,Math.min(x,.69)-.1),outer=Math.max(0,x-.69)
+   if(!wingStart&&x<=shoulderX)continue
+   const inner=Math.max(0,Math.min(x,.69)-shoulderX),outer=Math.max(0,x-.69)
    const theta=x>.69?wrist:shoulder
-   coords[i]=side*(Math.min(.1,x)+inner*Math.cos(shoulder)+outer*Math.cos(wrist)*Math.cos(sweep)-h*Math.sin(theta))
+   coords[i]=side*(Math.min(shoulderX,x)+inner*Math.cos(shoulder)+outer*Math.cos(wrist)*Math.cos(sweep)-h*Math.sin(theta))
    coords[i+1]=.08+inner*Math.sin(shoulder)+outer*Math.sin(wrist)+h*Math.cos(theta)
    coords[i+2]=pos[i+2]+outer*Math.sin(sweep)
   }
@@ -103,10 +121,13 @@ function plumageMesh(id){
  return g
 }
 
-export function macaw(variant=0){
+export function macaw(variant=0,useForma=false){
  const id=T.MathUtils.euclideanModulo(Math.floor(variant),plumage.length)
- if(!cache.has(id))cache.set(id,plumageMesh(id))
- const g=new T.Group(),mesh=new T.Mesh(cache.get(id),paint)
+ const model=useForma&&id===1&&formaAssets('rio')?.['Rio Blue Gold Macaw']?.lods[0]
+ const key=model||id
+ if(!cache.has(key))cache.set(key,model?blueGold(model):plumageMesh(id))
+ const g=new T.Group(),mesh=new T.Mesh(cache.get(key),paint)
+ if(model)mesh.name='Rio Blue Gold Macaw'
  g.name='rio/macaw/'+id
  g.add(mesh)
  const weights=mesh.morphTargetInfluences

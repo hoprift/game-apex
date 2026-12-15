@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {formaActor} from '../sole-forma.js'
 import {point,wrap,length} from '../route.js'
 import {waterLevel} from '../safari-terrain.js'
 
@@ -402,10 +403,54 @@ export function animalProp(name){
  return templates.get(name)()
 }
 
+// Rotate lower legs from the resting pose, with diagonal pairs moving together.
+export function stride(actor,hip){
+ const legs=[]
+ for(const {object} of actor.levels){
+  const pos=object.geometry.attributes.position
+  const joints=[]
+  for(let i=0;i<pos.count;i++){
+   const y=pos.getY(i),z=pos.getZ(i)
+   if(y<hip)joints.push([i,hip-y,z,Math.sign(pos.getX(i)*z)])
+  }
+  legs.push({pos,joints})
+ }
+ return angle=>{
+  const swing=sin(angle),drop=cos(angle)
+  for(const {pos,joints} of legs){
+   for(const [i,r,z,side] of joints)pos.setXYZ(i,pos.getX(i),hip-r*drop,z+r*swing*side)
+   pos.needsUpdate=true
+  }
+ }
+}
+
+const fauna={
+ elephant:'Savanna Bull Elephant',zebra:'Savanna Zebra',giraffe:'Acacia Giraffe',
+ lion:'Savanna Lion',hippo:'Waterhole Hippo',flamingo:'Lagoon Flamingo',eagle:'African Fish Eagle'
+}
+function wildlifeModel(name){
+ const group=new T.Group()
+ // The library animals face +Z. Road travel and the procedural rigs face -Z.
+ const animal=formaActor('savanna',group,fauna[name],0,name==='eagle'?-.24:0,0,Math.PI)
+ if(!animal)return animalProp(name)
+ const trot=name==='zebra'&&stride(animal,.72)
+ group.userData.update=(t,gait=0)=>{
+  animal.rotation.y=Math.PI+.07*sin(t*1.6)
+  animal.rotation.z=.025*sin(t*2.7)
+  if(gait){
+   animal.position.y=.12*gait*Math.abs(sin(t*6))
+   trot(.51*gait*sin(t*6))
+  }
+  if(name==='eagle')animal.rotation.z=.17*sin(3*t)
+  else animal.scale.y=1+.014*sin(t*3)
+ }
+ return group
+}
+
 export default function wildlife({scene,heightAt}){
  const actors=[]
  function add(name,d,scale,move){
-  const model=animalProp(name)
+  const model=wildlifeModel(name)
   model.name='savanna/'+name;model.scale.setScalar(scale)
   scene.add(model);actors.push({model,d,move})
   move(model,0)

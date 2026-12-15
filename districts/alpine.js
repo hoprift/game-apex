@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {point,stations} from '../route.js'
+import {formaActor} from '../sole-forma.js'
 
 const snow=0xf3fbff,slate=0x465575,glass=0x204063,wood=0x905336,red=0xe13934,gold=0xffc15a
 
@@ -13,13 +14,16 @@ export function reserve(x,z){
   liftSites.some(({p,right})=>Math.abs((x-p.x)*right.z-(z-p.z)*right.x)<13&&Math.hypot(x-p.x,z-p.z)<90)
 }
 
-export default function glacierDistricts({scene,put,heightAt,clear}){
+export default function glacierDistricts({scene,put,heightAt,clear,place=()=>false}){
  const moves=[],plots=[]
  // Place all components of a building in a common upright local frame.
  function frame(x,y,z,a){
   const c=Math.cos(a),s=Math.sin(a)
-  return (color,u,v,w,width,height,depth,kind='box',yaw=0,tilt=0)=>
+  const draw=(color,u,v,w,width,height,depth,kind='box',yaw=0,tilt=0)=>
    put(color,x+c*u+s*w,y+v,z-s*u+c*w,width,height,depth,a+yaw,kind,tilt)
+  draw.model=(name,u,v,w,yaw=0,sx=1,sy=1,sz=1)=>
+   place(name,x+c*u+s*w,y+v,z-s*u+c*w,a+yaw,sx,sy,sz)
+  return draw
  }
  function reserve(x,z,r){
   if(!clear(x,z,r)||plots.some(p=>Math.hypot(x-p.x,z-p.z)<p.r+r))return false
@@ -29,6 +33,7 @@ export default function glacierDistricts({scene,put,heightAt,clear}){
  // The gallery protects the glacier route. Its open wall frames the valley.
  for(let d=866;d<=938;d+=4){
   const {p,angle}=point(d,4.75),b=frame(p.x,p.y,p.z,angle)
+  if(b.model('Glacier Gallery Bay',0,-.45,0,0,2,2.14,2))continue
   b(slate,0,8.35,0,13,.85,5.25)
   b(snow,0,8.93,0,13.4,.51,5.46)
   b(0xa6c4df,-5.58,3.8,0,1.35,9.3,5)
@@ -57,6 +62,12 @@ export default function glacierDistricts({scene,put,heightAt,clear}){
    const h=y+slope*x,base=ground(x),dir=x<0?-1:1
    const a=point(d,x).p
    plots.push({x:a.x,z:a.z,r:13})
+   // The cable enters at +16 m on the open (-X) side of the terminal.
+   if(b.model('Alpine Lift Terminal',x,h-16,0,dir<0?Math.PI:0)){
+    const depth=h-16-base+10.5
+    if(depth>0)b(slate,x,h-16-depth/2,0,14,depth,17)
+    continue
+   }
    b(slate,x,(base+h-18)*.5,0,14,h-base+3,17)
    b(wood,x,h-8.6,0,15,2.7,18)
    b(snow,x,h-7.12,0,16,.39,18.3)
@@ -77,22 +88,38 @@ export default function glacierDistricts({scene,put,heightAt,clear}){
    [glass,0,-1.34,0,.18,2.89,.2],[red,0,-4.98,0,4.1,1.31,3.23],
    [glass,0,-3.65,0,4.05,1.51,3.18],[snow,0,-2.86,0,4.31,.27,3.39],
    [snow,0,-3.67,0,.18,1.54,3.26],[gold,0,-4.54,0,4.14,.19,3.29]]
-  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),cars*parts.length)
-  lift.add(mesh)
-  mesh.boundingSphere=new T.Sphere(new T.Vector3(center,y,0),right-left)
-  for(let i=0;i<mesh.count;i++)mesh.setColorAt(i,new T.Color(parts[i%parts.length][0]))
+  const cabin=formaActor('alpine',lift,'Alpine Lift Cabin',0,0,0,0,1.72,5.635/3.019,1.7)
+  const cabins=[]
+  let mesh
+  if(cabin){
+   cabins.push(cabin)
+   while(cabins.length<cars){
+    const copy=cabin.clone()
+    lift.add(copy);cabins.push(copy)
+   }
+  }else{
+   mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),cars*parts.length)
+   lift.add(mesh)
+   mesh.boundingSphere=new T.Sphere(new T.Vector3(center,y,0),right-left)
+   for(let i=0;i<mesh.count;i++)mesh.setColorAt(i,new T.Color(parts[i%parts.length][0]))
+  }
   moves.push(t=>{
    const span=right-left
    for(let j=0;j<cars;j++){
     const u=(t*8/span+j*2/cars)%2,x=left+span*(1-Math.abs(1-u))
     const z=(u<1?1:-1)*3*Math.min(1,(x-left)*.3,(right-x)*.3)
+    if(cabin){
+     // Keep the roller axle on the cable and the original floor clearance.
+     cabins[j].position.set(x,y+slope*x-5.635,z)
+     continue
+    }
     parts.forEach(([,dx,dy,dz,w,h,l],k)=>{
      dummy.position.set(x+dx,y+slope*x+dy,z+dz)
      dummy.scale.set(w,h,l);dummy.updateMatrix()
      mesh.setMatrixAt(j*parts.length+k,dummy.matrix)
     })
    }
-   mesh.instanceMatrix.needsUpdate=true
+   if(mesh)mesh.instanceMatrix.needsUpdate=true
   })
  }
  // The finishing straight and the start share a village. Smaller settlements
@@ -109,17 +136,27 @@ export default function glacierDistricts({scene,put,heightAt,clear}){
    const base=frame(x,high,z,angle)
    const floors=i%3+1,w=10+i%4,rise=floors*3.1
    base(slate,0,(low-high-3)/2,0,w,high-low+3,10)
+   if(floors===2&&base.model('Glacier Timber Chalet',0,0,0,0,w/4.65,2,2.5))continue
    base([wood,0xb47c59,0xffcf9a,0x96463a][i%4],0,rise/2,0,w,rise,10)
-   base(slate,0,rise,0,w+1,.75,11.4)
-   base(snow,0,rise+.53,0,w+1.4,.48,11.8)
-   base(snow,0,rise+2.55,0,w*1.52,4.1,15.8,'roof',Math.PI/4)
-   base(slate,3,rise+2.2,-2,1.05,5,1.37)
+   if(!base.model('Glacier Chalet Roof',0,rise-.375,0,0,(w+1)/12)){
+    base(slate,0,rise,0,w+1,.75,11.4)
+    base(snow,0,rise+.53,0,w+1.4,.48,11.8)
+    base(snow,0,rise+2.55,0,w*1.52,4.1,15.8,'roof',Math.PI/4)
+   }
+   if(!base.model('Alpine Chalet Chimney',3,rise-.3,-2,0,1.5,2.26,1.55))
+    base(slate,3,rise+2.2,-2,1.05,5,1.37)
    for(let j=0;j<floors;j++){
     const y=1.6+j*3.1
-    base(i%4===0?glass:0xffcb71,0,y,0,w+.14,1.34,6.7)
-    base(i%4===1?glass:0xffd98e,0,y,0,7,1.32,10.18)
-    base(wood,0,y,0,w+.27,1.74,1.2)
-    if(j)base(wood,0,y-1.26,0,w+1.27,.39,11.43)
+    if(base.model('Chalet Ribbon Window',0,y-.87,5.02)){
+     base.model('Chalet Ribbon Window',0,y-.87,-5.02,Math.PI)
+     for(const side of [-1,1])base.model('Chalet Ribbon Window',side*(w/2+.02),y-.87,0,side*Math.PI/2)
+    }else{
+     base(i%4===0?glass:0xffcb71,0,y,0,w+.14,1.34,6.7)
+     base(i%4===1?glass:0xffd98e,0,y,0,7,1.32,10.18)
+     base(wood,0,y,0,w+.27,1.74,1.2)
+    }
+    if(j&&!base.model('Chalet Balcony',0,y-1.46,5.78,0,2.4,1.1,1.6))
+     base(wood,0,y-1.26,0,w+1.27,.39,11.43)
    }
   }
  }

@@ -102,9 +102,14 @@ function reservoirs(scene,clock){
   scene.add(mesh)
  }
 }
-export default function safariTerrain({scene,clear}){
+export default function safariTerrain({scene,clear,place=()=>false}){
  const clock={value:0}
- for(let i=0;i<masses.length;i++)scene.add(massif(masses[i],i,clear))
+ for(const [i,mass] of masses.entries()){
+  const [x,z,rx,rz,h]=mass
+  // Keep the road-cut terrain where the pass intersects a ridge.
+  if(![3,4,6,7,8].includes(i)&&place('Table Mountain Ridge',x,-.07*h,z,0,2*rx/17.66,1.07*h/7.43,2*rz/10.64))continue
+  scene.add(massif(mass,i,clear))
+ }
  reservoirs(scene,clock)
  return time=>{clock.value=time}
 }

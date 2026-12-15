@@ -1,3 +1,4 @@
+import {formaActor} from './sole-forma.js'
 import * as T from 'three'
 import {box} from './car.js'
 import {halfWidth,fixedHalfWidth,baseLength,course,point} from './route.js'
@@ -109,16 +110,19 @@ function shop(g,i){
  }
  for(let j=-3;j<=3;j++)box(g,j%2?color:0xffe6bc,17,9.45,j*2.15,1,5.9,2.1)
 }
-function plant(g,i){
+function plant(g,i,model){
  box(g,steel,11,7,6,1,14,1)
  for(let j=0;j<7;j++)box(g,j%2?ink:gold,11,2+j*.5,6,1.05,.46,1.05)
  round(g,steel,16,5.2,0,3.2,10)
  for(const y of [2,8,10])round(g,0xe05b2d,16,y,0,3.31,.44)
  round(g,steel,16,11,0,3,1.8,.7)
  round(g,gold,16,12,0,.7,18).rotation.x=1.57
- box(g,ink,11.3,.93,0,2.1,1.5,17)
- for(let j=-7;j<8;j++)round(g,steel,11.3,1.72,j,.37,2).rotation.z=1.57
+ if(!model?.('Dock Parcel Conveyor',11.3,0,0)){
+  box(g,ink,11.3,.93,0,2.1,1.5,17)
+  for(let j=-7;j<8;j++)round(g,steel,11.3,1.72,j,.37,2).rotation.z=1.57
+ }
  for(let j=-1;j<2;j++)box(g,i%2?0xa25837:0xb4804f,11.3,2.87,j*4,1.56,1.56,2)
+ if(model?.('Dock Parcel Picker',11,2,4,Math.PI/2))return
  const arm=group(g,11,2,6)
  round(arm,ink,0,2,0,.8,1.55)
  box(arm,gold,0,3.4,-.7,.78,3.6,.81).rotation.x=-.48
@@ -172,7 +176,7 @@ function disco(g,i){
   box(g,ivory,x-.31,2.97,z,.16,1.05,.17).rotation.z=.34
  }
 }
-export function venues({scene,props,move}){
+export function venues({scene,props,move,model}){
  const extra=halfWidth-fixedHalfWidth
  const metro=course.zone===4?baseLength-course.tube[0]:0
  const sets={
@@ -241,16 +245,18 @@ export function venues({scene,props,move}){
     const side=group(g,s*shift);side.rotation.y=s===1?0:Math.PI
     box(side,hotel?0xbf8255:club?ink:station?0xd4e1f3:steel,19,h/2,0,1,h+1,step+10)
     box(side,club?cyan:ivory,5,h-.9,0,.55,.13,step*.82)
-    decorate?.(side,i+(s<0?1:0))
+    decorate?.(side,i+(s<0?1:0),model&&((name,x,y,z,yaw=0)=>model(g,name,s*(shift+x),y,s*z,yaw+(s<0?Math.PI:0))))
     if(mall&&(i+(s<0?1:0))%4!==2)label(d,(12.7+shift)*s,5.25,7,['VELVET','LUMI','ORO','NOVA'][i%4],-s*1.56)
     if(parking)label(d-7*s-.7,(11+shift)*s,3.36,2.8,'P   B2')
     if(hotel&&[1,6].includes(i+(s<0?1:0)))label(d,11*s,4.9,8,'RECEPTION',-s*1.2)
     if(station){
-     box(side,ivory,10,.41,0,.85,.77,19)
-     box(side,gold,10,.86,0,.98,.15,19)
+     if(!model?.(g,'Docklands Platform Edge',s*(10+shift),.02,0,-s*Math.PI/2)){
+      box(side,ivory,10,.41,0,.85,.77,19)
+      box(side,gold,10,.86,0,.98,.15,19)
+     }
      box(side,0x207ac4,18.3,3.21,0,.82,1.85,23)
      box(side,ink,10,7,0,.82,4,.72)
-     if(i%2===0)label(d,(9+shift)*s,5.4,7,'M   •   QUAY   2')
+     if(i%2===0&&!model?.(g,'Quay Two Platform Marker',(9+shift)*s,4.72,.85))label(d,(9+shift)*s,5.4,7,'M   •   QUAY   2')
     }
     if(club){
      const rig=place(group(scene),d,12*s,7)
@@ -266,21 +272,24 @@ export function venues({scene,props,move}){
    const g=place(group(props),metro+a)
    const depth=Math.min(1,(a+40)/40,(220-a)/40)
    for(const s of [-1,1]){
-    box(g,steel,s*21,4,0,3,14*depth,12)
+    if(!model?.(g,'Metro Cut Retaining Wall',s*21,4-7*depth,0,-s*Math.PI/2,1,depth,.75))box(g,steel,s*21,4,0,3,14*depth,12)
     if(a<0||a>180)box(g,ink,s*(11+extra),3*depth,0,1.45,7*depth,11)
    }
    if(a<4||a>175)continue
+   if(model?.(g,'Docklands Cargo Overpass',0,9.12))continue
    box(g,0x30374c,0,10.12,0,44,2,12)
    for(let j=-1;j<2;j++)box(g,colors[(a/8+j+6)%6],j*8,12.58,0,7.8,3,5)
   }
   for(let i=0;i<6;i++){
    const car=group(scene)
-   box(car,ivory,0,2.3,0,3.92,4.18,10.4)
-   box(car,0x197ed5,0,1,0,4,.74,10.46)
-   box(car,ink,0,3,5.24,3.6,1.89,.1)
-   for(const s of [-1,1]){
-    for(let j=-2;j<=2;j++)box(car,ink,s*1.97,2.96,j*1.95,.06,1.69,1.72)
-    box(car,0xffee8e,s*1.3,1.51,5.28,.6,.35,.13)
+   if(!formaActor(course.id,car,'Docklands Metro Coach',0,.1,0,0,1,.95,.98)){
+    box(car,ivory,0,2.3,0,3.92,4.18,10.4)
+    box(car,0x197ed5,0,1,0,4,.74,10.46)
+    box(car,ink,0,3,5.24,3.6,1.89,.1)
+    for(const s of [-1,1]){
+     for(let j=-2;j<=2;j++)box(car,ink,s*1.97,2.96,j*1.95,.06,1.69,1.72)
+     box(car,0xffee8e,s*1.3,1.51,5.28,.6,.35,.13)
+    }
    }
    move.push(t=>{
     const d=metro+193-(t*19+270-i*10.8)%270
@@ -295,6 +304,7 @@ export function venues({scene,props,move}){
    box(g,0xa65732,0,15,0,43,9,17)
    box(g,ivory,0,8.15,0,1.6,.63,1)
    const s=d%24<12?1:-1
+   if(model?.(g,'Mesa Ore Trolley',s*10,.07,0,0,.86,1,.94))continue
    box(g,steel,s*9.97,1.28,0,1.58,1.53,3.23)
    for(let j=-1;j<=1;j++)round(g,0xcf653f,10*s,2.04,j,.64,.65,.3)
    for(const z of [-1,1])round(g,ink,9.31*s,.46,z,.46,.39).rotation.z=1.57

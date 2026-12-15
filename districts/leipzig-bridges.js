@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {formaActor} from '../sole-forma.js'
 import {course,point,halfWidth,narrowing,wrap} from '../route.js'
 
 const sides=[-1,1]
@@ -6,7 +7,7 @@ const navy=0x203758,teal=0x287a76,cream=0xf6e6c6,gold=0xffc33e,brick=0xb65a40
 
 // Continuous, solid viaducts follow the same cross sections as the car.
 // The shoulders continue over the two waterways even at the shortcut.
-export default function bridges({scene,put,sign,tree}){
+export default function bridges({scene,put,sign,tree,place=()=>false}){
  const vertices=[],rgb=[],tint=new T.Color()
  function quad(a,b,c,d,paint){
   tint.set(paint)
@@ -54,6 +55,7 @@ export default function bridges({scene,put,sign,tree}){
     if(river&&Math.abs(m-center)<31||center===4030&&Math.abs(m-center)<25)continue
     for(const s of sides){
      const u=at(m,s*7,0)
+     if(place('Elster Viaduct Bearing',u.x,-.55,u.z,angle,1,(u.y-.7)/11.39,1))continue
      put(0xac9f92,u.x,(u.y-1.6)/2,u.z,2.4,u.y,3.8,angle)
      put(cream,u.x,u.y-1.75,u.z,5.9,1,4,angle)
      put(navy,u.x,.18,u.z,3.5,1.5,4.4,angle)
@@ -70,12 +72,15 @@ export default function bridges({scene,put,sign,tree}){
    for(const s of sides){
     const x=s*(width(d)+.44),u=at(d,x,.48)
     if(u.y<1.4)continue
-    put(navy,u.x,u.y,u.z,.18,1.18,.24)
     const b=at(d+6,s*(width(d+6)+.44),.88)
-    u.y+=.4
-    const v=b.clone().sub(u),r=u.lerp(b,.5)
-    put(center===3675||center===4030?0xda203b:cream,r.x,r.y,r.z,v.length()+.04,.21,.21,
-     Math.atan2(-v.z,v.x),'box',Math.atan2(v.y,Math.hypot(v.x,v.z)))
+    const top=u.clone()
+    top.y+=.4
+    const v=b.clone().sub(top),r=top.lerp(b,.5)
+    const yaw=Math.atan2(-v.z,v.x),tilt=Math.atan2(v.y,Math.hypot(v.x,v.z))
+    const red=center===3675||center===4030
+    if(red&&place('Elster Red Handrail',r.x,r.y-1.04,r.z,yaw,v.length()/6,1,1,undefined,tilt))continue
+    put(navy,u.x,u.y,u.z,.18,1.18,.24)
+    put(red?0xda203b:cream,r.x,r.y,r.z,v.length()+.04,.21,.21,yaw,'box',tilt)
    }
   }
  }
@@ -117,6 +122,7 @@ export default function bridges({scene,put,sign,tree}){
   const h=d===2196?4:3
   for(let j=-h;j<=h;j++){
    const m=d+j*11,{p,angle}=point(m)
+   if(d===2196&&place('Elster Launch Ramp Deck',p.x,-1.2,p.z,angle))continue
    if(d===2196)put(0x365966,p.x,-.66,p.z,27,1.1,11.3,angle)
    for(const s of sides){
     const r=at(m,s*13.4,0)
@@ -126,8 +132,10 @@ export default function bridges({scene,put,sign,tree}){
   }
  }
  // The tram has a dedicated steel bridge across the western arm.
- put(teal,-19,-.65,190,12,1.1,75)
- for(const x of [-24.5,-13.5])put(navy,x,.4,190,.34,1,75)
+ if(!place('Elster Tram Crossing',-19,-1.2,190)){
+  put(teal,-19,-.65,190,12,1.1,75)
+  for(const x of [-24.5,-13.5])put(navy,x,.4,190,.34,1,75)
+ }
  for(let z=138;z<245;z+=9)tree(112,z,10+Math.sin(z)*3)
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
@@ -139,6 +147,7 @@ export default function bridges({scene,put,sign,tree}){
 
  // The old brick warehouses face a timber landing at the canal bend.
  for(const x of [165,201,237]){
+  if(place('Elster Brick Warehouse',x,-.4,-54))continue
   put(brick,x,8,-54,34,17,28)
   put(navy,x,19,-54,36,6,31,0,'roof')
   for(const z of [-40,-68]){
@@ -149,22 +158,30 @@ export default function bridges({scene,put,sign,tree}){
    }
   }
  }
- sign('ELSTERKAI',202,13,-39.55,24,4)
+ if(!place('Elsterkai Warehouse Crest',202,11,-39.2)){
+  sign('ELSTERKAI',202,13,-39.55,24,4)
+ }
  for(let i=0;i<13;i++){
   const x=148+i*9
-  put(0x87573e,x,.45,-21,9,.56,6)
-  put(navy,x,1,-18,.4,2,.4)
-  put(cream,x,2,-18,.47,.3,.47)
+  if(!place('Elsterkai Timber Landing',x,0,-21)){
+   put(0x87573e,x,.45,-21,9,.56,6)
+  }
+  if(!place('Elster Quay Post',x,0,-18,0,1,1.68,1)){
+   put(navy,x,1,-18,.4,2,.4)
+   put(cream,x,2,-18,.47,.3,.47)
+  }
   tree(x,-32,7+i%3)
  }
  for(let i=0;i<6;i++){
   const x=161+i*15
+  if(place('Elster Canal Lighter',x,-.24,-13))continue
   put(i%2?gold:brick,x,.12,-13,11,.72,2.7)
   put(cream,x,.58,-13,10,.21,2.2)
   put(teal,x+1,1.22,-13,5,1.18,2)
  }
  for(const s of sides)for(let i=0;i<8;i++){
   const d=2120+9*i,{p,angle}=point(d,s*15)
+  if(place('Elster Canal Banner',p.x,-.5,p.z,angle+.36,2,2.6,1))continue
   put(navy,p.x,4,p.z,.18,9,.18)
   put(i%2?gold:teal,p.x,6,p.z,2.2,5,.16,angle+.36)
  }
@@ -177,11 +194,13 @@ export default function bridges({scene,put,sign,tree}){
   const obj=new T.Mesh(new T.BoxGeometry(w,h,l),new T.MeshLambertMaterial({color}))
   obj.position.set(x,y,z);boat.add(obj)
  }
- hull(navy,0,.26,0,3.6,.9,12)
- hull(cream,0,.88,0,3.8,.52,12)
- hull(0x397599,0,1.8,0,3.35,1.5,8)
- hull(cream,0,2.63,0,3.64,.25,9)
- hull(brick,0,2.98,2,1.1,.68,1.1)
+ if(!formaActor('leipzig',boat,'Elster Passenger Launch',0,-.19,0,0,1.6,1.45,1.7)){
+  hull(navy,0,.26,0,3.6,.9,12)
+  hull(cream,0,.88,0,3.8,.52,12)
+  hull(0x397599,0,1.8,0,3.35,1.5,8)
+  hull(cream,0,2.63,0,3.64,.25,9)
+  hull(brick,0,2.98,2,1.1,.68,1.1)
+ }
  return (t,d)=>{
   boat.visible=wrap(d)>3470||wrap(d)<230
   const a=t*.115

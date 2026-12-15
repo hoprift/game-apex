@@ -1,5 +1,5 @@
 const ivory=0xfff4da,glass=0x256277,ink=0x19354c,gold=0xffc225,signs=[-1,1]
-function varanda(put,x,y,z,i,close){
+function varanda(put,x,y,z,i,close,place){
  const tint=[ivory,0xf2cec1,0xc9f0e2,0xe4ddbb,0x8bc4ce][i%5]
  const floors=7+i%14,h=4*floors,w=16+i%4
  const pane=[0x287a98,glass,0x3e91a4,0x528698][i%4]
@@ -20,6 +20,7 @@ function varanda(put,x,y,z,i,close){
   if(i%3!==0){
    const offset=i%2?4:-4
    for(let f=1;f<floors;f++){
+    if(place?.('Rio Varanda Bay',x+s*(w/2+1),y+4*f-.2,z+offset,s*Math.PI/2,1,.92,1))continue
     put(ivory,x+s*(w/2+1),y+4*f,z+offset,2.4,.4,7.8)
     put(i%2?0x49b8b2:0xe37f65,x+s*(w/2+2.06),y+4*f+.68,z+offset,.23,.96,7.7)
    }
@@ -35,8 +36,8 @@ function varanda(put,x,y,z,i,close){
 
 // All towers occupy one 24 m lot. Distant variants retain roof profiles
 // and major divisions without the individual slats or balcony railings.
-export function tower(put,x,y,z,i,close,style){
- if(style===0)return varanda(put,x,y,z,i,close)
+export function tower(put,x,y,z,i,close,style,place){
+ if(style===0)return varanda(put,x,y,z,i,close,place)
  const step=close?1:2
  function block(color,u,v,w,width,height,depth,yaw=0,kind='box',tilt=0){
   put(color,x+u,y+v,z+w,width,height,depth,yaw,kind,tilt)
@@ -46,6 +47,15 @@ export function tower(put,x,y,z,i,close,style){
  const line=pick([ivory,0xd1e4dc,0xf5cba5,0xdde8f7])
  const ocean=pick([0x287a98,0x208586,0x365782,0x299eab,0x397298])
  const floors=10+i%9,H=4*floors
+ // Complete models include their own lobby, skybridges and roof ornaments.
+ const profiles=[
+  ['Rio Panorama Spire',H+21,85.45],['Rio Deco Palace',H*.65+26,59.51],
+  ['Rio Twin Link',H+22,70],['Rio Hanging Gardens',9.68+4*(8+i%6),45.64],
+  ['Rio Coral Fins',H+10.5,66.5],['Rio Brick Lofts',12.7+4*(6+i%6),44.94],
+  ['Rio Sail Tower',H+35.4,83.56]
+ ]
+ const [name,height,base]=profiles[style-1]
+ if(place?.(name,x,y,z,0,1,height/base,1))return
  // Lobby above a continuous plinth.
  block(ink,0,1.3,0,19,8.6,18)
  block(line,0,5.7,0,22,.86,21)

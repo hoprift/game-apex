@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {formaActor} from '../sole-forma.js'
 import {blocks,point,islandWidth,widening,wrap} from '../route.js'
 
 const {PI,sin,cos,hypot,atan2}=Math
@@ -44,7 +45,7 @@ function pos(d,x,y){
 
 // The walks and embankments are thin ribbons instead of hundreds of
 // overlapping slabs. The pale waterline follows both banks and the lake.
-function landscape(scene,put,random,updates){
+function landscape(scene,place,put,random,updates){
  const vertices=[],rgb=[],faces=[],walks=[]
  function ribbon(rows,color){
   const first=vertices.length/3
@@ -90,6 +91,7 @@ function landscape(scene,put,random,updates){
  // Moorings outside the racing shells' circuit. Put each striped sail
  // into the same coloured mesh as the shoreline and shimmer below it.
  for(const [x,z,yaw,paint] of [[550,181,-.39,coral],[577,194,.22,blue],[611,183,.13,brass],[641,193,-.44,coral]]){
+  if(place('Clara Lake Sailboat',x,-.3,z,yaw))continue
   const c=cos(yaw),s=sin(yaw)
   put(ink,x,.3,z,14,1.22,3.8,yaw)
   put(paint,x,.95,z,14.4,.48,4,yaw)
@@ -110,7 +112,7 @@ function landscape(scene,put,random,updates){
   const x=509+9*i
   for(const z of [205,304]){
    const [a,b]=shore(z)
-   if(x>a+4&&x<b-4)put(i%2?coral:birch,x,.22,z,1.85,1.58,1.85,0,'tree')
+   if(x>a+4&&x<b-4&&!place('Clara Regatta Buoy',x,-.79,z))put(i%2?coral:birch,x,.22,z,1.85,1.58,1.85,0,'tree')
   }
  }
  const geometry=new T.BufferGeometry()
@@ -150,13 +152,13 @@ function landscape(scene,put,random,updates){
  return {walks,cyclePath}
 }
 
-export default function park({scene,put,sign,clear}){
+export default function park({scene,put,sign,clear,place=()=>false}){
  let seed=187019
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  const choose=list=>list[Math.floor(rand()*list.length)]
  const beam=(color,a,b,h,w)=>along(put,color,a,b,h,w)
  const updates=[]
- const {walks:paths,cyclePath}=landscape(scene,put,rand,updates)
+ const {walks:paths,cyclePath}=landscape(scene,place,put,rand,updates)
  const music=blocks().find(block=>block.name==='Musikpavillon')
  const center=music.center
  const matrix=new T.Object3D(),tint=new T.Color()
@@ -174,6 +176,7 @@ export default function park({scene,put,sign,clear}){
  function visitor(x,z,y=-.13,wave=false,shirt=choose(bunting)){
   const face=choose([0xefaf7d,0xc77949,0x9e573d,0xfcc899]),r=.82+rand()*.28
   const extra=y<0?.48:0
+  if(!wave&&place('Clara Fair Visitor',x,y,z,sin(z)*PI,r,r,r)){rand();return}
   put(ink,x,y+.48*r-extra*.5,z,.43,.98*r+extra,.37)
   put(shirt,x,y+1.24*r,z,.73,.85*r,.51)
   put(face,x,y+1.91*r,z,.62,.65*r,.63,0,'tree')
@@ -185,6 +188,12 @@ export default function park({scene,put,sign,clear}){
  }
  function tree(x,z,h,ornamental=false){
   const a=rand()*tau,c=choose(meadow),dx=h*.19*cos(a),dz=h*.19*sin(a)
+  const scale=h/10
+  if(place(ornamental?'Clara Ornamental Tree':'Leipzig Street Lime',x,-.5,z,a,scale,ornamental?scale:h/12,scale)){
+   rand()
+   if(ornamental)rand()
+   return
+  }
   put(0x744437,x,h*.26-.4,z,h*.076,h*.61,h*.076,a)
   put(c,x,h*.66,z,h*.81,h*.81,h*.75,a,'tree')
   put(choose(meadow),x+dx,h*.86,z+dz,h*.68,h*.55,h*.63,-a,'tree')
@@ -197,6 +206,11 @@ export default function park({scene,put,sign,clear}){
  }
  function flowerBed(d,x,l){
   const {p,angle}=point(d,x)
+  if(place('Clara Flower Ribbon',p.x,-.4,p.z,angle+PI/2,l/7.1)){
+   rand()
+   for(let i=1;i<l;i+=1.3)rand()
+   return
+  }
   put(0x386944,p.x,.15,p.z,1.95,1.12,l,angle)
   const bloom=choose([coral,brass,plum,0xff7989])
   for(let i=1;i<l;i+=1.3){
@@ -206,6 +220,7 @@ export default function park({scene,put,sign,clear}){
  }
  function bench(d,x){
   const {p,angle,right}=point(d,x)
+  if(place('Leipzig Park Bench',p.x,0,p.z,angle+(x<0?PI:0)))return
   for(const s of sides){
    const u=point(d+s*1.35,x).p
    put(teal,u.x,.18,u.z,.96,1,.18,angle)
@@ -216,6 +231,7 @@ export default function park({scene,put,sign,clear}){
  }
  function lantern(d,x){
   const {p}=point(d,x)
+  if(place('Clara Park Lantern',p.x,-.25,p.z,0,1.8,2,1.8))return
   put(teal,p.x,2.52,p.z,.26,6,.26)
   put(teal,p.x,.44,p.z,.58,1.4,.58)
   put(birch,p.x,6,p.z,1,1.5,1)
@@ -225,25 +241,30 @@ export default function park({scene,put,sign,clear}){
 
  // A pair of stone lodges and a gilded arch at the western entrance.
  const gate=2300,{angle,p:entry}=point(gate)
+ const arch=place('Clara Gilded Entrance',entry.x,5.6,entry.z,angle)
  for(const s of sides){
   const u=pos(gate,17*s,0)
-  put(0xc79169,u.x,4.2,u.z,6.8,9.5,6.8,angle)
-  for(const y of [.5,6,9])put(birch,u.x,y,u.z,7.6,.65,7.6,angle)
-  put(teal,u.x,11.8,u.z,8,5.2,8,angle,'roof')
-  put(brass,u.x,14.6,u.z,1.35,1.35,1.35,0,'tree')
-  for(const x of [-1.4,1.4]){
-   const window=pos(gate-3.45,17*s+x,0)
-   put(ink,window.x,3.8,window.z,1.44,3.45,.14,angle)
+  if(!place('Clara Gate Lodge',u.x,-.3,u.z,angle)){
+   put(0xc79169,u.x,4.2,u.z,6.8,9.5,6.8,angle)
+   for(const y of [.5,6,9])put(birch,u.x,y,u.z,7.6,.65,7.6,angle)
+   put(teal,u.x,11.8,u.z,8,5.2,8,angle,'roof')
+   put(brass,u.x,14.6,u.z,1.35,1.35,1.35,0,'tree')
+   for(const x of [-1.4,1.4]){
+    const window=pos(gate-3.45,17*s+x,0)
+    put(ink,window.x,3.8,window.z,1.44,3.45,.14,angle)
+   }
   }
-  for(let i=0;i<5;i++){
+  if(!arch)for(let i=0;i<5;i++){
    const x=13-i*1.6
    beam(teal,pos(gate,s*x,11-x*x*.03),pos(gate,s*(x-1.6),11-(x-1.6)**2*.03),.66,.84)
   }
  }
- put(teal,entry.x,11,entry.z,29,3.55,1.25,angle)
- for(const y of [9.28,12.72])put(brass,entry.x,y,entry.z,30,.19,1.5,angle)
- sign('CLARA-ZETKIN-PARK',entry.x+.67*sin(angle),11,entry.z+.67*cos(angle),23,3,angle,'#126164')
- for(let i=-5;i<=5;i++){
+ if(!arch){
+  put(teal,entry.x,11,entry.z,29,3.55,1.25,angle)
+  for(const y of [9.28,12.72])put(brass,entry.x,y,entry.z,30,.19,1.5,angle)
+ }
+ sign('CLARA-ZETKIN-PARK',entry.x+(arch?.85:.67)*sin(angle),11,entry.z+(arch?.85:.67)*cos(angle),23,3,angle,'#126164')
+ if(!arch)for(let i=-5;i<=5;i++){
   const q=pos(gate,i*2,0),h=1.4+.42*(5-Math.abs(i))
   put(teal,q.x,12.75+h/2,q.z,.23,h,.3,angle)
   put(brass,q.x,12.75+h,q.z,.72,.72,.72,0,'tree')
@@ -276,6 +297,7 @@ export default function park({scene,put,sign,clear}){
    }
    for(const f of sides){
     const {p:u,angle}=point(center+span*f,s*11.05)
+    if(place('Clara Bridge Finial',u.x,u.y-.5,u.z,angle))continue
     put(0xc88655,u.x,u.y+1,u.z,1.78,3.1,2.1,angle)
     put(birch,u.x,u.y+2.7,u.z,2.1,.46,2.45,angle)
     put(brass,u.x,u.y+3.75,u.z,1.8,1.8,1.8,0,'tree')
@@ -287,16 +309,25 @@ export default function park({scene,put,sign,clear}){
 
  // The rowing course opens onto a broad basin in the bend. All boats
  // have a closed orbit, with the longer racing shells in the open water.
+ const fleet=new T.Group()
  function boat(cx,cz,rx,rz,phase,shell,color){
   const speed=shell?.087:.083
+  const hull=shell?formaActor('leipzig',fleet,'Elster Racing Four',0,0,0,0,1,1.55,1.75)
+   :formaActor('leipzig',fleet,'Clara Lake Double')
   updates.push(t=>{
    const a=t*speed+phase,x=cx+rx*sin(a),z=cz+rz*cos(a)
    const yaw=atan2(rx*cos(a),-rz*sin(a)),c=cos(yaw),s=sin(yaw)
    const y=.23+.053*sin(3*t+phase),l=shell?12:5.7,w=shell?1.65:2.26
-   moving(color,x,y,z,w,.73,l,yaw)
-   moving(birch,x,y+.34,z,w*.76,.18,l*.94,yaw)
+   if(hull){
+    hull.position.set(x,y-.47,z)
+    hull.rotation.y=yaw+(shell?0:-PI/2)
+   }
+   if(!hull){
+    moving(color,x,y,z,w,.73,l,yaw)
+    moving(birch,x,y+.34,z,w*.76,.18,l*.94,yaw)
+   }
    for(const side of sides){
-    moving(color,x+s*l*.51*side,y+.04,z+c*l*.51*side,w*.68,.55,1.3,yaw)
+    if(!hull)moving(color,x+s*l*.51*side,y+.04,z+c*l*.51*side,w*.68,.55,1.3,yaw)
     moving(0xc5ede1,x-s*(l*.51+1.6)+c*w*.72*side,-.16,z-c*(l*.51+1.6)-s*w*.72*side,.22,.07,4.8,yaw-side*.23)
    }
    const seats=shell?4:2
@@ -317,21 +348,27 @@ export default function park({scene,put,sign,clear}){
 
  // Timber boathouse, shaded terrace, floating landing and racks of canoes.
  function boathouse(x,z){
-  put(wood,x,4.4,z,32,10,19)
-  put(0xb33e2c,x,13,z,37,8,23,0,'roof')
-  put(birch,x,9.25,z,37,.63,23)
-  put(wood,x,1,z,38,2.3,25)
-  for(const s of sides){
-   put(teal,x+s*11,5.2,z,7,5.5,19.5)
-   for(let i=-4;i<=4;i++)put(birch,x+i*4,5.6,z+s*10.8,.51,7.4,.51)
-   for(let i=-2;i<=2;i++)put(ink,x+i*3,5.55,z+s*9.5,2.55,5,.24)
+  if(!place('Clara Timber Boathouse',x,-.25,z)){
+   put(wood,x,4.4,z,32,10,19)
+   put(0xb33e2c,x,13,z,37,8,23,0,'roof')
+   put(birch,x,9.25,z,37,.63,23)
+   put(wood,x,1,z,38,2.3,25)
+   for(const s of sides){
+    put(teal,x+s*11,5.2,z,7,5.5,19.5)
+    for(let i=-4;i<=4;i++)put(birch,x+i*4,5.6,z+s*10.8,.51,7.4,.51)
+    for(let i=-2;i<=2;i++)put(ink,x+i*3,5.55,z+s*9.5,2.55,5,.24)
+   }
   }
-  sign('BOOTSHAUS',x,9.3,z+11.85,24,3.65,0,'#953a2b')
+  if(!place('Clara Boathouse Nameboard',x,7.5,z+12.85)){
+   sign('BOOTSHAUS',x,9.3,z+11.85,24,3.65,0,'#953a2b')
+  }
   put(wood,x-23,.29,z-4,9,1,39)
   for(let i=-2;i<=2;i++){
-   put(wood,x-34,.29,z+i*7,16,1,2)
-   put(teal,x-42,.66,z+i*7,.46,2,.46)
-   if(i<2){
+   if(!place('Clara Floating Landing',x-34,-.23,z+i*7)){
+    put(wood,x-34,.29,z+i*7,16,1,2)
+    put(teal,x-42,.66,z+i*7,.46,2,.46)
+   }
+   if(i<2&&!place('Clara Rental Canoe',x-34,-.26,z+i*7+3.4)){
     put(bunting[i+2],x-34,.09,z+i*7+3.4,13,.75,2)
     put(birch,x-34,.5,z+i*7+3.4,11,.18,1.4)
    }
@@ -354,6 +391,8 @@ export default function park({scene,put,sign,clear}){
   }
  }
  for(const d of [2690,2710,2730,2950,2970]){
+  const {p,angle}=point(d)
+  if(place('Clara Fair Pennants',p.x,-.4,p.z,angle))continue
   for(const s of sides){
    const u=pos(d,s*13.8,0)
    put(teal,u.x,5.75,u.z,.35,12.5,.35)
@@ -362,6 +401,7 @@ export default function park({scene,put,sign,clear}){
   pennants(pos(d,-13.8,11.8),pos(d,13.8,11.8),13,1.54)
  }
  function fairTent(x,z,yaw,col){
+  if(place('Riverside Fair Tent',x,-.4,z,yaw,1.94,2.5,1.85,new T.Color(col).lerp(new T.Color(0xffffff),.64)))return
   put(birch,x,1.62,z,7,4.35,6,yaw)
   put(col,x,6.6,z,9.5,6.4,8.5,yaw,'roof')
   put(brass,x,10,z,.88,.88,.88,0,'tree')
@@ -453,85 +493,103 @@ export default function park({scene,put,sign,clear}){
 
  // The three balloons share a single striped fabric mesh, each with a
  // wicker basket, suspension cords and a slower vertical drift.
- const profile=[[2,5],[3,8],[7,13],[9,18],[8,23],[5,26],[0,27]]
- const cloth=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),16).toNonIndexed()
- const stripes=[]
- for(let j=0;j<cloth.attributes.position.count;j++){
-  const c=new T.Color(Math.floor(j/36)%2?birch:coral)
-  stripes.push(c.r,c.g,c.b)
- }
- cloth.setAttribute('color',new T.Float32BufferAttribute(stripes,3))
- const envelopes=new T.InstancedMesh(cloth,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}),3)
- envelopes.name='Leipzig · Ballonfahrt'
- envelopes.frustumCulled=false
- scene.add(envelopes)
- const balloon=new T.Matrix4()
- updates.push(t=>{
-  for(let i=0;i<3;i++){
-   const x=305+i*241+33*sin(i+t*.09),z=240+106*cos(i*3+t*.08)
-   const y=45+i*11+11*sin(i+t*.3)
-   moving(wood,x,y,z,4,3,4)
-   for(const s of sides)moving(ink,x+2*s,y+3,z,.18,5,.18,0,-s*.13)
-   envelopes.setMatrixAt(i,balloon.makeTranslation(x,y,z))
+ const balloons=Array.from({length:3},()=>formaActor('leipzig',fleet,'Clara Festival Balloon'))
+ let envelopes
+ if(balloons[0])updates.push(t=>balloons.forEach((balloon,i)=>{
+  balloon.position.set(305+i*241+33*sin(i+t*.09),43.5+i*11+11*sin(i+t*.3),240+106*cos(i*3+t*.08))
+ }))
+ else{
+  const profile=[[2,5],[3,8],[7,13],[9,18],[8,23],[5,26],[0,27]]
+  const cloth=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),16).toNonIndexed()
+  const stripes=[]
+  for(let j=0;j<cloth.attributes.position.count;j++){
+   const c=new T.Color(Math.floor(j/36)%2?birch:coral)
+   stripes.push(c.r,c.g,c.b)
   }
-  envelopes.instanceMatrix.needsUpdate=true
- })
+  cloth.setAttribute('color',new T.Float32BufferAttribute(stripes,3))
+  envelopes=new T.InstancedMesh(cloth,new T.MeshLambertMaterial({vertexColors:true,flatShading:true}),3)
+  envelopes.name='Leipzig · Ballonfahrt'
+  envelopes.frustumCulled=false
+  scene.add(envelopes)
+  const balloon=new T.Matrix4()
+  updates.push(t=>{
+   for(let i=0;i<3;i++){
+    const x=305+i*241+33*sin(i+t*.09),z=240+106*cos(i*3+t*.08)
+    const y=45+i*11+11*sin(i+t*.3)
+    moving(wood,x,y,z,4,3,4)
+    for(const s of sides)moving(ink,x+2*s,y+3,z,.18,5,.18,0,-s*.13)
+    envelopes.setMatrixAt(i,balloon.makeTranslation(x,y,z))
+   }
+   envelopes.instanceMatrix.needsUpdate=true
+  })
+ }
 
  // Ten bays of filigree between slender cast-iron posts, rising to a
  // copper cupola. The open side of the bandstand faces the fork entry.
  const {p:stage}=point(center)
- function drum(c,y,w,h,kind='cylinder'){
-  put(c,stage.x,y,stage.z,w,h,w,0,kind)
- }
- function stageEdge(a,y,r=9.6){
-  return {x:stage.x+r*sin(a),y,z:stage.z+r*cos(a)}
- }
- for(let i=0;i<4;i++)drum(i%2?0xd4a36e:birch,.48+i*.34,23-i*.9,.4)
- drum(wood,1.8,20.2,.26)
- for(let i=0;i<10;i++){
-  const a=i*tau/10,b=(i+1)*tau/10,{x,z}=stageEdge(a,0)
-  put(teal,x,6.45,z,.58,9.3,.58)
-  for(const y of [2.4,8.35,10.05])put(brass,x,y,z,.95,.56,.95)
-  put(birch,x,2.4,z,1.11,1.15,1.11)
-  const p=stageEdge(a,8.4),q=stageEdge(b,8.4),mid=stageEdge((a+b)/2,10.2,9.12)
-  beam(mint,p,mid,.39);beam(mint,q,mid,.39)
-  beam(brass,stageEdge(a,9.87),stageEdge(b,9.87),.24)
-  put(brass,mid.x,9.5,mid.z,.87,.87,.87,0,'tree')
-  put(birch,mid.x,9,mid.z,.72,.72,.72,0,'tree')
-  if(i<1||i>4){
-   beam(teal,stageEdge(a,3.54),stageEdge(b,3.54),.22)
-   for(let j=1;j<=6;j++){
-    const u=stageEdge(a+(b-a)*j/7,2.63,9.22)
-    put(birch,u.x,u.y,u.z,.15,1.64,.15)
+ if(!place('Clara Music Pavilion',stage.x,.2,stage.z,PI/2)){
+  function drum(c,y,w,h,kind='cylinder'){
+   put(c,stage.x,y,stage.z,w,h,w,0,kind)
+  }
+  function stageEdge(a,y,r=9.6){
+   return {x:stage.x+r*sin(a),y,z:stage.z+r*cos(a)}
+  }
+  for(let i=0;i<4;i++)drum(i%2?0xd4a36e:birch,.48+i*.34,23-i*.9,.4)
+  drum(wood,1.8,20.2,.26)
+  for(let i=0;i<10;i++){
+   const a=i*tau/10,b=(i+1)*tau/10,{x,z}=stageEdge(a,0)
+   put(teal,x,6.45,z,.58,9.3,.58)
+   for(const y of [2.4,8.35,10.05])put(brass,x,y,z,.95,.56,.95)
+   put(birch,x,2.4,z,1.11,1.15,1.11)
+   const p=stageEdge(a,8.4),q=stageEdge(b,8.4),mid=stageEdge((a+b)/2,10.2,9.12)
+   beam(mint,p,mid,.39);beam(mint,q,mid,.39)
+   beam(brass,stageEdge(a,9.87),stageEdge(b,9.87),.24)
+   put(brass,mid.x,9.5,mid.z,.87,.87,.87,0,'tree')
+   put(birch,mid.x,9,mid.z,.72,.72,.72,0,'tree')
+   if(i<1||i>4){
+    beam(teal,stageEdge(a,3.54),stageEdge(b,3.54),.22)
+    for(let j=1;j<=6;j++){
+     const u=stageEdge(a+(b-a)*j/7,2.63,9.22)
+     put(birch,u.x,u.y,u.z,.15,1.64,.15)
+    }
    }
   }
- }
- drum(teal,10.65,24,.94)
- drum(brass,11.1,24.5,.36)
- drum(mint,14.4,24,6.4,'cone')
- drum(teal,15.92,8,2.9)
- drum(brass,17.35,8.2,.42)
- drum(teal,19.5,9,4.2,'cone')
- drum(brass,21.82,1.66,1.66,'tree')
- for(let j=0;j<20;j++){
-  const a=j*tau/20
-  beam(teal,stageEdge(a,11.35,11.85),stageEdge(a,15.58,3.9),.24)
+  drum(teal,10.65,24,.94)
+  drum(brass,11.1,24.5,.36)
+  drum(mint,14.4,24,6.4,'cone')
+  drum(teal,15.92,8,2.9)
+  drum(brass,17.35,8.2,.42)
+  drum(teal,19.5,9,4.2,'cone')
+  drum(brass,21.82,1.66,1.66,'tree')
+  for(let j=0;j<20;j++){
+   const a=j*tau/20
+   beam(teal,stageEdge(a,11.35,11.85),stageEdge(a,15.58,3.9),.24)
+  }
  }
  // Organ pipes, brass players and two raised speaker stacks.
- for(let i=-9;i<=9;i++){
-  const h=4.2+1.6*cos(i*.64)
-  put(brass,stage.x-4,2+h/2,stage.z+i*.72,.57,h,.57,0,'cylinder')
-  put(ink,stage.x-3.68,3.3,stage.z+i*.72,.16,.54,.33)
+ if(!place('Bandstand Pipe Organ',stage.x-4,2,stage.z,PI/2,3.8,2.2,1)){
+  for(let i=-9;i<=9;i++){
+   const h=4.2+1.6*cos(i*.64)
+   put(brass,stage.x-4,2+h/2,stage.z+i*.72,.57,h,.57,0,'cylinder')
+   put(ink,stage.x-3.68,3.3,stage.z+i*.72,.16,.54,.33)
+  }
  }
  for(const s of sides){
+  if(place('Bandstand Speaker',stage.x+4,2,stage.z+s*6.4,PI/2,2.3,2.5,2.3))continue
   put(ink,stage.x+4,3.62,stage.z+s*6.4,1.74,3.36,1.72)
   for(const y of [2.98,4.4])put(0x536070,stage.x+4.9,y,stage.z+s*6.4,1.24,.23,1.24,0,'cylinder',PI/2)
  }
  for(let i=-2;i<=2;i++){
   const x=stage.x+3.4-Math.abs(i)*.45,z=stage.z+i*2.35
   visitor(x,z,1.93,false,coral)
+  const trumpet=formaActor('leipzig',fleet,'Park Brass Trumpet',0,0,0,0,3.55,3.55,3.55)
   updates.push(t=>{
    const note=.14+.26*sin(t*4.5+i*.67)
+   if(trumpet){
+    trumpet.rotation.z=note
+    trumpet.position.set(x+cos(note)+.36*sin(note),3.58+sin(note)-.36*cos(note),z)
+    return
+   }
    moving(brass,x+.85,3.58+note*.85,z,1.74,.22,.25,0,note)
    moving(brass,x+1.79,3.58+note*1.79,z,.48,.73,.77,0,note)
    moving(0xa3672c,x+2.06,3.58+note*2.06,z,.09,.56,.58,0,note)
@@ -560,10 +618,12 @@ export default function park({scene,put,sign,clear}){
  }
  for(let i=0;i<3;i++){
   const x=598+51*i
-  put(wood,x,.06,504,6,.63,28)
-  for(const s of sides)for(let k=0;k<4;k++){
-   put(wood,x+s*2.75,.4,493+k*8,.52,2,.52)
-   put(birch,x+s*2.75,1.51,493+k*8,.58,.35,.58)
+  if(!place('Clara Lakeside Pier',x,-.6,504)){
+   put(wood,x,.06,504,6,.63,28)
+   for(const s of sides)for(let k=0;k<4;k++){
+    put(wood,x+s*2.75,.4,493+k*8,.52,2,.52)
+    put(birch,x+s*2.75,1.51,493+k*8,.58,.35,.58)
+   }
   }
   for(let j=0;j<5;j++)visitor(x+rand()*4-2,504+rand()*11,.39)
  }
@@ -589,6 +649,7 @@ export default function park({scene,put,sign,clear}){
   for(let d=a;d<b;d+=12)for(const s of sides){
    const {p}=point(d,s*(19+islandWidth(d)+rand()*5))
    if(wet(p.x,p.z,7)||hypot(p.x-468,p.z-346)<29)continue
+   if(place('Clara Rose Topiary',p.x,-.65,p.z,d,1,.85,1)){rand();continue}
    put(0x368650,p.x,.92,p.z,6,3.8,6,d,'tree')
    put(choose([coral,brass,birch,plum]),p.x,2.4,p.z,5.45,1.66,5.45,d,'tree')
   }
@@ -598,6 +659,7 @@ export default function park({scene,put,sign,clear}){
   if(z<140||z>323&&z<412)continue
   const x=i%2?a-3:b+3
   if(!clear(x,z,3))continue
+  if(place('Clara Bank Sedges',x,-.5,z,i)){for(let j=0;j<16;j++)rand();continue}
   for(let j=0;j<4;j++)put(choose([0x619a3c,0x467c32,0xadba3d]),x+rand()*2-1,.5,z+rand()*3-1.5,.9,1.4+rand()*2.7,.86,j,'cone')
  }
  // Shaded walks and groups of larger trees with clearings between them.
@@ -621,10 +683,12 @@ export default function park({scene,put,sign,clear}){
   const x=1000+rand()*31,z=168+rand()*416
   tree(x,z,16+rand()*9)
  }
+ if(fleet.children.length)scene.add(fleet)
  return (t,d=2800)=>{
   const distance=wrap(d)
   const active=distance>1100&&distance<4060
-  actors.visible=envelopes.visible=active
+  actors.visible=fleet.visible=active
+  if(envelopes)envelopes.visible=active
   if(!active)return
   count=0
   for(const update of updates)update(t)

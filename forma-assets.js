@@ -1,0 +1,65 @@
+// Keep URL creation lazy, including in file:// builds with embedded JSON.
+// Add one literal URL per migrated course so Vite fingerprints each file separately.
+const packages=new Map(import.meta.solePreview ? [
+ ['sole',()=>new URL('./forma-sync/sole.json',import.meta.url)]
+] : [
+ ['lava',()=>new URL('./forma-sync/lava.json',import.meta.url)],
+ ['hawaii',()=>new URL('./forma-sync/hawaii.json',import.meta.url)],
+ ['savanna',()=>new URL('./forma-sync/savanna.json',import.meta.url)],
+ ['moon',()=>new URL('./forma-sync/moon.json',import.meta.url)],
+ ['vegas',()=>new URL('./forma-sync/vegas.json',import.meta.url)],
+ ['jungle',()=>new URL('./forma-sync/jungle.json',import.meta.url)],
+ ['atlantis',()=>new URL('./forma-sync/atlantis.json',import.meta.url)],
+ ['pirate',()=>new URL('./forma-sync/pirate.json',import.meta.url)],
+ ['factory',()=>new URL('./forma-sync/factory.json',import.meta.url)],
+ ['medieval',()=>new URL('./forma-sync/medieval.json',import.meta.url)],
+ ['port',()=>new URL('./forma-sync/port.json',import.meta.url)],
+ ['dubai',()=>new URL('./forma-sync/dubai.json',import.meta.url)],
+ ['sakura',()=>new URL('./forma-sync/sakura.json',import.meta.url)],
+ ['coast2',()=>new URL('./forma-sync/coast2.json',import.meta.url)],
+ ['alpine',()=>new URL('./forma-sync/alpine.json',import.meta.url)],
+ ['mesa',()=>new URL('./forma-sync/mesa.json',import.meta.url)],
+ ['rio',()=>new URL('./forma-sync/rio.json',import.meta.url)],
+ ['leipzig',()=>new URL('./forma-sync/leipzig.json',import.meta.url)],
+ ['santorini',()=>new URL('./forma-sync/santorini.json',import.meta.url)],
+ ['sole',()=>new URL('./forma-sync/sole.json',import.meta.url)]
+])
+const enabled=new URLSearchParams(globalThis.location?.search).get('forma')!=='0'
+const loaded=new Map(),pending=new Map()
+export const formaAssets=id=>loaded.get(id)
+
+function validLevel({position,color,index}={}){
+ return Array.isArray(position)&&position.length>0&&position.length%3===0&&position.every(Number.isFinite)&&
+  Array.isArray(color)&&color.length===position.length&&color.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&
+  Array.isArray(index)&&index.length%3===0&&(!index.length?position.length%9===0:
+   index.every(i=>Number.isInteger(i)&&i>=0&&i<position.length/3))
+}
+
+async function readPackage(url,request){
+ if(url.hash.startsWith('#forma-'))return JSON.parse(document.getElementById(url.hash.slice(1)).textContent)
+ const response=await request(url,{signal:AbortSignal.timeout(10000)})
+ if(!response.ok)throw Error('HTTP '+response.status)
+ return response.json()
+}
+
+async function download(id,url,request){
+ try{
+  const data=await readPackage(url(),request)
+  const assets=Object.create(null)
+  for(const [name,asset] of Object.entries(data)){
+   if(Array.isArray(asset?.lods)&&asset.lods.length===3&&asset.lods.every(level=>level&&validLevel(level)))assets[name]=asset
+  }
+  if(!Object.keys(assets).length)throw Error('No valid models')
+  loaded.set(id,assets)
+ }catch(error){
+  console.warn('[Forma] '+id+' – using procedural scenery',error)
+ }
+}
+
+// Successes live for the page lifetime. Failures are retried on the next selection.
+export function prepareForma(id,request=fetch){
+ const url=packages.get(id)
+ if(!enabled||!url||loaded.has(id))return
+ if(!pending.has(id))pending.set(id,download(id,url,request).finally(()=>pending.delete(id)))
+ return pending.get(id)
+}

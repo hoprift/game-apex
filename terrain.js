@@ -121,7 +121,7 @@ export function terrainField(){
  return {dist,heights,zone,sea,heightAt}
 }
 
-export function landscape(scene){
+export function landscape(scene,placeModel){
  const field=terrainField(),{heights,dist,zone,sea}=field
  const palette=[0x65b94c,0xe3f3ff,0xd18a52,0x459443,0x494964,0xf5c487,0x67935c,0x422d3a,0x3eaf52,0xe7ac4e,0x989baa]
  const colors=new Float32Array(heights.length*3)
@@ -231,15 +231,17 @@ export function landscape(scene){
    if(b===8){
     if(random()>.17||steep)continue
     const h=4+random()*11
+    const leaves=random()<.5?0x127951:0x249843
+    if(placeModel?.('Breakers Hillside Broadleaf',x,y-h*.21,z,-h,h*.106,h*.125,h*.106))continue
     add(trunk,0x56352a,x,y+h*.21,z,h*.11,h*.86,h*.11)
-    add(foliage,random()<.5?0x127951:0x249843,x,y+h*.56,z,h*1.05,h*.85,h*.91,-h)
+    add(foliage,leaves,x,y+h*.56,z,h*1.05,h*.85,h*.91,-h)
     add(foliage,0x69bd38,x+h*.18,y+h*.81,z,h*.77,h*.55,h*.71,h)
    }else if(random()<.024){
     const h=4+random()*7
     add(trunk,0x67351f,x,y+h*.42,z,.68,h*1.25,.78)
     add(foliage,0x51682b,x,y+h,z,h*1.94,h*.38,h*1.82,h)
     add(foliage,0x839335,x+h*.24,y+h*1.12,z,h*1.31,h*.29,h*1.25,h)
-   }else if(random()<.19)add(foliage,0xc98d2f,x,y+.14,z,2.1,1.25,1.5,x)
+   }else if(random()<.19&&!placeModel?.('Savanna Ochre Scrub',x,y-.45,z,x))add(foliage,0xc98d2f,x,y+.14,z,2.1,1.25,1.5,x)
    continue
   }
   if(b===5){
@@ -254,6 +256,7 @@ export function landscape(scene){
   if(b===7){
    if(random()<.044){
     const h=8+random()*26
+    if(placeModel?.('Caldera Ember Monolith',x,y-h*.18,z,0,.84,h/20.86,1))continue
     add(pillar,0x30293b,x,y+h*.32,z,9,h,11)
     add(pillar,0xff5926,x,y+h*.78,z,9.5,.7,11.6)
    }
@@ -262,6 +265,10 @@ export function landscape(scene){
   if(b===4){
    if(x%25||z%25||random()<.33)continue
    const h=10+random()**2*65
+   if(placeModel?.('Midnight Harbour Highrise',x,y-6,z,0,1,(h+8)/60.76,1)){
+    for(let j=6;j<h;j+=5)random()
+    continue
+   }
    add(unit,0x252641,x,y+h/2-3,z,18,h+6,17)
    for(let j=6;j<h;j+=5){
     const glow=random()<.55?0x78b7fd:0xffb35d
@@ -273,6 +280,7 @@ export function landscape(scene){
   if(b===2){
    if(random()>.027||r<43)continue
    const w=10+random()*19,h=5+random()**2*37
+   if(placeModel?.('Red Mesa Table Butte',x,y-7.5,z,.3,w/25.61,(h+3)/18.88,w/26))continue
    for(let j=0;j<3;j++)add(pillar,[0x9b4835,0xc45d38,0xe48d50][j],x,y-6+h*(j+.5)/3,z,w*(1-.15*j),h/3+3,w*(1-.18*j),.3)
    continue
   }

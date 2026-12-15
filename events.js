@@ -1,3 +1,4 @@
+import {soleActor} from './sole-forma.js'
 import {obstacles,laneAt,eruption} from './obstacles.js'
 import * as T from 'three'
 import {box} from './car.js'
@@ -43,9 +44,11 @@ export function raceEvents(scene,props){
   if(course.id==='sole'){
    // Produce carts in town, stone falls and stacked harvest crates on the pass.
    if(o.d<400||o.d>2700){
-    for(const s of [-1,1])box(body,0x714130,s*(o.w-.3),1.9,0,.12,2.6,.12)
-    for(let i=0;i<9;i++)box(body,i%2?0xffefbc:0xde4935,(i-4)*o.w/4.5,3,0,o.w/4.45,.24,2.1).rotation.x=.18
-   }else for(let i=-1;i<=1;i++){
+    if(!soleActor(body,'Sole Produce Cart',0,0,-.62,0,o.w/2.08,1,1)){
+     for(const s of [-1,1])box(body,0x714130,s*(o.w-.3),1.9,0,.12,2.6,.12)
+     for(let i=0;i<9;i++)box(body,i%2?0xffefbc:0xde4935,(i-4)*o.w/4.5,3,0,o.w/4.45,.24,2.1).rotation.x=.18
+    }
+   }else if(!soleActor(body,'Sole Pass Rockfall',0,0,-.82,0,o.w/2.795,1,.69))for(let i=-1;i<=1;i++){
     const rock=new T.Mesh(new T.DodecahedronGeometry(o.w*.49),new T.MeshLambertMaterial({color:i?0x9a7261:0x805448}))
     rock.position.set(i*o.w*.54,1.32,-.82);body.add(rock)
    }

@@ -117,20 +117,23 @@ function market(p,i){
  visitor(p,.42,0,-.31,i)
  visitor(p,-1.49,0,2.48,i+1)
 }
-function jetty(p,i){
- for(let j=0;j<=32;j++){
-  p(j%2?reed:wood,0,0,j,3.93,.36,.95)
-  if(j%4)continue
-  for(const s of sides){
-   p(oak,s*1.75,-5,j,.34,13,.34,'cylinder')
-   p(cream,s*1.75,1.42,j,.37,.24,.37,'cylinder')
-   if(j)p(wood,s*1.75,1.05,j-2,.16,.17,4)
+function jetty(p,i,asset=()=>false){
+ if(!asset('Lake Jetty Section',0,-.8,2,2,1.65,1.92)){
+  for(let j=0;j<=32;j++){
+   p(j%2?reed:wood,0,0,j,3.93,.36,.95)
+   if(j%4)continue
+   for(const s of sides){
+    p(oak,s*1.75,-5,j,.34,13,.34,'cylinder')
+    p(cream,s*1.75,1.42,j,.37,.24,.37,'cylinder')
+    if(j)p(wood,s*1.75,1.05,j-2,.16,.17,4)
+   }
   }
- }
+ }else for(let j=6;j<32;j+=4)asset('Lake Jetty Section',0,-.8,j,2,1.65,1.92)
  p(wood,0,0,34,11,.48,5)
- visitor(p,-3,.24,33,i)
- visitor(p,1,.24,34,i+1)
+ if(!asset('Safari Jetty Visitor',-3,.24,33))visitor(p,-3,.24,33,i)
+ if(!asset('Safari Jetty Visitor',1,.24,34))visitor(p,1,.24,34,i+1)
  for(const s of sides){
+  if(asset('Safari Lake Dinghy',s*3,-1.81,38))continue
   p(colors[i%4],s*3,-1.23,38,5.9,1.16,1.88,'tree',s*.06)
   p(cream,s*3,-.88,38,4.9,.24,1.31,'tree',s*.06)
  }
@@ -148,7 +151,8 @@ export function villageProp(name){
  return g
 }
 
-export default function village({put,scene,clear,heightAt}){
+export default function village({put,scene,clear,heightAt,place:asset=()=>false}){
+ const buildings=new Map([[lodge,'Savanna Lodge'],[deck,'Savanna Lookout'],[market,'Safari Fruit Stall'],[rondavel,'Safari Rondavel']])
  const plots=[],waves=[]
  for(const [i,[cx,cz,d]] of camps.entries()){
   const {p}=point(d)
@@ -166,9 +170,28 @@ export default function village({put,scene,clear,heightAt}){
    const y=model===market?top+.05:top-.35
    plots.push([x,z,r])
    const yaw=a-.023*u,local=frame(put,x,y,z,yaw)
-   model(local,i+k,true)
-   if(model===lodge||model===deck){
-    const U=model===deck?1.45:3.04,V=model===deck?10.65:2.46,W=model===deck?1.91:4.86
+   const tower=model===deck
+   const built=asset(buildings.get(model),x,y,z,yaw,tower?1.22:1,tower?1.6:1,tower?1.22:1)
+   if(!built)model(local,i+k,true)
+   else{
+    // Extend the trimmed library foundations down to the low side of the plot.
+    const depth=Math.max(.15,y-bottom+.1)
+    if(tower){
+     for(const a of sides)for(const b of sides)local(oak,a*2.37,-depth/2,b*2.37,.46,depth+.3,.46)
+     visitor(local,1.2,8.79,1.91,i+k,true)
+     visitor(local,-1.2,8.79,1.91,i+k+2)
+    }else if(model===lodge){
+     local(oak,0,-depth/2,-.39,13.2,depth+.1,9.68)
+     visitor(local,2.79,1,3.54,i+k+2,true)
+     visitor(local,-3,1,3.54,i+k)
+    }else if(model===rondavel)local(wood,0,-depth/2,0,9.3,depth+.1,9.3,'cylinder')
+    else{
+     local(wood,0,-depth/2,0,6,depth,4)
+     visitor(local,-1.49,0,1.8,i+k+1)
+    }
+   }
+   if(model===lodge||tower){
+    const U=tower?1.45:3.04,V=tower?(built?10.06:10.65):(built?2.28:2.46),W=tower?1.91:(built?3.54:4.86)
     waves.push([x+Math.cos(yaw)*U+Math.sin(yaw)*W,y+V,z+Math.cos(yaw)*W-Math.sin(yaw)*U,yaw,(i+k)%2])
    }
    if(model===market){
@@ -185,7 +208,8 @@ export default function village({put,scene,clear,heightAt}){
   place(rondavel,-14,-22,7,5)
   place(market,12,15,5,6)
  }
- jetty(frame(put,690,waterLevel+1.23,200,Math.PI),1)
+ jetty(frame(put,690,waterLevel+1.23,200,Math.PI),1,(name,x,y,z,...scale)=>
+  asset(name,690-x,waterLevel+1.23+y,200-z,Math.PI,...scale))
  if(!waves.length)return ()=>{}
  const arms=new T.InstancedMesh(new T.CylinderGeometry(.076,.092,.69,7).translate(0,.345,0),new T.MeshLambertMaterial({color:0x864432}),waves.length)
  arms.name='savanna/rangers'

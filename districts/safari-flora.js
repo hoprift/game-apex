@@ -89,7 +89,8 @@ export function plantProp(name){
  return model
 }
 
-export default function flora({put,heightAt,clear,reserve}){
+const plants={acacia:'Savanna Acacia',grass:'Safari Golden Grass',aloe:'Safari Aloe',protea:'Safari King Protea',reeds:'Safari River Reeds'}
+export default function flora({put,heightAt,clear,reserve,place:asset=()=>false}){
  let seed=341709
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  const [enter,exit]=course.tube.map(d=>length-d)
@@ -102,6 +103,8 @@ export default function flora({put,heightAt,clear,reserve}){
   if(used.some(([u,v,r])=>(x-u)**2+(z-v)**2<(radius+r)**2*.52))return
   if(name==='acacia'&&(waterDistance(x,z)<9||hypot(heightAt(x+4,z)-y,heightAt(x,z+4)-y)>3.4))return
   used.push([x,z,radius])
+  const h=Math.max(y,ground),tree=name==='acacia',w=tree?scale*2.55:scale
+  if(asset(plants[name],x,h-(tree?.48:.07)*scale,z,phase,w,tree?scale*2.06:scale,w))return
   plant(put,name,x,Math.max(y,ground),z,scale,phase)
  }
  // Keep a clear view of the herds, the rangers and the wet crossing.

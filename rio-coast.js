@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {formaActor} from './sole-forma.js'
 import {palm} from './vegetation.js'
 import {shoreline,sugarloaf,urca} from './rio-terrain.js'
 
@@ -58,16 +59,16 @@ function bake(group){
  return mergeGeometries(parts)
 }
 
-function waterfront({scene,put,clear,heightAt}){
+function waterfront({scene,put,clear,heightAt,place:asset}){
  let seed=1926
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  const paint=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
  const hues=[0xf63851,lemon,0x0981ff,0x00b990]
- const models=[rioPalm(),...hues.map(c=>rioParasol(c))].map(bake)
- const matrices=models.map(()=>[])
+ const matrices=Array.from({length:1+hues.length},()=>[])
  const tmp=new T.Object3D()
  function place(i,x,z,scale){
   tmp.position.set(x,heightAt(x,z),z);tmp.rotation.y=rand()*6.28;tmp.scale.setScalar(scale)
+  if(asset?.(i?'Copacabana Parasol':'Rio Coconut Palm',x,tmp.position.y,z,tmp.rotation.y,scale,scale,scale))return
   tmp.updateMatrix();matrices[i].push(tmp.matrix.clone())
  }
  for(let z=-252;z<282;z+=10+rand()*10){
@@ -78,17 +79,27 @@ function waterfront({scene,put,clear,heightAt}){
    if(u<shoreline(v)+7||heightAt(u,v)>0||rand()<.22)continue
    const c=Math.floor(rand()*hues.length)
    place(c+1,u,v,.82+rand()*.29)
-   for(const a of [-1,1])put(a===1?ivory:hues[c],u,heightAt(u,v+a*.75)+.055,v+a*.75,2,.055,.86,0)
+   for(const a of [-1,1]){
+    const y=heightAt(u,v+a*.75)+.027
+    if(!asset?.('Copacabana Beach Towel',u,y,v+a*.75,a>0?0:Math.PI))
+     put(a===1?ivory:hues[c],u,y+.028,v+a*.75,2,.055,.86,0)
+   }
   }
  }
  matrices.forEach((items,i)=>{
   if(!items.length)return
-  const mesh=new T.InstancedMesh(models[i],paint,items.length)
+  const mesh=new T.InstancedMesh(bake(i?rioParasol(hues[i-1]):rioPalm()),paint,items.length)
   items.forEach((m,j)=>mesh.setMatrixAt(j,m))
   mesh.name=i?'rio/parasol':'rio/palm'
   scene.add(mesh)
  })
  // Copacabana's two-tone calçada. The wave direction follows the ocean.
+ put(0xba9d76,-22.6,-.85,5,8.81,1.58,460)
+ const step=460/47
+ if(asset?.('Copacabana Wave Paving',-22.6,-.365,-225+step/2,Math.PI/2,step/9.81748)){
+  for(let i=1;i<47;i++)asset('Copacabana Wave Paving',-22.6,-.365,-225+(i+.5)*step,Math.PI/2,step/9.81748)
+  return
+ }
  const pos=[],rgb=[],idx=[]
  for(let j=0;j<10;j++){
   for(let k=0;k<=920;k++){
@@ -105,10 +116,9 @@ function waterfront({scene,put,clear,heightAt}){
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));geo.setIndex(idx)
  scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true})))
- put(0xba9d76,-22.6,-.85,5,8.81,1.58,460)
 }
 
-function ocean({scene,put}){
+function ocean({scene,put,place}){
  const geo=new T.BufferGeometry(),pos=[],rgb=[],idx=[]
  const bands=[[100,0x69c5af],[0,0x69c5af],[-14,0x389da6],[-65,0x36688b],[-190,0x514b86],[-1600,0x6a5386]]
  const n=bands.length
@@ -157,15 +167,18 @@ function ocean({scene,put}){
  // Sailboats anchored outside the surf line.
  const sails=[],colors=[]
  for(const [x,z,c] of [[-123,76,lemon],[-171,97,0xff374c],[-164,-73,0xff741a],[-281,-14,0x58eeaa],[-119,222,0x0080ff]]){
+  if(place?.('Guanabara Twin Sail',x,-3.78,z,Math.PI/2))continue
   put(ivory,x,-3,z,3.3,1.63,9.3,0,'tree')
   put(slate,x,1.8,z,.13,10,.13)
   sails.push(x,-1,z,x,6.6,z,x,-1,z+4,x,-1,z-.4,x,5,z-.4,x,-1,z-3.1)
   for(const color of [c,ivory])for(let i=0;i<3;i++)colors.push(...new T.Color(color).toArray())
  }
- const cloth=new T.BufferGeometry()
- cloth.setAttribute('position',new T.Float32BufferAttribute(sails,3))
- cloth.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- scene.add(new T.Mesh(cloth,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
+ if(sails.length){
+  const cloth=new T.BufferGeometry()
+  cloth.setAttribute('position',new T.Float32BufferAttribute(sails,3))
+  cloth.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  scene.add(new T.Mesh(cloth,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
+ }
  return time=>crests.forEach((wave,j)=>{
   tide.value=time
   const t=(time*.12+j/3)%1
@@ -174,7 +187,7 @@ function ocean({scene,put}){
  })
 }
 
-function cableway({scene,put,heightAt}){
+function cableway({scene,put,heightAt,place}){
  const bottom=new T.Vector3(urca[0],heightAt(...urca)+9,urca[1])
  const top=new T.Vector3(sugarloaf[0],heightAt(...sugarloaf)+18,sugarloaf[1])
  const yaw=Math.atan2(top.x-bottom.x,top.z-bottom.z)
@@ -185,19 +198,22 @@ function cableway({scene,put,heightAt}){
   return p
  }
  for(const p of [top,bottom]){
+  if(place?.('Urca Cable Station',p.x,p.y-22.5,p.z,yaw))continue
   put(0x76807e,p.x,p.y-14,p.z,16,17,14,yaw)
   put(ivory,p.x,p.y-5.8,p.z,17,.64,15,yaw)
   put(lemon,p.x,p.y+1,p.z,17,1.2,15,yaw)
   for(const s of [-1,0,1])put(slate,p.x+s*6.8*across.x,p.y-2.5,p.z+s*6.8*across.z,.55,6,.55,yaw)
  }
  const cabins=[]
- const geometry=bake(rioGondola())
+ let geometry
  const paint=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
  for(const side of [-1,1]){
   const points=Array.from({length:26},(_,j)=>position(j/25,side))
   const cable=new T.TubeGeometry(new T.CatmullRomCurve3(points),25,.099,4)
   scene.add(new T.Mesh(cable,new T.MeshBasicMaterial({color:slate})))
-  const cabin=new T.Mesh(geometry,paint)
+  let cabin=new T.Group()
+  if(!formaActor('rio',cabin,'Sugarloaf Gondola',0,-5.13))
+   cabin=new T.Mesh(geometry??=bake(rioGondola()),paint)
   cabin.name='rio/bondinho';cabin.rotation.y=yaw
   scene.add(cabin);cabins.push(cabin)
  }

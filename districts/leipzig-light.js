@@ -1,5 +1,32 @@
 import * as T from 'three'
 
+// Forma batches are still empty at bake time. Keep just the main opaque
+// silhouettes until the light map is drawn, independent of the first camera.
+const casters=new WeakMap()
+const dimensions={
+ 'Leipzig Street Lime':[8,10,7,true],'Clara Ornamental Tree':[9,9,9,true],
+ 'Leipzig Wilhelminian Block':[19,20,19],'Saxon Arcade House':[17,22,10],
+ 'Old Town Hall Frontage':[15,23,26],'Old Town Hall Clocktower':[11,46,11],
+ 'Leipzig Opera':[73,32,55],'Leipzig Gewandhaus':[90,32,55],
+ 'Leipzig Paulinum':[44,39,45],'Leipzig Lecture Wing':[64,21,39],
+ 'Messe Glass Hall':[36,26,48],'Leipzig Central Train Hall':[34,26,118],
+ 'Clara Gate Lodge':[7,12,7],'Clara Timber Boathouse':[36,13,22],
+ 'Riverside Fair Tent':[4,3,4],'Elster Brick Warehouse':[34,19,28],
+ 'Leipzig Fruit Kiosk':[6,4,6],'Leipzig Cafe Pair':[5,4,5,true]
+}
+export function withCityShadows(scene,place){
+ const entries=[]
+ casters.set(scene,entries)
+ return (name,x,y,z,yaw=0,sx=1,sy=1,sz=1,tint,tilt)=>{
+  if(!place(name,x,y,z,yaw,sx,sy,sz,tint,tilt))return false
+  if(dimensions[name]){
+   const [w,h,l,round]=dimensions[name]
+   entries.push([x,y+h*sy*.5,z,w*sx,h*sy,l*sz,yaw,round])
+  }
+  return true
+ }
+}
+
 // Bake the projected silhouettes once from the actual instance matrices.
 // Only low surfaces receive them, keeping the viaducts, train and cars lit.
 export function leipzigLight(scene){
@@ -16,17 +43,23 @@ export function leipzigLight(scene){
    mesh.getMatrixAt(i,m)
    m.decompose(v,q,size)
    const {x,y,z}=v,{x:w,y:h,z:l}=size
-   if(h<.45||y+h*.5<.4||w>130||l>130)continue
+   shadow(x,y,z,w,h,l,Math.atan2(m.elements[8],m.elements[10]),foliage||mesh.name.endsWith('/cylinder'))
+  }
+ }
+ for(const args of casters.get(scene)??[])shadow(...args)
+ casters.delete(scene)
+ function shadow(x,y,z,w,h,l,yaw,round){
+   if(h<.45||y+h*.5<.4||w>130||l>130)return
    const bottom=Math.max(0,y-h*.5)
-   if(foliage||mesh.name.endsWith('/cylinder')){
+   if(round){
     ctx.beginPath()
     ctx.ellipse(x+y*.55,z+y*.66,w*.53+h*.08,l*.53+h*.09,0,0,Math.PI*2)
     ctx.fill()
-    continue
+    return
    }
-   if(h<1.6&&w<1&&l<1)continue
+   if(h<1.6&&w<1&&l<1)return
    // Convex outline of an upright box swept along the sunlight vector.
-   const yaw=Math.atan2(m.elements[8],m.elements[10]),c=Math.cos(yaw),s=Math.sin(yaw)
+   const c=Math.cos(yaw),s=Math.sin(yaw)
    const dx=.55*c-.66*s,dz=.55*s+.66*c
    ctx.save()
    ctx.translate(x+.55*bottom,z+.66*bottom)
@@ -37,7 +70,6 @@ export function leipzigLight(scene){
    ctx.moveTo(-a,-b);ctx.lineTo(a,-b);ctx.lineTo(a+u,-b+r)
    ctx.lineTo(a+u,b+r);ctx.lineTo(-a+u,b+r);ctx.lineTo(-a,b)
    ctx.closePath();ctx.fill();ctx.restore()
-  }
  }
  const mask=new T.CanvasTexture(canvas)
  mask.flipY=false

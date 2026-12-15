@@ -1,3 +1,4 @@
+import {formaActor} from './sole-forma.js'
 import * as T from 'three'
 import {box} from './car.js'
 import {course,jumps,point,wrap,layout} from './route.js'
@@ -25,7 +26,7 @@ function label(scene,g,text,color,w,y){
  m.quaternion.copy(g.quaternion);scene.add(m)
 }
 
-export function crossings(scene,anchor,rock,moves){
+export function crossings(scene,anchor,rock,moves,model){
  const z=course.zone,lip=jumps[0]
  if(![0,2,4,5,8].includes(z))return
  const at=(d,x=0,parent)=>anchor(lip+d,x,parent)
@@ -101,6 +102,10 @@ export function crossings(scene,anchor,rock,moves){
   for(const s of [-1,1]){
    for(const d of [-8,1,37,48]){
     const pier=at(d,10.45*s)
+    if(model?.(pier,'Mesa Rope Bridge Beacon',0,-2.2)){
+     box(pier,wood,0,-12,0,1.16,20,1.2)
+     continue
+    }
     box(pier,wood,0,-8,0,1.16,28,1.2)
     for(const h of [1,4.7,5.15])box(pier,rope,0,h,0,1.32,.22,1.36)
     box(pier,0xffdb73,0,6.24,0,.71,.67,.71)
@@ -117,6 +122,7 @@ export function crossings(scene,anchor,rock,moves){
    box(g,wood,0,-3,0,.52,.52,39)
    for(let k=0;k<7;k++){
     const bluff=at(k*9-9,s*(21+3*Math.sin(k)))
+    if(model?.(bluff,'Mesa Canyon Bridge Bluff',0,-29))continue
     for(let n=0;n<5;n++)rock(bluff,n%2?0x96422b:0xc5713b,0,-25+n*5,1).scale.set(8-n*.74,5,8)
    }
   }
@@ -150,31 +156,43 @@ export function crossings(scene,anchor,rock,moves){
     strut(frame,gold,[x,13,0],[s*7,19,0],.82)
     box(frame,0x66ecff,x,11,1.21,.19,9,.12)
    }
-   for(const y of [17.5,20.6])box(g,gold,s*12.7,y,0,1.1,.72,42)
-   for(let i=0;i<10;i++)strut(g,gold,[s*12.7,17.5,-20+i*4],[s*12.7,20.6,-16+i*4],.46)
-   for(const y of [0,1.25])box(g,navy,s*10.8,y,0,1.1,.55,40)
-   for(let k=-18;k<=18;k+=3)box(g,gold,s*10.8,.62,k,1.24,1.3,1.1)
+   if(!model?.(g,'Dock Lattice Girder',s*12.7,17.14,0,Math.PI/2,42/12.4,1,1)){
+    for(const y of [17.5,20.6])box(g,gold,s*12.7,y,0,1.1,.72,42)
+    for(let i=0;i<10;i++)strut(g,gold,[s*12.7,17.5,-20+i*4],[s*12.7,20.6,-16+i*4],.46)
+   }
+   if(!model?.(g,'Dock Lift Crash Rail',s*10.8,-.275,0,Math.PI/2)){
+    for(const y of [0,1.25])box(g,navy,s*10.8,y,0,1.1,.55,40)
+    for(let k=-18;k<=18;k+=3)box(g,gold,s*10.8,.62,k,1.24,1.3,1.1)
+   }
    const cabin=at(30,s*15)
-   box(cabin,0xec6b21,0,10,0,4.55,4,6)
-   box(cabin,0x315379,0,10.4,0,4.7,1.82,6.2)
+   if(!model?.(cabin,'Dock Lift Operator Cab',0,7.92)){
+    box(cabin,0xec6b21,0,10,0,4.55,4,6)
+    box(cabin,0x315379,0,10.4,0,4.7,1.82,6.2)
+   }
   }
-  for(const d of [-1,39])box(at(d),gold,0,19,0,27,2.9,2.2)
-  label(scene,at(39),'DOCK   07',gold,14,19)
+  for(const d of [-1,39]){
+   const head=at(d)
+   if(!model?.(head,'Dock 07 Lift Header',0,17.55)){
+    box(head,gold,0,19,0,27,2.9,2.2)
+    if(d===39)label(scene,head,'DOCK   07',gold,14,19)
+   }
+  }
   const platform=at(19,0,scene)
-  box(platform,navy,0,-.64,0,20.5,1.22,38.4)
+  const deck=formaActor(course.id,platform,'Dock Warning Deck',0,-1.52)
+  if(!deck)box(platform,navy,0,-.64,0,20.5,1.22,38.4)
   const dock=at(38)
   for(const s of [-1,1]){
    box(dock,gold,s*8.6,-1,.52,1.15,2,.42)
    box(dock,cyan,s*8.6,.38,.54,1.22,.14,.42)
   }
-  for(let j=-18;j<=18;j+=3){
+  if(!deck)for(let j=-18;j<=18;j+=3){
    box(platform,gold,0,-1.23,j,20.6,.17,.55)
    for(const s of [-1,1])box(platform,cyan,8.9*s,-1.34,j,.35,.15,2.65)
   }
   const cables=[]
   for(const s of [-1,1]){
    for(const a of [-1,1])cables.push(box(platform,cream,s*9.91,9,a*17,.14,18,.14))
-   for(let k=0;k<17;k++)box(platform,k%2?navy:gold,(k-8)*1.2,-.58,s*19.25,1.2,1.2,.14)
+   if(!deck)for(let k=0;k<17;k++)box(platform,k%2?navy:gold,(k-8)*1.2,-.58,s*19.25,1.2,1.2,.14)
   }
   const y=platform.position.y
   moves.push((t,car)=>{
@@ -203,16 +221,20 @@ export function crossings(scene,anchor,rock,moves){
     box(lobby,gold,j*4-1.82,-21,12.65,.21,36,.23)
     for(let k=0;k<8;k++)box(lobby,0x96cadb,j*4,-4.4-k*4,12.68,3.44,.52,.18)
    }
+   const sky=model?.(lobby,'Dubai Sky Lobby',0,0)
    for(const s of [-1,1]){
     tower(at(d,s*20),kind+(s>0?1:0),42+(s>0?14:3),false,16)
+    if(sky)continue
     for(const a of [-1,1]){
      box(lobby,cream,s*11.3,5,a*10,.94,24,1)
      box(lobby,gold,s*10.76,6,a*10,.14,20,1.02)
     }
    }
-   box(lobby,0x254058,0,20,0,32,8,21)
-   for(const h of [16,18,21,24])box(lobby,cream,0,h,0,32.4,.48,21.4)
-   for(const s of [-1,1])strut(lobby,gold,[s*11.1,10,10],[s*6,16,10],.55)
+   if(!sky){
+    box(lobby,0x254058,0,20,0,32,8,21)
+    for(const h of [16,18,21,24])box(lobby,cream,0,h,0,32.4,.48,21.4)
+    for(const s of [-1,1])strut(lobby,gold,[s*11.1,10,10],[s*6,16,10],.55)
+   }
    label(scene,at(d-10.1),'SKY   '+(d<0?'01':'02'),gold,11,17.3)
   }
   for(const s of [-1,1])for(let i=0;i<3;i++)tower(at(i*20,s*(41+5*i)),i+(s>0?2:0),i*14-9,false,14)
@@ -229,10 +251,10 @@ export function crossings(scene,anchor,rock,moves){
    })
   }
  }
- if(z===8)surf(scene,anchor,rock,moves,lip,layout.cut)
+ if(z===8)surf(scene,anchor,rock,moves,lip,layout.cut,model)
 }
 
-function surf(scene,anchor,rock,moves,lip,cut){
+function surf(scene,anchor,rock,moves,lip,cut,model){
  // The swell breaks along the outer reef, leaving a low saddle in the flight path.
  const ocean=anchor(lip+19,0,scene)
  const geo=new T.BufferGeometry(),vertices=[],colors=[],faces=[]
@@ -270,28 +292,31 @@ function surf(scene,anchor,rock,moves,lip,cut){
  })
  for(const s of [-1,1])for(let i=0;i<6;i++){
   const reef=anchor(lip+i*7,s*(18+3*Math.sin(i)))
+  if(model?.(reef,'Breakers Offshore Reef',0,-17,0,0,1,(18+4*Math.cos(i))/17.84,1))continue
   rock(reef,0x423e47,0,-8,1).scale.set(5,9+Math.cos(i)*2,6)
  }
  // Build a stream bed above the cliff, then turn the water over the lip.
  const falls=anchor(cut+111,-10)
  falls.rotation.set(0,point(cut+111).angle,0)
- for(let i=-4;i<=4;i++){
-  const height=17+4*Math.cos(i*1.36)
-  const outcrop=rock(falls,i%2?0x544244:0x493942,-10,height*.39,1)
-  outcrop.position.z=i*6;outcrop.scale.set(8.7,height*.68,7)
-  const top=rock(falls,i%2?0x377039:0x528934,-10,height*.95,1)
-  top.position.z=i*6;top.scale.set(8.6,2.4,6.8)
- }
- box(falls,0x354447,-9,6.1,0,15,14,14)
- box(falls,0x18b6e0,-10,13.4,0,20,.58,11)
- for(let i=0;i<28;i++){
-  const lateral=(i-13.5)*.4
-  const stream=box(falls,[0x57cde9,0x80eaf7,0x28b2e3,0xceffff][i%4],.62,6.6,lateral,.33,13.9,.45)
-  stream.rotation.z=.12
-  const lipFoam=rock(falls,0xd4ffff,0,13.48,.5)
-  lipFoam.position.z=lateral
-  const pool=rock(falls,i%3?0xabf9ff:0xffffff,1.63,.19,.72)
-  pool.position.z=lateral;pool.scale.x=1.6
+ if(!model?.(falls,'Breakers Cliff Falls',-10,-.5,0,Math.PI/2)){
+  for(let i=-4;i<=4;i++){
+   const height=17+4*Math.cos(i*1.36)
+   const outcrop=rock(falls,i%2?0x544244:0x493942,-10,height*.39,1)
+   outcrop.position.z=i*6;outcrop.scale.set(8.7,height*.68,7)
+   const top=rock(falls,i%2?0x377039:0x528934,-10,height*.95,1)
+   top.position.z=i*6;top.scale.set(8.6,2.4,6.8)
+  }
+  box(falls,0x354447,-9,6.1,0,15,14,14)
+  box(falls,0x18b6e0,-10,13.4,0,20,.58,11)
+  for(let i=0;i<28;i++){
+   const lateral=(i-13.5)*.4
+   const stream=box(falls,[0x57cde9,0x80eaf7,0x28b2e3,0xceffff][i%4],.62,6.6,lateral,.33,13.9,.45)
+   stream.rotation.z=.12
+   const lipFoam=rock(falls,0xd4ffff,0,13.48,.5)
+   lipFoam.position.z=lateral
+   const pool=rock(falls,i%3?0xabf9ff:0xffffff,1.63,.19,.72)
+   pool.position.z=lateral;pool.scale.x=1.6
+  }
  }
  const mist=anchor(cut+111,-8.4,scene)
  for(let i=0;i<28;i++){

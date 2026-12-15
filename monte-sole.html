@@ -22,6 +22,7 @@ output{margin-left:auto;font-variant-numeric:tabular-nums}
 <header><div><small>APEX RUSH / PROBESTRECKE</small><h1>Monte Sole</h1></div><a href="./?track=sole">Selbst fahren ↗</a></header>
 <footer>
  <input id="position" type="range" min="0" max="3667" aria-label="Streckenposition">
+ <button id="forma">Forma</button>
  <button id="toggle">Pause</button>
  <select id="place" aria-label="Abschnitt">
   <option value="0">Altstadt</option><option value="62">Markthalle</option>
@@ -40,12 +41,16 @@ output{margin-left:auto;font-variant-numeric:tabular-nums}
 import * as T from 'three'
 import {courses,length,layout,roadPoint,wrap,point} from './route.js'
 import {loadCourse,newDriver} from './driving.js'
+import {prepareForma} from './forma-assets.js'
 import {world} from './track.js'
 import {paint} from './sky.js'
 import {obstacles} from './obstacles.js'
 import {islands} from './sole-map.js'
 const el=id=>document.getElementById(id)
-if(location.protocol==='file:')document.querySelector('a').href='./Apex-Rush.html?track=sole'
+const params=new URLSearchParams(location.search)
+const forma=params.get('forma')!=='0'
+el('forma').textContent=forma?'Forma ✓':'Original ✓'
+document.querySelector('a').href=(location.protocol==='file:'?'./Apex-Rush.html':'./')+'?track=sole&forma='+Number(forma)
 loadCourse(courses.find(c=>c.id==='sole'))
 const renderer=new T.WebGLRenderer({antialias:true})
 document.body.append(renderer.domElement)
@@ -60,8 +65,17 @@ function resize(){
  camera.updateProjectionMatrix()
 }
 resize();addEventListener('resize',resize)
+await prepareForma('sole')
 const animate=world(scene),sky=paint(scene),driver=newDriver()
-let d=0,time=0,last=performance.now(),playing=true
+let d=wrap(Number(params.get('m'))||0),time=0,last=performance.now(),playing=!params.has('m')
+if(!playing)el('toggle').textContent='Weiter'
+for(const id of ['view','city','lane'])if(params.has(id))el(id).value=params.get(id)
+el('forma').onclick=()=>{
+ params.set('forma',Number(!forma))
+ params.set('m',d.toFixed(2))
+ for(const id of ['view','city','lane'])params.set(id,el(id).value)
+ location.search=params.toString()
+}
 const slider=el('position'),place=el('place')
 slider.max=Math.floor(length)
 slider.oninput=()=>d=+slider.value

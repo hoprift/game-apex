@@ -1,3 +1,4 @@
+import {formaActor} from './sole-forma.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {course,extraWidth,interior,moonLip,point,wrap} from './route.js'
@@ -61,6 +62,7 @@ function railway({scene,props,move}){
  const train=place(group(scene),trainD)
  for(let i=0;i<6;i++){
   const car=group(train,-5-i*10.4)
+  if(formaActor(course.id,car,i?'Mesa Boxcar':'Mesa Diesel Engine',0,.12,0,Math.PI/2,1.43,1.4,1.43))continue
   box(car,ink,0,.76,0,10.4,.47,3)
   box(car,i===0?amber:i%2?0xa43522:0x24639a,0,2.36,0,9.85,2.85,3.28)
   box(car,white,0,1.54,0,9.9,.26,3.35)
@@ -79,9 +81,11 @@ function dock({scene,props,move}){
   box(bridge,amber,0,12,0,26,1.4,3.4)
   for(const s of [-1,1])box(bridge,ink,11*s,6,0,1.21,12,3.4)
   const g=place(group(scene),d),load=group(g)
-  box(load,[0xdd4623,0x107fac,0xed7621][i],0,0,0,6.5,3,3)
-  for(let j=-5;j<=5;j++)box(load,0x782d2b,j*.57,0,1.52,.1,2.86,.09)
-  for(const y of [-1.34,1.34])box(load,amber,0,y,1.6,6.6,.24,.14)
+  if(!formaActor(course.id,load,'Dock Freight Container',0,-1.5,0,0,1.46,1.54,1.35)){
+   box(load,[0xdd4623,0x107fac,0xed7621][i],0,0,0,6.5,3,3)
+   for(let j=-5;j<=5;j++)box(load,0x782d2b,j*.57,0,1.52,.1,2.86,.09)
+   for(const y of [-1.34,1.34])box(load,amber,0,y,1.6,6.6,.24,.14)
+  }
   const cables=[-2.8,2.8].map(x=>box(load,ink,x,0,0,.14,1,.14))
   move.push(t=>{
    const {x,y}=crane(i,t)
@@ -115,7 +119,7 @@ function shore({scene}){
   wash.position.y=.025*Math.sin(t*4)
  }
 }
-function safari({scene,props}){
+function safari({scene,props,model}){
  roadSkin(scene,1420,1840,-9.5,d=>9.5+extraWidth(d),.046,0xd3984f)
  for(let i=0;i<210;i++){
   const d=1420+i*2,x=-8+((i*37)%109)/109*(16+extraWidth(d))
@@ -123,6 +127,7 @@ function safari({scene,props}){
  }
  for(const [d,x] of checkpoints){
   const gate=place(group(props),d,x)
+  if(model?.(gate,'Safari Checkpoint Gate',0,0,0,0,1.35,1.32,1))continue
   for(const s of [-1,1]){
    box(gate,ink,s*4.86,3,0,.21,6,.22)
    box(gate,0xa7fb23,s*5.45,3.6,0,1.26,4.88,.18)
@@ -140,9 +145,11 @@ function orbit({scene,props,move}){
  for(let i=0;i<30;i++){
   const s=i%2?1:-1,g=place(group(scene),moonLip+i*6,s*(14+i%5))
   const slab=group(g)
-  box(slab,0x5c527d,0,0,0,5,.9,6)
-  box(slab,ice,s*2.44,0,0,.19,.95,6)
-  box(slab,white,0,.47,0,.22,.07,3)
+  if(!formaActor(course.id,slab,'Orbit Drift Slab',0,-.47)){
+   box(slab,0x5c527d,0,0,0,5,.9,6)
+   box(slab,ice,s*2.44,0,0,.19,.95,6)
+   box(slab,white,0,.47,0,.22,.07,3)
+  }
   move.push(t=>{slab.position.y=6+3*Math.sin(i+t);slab.rotation.z=.51*Math.cos(t+i)})
  }
 }
@@ -177,8 +184,8 @@ function nightlife({scene,move}){
   })
  }
 }
-export function attractions(scene,props){
- const move=[],ctx={scene,props,move}
+export function attractions(scene,props,model){
+ const move=[],ctx={scene,props,move,model}
  venues(ctx)
  switch(course.zone){
   case 0:nightlife(ctx);break

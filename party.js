@@ -1,3 +1,4 @@
+import {prepareForma} from './forma-assets.js'
 import {chooseTrack} from './course-picker.js'
 import {courses} from './route.js'
 import {models} from './fleet.js'
@@ -12,7 +13,7 @@ const endpoint=()=>import.meta.env.VITE_PARTY_URL||(
  :(location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws')
 
 export function initParty(game){
- let editing=false
+ let editing=false,preparing
  let socket,me,room,code,activeRace,delay=0,ping,timeout
  const readyButton=document.createElement('button')
  readyButton.id='partyReady'
@@ -104,7 +105,7 @@ export function initParty(game){
   exitGarage()
   clearInterval(ping);clearTimeout(timeout)
   const old=socket
-  socket=room=code=me=activeRace=null
+  socket=room=code=me=activeRace=preparing=null
   dockEmotes(false)
   old?.close()
   document.body.classList.remove('inParty')
@@ -117,7 +118,7 @@ export function initParty(game){
  }
  function returnToLobby(){
   game.home()
-  activeRace=null
+  activeRace=preparing=null
   refresh()
   $('partyStatus').tabIndex=-1
   $('partyStatus').focus({preventScroll:true})
@@ -178,7 +179,7 @@ export function initParty(game){
    host()?'Du bist Host. Strecke und Runden bestimmst du.':'Der Host startet das Rennen.')
   if(lobby)cup.lobby(room,me,host())
  }
- function receive(m){
+ async function receive(m){
   if(m.type==='emote'){
    if(room?.phase==='lobby'&&activeRace==null&&!editing)game.emote(m.move,m.id)
    return
@@ -207,11 +208,17 @@ export function initParty(game){
      if(activeRace!=null)game.home()
      activeRace=m.race
      refresh()
-     game.prepare(m,me)
+     // Room updates can arrive while downloading, including cancellation,
+     // disconnect or a different race. Only commit the latest live grid.
+     preparing=m
+     await prepareForma(m.track)
+     if(preparing!==m||room?.phase!=='loading'||room.race!==m.race)return
+     preparing=null
+     game.prepare(room,me)
      pingServer()
      send({type:'ready',race:m.race})
     }else{
-     game.update(m,me)
+     if(!preparing)game.update(m,me)
      refresh()
     }
    }else if(activeRace==null){
@@ -322,6 +329,7 @@ export function initParty(game){
   }
  }
  function open(key=''){
+  game.cancelSelection()
   show()
   $('partyTitle').textContent=partyText(key?'Party beitreten':'Party-Modus')
   $('partyKicker').textContent=partyText('ONLINE  /  PRIVAT')

@@ -7,7 +7,7 @@ const TAU=Math.PI*2
 
 // The two tunnels are aligned with the actual curved racing line. The grass
 // and both tiers use a common coordinate system centred on the halfway line.
-export default function arena({scene,put,sign}){
+export default function arena({scene,put,sign,place=()=>false}){
  const {p,angle}=point(3860)
  const c=Math.cos(angle),s=Math.sin(angle)
  const world=(x,z)=>[p.x+c*(x+9)+s*z,p.z-s*(x+9)+c*z]
@@ -94,27 +94,38 @@ export default function arena({scene,put,sign}){
  bowl.add(new T.Mesh(geo,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,flatShading:true})))
 
  // Mowed turf, corner flags, penalty areas and the two tunnel portals.
- for(let i=0;i<16;i++)part(i%2?0x40a057:0x52b55a,0,-.28,(i-7.5)*6.5,68,.49,6.51)
- part(ice,0,-.025,0,68,.015,.25)
+ const pitch=place('Arena Mown Pitch',x0,-.55,z0,angle)
+ if(!pitch){
+  for(let i=0;i<16;i++)part(i%2?0x40a057:0x52b55a,0,-.28,(i-7.5)*6.5,68,.49,6.51)
+  part(ice,0,-.025,0,68,.015,.25)
+ }
  for(const side of sides){
-  part(ice,side*33.8,-.025,0,.24,.015,104)
-  part(ice,0,-.025,side*51.7,68,.015,.24)
-  part(ice,0,-.025,side*35,40,.015,.24)
+  if(!pitch){
+   part(ice,side*33.8,-.025,0,.24,.015,104)
+   part(ice,0,-.025,side*51.7,68,.015,.24)
+   part(ice,0,-.025,side*35,40,.015,.24)
+  }
   for(const end of sides){
-   part(ice,20*end,-.025,side*43.3,.24,.015,16.8)
+   if(!pitch)part(ice,20*end,-.025,side*43.3,.24,.015,16.8)
+   const [fx,fz]=world(33.6*end+.4,side*51.5)
+   if(place('Leipzig Corner Flag',fx,0,fz,angle,1.35,1.65,1))continue
    part(ice,33.6*end,1.3,side*51.5,.1,2.6,.1)
    part(red,33.6*end+.42,2.27,side*51.5,.84,.59,.08)
   }
   const front=side>0
   const dx=front?-.8:1.75
-  for(const k of sides){
-   part(indigo,dx+k*17,7,side*76,5,15,23)
-   part(red,dx+k*14.5,7,side*76,.3,14,23)
-   part(ice,dx+k*14.26,6,side*76,.22,.26,23)
-   for(let j=0;j<4;j++)part(ice,dx+k*16,8,side*(68+j*5),.85,13,.4)
+  const [tx,tz]=world(dx,side*76)
+  const tunnel=place('Arena Player Tunnel',tx,-.5,tz,angle+(front?0:Math.PI),7.2,4.7,5.7)
+  if(!tunnel){
+   for(const k of sides){
+    part(indigo,dx+k*17,7,side*76,5,15,23)
+    part(red,dx+k*14.5,7,side*76,.3,14,23)
+    part(ice,dx+k*14.26,6,side*76,.22,.26,23)
+    for(let j=0;j<4;j++)part(ice,dx+k*16,8,side*(68+j*5),.85,13,.4)
+   }
+   part(indigo,dx,15,side*76,40,4,23)
+   for(let j=0;j<5;j++)part(ice,dx,12.85,side*(66+j*5),31,.26,.7)
   }
-  part(indigo,dx,15,side*76,40,4,23)
-  for(let j=0;j<5;j++)part(ice,dx,12.85,side*(66+j*5),31,.26,.7)
   const yaw=front?0:Math.PI
   board('RED BULL ARENA',dx,18,side*88,38,7,yaw,'#c81038')
   board('RB LEIPZIG',dx,17,side*63.9,32,6,Math.PI-yaw,'#c81038')
@@ -125,6 +136,8 @@ export default function arena({scene,put,sign}){
  }
  // Floodlight pylons visible above the rim before the downhill approach.
  for(const x of [-43,43])for(const z of [-58,58]){
+  const [px,pz]=world(x,z)
+  if(place('Arena Twin Floodlight Pylon',px,0,pz,angle))continue
   part(steel,x,25,z,1.1,50,1.1)
   part(indigo,x,51,z,12,5,.9)
   for(const side of sides)for(let k=-2;k<=2;k++)for(let j=0;j<2;j++)

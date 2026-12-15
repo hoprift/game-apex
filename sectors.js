@@ -1,3 +1,4 @@
+import {formaActor} from './sole-forma.js'
 import {themesById,hex} from './expansion-colors.js'
 import * as T from 'three'
 import {course,point,pickup,wrap,length,halfWidth as w} from './route.js'
@@ -50,7 +51,7 @@ function flooring(zone){
  return map
 }
 
-export function buildSector(scene,props,strip){
+export function buildSector(scene,props,strip,model){
  const {start,end,color}=course.sector,z=course.zone
  const dark=0x1b192c,cream=0xffedd2,timber=0x794329
  const anim=[]
@@ -81,19 +82,23 @@ export function buildSector(scene,props,strip){
  const step=({3:10,0:10,1:7,2:9,4:11,5:14,6:9,7:12,8:8,9:13,10:16})[z]
  for(let d=start+4,i=0;z<12&&d<end;d+=step,i++){
   const g=anchor(d)
+  const arch=z===10&&model?.(g,'Orbit Service Arch',0,-.1)
   for(const s of [-1,1]){
    if(z===8){
-    box(g,timber,10*s,-2,0,.62,6.8,.62)
-    box(g,cream,10*s,1.15,0,.72,.26,.72)
-    box(g,timber,s*9.84,.85,0,.19,.23,8.35)
-    if(i%4===0){
+    if(!model?.(g,'Breakers Pier Rail',10*s,-5.4,0,-s*Math.PI/2)){
+     box(g,timber,10*s,-2,0,.62,6.8,.62)
+     box(g,cream,10*s,1.15,0,.72,.26,.72)
+     box(g,timber,s*9.84,.85,0,.19,.23,8.35)
+    }
+    if(i%4===0&&!model?.(g,'Surf Pier Race Flag',10*s,0,1.1,-Math.PI/2)){
      box(g,timber,s*10,2,0,.14,4,.14)
      box(g,s>0?0xff4455:0x19dfcf,s*10,3.45,1.1,.08,1.1,2.2)
     }
    }else if(z===1){
     const h=7+4*Math.sin(i*2.7+s)
     shape(g,new T.DodecahedronGeometry(1),i%2?0x438bbb:0x66bddd,s*15,2).scale.set(5,10,7)
-    shape(g,new T.ConeGeometry(1.7,h,5),0xbefaff,s*10.9,h*.44)
+    if(!model?.(g,'Glacier Crystal Spire',s*10.9,-h*.06,0,0,1,h/7.06,1))
+     shape(g,new T.ConeGeometry(1.7,h,5),0xbefaff,s*10.9,h*.44)
     shape(g,new T.ConeGeometry(.9,4+i%4,6),0x92dbff,s*6.8,9).rotation.z=Math.PI
    }else if(z===2){
     box(g,timber,s*10.3,4,0,.9,9,.85)
@@ -107,23 +112,31 @@ export function buildSector(scene,props,strip){
     box(g,0x42dbff,s*(w+.5),.98,0,.5,.28,.5)
     if(i%6===0)box(g,cream,s*6,.04,0,2.5,.04,7)
    }else if(z===6){
+    if(model?.(g,'Sakura Lantern Row Shop',s*13,-.23,0,-s*Math.PI/2,.97,1,.94)){
+     box(g,0x552139,s*10,3,0,.19,6,.19)
+     continue
+    }
     box(g,0x963b2b,s*13,1.5,0,5.6,4,8.4)
     box(g,0xffd294,s*10.1,1.65,0,.25,1.68,7.3)
     box(g,i%2?0x383052:0xa12842,s*12.6,3.45,0,7,.35,8.95).rotation.z=s*.23
     for(const a of [-3,0,3])box(g,0x492034,s*9.96,1.45,a,.14,2.9,.13)
     box(g,0x552139,s*10,3,0,.19,6,.19)
    }else if(z===7){
-    box(g,dark,11*s,4,0,1.1,10,1.4)
+    if(!model?.(g,'Smelter Thermal Stanchion',11*s,-1,0,s>0?0:Math.PI)){
+     box(g,dark,11*s,4,0,1.1,10,1.4)
+     box(g,0xff591e,10.3*s,4,0,.3,5,.3)
+    }
     shape(g,new T.CylinderGeometry(1.2,1.2,12.6,10),0x844436,12*s,2.2).rotation.x=Math.PI/2
-    box(g,0xff591e,10.3*s,4,0,.3,5,.3)
    }else if(z===10){
+    if(arch)continue
     box(g,0xc9d4e4,11*s,3,0,1.4,8,2)
     box(g,color,10.26*s,3,0,.15,5,1.1)
     box(g,0xc9d4e4,8.8*s,8,0,1.4,6,2).rotation.z=s*.78
     box(g,dark,3.55*s,10,0,7.3,1,2)
     box(g,color,3.55*s,9.43,0,7.3,.16,1)
    }else if(z===9){
-    for(let j=0;j<5;j++)shape(g,new T.ConeGeometry(.28,2+j%3,5),j%2?0xa4a846:0x887336,s*(11+j),.76,j*1.4)
+    if(!model?.(g,'Savanna Spear Grass',s*13,-.42,2.8,Math.PI/2))for(let j=0;j<5;j++)shape(g,new T.ConeGeometry(.28,2+j%3,5),j%2?0xa4a846:0x887336,s*(11+j),.76,j*1.4)
+    if(model?.(g,'Savanna Trail Reflector',9.82*s,-.1))continue
     box(g,cream,9.82*s,.69,0,.18,1.5,.18)
     box(g,0xef431a,9.82*s,1.18,0,.2,.4,.2)
    }
@@ -132,7 +145,7 @@ export function buildSector(scene,props,strip){
    box(g,z===1?0x448acd:dark,0,10,0,26,2,step+1.6)
    box(g,z===2?timber:color,0,8.6,0,21,.45,.5)
   }
-  if(z===6){
+  if(z===6&&!model?.(g,'Sakura Festival Lantern Cable',0,4.52)){
    box(g,dark,0,5.8,0,21,.07,.07)
    for(let j=-4;j<=4;j++){
     shape(g,new T.SphereGeometry(.48,8,6),(i+j)%2?0xff5143:0xffbb61,j*2.2,5.22).scale.y=1.28
@@ -149,8 +162,10 @@ export function buildSector(scene,props,strip){
   if(z===7){
    box(g,dark,0,10,0,24,1,2)
    const piston=anchor(d,scene)
-   box(piston,0x563344,0,4,0,6,8,3)
-   box(piston,0xff7319,0,0,0,6.4,.62,3.4)
+   if(!formaActor(course.id,piston,'Caldera Drop Piston',0,-.31)){
+    box(piston,0x563344,0,4,0,6,8,3)
+    box(piston,0xff7319,0,0,0,6.4,.62,3.4)
+   }
    anim.push(t=>piston.position.copy(g.position).add(new T.Vector3(0,7+2.35*Math.sin(2.4*t+i),0).applyQuaternion(g.quaternion)))
   }
  }

@@ -1,3 +1,4 @@
+import {soleActor,formaActor,formaInstances} from './sole-forma.js'
 import * as T from 'three'
 import {widening,course,point,extraWidth,length,wrap} from './route.js'
 import {group,place,roadSkin} from './road-geometry.js'
@@ -131,23 +132,32 @@ function coast(ctx){
   const node=ctx.at(d,0,true),{g,run}=node
   const yacht=i===2,ski=i===0
   const boat=group(g),width=yacht?8:ski?1.9:3.6,len=width*3.1
-  oval(boat,white,0,.15,0,width,width*.65,len)
-  oval(boat,yacht?black:ski?red:blue,0,.53,0,width*1.01,width*.5,len*.98)
-  block(boat,white,0,width*.27,0,width*.82,.42,len*.68)
-  if(ski){
-   rider(group(boat,0,.45),gold)
-   block(boat,black,0,1,-1,.76,1,1).rotation.x=.44
-  }else if(!yacht){
-   oval(boat,glass,0,1.46,0,2.52,1.45,4.7)
-   for(const s of sides)block(boat,red,s*.84,1,4.73,.79,1.32,.68)
+  const hull=formaActor(course.id,boat,['Coast Jet Ski','Coast Twin Motorboat','Coast Party Yacht'][i],
+   0,yacht?-1.35:ski?-.47:-.8,0,PI,width/[1.01,1.86,3][i],yacht?2.85:ski?1.32:1.98,len/[2.97,6.11,8.88][i])
+  if(hull){
+   ctx.scene.add(g)
+   if(ski)rider(group(boat,0,.72,.28),gold)
   }else{
-   for(let j=0;j<3;j++){
-    const w=7-j*1.32
-    block(boat,glass,0,3.2+j*2,j,w,1.77,14-2*j)
-    block(boat,white,0,4.1+j*2,j,w+.74,.46,15-2*j)
-    for(const s of sides)for(let k=-2;k<=2;k++)block(boat,white,s*w/2,3.2+j*2,j+k*1.9,.15,1.78,.23)
+   oval(boat,white,0,.15,0,width,width*.65,len)
+   oval(boat,yacht?black:ski?red:blue,0,.53,0,width*1.01,width*.5,len*.98)
+   block(boat,white,0,width*.27,0,width*.82,.42,len*.68)
+   if(ski){
+    rider(group(boat,0,.45),gold)
+    block(boat,black,0,1,-1,.76,1,1).rotation.x=.44
+   }else if(!yacht){
+    oval(boat,glass,0,1.46,0,2.52,1.45,4.7)
+    for(const s of sides)block(boat,red,s*.84,1,4.73,.79,1.32,.68)
+   }else{
+    for(let j=0;j<3;j++){
+     const w=7-j*1.32
+     block(boat,glass,0,3.2+j*2,j,w,1.77,14-2*j)
+     block(boat,white,0,4.1+j*2,j,w+.74,.46,15-2*j)
+     for(const s of sides)for(let k=-2;k<=2;k++)block(boat,white,s*w/2,3.2+j*2,j+k*1.9,.15,1.78,.23)
+    }
+    drum(boat,white,0,10,2,.15,4);oval(boat,white,0,12,2,1.7,1.7,1.7)
    }
-   drum(boat,white,0,10,2,.15,4);oval(boat,white,0,12,2,1.7,1.7,1.7)
+  }
+  if(yacht){
    for(let k=0;k<8;k++){
     const beam=group(boat,0,8.35,k-4)
     cone(beam,k%2?0xff33bb:0x19eeff,0,6,0,.59,12,.57).rotation.z=PI
@@ -184,22 +194,27 @@ function marine(ctx){
   for(let j=0;j<(whale?1:4);j++){
    const fish=group(g),c=whale?0x203959:0x6988a2
    fish.scale.setScalar(whale?3.9:1.26)
-   oval(fish,c,0,0,0,1.38,1.26,4.5)
-   oval(fish,0xd3e8ec,0,-.29,-.16,1.2,.84,3.87)
-   oval(fish,c,0,0,1.73,.65,.64,2)
-   if(!whale)oval(fish,c,0,0,-2.14,.43,.32,1.01)
-   cone(fish,c,0,.69,.38,.29,.88,.84).rotation.x=.51
-   const tail=group(fish,0,0,2.39)
-   for(const s of sides){
-    oval(fish,black,s*.55,.06,-1.23,.13,.12,.13)
-    oval(fish,c,s*.91,-.21,0,1.34,.19,.53).rotation.y=-s*.55
-    oval(tail,c,s*.51,0,.29,1.32,.22,.72).rotation.y=-s*.4
+   let tail
+   const animal=whale?formaActor(course.id,fish,'Breakers Blue Whale',0,-.7,0,PI,.55,.53,.58):formaActor(course.id,fish,'Breakers Dolphin',0,-.61,0,PI,1,1.12,1.21)
+   if(animal)ctx.scene.add(g)
+   else{
+    oval(fish,c,0,0,0,1.38,1.26,4.5)
+    oval(fish,0xd3e8ec,0,-.29,-.16,1.2,.84,3.87)
+    oval(fish,c,0,0,1.73,.65,.64,2)
+    if(!whale)oval(fish,c,0,0,-2.14,.43,.32,1.01)
+    cone(fish,c,0,.69,.38,.29,.88,.84).rotation.x=.51
+    tail=group(fish,0,0,2.39)
+    for(const s of sides){
+     oval(fish,black,s*.55,.06,-1.23,.13,.12,.13)
+     oval(fish,c,s*.91,-.21,0,1.34,.19,.53).rotation.y=-s*.55
+     oval(tail,c,s*.51,0,.29,1.32,.22,.72).rotation.y=-s*.4
+    }
    }
    run((t,u,lap)=>{
     const a=clamp((u+84+j*9)/120,0,1)
     fish.position.set((whale?28:20+j*3)+8*(.5-a),-9+4*a*(1-a)*(whale?19:14),12-25*a+j*5)
     fish.rotation.set(1.46-2.9*a,-.86,.36+.17*lap,'YXZ')
-    tail.rotation.x=.44*sin(t*5+j)
+    if(tail)tail.rotation.x=.44*sin(t*5+j)
    })
   }
   if(whale)spray({g,run},28,0,7,48,.94)
@@ -272,11 +287,19 @@ function vehicle(ctx,d,kind){
  const scooter=kind==='scooter',plow=kind==='plow',lift=kind==='lift',rover=kind==='rover',tractor=kind==='tractor'
  const c=plow?red:lift?gold:tractor?0x389042:rover?white:0xd19b56
  if(scooter){
-  for(const z of [-.86,.8])wheel(car,0,.42,z,.42)
-  oval(car,red,0,.78,.52,.86,.92,1.36)
-  oval(car,red,0,1,-.71,.89,1.29,.34).rotation.x=.21
-  oval(car,white,0,1.56,-.88,.45,.45,.22)
-  rider(group(car,0,.31),teal);car.scale.setScalar(1.34)
+  // Actor roots normally stay off-scene and only feed the primitive batches.
+  if(course.id==='sole'&&soleActor(car,'Sole Scooter Courier',0,0,0,PI))ctx.scene.add(g)
+  else{
+   for(const z of [-.86,.8])wheel(car,0,.42,z,.42)
+   oval(car,red,0,.78,.52,.86,.92,1.36)
+   oval(car,red,0,1,-.71,.89,1.29,.34).rotation.x=.21
+   oval(car,white,0,1.56,-.88,.45,.45,.22)
+   rider(group(car,0,.31),teal);car.scale.setScalar(1.34)
+  }
+ }else if(rover&&formaActor(course.id,car,'Lunar Surface Rover',0,0,0,PI,1.25,1.36,1.47)){
+  ctx.scene.add(g)
+ }else if(plow&&formaActor(course.id,car,'Glacier Snowplow',0,0,-.32,PI,1.46,1.4,1.32)){
+  ctx.scene.add(g)
  }else{
   const w=3
   block(car,c,0,1,0,w,.92,4.62)
@@ -308,8 +331,11 @@ function vehicle(ctx,d,kind){
    for(const s of sides)block(car,black,s*.91,2.53,-2.54,.21,5,.24)
    const fork=group(car,0,0,-3.85)
    block(fork,steel,0,0,0,2.5,.24,2.55)
-   block(fork,0xba733c,0,1.18,0,2.34,2.26,2.34)
-   for(const s of sides)block(fork,black,0,1.17,s*.74,2.38,2.31,.16)
+   if(formaActor(course.id,fork,'Dock Banded Freight',0,.12))ctx.scene.add(g)
+   else{
+    block(fork,0xba733c,0,1.18,0,2.34,2.26,2.34)
+    for(const s of sides)block(fork,black,0,1.17,s*.74,2.38,2.31,.16)
+   }
    run(t=>fork.position.y=1.48+1.12*sin(t*1.6))
   }
  }
@@ -344,6 +370,10 @@ function rail(ctx,d,kind){
  const train=group(line)
  for(let j=0;j<(tram?2:5);j++){
   const car=group(train,-j*11.3)
+  if(bullet&&!j&&formaActor(course.id,car,'Sakura Bullet Cab',3.1,0,0,PI/2,1.37,1.72,1.97)){
+   ctx.scene.add(g)
+   continue
+  }
   block(car,black,0,.62,0,11.3,.57,3.16)
   block(car,color,0,1.45,0,11,1.26,3.14)
   if(steam&&!j){
@@ -383,25 +413,29 @@ function air(ctx,d,small){
  const {g,run}=ctx.at(d),plane=group(g)
  const c=small?gold:white
  plane.scale.setScalar(small?.46:1.24)
- oval(plane,c,0,0,0,4,4,31)
- oval(plane,glass,0,.52,-12.86,3.08,1.5,4.14)
- for(const s of sides){
-  block(plane,c,s*8,small?1.75:-.34,1,16,.47,4.3).rotation.y=-s*.26
-  block(plane,red,s*15.3,small?2.36:.2,3,.27,1.91,2.48).rotation.z=-s*.38
-  block(plane,c,s*3.23,1.4,11.3,6,.42,2.66)
-  for(let j=-9;j<11;j++)oval(plane,glass,s*1.95*Math.sqrt(1-(j/15.5)**2),.36,j,.2,.52,.45)
-  if(small){
-   oval(plane,white,s*2,-3.69,0,1.93,1.39,17)
-   for(const z of [-3,3])strut(plane,black,[0,0,z],[s*2,-3.6,z],.17)
-  }else{
-   drum(plane,blue,s*6,-1.47,-1.51,1.35,4.4).rotation.x=PI/2
-   drum(plane,black,s*6,-1.47,-3.76,1.07,.23).rotation.x=PI/2
-   drum(plane,steel,s*2,-2.36,2,.17,3.5)
-   wheel(plane,s*2,-3.74,2,.69)
+ const floatplane=small&&formaActor(course.id,plane,'Lagoon Floatplane',0,-4.36,0,PI,4,4,4)
+ if(floatplane||!small&&formaActor(course.id,plane,'Dubai Passenger Jet',0,-4.43,0,PI,4.1,4.16,4.25))ctx.scene.add(g)
+ else{
+  oval(plane,c,0,0,0,4,4,31)
+  oval(plane,glass,0,.52,-12.86,3.08,1.5,4.14)
+  for(const s of sides){
+   block(plane,c,s*8,small?1.75:-.34,1,16,.47,4.3).rotation.y=-s*.26
+   block(plane,red,s*15.3,small?2.36:.2,3,.27,1.91,2.48).rotation.z=-s*.38
+   block(plane,c,s*3.23,1.4,11.3,6,.42,2.66)
+   for(let j=-9;j<11;j++)oval(plane,glass,s*1.95*Math.sqrt(1-(j/15.5)**2),.36,j,.2,.52,.45)
+   if(small){
+    oval(plane,white,s*2,-3.69,0,1.93,1.39,17)
+    for(const z of [-3,3])strut(plane,black,[0,0,z],[s*2,-3.6,z],.17)
+   }else{
+    drum(plane,blue,s*6,-1.47,-1.51,1.35,4.4).rotation.x=PI/2
+    drum(plane,black,s*6,-1.47,-3.76,1.07,.23).rotation.x=PI/2
+    drum(plane,steel,s*2,-2.36,2,.17,3.5)
+    wheel(plane,s*2,-3.74,2,.69)
+   }
   }
+  block(plane,red,0,3.01,11.61,.53,6.13,4.72).rotation.x=.47
  }
- block(plane,red,0,3.01,11.61,.53,6.13,4.72).rotation.x=.47
- const prop=small?block(plane,black,0,0,-15.58,.44,8,.35):null
+ const prop=small&&!floatplane?block(plane,black,0,0,-15.58,.44,8,.35):null
  if(!small){
   block(g,0x535363,80,-1.6,0,138,3,18)
   for(let i=0;i<14;i++)block(g,white,17+i*10,-.04,0,5,.11,.44)
@@ -416,19 +450,23 @@ function air(ctx,d,small){
 }
 function port(ctx){
  const {g,run}=ctx.at(417,0,true),ship=group(g)
- block(ship,0x1b2b48,0,.77,0,12,5,49)
- block(ship,red,0,.34,0,12.13,1.21,49.19)
- block(ship,white,0,7,17,11,8,8)
- block(ship,glass,0,10,17,11.55,1.45,8.35)
- drum(ship,red,0,13,16,1.31,5)
- for(let j=0;j<5;j++)for(let k=0;k<3;k++)for(let l=0;l<3;l++)
-  block(ship,[red,blue,teal,gold][(j+k+l)%4],(k-1)*3.72,4.81+l*3.02,j*7-18,3.6,2.94,6.82)
+ if(formaActor(course.id,ship,'Harbour Container Ship',0,-1.74,0,PI,4.62,4.69,4.9))ctx.scene.add(g)
+ else{
+  block(ship,0x1b2b48,0,.77,0,12,5,49)
+  block(ship,red,0,.34,0,12.13,1.21,49.19)
+  block(ship,white,0,7,17,11,8,8)
+  block(ship,glass,0,10,17,11.55,1.45,8.35)
+  drum(ship,red,0,13,16,1.31,5)
+  for(let j=0;j<5;j++)for(let k=0;k<3;k++)for(let l=0;l<3;l++)
+   block(ship,[red,blue,teal,gold][(j+k+l)%4],(k-1)*3.72,4.81+l*3.02,j*7-18,3.6,2.94,6.82)
+ }
  run((t,u)=>{ship.position.set(47,.28*sin(t),-clamp(u+24,-115,115)*.25);ship.rotation.y=.56})
  const crane=ctx.at(1234)
  for(const s of sides)for(const a of [-1,1])block(crane.g,gold,s*14,9,a*3.6,1.25,18,1.34)
  for(const s of sides)block(crane.g,gold,0,18,3.6*s,40,1.21,1)
  const trolley=group(crane.g)
- block(trolley,black,0,17,0,7,1.41,9)
+ if(formaActor(course.id,trolley,'Port Crane Trolley',0,15.2,0,0,3.3,1.9,3.8))ctx.scene.add(crane.g)
+ else block(trolley,black,0,17,0,7,1.41,9)
  const cargo=group(trolley)
  block(cargo,red,0,0,0,10,4,4.6)
  for(let j=-7;j<=7;j++)block(cargo,0x9d302c,j*.63,0,2.33,.16,3.84,.12)
@@ -443,14 +481,31 @@ function port(ctx){
 }
 function lanterns(ctx){
  const {g,run}=ctx.at(1710)
+ const levels=formaInstances(course.id,g,'Sakura Sky Lantern',48)
+ let active
+ if(levels){
+  ctx.scene.add(g)
+  run((t,u)=>{
+   const lod=Math.abs(u)<65?0:Math.abs(u)<170?1:2
+   active=levels[lod]
+   levels.forEach((mesh,i)=>{mesh.count=i===lod?48:0;mesh.visible=i===lod;mesh.instanceMatrix.needsUpdate=true})
+  })
+ }
  for(let i=0;i<48;i++){
   const lamp=group(g)
-  oval(lamp,i%3?0xff932d:0xf1374c,0,0,0,1.43,1.97,1.43)
-  drum(lamp,0xffef87,0,-.86,0,.53,.42)
+  if(!levels){
+   oval(lamp,i%3?0xff932d:0xf1374c,0,0,0,1.43,1.97,1.43)
+   drum(lamp,0xffef87,0,-.86,0,.53,.42)
+  }
   run((t,u,lap)=>{
    const a=phase(t*.079+i*.618+lap*.14)
    lamp.position.set((i%2?1:-1)*(10.53+sin(i)*3)+sin(t+i)*2,2+a*24,cos(i*8)*31-a*14)
    lamp.rotation.z=.16*sin(t+i)
+   if(levels){
+    lamp.position.y-=1.07
+    lamp.updateMatrix()
+    active.setMatrixAt(i,lamp.matrix)
+   }
   })
  }
 }
@@ -459,11 +514,15 @@ function alpine(ctx){
  block(g,0xe8f6ff,-26,3.8,0,29,2.4,64).rotation.z=-.42
  for(let j=0;j<4;j++){
   const skier=group(g)
-  rider(skier,[red,blue,teal,gold][j])
-  skier.scale.setScalar(1.59)
-  for(const s of sides){
-   block(skier,black,s*.24,.34,-.24,.19,.12,2.52)
-   strut(skier,black,[s*.38,1.27,-.67],[s*.49,.32,.82],.04)
+  if(formaActor(course.id,skier,'Glacier Downhill Racer',0,.25,0,PI)){
+   if(!g.parent)ctx.scene.add(g)
+  }else{
+   rider(skier,[red,blue,teal,gold][j])
+   skier.scale.setScalar(1.59)
+   for(const s of sides){
+    block(skier,black,s*.24,.34,-.24,.19,.12,2.52)
+    strut(skier,black,[s*.38,1.27,-.67],[s*.49,.32,.82],.04)
+   }
   }
   run((t,u)=>{
    const f=smoothstep(u,-114,60),x=-33+f*14-3*sin(t*2+j)
@@ -485,7 +544,9 @@ function desert(ctx){
  const {g,run}=ctx.at(1944)
  for(let i=0;i<5;i++){
   const bush=group(g)
-  for(let k=0;k<16;k++){
+  if(formaActor(course.id,bush,'Mesa Tumbleweed',0,-.61,0,0,1.3,1.3,1.3)){
+   if(!g.parent)ctx.scene.add(g)
+  }else for(let k=0;k<16;k++){
    const twig=group(bush)
    twig.rotation.set(k*2,k*1.7,k*.37)
    block(twig,k%2?0xa05d27:0xd4974a,.19,0,0,.052,1.28,.071)
@@ -506,12 +567,16 @@ function lava(ctx){
   block(falls.g,0x382334,-19,h/2-3,z,7,h+6,3.8)
   const flow=block(falls.g,j%3?0xff3d0c:0xff9f13,-15.3,h/2,z,1.2,h,2.4)
   flow.rotation.z=-.16
-  const stone=oval(falls.g,0x512031,0,0,0,1.53,1.39,1.65)
-  const glow=oval(falls.g,0xffcb32,0,0,0,1.56,1.07,1.7)
+  const stone=group(falls.g)
+  if(formaActor(course.id,stone,'Caldera Ember Rock',0,-.61))ctx.scene.add(falls.g)
+  else{
+   oval(stone,0x512031,0,0,0,1.53,1.39,1.65)
+   oval(stone,0xffcb32,0,0,0,1.56,1.07,1.7)
+  }
   falls.run((t,u,lap)=>{
    const f=phase(t*.52+j*.62+lap*.14)
    stone.position.set(-15+3*f,15*(1-f*f),z)
-   stone.rotation.z=t*4+j;glow.rotation.copy(stone.rotation);glow.position.copy(stone.position)
+   stone.rotation.z=t*4+j
    flow.scale.y=h+.84*cos(t*4+j)
   })
  }
@@ -536,7 +601,8 @@ function lava(ctx){
  const vent=ctx.at(2300)
  for(let j=0;j<6;j++){
   const x=(j%2?1:-1)*14,z=j*8-20
-  drum(vent.g,0x413141,x,0,z,3.4,2.4)
+  if(formaActor(course.id,vent.g,'Caldera Lava Vent',x,-1.2,z,0,2.8,1.32,2.8))ctx.scene.add(vent.g)
+  else drum(vent.g,0x413141,x,0,z,3.4,2.4)
   const jet=cone(vent.g,0xff7217,x,0,z,3,1,3)
   const core=cone(vent.g,0xffda28,x,0,z,3.35,1,3.35)
   for(let k=0;k<22;k++){
@@ -558,15 +624,24 @@ function lava(ctx){
 function space(ctx){
  const {g,run}=ctx.at(3520)
  const rocket=group(g,24)
- drum(g,steel,24,-1,0,11,3)
- for(const x of [30,33])block(g,red,x,12,0,1,25,1)
- for(let i=0;i<6;i++)block(g,white,31.5,2+i*4,0,5,.34,.43).rotation.z=i%2?.91:-.91
- drum(rocket,white,0,13,0,2.79,22)
- cone(rocket,white,0,27,0,5.6,7,5.6)
- for(const y of [4,20,23])drum(rocket,black,0,y,0,2.83,1.71)
- for(const s of sides){
-  drum(rocket,steel,s*3.35,8,0,1.39,14)
-  cone(rocket,red,s*3.35,17,0,2.81,4,2.81)
+ if(formaActor(course.id,g,'Orbit Launch Dais',24,-2.5))ctx.scene.add(g)
+ else{
+  drum(g,steel,24,-1,0,11,3)
+ }
+ if(formaActor(course.id,g,'Orbit Service Mast',31.5,-.5))ctx.scene.add(g)
+ else{
+  for(const x of [30,33])block(g,red,x,12,0,1,25,1)
+  for(let i=0;i<6;i++)block(g,white,31.5,2+i*4,0,5,.34,.43).rotation.z=i%2?.91:-.91
+ }
+ if(formaActor(course.id,rocket,'Orbit Launch Vehicle',0,0))ctx.scene.add(g)
+ else{
+  drum(rocket,white,0,13,0,2.79,22)
+  cone(rocket,white,0,27,0,5.6,7,5.6)
+  for(const y of [4,20,23])drum(rocket,black,0,y,0,2.83,1.71)
+  for(const s of sides){
+   drum(rocket,steel,s*3.35,8,0,1.39,14)
+   cone(rocket,red,s*3.35,17,0,2.81,4,2.81)
+  }
  }
  const flame=cone(rocket,0xff9f27,0,-4,0,5,12,5);flame.rotation.z=PI
  run((t,u)=>{
@@ -585,9 +660,12 @@ function space(ctx){
  const sat=ctx.at(750)
  for(let i=0;i<3;i++){
   const a=group(sat.g)
-  drum(a,gold,0,0,0,1.24,4).rotation.x=PI/2
-  oval(a,white,0,0,2,4,4,.83)
-  for(const s of sides)for(let k=0;k<5;k++)block(a,0x2958bc,s*(2.3+k*1.35),0,0,1.29,.22,4)
+  if(formaActor(course.id,a,'Orbit Research Satellite',0,-1.7,0,0,2.6,2.6,2.6))ctx.scene.add(sat.g)
+  else{
+   drum(a,gold,0,0,0,1.24,4).rotation.x=PI/2
+   oval(a,white,0,0,2,4,4,.83)
+   for(const s of sides)for(let k=0;k<5;k++)block(a,0x2958bc,s*(2.3+k*1.35),0,0,1.29,.22,4)
+  }
   sat.run((t,u)=>{
    a.position.set(32*sin(t*.4+i*2),19+i*4,12-i*17)
    a.rotation.set(.74,.37*t,.41*i)
@@ -595,12 +673,15 @@ function space(ctx){
  }
  const land=ctx.at(1820)
  const pod=group(land.g,-19)
- drum(pod,gold,0,3,0,3.85,3)
- oval(pod,white,0,5,0,7.44,6,7.44)
- drum(pod,glass,0,5.76,0,3.8,1.52)
- for(const s of sides)for(const a of sides){
-  strut(pod,steel,[s*2,3,a*2],[s*4,0,a*4],.24)
-  drum(pod,black,s*4,0,a*4,.98,.46)
+ if(formaActor(course.id,pod,'Moon Landing Pod',0,-.23,0,0,3.3,3.25,3.3))ctx.scene.add(land.g)
+ else{
+  drum(pod,gold,0,3,0,3.85,3)
+  oval(pod,white,0,5,0,7.44,6,7.44)
+  drum(pod,glass,0,5.76,0,3.8,1.52)
+  for(const s of sides)for(const a of sides){
+   strut(pod,steel,[s*2,3,a*2],[s*4,0,a*4],.24)
+   drum(pod,black,s*4,0,a*4,.98,.46)
+  }
  }
  const thrust=cone(pod,0x67fcff,0,-1,0,2,6,2);thrust.rotation.x=PI
  land.run((t,u)=>{

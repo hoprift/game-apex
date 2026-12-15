@@ -1,3 +1,4 @@
+import {formaInstances} from './sole-forma.js'
 import * as T from 'three'
 import {course,length,wrap,limits,roadPoint,citySplit,divided,dirt,forked,gap,jumps,turn} from './route.js'
 import {actionRows} from './action-rows.js'
@@ -84,9 +85,13 @@ export function breakables(parent){
   parent.add(mesh)
   batches[shape]=mesh
  }
+ const prop={sole:'Sole Fruit Crate',rio:'Rio Fruit Crate',leipzig:'Leipzig Traffic Cone',santorini:'Santorini Jar',coast2:'Neon Coast Cooler',alpine:'Alpine Ice Blocks',mesa:'Mesa Barrel',port:'Port Cargo Box',dubai:'Dubai Case',sakura:'Sakura Fruit Crate',lava:'Lava Ore Crate',hawaii:'Hawaii Fruit Crate',savanna:'Safari Cargo Box',moon:'Moon Case',vegas:'Vegas Chip Stack',jungle:'Jungle Fruit Crate',atlantis:'Atlantis Jar',pirate:'Pirate Barrel',factory:'Factory Paint Tin',medieval:'Medieval Barrel'}[course.id]
+ const crates=prop&&formaInstances(course.id,parent,prop,objects.length)
+ if(crates)for(const o of objects)if(!o.ribbon)o.matrix=new T.Matrix4().compose(o.p,o.q,new T.Vector3(1,1,1))
  const temp=new T.Object3D(),color=new T.Color(),meshes=Object.values(batches)
  function draw(time,distance,field=[],onSmash){
   let smash=false
+  if(crates)for(const mesh of crates)mesh.count=0
   for(const mesh of meshes)mesh.count=0
   for(const o of objects){
    if(o.hit==null)for(const car of field){
@@ -102,6 +107,12 @@ export function breakables(parent){
    }
    const t=o.hit==null?0:Math.max(0,time-o.hit)
    if(t>1.45||wrap(o.d-distance+65)>455)continue
+   if(crates&&!o.ribbon&&o.hit==null){
+    const ahead=Math.abs(wrap(o.d-distance+65)-65)
+    const mesh=crates[Math.min(crates.length-1,ahead<42?0:ahead<110?1:2)]
+    mesh.setMatrixAt(mesh.count++,o.matrix)
+    continue
+   }
    const pieces=o.ribbon??parts
    for(let i=0;i<pieces.length;i++){
     const p=pieces[i],mesh=batches[p.shape],id=mesh.count++
@@ -119,6 +130,7 @@ export function breakables(parent){
     mesh.setColorAt(id,color.setHex(p.color))
    }
   }
+  if(crates)for(const mesh of crates)mesh.instanceMatrix.needsUpdate=true
   if(smash)onSmash?.(smash)
   for(const mesh of meshes){
    mesh.instanceMatrix.needsUpdate=true

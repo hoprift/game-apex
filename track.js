@@ -1,3 +1,4 @@
+import {formaScenery} from './sole-forma.js'
 import {themesById,hex} from './expansion-colors.js'
 import {buildDistrict} from './districts/index.js'
 import {leipzigLight} from './districts/leipzig-light.js'
@@ -24,7 +25,8 @@ export function world(scene){
  const theme=themesById[course.id]
  const dividedRoad=blocks().length>0
  const sole=course.id==='sole'
- const heightAt=landscape(scene)
+ const roadside=formaScenery(course.id,scene)
+ const heightAt=landscape(scene,roadside.place)
  buildRamps(scene)
  buildPads(scene)
  const n=Math.ceil(length/.95)
@@ -162,15 +164,15 @@ export function world(scene){
    }
   }
  }
- const sector=buildSector(scene,props,strip)
+ const sector=buildSector(scene,props,strip,roadside.local)
  road.finish()
  const animate=theme?null:sole?buildSole(scene,heightAt):propsAlongRoad(props,scene,heightAt)
- const special=theme||sole?null:destinations(props,scene,heightAt)
+ const special=theme||sole?null:destinations(props,scene,heightAt,roadside.local)
  const transit=theme||sole?null:landmarks(props,scene)
- const routes=buildRoutes(scene,props)
+ const routes=buildRoutes(scene,props,roadside.local)
  const events=raceEvents(scene,props)
  const district=buildDistrict(scene,props,heightAt)
- const live=theme?null:attractions(scene,props),life=sceneLife(scene,car)
+ const live=theme?null:attractions(scene,props,roadside.local),life=sceneLife(scene,car)
  props.updateMatrixWorld()
  // Batch by location so the renderer can cull distant scenery.
  const groups=new Map(),boxes=new Map()
@@ -209,15 +211,17 @@ export function world(scene){
  const unitBox=new T.BoxGeometry(),painted=new T.MeshLambertMaterial({flatShading:true})
  for(const items of boxes.values())scene.add(staticBatch(unitBox,painted,items))
  if(course.id==='leipzig')leipzigLight(scene)
+ const drawRoadside=roadside.finish()
  const detail=sceneryDetail(scene)
  return (dt,time,d,camera,driver,laps=1)=>{
   detail(camera)
+  drawRoadside(camera)
   const clock=driver?.time??time
   if(course.zone===0)neon.color.setScalar(.6+nightfall(clock)*1.8)
-  district?.(clock,d)
+  district?.(clock,d,camera)
   wind.value=clock
   live?.(clock,d);life(clock,d,laps)
-  routes(time,driver);sector(time,driver);special?.(dt);transit?.(dt);animate?.(dt,d);events(dt,time,d,camera)
+  routes(time,driver);sector(time,driver);special?.(dt);transit?.(dt);animate?.(dt,d,camera);events(dt,time,d,camera)
  }
 }
 

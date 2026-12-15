@@ -1,3 +1,4 @@
+import {formaScenery} from '../sole-forma.js'
 import * as T from 'three'
 import {staticBatch} from '../scenery-lod.js'
 import {course,length,extraWidth,layout,point,roadPoint,forked} from '../route.js'
@@ -33,12 +34,14 @@ export function buildDistrict(scene,props,heightAt){
   tmp.rotation.set(0,yaw,tiltZ,'YXZ');tmp.updateMatrix()
   batches.get(key).items.push([tmp.matrix.clone(),new T.Color(color)])
  }
- const update=district.default({scene,props,heightAt,clear:footprint(),put})
+ const {place,finish}=formaScenery(course.id,scene)
+ const update=district.default({place,scene,props,heightAt,clear:footprint(),put})
  const material=new T.MeshLambertMaterial({flatShading:true}),geos={}
  for(const {kind,items} of batches.values()){
   const mesh=staticBatch(geos[kind]??=shapes[kind](),material,items)
   mesh.name='district/'+course.id+'/'+kind
   scene.add(mesh)
  }
- return update
+ const draw=finish()
+ return (clock,d,camera)=>{update?.(clock,d);draw(camera)}
 }

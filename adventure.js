@@ -1,3 +1,4 @@
+import {formaActor} from './sole-forma.js'
 import {springbok} from './districts/safari-springbok.js'
 import {themesById} from './expansion-colors.js'
 import {crossings} from './crossings.js'
@@ -11,7 +12,7 @@ const surfaces={
  coast2:0xb29286,alpine:0x9fe5fa,mesa:0xe9a353,port:0x716380,dubai:0xe3aa68,
  sole:0xc59865,sakura:0x926442,lava:0x584657,hawaii:0xffd888,savanna:0xce813e,moon:0x9397ac
 }
-export function buildRoutes(scene,props){
+export function buildRoutes(scene,props,model){
  const {fork,cut}=layout,{zone:z,sector}=course
  const moves=[],accent=sector.color
  function anchor(d,x=0,parent=props,upper=false){
@@ -40,7 +41,7 @@ export function buildRoutes(scene,props){
   geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices)
   scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({color,side:T.DoubleSide})))
  }
- junction(scene,props,anchor,ribbon)
+ junction(scene,props,anchor,ribbon,model)
  const edge=d=>halfWidth-narrowing(d)+extraWidth(d)
  ribbon(cut,160,d=>-halfWidth+narrowing(d),edge,.055,.055,surfaces[course.id]??themesById[course.id].soil)
  const [,rail,light]=finishes[course.id]
@@ -72,6 +73,20 @@ export function buildRoutes(scene,props){
  // Each driver's breakaway screen is restored on the next lap.
  const width=halfWidth-1.85-narrowing(cut+5)
  const screen=anchor(cut+5,-1.72-width/2,scene)
+ // The intact screen gives way to independently animated fragments on impact.
+ const barrier={7:['Caldera Fracture Screen',4.93],8:['Breakers Surfboard Screen',1.58],9:['Savanna Split Reed Fence',3.24]}[z]
+ const panels=[]
+ if(barrier){
+  const [name,size]=barrier,count=Math.max(1,Math.round(width/size))
+  for(let j=0;j<count;j++){
+   const panel=formaActor(course.id,screen,name,width*((j+.5)/count-.5),0,0,0,width/count/size,1,1)
+   if(panel)panels.push(panel)
+  }
+  if(panels.length)moves.push((t,car)=>{
+   const intact=car.smashLap!==Math.floor(car.distance/length)||car.time<=car.smash
+   for(const panel of panels)panel.visible=intact
+  })
+ }
  const pieces=z===4?6:z===9?22:14
  for(let i=0;i<pieces;i++){
   const shard=new T.Group()
@@ -105,7 +120,7 @@ export function buildRoutes(scene,props){
   moves.push((t,car)=>{
    const age=car.smashLap!==Math.floor(car.distance/length)?0:car.time-car.smash
    const a=age>0&&age<1?age:0
-   shard.visible=age<1
+   shard.visible=age<1&&(!panels.length||age>0)
    shard.position.copy(start)
    shard.position.x+=a*start.x*3
    shard.position.y+=a*(5+i%4-10*a)
@@ -115,14 +130,16 @@ export function buildRoutes(scene,props){
  }
  // Local features share anchors with the playable road.
  const lip=jumps[0]
- crossings(scene,anchor,rock,moves)
+ crossings(scene,anchor,rock,moves,model)
  if(z===10&&gap(lip+1)){
   // Retract the safety deck for a fast approach. Slow and reverse traffic keep a floor.
   const plates=[]
   for(let i=0;i<20;i++){
    const g=anchor(lip+i*2,0,scene)
-   box(g,ink,0,-.17,0,19.5,.32,2.23)
-   for(const s of [-1,1])box(g,i%2?cream:accent,s*9.3,.04,0,.52,.1,2.1)
+   if(!formaActor(course.id,g,'Moon Retracting Deck',0,-.4)){
+    box(g,ink,0,-.17,0,19.5,.32,2.23)
+    for(const s of [-1,1])box(g,i%2?cream:accent,s*9.3,.04,0,.52,.1,2.1)
+   }
    plates.push({g,origin:g.position.y})
   }
   moves.push((t,car)=>{
@@ -182,6 +199,7 @@ export function buildRoutes(scene,props){
  if(z===4){
   for(let i=0;i<120;i+=8){
    const g=anchor(sector.start+100+i)
+   if(model?.(g,'Port Cut Gallery',0,-.2,0,0,1,1,.95))continue
    for(const s of [-1,1]){
     box(g,0xae3026,s*10,3,0,.5,8,8.5)
     box(g,cream,s*10,7,0,.64,.65,8.5)
@@ -195,10 +213,12 @@ export function buildRoutes(scene,props){
    const g=anchor(cut+i)
    for(const s of [-1,1]){
     const h=7+3*Math.sin(i+s)
+    if(model?.(g,'Sakura Bamboo Grove',8*s,-.3,0,Math.PI/2,.84,h/9.17,.85))continue
     box(g,i%2?0x397845:0x93aa4d,8*s,h/2,0,.28,h,.28).rotation.z=.12*s
     for(let j=1;j<h;j+=1.2)box(g,0x253e2e,8*s-.12*s*(j-h/2),j,0,.34,.08,.34)
    }
    if(i%30===0){
+    if(model?.(g,'Sakura Vermilion Gate',-4.3,-.08))continue
     for(const x of [-7,-1.6])box(g,0xba281f,x,3,0,.42,6,.42)
     box(g,0xba281f,-4.3,5.4,0,7,.55,.72)
     box(g,ink,-4.3,6,0,8,.55,2)
@@ -221,14 +241,15 @@ export function buildRoutes(scene,props){
   }
   for(let i=-56;i<420;i+=7){
    const g=anchor(sector.start+i)
+   const rib=model?.(g,'Caldera Cave Light Rib',0,-.2)
    for(const s of [-1,1]){
     const wall=rock(g,i%2?0x302032:0x482337,s*16,4,6)
     wall.scale.set(1,2,1.45)
-    box(g,i%3?0xff5511:0xffcc34,s*9.65,3,0,.18,7,.35).rotation.z=.13*s
+    if(!rib)box(g,i%3?0xff5511:0xffcc34,s*9.65,3,0,.18,7,.35).rotation.z=.13*s
     box(g,0xff5414,s*8,.051,0,.41,.035,7.6)
    }
    rock(g,0x312030,0,19,8).scale.set(2,1,1.55)
-   box(g,0xff6821,0,11.3,0,18,.24,.16).rotation.y=Math.sin(i)*.45
+   if(!rib)box(g,0xff6821,0,11.3,0,18,.24,.16).rotation.y=Math.sin(i)*.45
   }
  }
  if(z===8){

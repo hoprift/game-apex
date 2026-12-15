@@ -2,6 +2,7 @@ import * as T from 'three'
 import {checkpoints} from './specials.js'
 import {blocks,courses,course,length,layout,roadPoint,wrap,point,citySplit,extraWidth,jumps,ramp} from './route.js'
 import {loadCourse,newDriver} from './driving.js'
+import {prepareForma} from './forma-assets.js'
 import {world} from './track.js'
 import {paint,nightfall,sunset} from './sky.js'
 import {districts} from './districts/registry.js'
@@ -36,9 +37,10 @@ for(const c of courses)track.add(new Option(c.name+(ids.includes(c.id)?' · neu'
 const query=new URLSearchParams(location.search)
 loadCourse(courses.find(c=>c.id===query.get('track'))||courses[0])
 track.value=course.id
-track.onchange=()=>location.search='?track='+track.value
+const trackQuery=id=>'?track='+id+(query.get('forma')==='0'?'&forma=0':'')
+track.onchange=()=>location.search=trackQuery(track.value)
 el('status').textContent='APEX RUSH   /   '+ids.length+' VON '+courses.length+' BEARBEITET'
-el('play').href=(location.protocol==='file:'?'./Apex-Rush.html':'./')+'?track='+course.id
+el('play').href=(location.protocol==='file:'?'./Apex-Rush.html':'./')+trackQuery(course.id)
 const {fork,cut,span}=layout
 const stops=[[0,'Start'],[fork-55,'Wegwahl'],[fork+span*.5,layout.name+' / '+layout.low],[fork+span-30,'Zusammenführung'],[cut-30,'Geheimweg'],[course.sector.start-25,course.sector.name],...jumps.map((d,i)=>[d-50,'Sprung '+(i+1)]),...(spots[course.id]||[])]
 for(const b of blocks())if(b.name)stops.push([b.center-b.span-35,b.name+' · Anfahrt'],[b.center-22,b.left+' / '+b.right])
@@ -58,6 +60,7 @@ const sun=new T.DirectionalLight(({10:0xf5f8ff,13:0xff96c2,4:0xff96c2,7:0xff7458
 const ambient=new T.HemisphereLight(night?0xa9b8ff:0xffffff,0x98bbee,1.65)
 sun.position.set(-5,9,-6);scene.add(sun,ambient)
 if(course.id==='rio')sunset(sun,ambient)
+await prepareForma(course.id)
 const animate=world(scene),sky=paint(scene),driver=newDriver()
 let d=wrap(Number(query.get('m'))||0),time=d/52,last=performance.now(),playing=!query.has('pause')
 slider.max=Math.floor(length)

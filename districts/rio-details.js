@@ -1,26 +1,36 @@
 import * as T from 'three'
+import {formaActor} from '../sole-forma.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {point,extraWidth,islandWidth,widening,length} from '../route.js'
 
 const ivory=0xfff0cb,ink=0x1d3046,gold=0xffc521,aqua=0x10b9ab,red=0xf74745,blue=0x1771bc
 const paints=[gold,aqua,red,ivory,blue,0xeb5088,0x68bb42],sides=[-1,1]
 const skin=[0x864532,0xc57850,0xf6b28a,0x5d362a]
-function local(put,x,y,z,yaw){
+function local(put,x,y,z,yaw,place){
  const c=Math.cos(yaw),s=Math.sin(yaw)
- return (color,u,v,w,a,b,d,kind='box',rot=0,tilt=0)=>
+ const draw=(color,u,v,w,a,b,d,kind='box',rot=0,tilt=0)=>
   put(color,x+c*u+s*w,y+v,z+c*w-s*u,a,b,d,yaw+rot,kind,tilt)
+ draw.place=(name,u=0,v=0,w=0,rot=0,...scale)=>
+  place?.(name,x+c*u+s*w,y+v,z+c*w-s*u,yaw+rot,...scale)
+ return draw
 }
-function person(p,x,z,i){
+function person(p,x,z,i,y=0){
+ if(p.place?.('Rio Bus Passenger',x,y,z))return
  const tone=skin[i%4],shirt=paints[i%7]
  for(const s of sides){
-  p(ink,x+s*.125,.36,z,.17,.73,.22)
-  p(tone,x+s*.295,1.08,z,.13,.61,.17,'box',0,s*.18)
+  p(ink,x+s*.125,y+.36,z,.17,.73,.22)
+  p(tone,x+s*.295,y+1.08,z,.13,.61,.17,'box',0,s*.18)
  }
- p(shirt,x,1.03,z,.5,.75,.32)
- p(tone,x,1.59,z,.44,.49,.43,'tree')
- p(i%3?ink:gold,x,1.77,z,.47,.21,.46,'tree')
+ p(shirt,x,y+1.03,z,.5,.75,.32)
+ p(tone,x,y+1.59,z,.44,.49,.43,'tree')
+ p(i%3?ink:gold,x,y+1.77,z,.47,.21,.46,'tree')
 }
 function quiosque(p,i){
+ if(p.place?.('Rio Juice Kiosk',0,0,0,0,1.35,1.08,1.2)){
+  person(p,1,1.86,i)
+  person(p,-1.4,2.2,i+1)
+  return
+ }
  const tint=paints[i%3]
  p(ink,0,.51,0,4.4,1.05,2.4)
  p(ivory,0,1.08,0,4.7,.15,2.65)
@@ -44,15 +54,18 @@ function quiosque(p,i){
 function cafe(p,i){
  for(const s of sides){
   const u=s*1.94
-  p(ink,u,1.24,0,.09,2.48,.09)
-  p(ivory,u,.78,0,1.56,.12,1.56,'cylinder')
-  p(s>0?aqua:red,u,2.52,0,3.6,.93,3.6,'cone')
-  p(ivory,u,2.04,0,3.56,.15,3.56,'cylinder')
+  if(!p.place?.('Rio Beach Table',u)){
+   p(ink,u,1.24,0,.09,2.48,.09)
+   p(ivory,u,.78,0,1.56,.12,1.56,'cylinder')
+   p(s>0?aqua:red,u,2.52,0,3.6,.93,3.6,'cone')
+   p(ivory,u,2.04,0,3.56,.15,3.56,'cylinder')
+   for(const a of sides)p(ivory,u+.32,.94,a*.29,.16,.23,.16,'cylinder')
+  }
   for(const a of sides){
+   if(p.place?.('Rio Beach Chair',u,0,a*1.23,a>0?Math.PI:0))continue
    p(ink,u,.22,a*1.15,.42,.49,.42)
    p(gold,u,.51,a*1.15,.65,.14,.65)
    p(gold,u,.82,a*1.43,.65,.55,.09)
-   p(ivory,u+.32,.94,a*.29,.16,.23,.16,'cylinder')
   }
  }
  person(p,.06,.75,i+3)
@@ -157,7 +170,7 @@ function cloth(scene,matrices){
  return wind
 }
 
-function bandeiras({scene,addresses,put,clear}){
+function bandeiras({scene,addresses,put,clear,place}){
  const towers=addresses.filter(a=>!a.house)
  const matrices=[]
  const spans=[]
@@ -191,6 +204,7 @@ function bandeiras({scene,addresses,put,clear}){
    const y=21.8,reach=z=>Math.round(z/27)%2?14:20
    for(const k of a.z===-186?[a,b]:[b]){
     const r=reach(k.z)
+    if(place?.('Rio Festival Cantilever',36-r/2,y-2.28,k.z,Math.PI,r/14))continue
     put(ink,36-r/2,y,k.z,r+.25,.22,.21)
     put(gold,36-r,y,k.z,.4,.43,.43)
    }
@@ -216,7 +230,7 @@ function bandeiras({scene,addresses,put,clear}){
 }
 
 // Keep the smaller bunting in side streets, away from the large flags.
-function lines({addresses,put,clear}){
+function lines({addresses,put,clear,place}){
  for(const [i,a] of addresses.entries()){
   const small=a.house
   if(small&&i%3||clear(a.x,a.z,small?45:62))continue
@@ -234,6 +248,10 @@ function lines({addresses,put,clear}){
   const inset=small?3.5:6.5,w=span-2*inset
   const frame=local(put,a.x,top(a),a.z,yaw)
   const dy=top(b)-top(a)
+  // Short, nearly level lines include both posts. Long or sloping lines
+  // still need the procedural sag to hit both endpoints.
+  if(small&&Math.abs(dy)<.35&&place?.(i%4?'Favela Laundry':'Rio Festival Line',
+   (a.x+b.x)/2,top(a)+dy/2-2.15,(a.z+b.z)/2,yaw,w/4.78,.8,1))continue
   for(const [u,v] of [[inset,0],[span-inset,dy]]){
    if(small)frame(ink,u,v-1.07,0,.1,2.2,.1)
    else frame(ink,u===inset?3:span-3,v,0,7,.16,.16)
@@ -243,12 +261,14 @@ function lines({addresses,put,clear}){
 }
 
 function tree(p,i){
+ if(p.place('Rio Promenade Blossom Tree',0,0,0,i))return
  p(0x885735,0,2.15,0,.43,4.42,.43,'cylinder')
  p(0x196c3f,0,4.67,0,4.7,4.86,4.5,'tree')
  p(i%3?0x7dc344:0xf06987,1.08,5.55,.37,3.8,3.85,3.68,'tree')
  p(i%3?0x39a746:0xb2397a,-1.08,4.3,.15,3.12,3.8,3.13,'tree')
 }
 function garden(p,i){
+ if(p.place('Rio Flower Bed'))return
  p(ivory,0,.35,0,5.8,.7,1.34)
  for(let j=0;j<5;j++){
   p(0x25843d,j*1.04-2.08,.98,0,1.9,1.24,1.38,'tree')
@@ -257,10 +277,14 @@ function garden(p,i){
 }
 function bench(p,i){
  for(const s of sides){
-  p(ink,1.3*s,.33,0,.19,.66,.69)
-  p(ink,1.3*s,.82,-.32,.19,.75,.19)
+  if(p.place('Rio Shrub Pot',s*2.7))continue
   p(ivory,s*2.7,.45,0,1.3,.9,1.3,'cylinder')
   p(0x169154,s*2.7,1.23,0,1.75,1.51,1.75,'tree')
+ }
+ if(p.place('Rio Promenade Bench'))return person(p,.79,1.56,i)
+ for(const s of sides){
+  p(ink,1.3*s,.33,0,.19,.66,.69)
+  p(ink,1.3*s,.82,-.32,.19,.75,.19)
  }
  for(let j=0;j<3;j++){
   p(0xb65f32,0,.6,j*.24-.19,3.8,.12,.19)
@@ -269,11 +293,21 @@ function bench(p,i){
  person(p,.79,1.56,i)
 }
 function parking(p,i){
- p(0x59606b,0,.02,0,6.45,.065,3.15)
- for(const s of sides)p(ivory,3.12*s,.06,0,.12,.025,3.14)
- taxi((c,x,y,z,w,h,d,kind,rot=0,tilt)=>p(c,z,y+.06,-x,w,h,d,kind,rot+Math.PI/2,tilt),i)
+ const bay=p.place('Rio Taxi Bay')
+ if(!bay){
+  p(0x59606b,0,.02,0,6.45,.065,3.15)
+  for(const s of sides)p(ivory,3.12*s,.06,0,.12,.025,3.14)
+ }
+ const floor=bay?.17:.06
+ if(p.place('Rio Taxi',0,floor,0,Math.PI/2))return
+ taxi((c,x,y,z,w,h,d,kind,rot=0,tilt)=>p(c,z,y+floor,-x,w,h,d,kind,rot+Math.PI/2,tilt),i)
 }
 function stop(p,i){
+ if(p.place('Rio Bus Stop')){
+  person(p,-1.7,.53,i,.19)
+  person(p,1.1,.64,i+3,.19)
+  return
+ }
  p(0x458694,0,1.45,-1,5.6,2.76,.12)
  p(aqua,0,2.89,0,5.95,.28,2.68)
  for(const s of sides)p(ink,2.71*s,1.47,-.74,.19,2.94,.19)
@@ -285,6 +319,7 @@ function stop(p,i){
  person(p,1.1,.64,i+3)
 }
 function lamp(p,i){
+ if(p.place('Rio Banner Lamp',.62,0,.76))return
  p(ink,0,3.57,0,.18,7.23,.18)
  p(ink,0,7.12,.73,.19,.19,1.63)
  p(ivory,0,6.98,1.27,.53,.23,1.15)
@@ -292,23 +327,26 @@ function lamp(p,i){
  p(ivory,.68,5.67,0,.85,.85,.15,'box',0,.785)
  p(blue,.68,5.67,0,.55,.55,.21,'tree')
 }
-function streets({put,clear,scene}){
+function streets({put,clear,scene,place}){
  // Only the two continuous streets have live traffic. Cars turn around
  // before the closures, out of the racing corridors.
  const routes=[[117,-225,455,0],[84,-267,243,Math.PI/2],[225,-358,164,0],
   [17,-24,119,Math.PI/2],[214,-24,126,Math.PI/2],[27,192,109,Math.PI/2]]
  for(const [n,[x,z,len,yaw]] of routes.entries()){
-  const p=local(put,x,-.36,z,yaw)
+  const p=local(put,x,-.36,z,yaw,place)
   for(let k=4;k<len;k+=8){
    if(!clear(x+k*Math.sin(yaw),z+k*Math.cos(yaw),7))continue
-   p(0x5c6371,0,-.8,k,12.4,1.6,8.05)
-   p(ivory,0,.03,k,.17,.04,3.7)
    const cross=yaw?Math.min(Math.abs(x+k-117),Math.abs(x+k-225))<13:Math.min(...[-267,-24,192].map(a=>Math.abs(z+k-a)))<13
+   const blockRoad=!cross&&p.place('Rio Side Street Block',0,-1.6,k)
+   if(!blockRoad){
+    p(0x5c6371,0,-.8,k,12.4,1.6,8.05)
+    p(ivory,0,.03,k,.17,.04,3.7)
+   }
    if(cross)continue
    for(const s of sides){
-    p(0xdecdb3,9*s,-.62,k,5.6,1.5,8.02)
+    if(!blockRoad)p(0xdecdb3,9*s,-.62,k,5.6,1.5,8.02)
     if(!clear(x+k*Math.sin(yaw)+9*s*Math.cos(yaw),z+k*Math.cos(yaw)-9*s*Math.sin(yaw),4))continue
-    const block=local(put,x+k*Math.sin(yaw)+9*s*Math.cos(yaw),-.23,z+k*Math.cos(yaw)-9*s*Math.sin(yaw),yaw-s*Math.PI/2)
+    const block=local(put,x+k*Math.sin(yaw)+9*s*Math.cos(yaw),-.23,z+k*Math.cos(yaw)-9*s*Math.sin(yaw),yaw-s*Math.PI/2,place)
     if(k%32===4)tree(block,k+n)
     else if(k%24===4)lamp(block,n)
     else if((k+n)%3===1)person(block,0,0,k+n)
@@ -316,10 +354,12 @@ function streets({put,clear,scene}){
   }
  }
  const cars=[],bodies=new Map()
+ const taxiModel=formaActor('rio',new T.Group(),'Rio Taxi')
  for(const [i,[x,z,len,yaw]] of routes.slice(0,2).entries()){
   for(let k=0;k<4;k++){
    const style=k%3
-   if(!bodies.has(style)){
+   let body=taxiModel?.clone()
+   if(!body&&!bodies.has(style)){
     const pieces=detailProp('taxi',style).children.map(m=>{
      m.updateMatrix()
      const g=m.geometry.toNonIndexed().applyMatrix4(m.matrix)
@@ -329,9 +369,9 @@ function streets({put,clear,scene}){
     })
     bodies.set(style,new T.Mesh(mergeGeometries(pieces),new T.MeshLambertMaterial({vertexColors:true})))
    }
-   const body=bodies.get(style).clone()
-   body.name='rio/taxi'
+   body??=bodies.get(style).clone()
    scene.add(body)
+   body.name='rio/taxi'
    const l=len-22,r=3.45,arc=Math.PI*r
    cars.push(t=>{
     const d=(t*(7+i)+k*(l+arc)/2)%(2*(l+arc)),s=d<l+arc?1:-1
@@ -362,7 +402,7 @@ export default function details(ctx){
    if(x<0&&z>-243&&z<252||!clear(x,z,3.75))continue
    if(Math.abs(x-548)<16&&Math.abs(z+424)<11)continue
    const y=heightAt(x,z)+.89
-   const frame=local(put,x,y,z,angle-s*Math.PI/2)
+   const frame=local(put,x,y,z,angle-s*Math.PI/2,ctx.place)
    frame(0xdbcba9,0,-1.18,0,8.15,2.36,8)
    frame(ivory,0,-.22,3.83,8.19,.47,.35)
    if(addresses.some(a=>Math.abs(a.x-x)<(a.house?8.5:15.5)&&Math.abs(a.z-z)<(a.house?8.5:15.5)))continue

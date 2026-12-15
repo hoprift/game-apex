@@ -1,9 +1,16 @@
+import {formaScenery} from './sole-forma.js'
 import {broadleaf,fir} from './vegetation.js'
 import * as T from 'three'
 import {box} from './car.js'
 import {widening,crossingBank,gap,forked,waterfront,stations,extraWidth,course,point,turn,biome,length,interior,inSector,tunnel,halfWidth as w} from './route.js'
 
 export function propsAlongRoad(props,scene,heightAt){
+ const {place,local,finish}=formaScenery(course.id,scene)
+ // These frames are level and direct children of the untransformed props root.
+ function model(g,name,y=0,sx=1,sy=1,sz=1,yaw=0){
+  const {x,z}=g.position
+  return place(name,x,g.position.y+y,z,g.rotation.y+yaw,sx*g.scale.x,sy*g.scale.y,sz*g.scale.z)
+ }
  let seed=341
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  function group(d,x){
@@ -32,6 +39,11 @@ export function propsAlongRoad(props,scene,heightAt){
     const radius=2.3+rand()*1.7
     g.scale.z=.6+rand()*.65
     if(rand()<.38){
+     if(model(g,'Mesa Red Scree',-1.6,radius/3.7,.78,.85)){
+      // Preserve the deterministic layout after replacing the three stones.
+      for(let j=0;j<3;j++)rand()
+      continue
+     }
      for(let j=0;j<3;j++){
       const stone=shape(g,new T.DodecahedronGeometry(1),[0xa14335,0xc45c39,0xd97548][j],0,j*.9,j*.74)
       stone.scale.set(radius*.7,1.8+rand(),1.7)
@@ -39,16 +51,19 @@ export function propsAlongRoad(props,scene,heightAt){
     }else{
      let y=-1,r=radius
      const sides=5+Math.floor(rand()*4)
+     const hoodoo=model(g,'Mesa Sandstone Hoodoo',-1,radius/3.9,h/11.4,radius/3.75)
      for(let j=0;j<5;j++){
       const next=r*(.66+rand()*.36),height=h*(.12+rand()*.17)
+      if(hoodoo){rand();r=next*(.85+rand()*.3);continue}
       const band=shape(g,new T.CylinderGeometry(next,r,height+.1,sides),[0x9d4432,0xbc593e,0xd67a4c,0xaf5139,0xe39a62][j],0,y+height/2,0)
       band.rotation.y=rand()*.25
       r=next*(.85+rand()*.3);y+=height
      }
     }
    }else if(rand()<.24){
-    const rock=shape(g,new T.DodecahedronGeometry(1),b===1?0x98b9d1:0x477579,0,0,0)
     const h=1+rand()*3
+    if(b===1&&model(g,'Alpine Snow Rocks',-h*.36,2.1,h*1.22,2.7))continue
+    const rock=shape(g,new T.DodecahedronGeometry(1),b===1?0x98b9d1:0x477579,0,0,0)
     rock.scale.set(2,h,2)
     shape(g,new T.IcosahedronGeometry(1),b===1?0xeaf7ff:0x769384,0,h*.66,0).scale.set(1.71,h*.46,1.65)
     shape(g,new T.IcosahedronGeometry(1),b===1?0x749bb9:0x335961,1.6,.15,.65).scale.set(1.13,h*.44,1)
@@ -61,7 +76,7 @@ export function propsAlongRoad(props,scene,heightAt){
      const home=9+17*(s===1?2:0)
      if(b===1&&Math.abs(x)<21&&Math.abs(d-home-85*Math.round((d-home)/85))<7)continue
      g.scale.y*=.87+.22*Math.sin(d)
-     fir(g,shape,b===1)
+     if(b!==1||!model(g,'Glacier Snow Fir',-.36*g.scale.y))fir(g,shape,b===1)
     }
    }
   }
@@ -98,12 +113,13 @@ export function propsAlongRoad(props,scene,heightAt){
   }
   shape(rotor,new T.SphereGeometry(.8,8,6),0xf0ffff,0,0,.9)
  }
- details(group,shape,rand,scene)
- return dt=>{for(const r of rotors)r.rotation.z+=dt*.84}
+ details(group,shape,rand,scene,model,local)
+ const draw=finish()
+ return (dt,d,camera)=>{draw(camera);for(const r of rotors)r.rotation.z+=dt*.84}
 }
 
 
-function details(group,shape,rand,scene){
+function details(group,shape,rand,scene,model,placeLocal){
  const lamps=[],pools=[]
  function lights(points,vertical){
   const canvas=document.createElement('canvas')
@@ -143,6 +159,7 @@ function details(group,shape,rand,scene){
  function cactus(g){
   const h=2+rand()*2.2
   g.rotation.y+=.55+Math.sin(h*4)*.68
+  if(model(g,'Mesa Flowering Cactus',-.18,1,h/3.4,1)){rand();rand();return}
   for(const s of [-1,1]){
    const y=h*(.34+rand()*.32)
    box(g,0x387454,s*.36,y,0,.8,.32,.32)
@@ -169,6 +186,7 @@ function details(group,shape,rand,scene){
   const dock=group(d,-18)
   for(let k=0;k<1+Math.floor(rand()*3);k++){
    const y=1.35+k*2.7
+   if(placeLocal(dock,'Dock Freight Container',0,y-1.3,0,Math.PI/2,2.2,1.33,1.8))continue
    box(dock,[0xbb4842,0x219d9c,0x35467a,0xe68c47][(i+k)%4],0,y,0,4,2.6,10)
    for(const side of [-1,1]){
     box(dock,metal,side*1.83,y,5.03,.22,2.6,.12)
@@ -179,21 +197,27 @@ function details(group,shape,rand,scene){
   }
   if(i%3===0){
    const g=group(d,24)
-   box(g,0x39435e,0,-1.55,0,14,2,26)
-   for(const s of [-1,1]){
-    box(g,0xf98428,s*4,7,0,1,16,1)
-    box(g,0xf98428,s*2,17,0,.65,6,.65).rotation.z=s*.62
+   if(!model(g,'Dock Floating Crane',-2.55)){
+    box(g,0x39435e,0,-1.55,0,14,2,26)
+    for(const s of [-1,1]){
+     box(g,0xf98428,s*4,7,0,1,16,1)
+     box(g,0xf98428,s*2,17,0,.65,6,.65).rotation.z=s*.62
+    }
+    box(g,0xffa43a,1,15,0,18,1,1)
+    box(g,metal,-6.2,15.92,0,3.4,1.5,2.32)
+    box(g,0xffcb53,3.1,13.45,0,2.1,2.16,2.3)
+    box(g,0x253552,3.1,13.73,0,2.2,1.05,2.38)
+    for(const z of [-1.6,1.6])box(g,metal,6,11,z,.13,8,.13)
+    box(g,0x32b4cd,6,6,0,3,2,5)
+    box(g,0xff394a,0,19.65,0,.48,.45,.5)
    }
-   box(g,0xffa43a,1,15,0,18,1,1)
-   box(g,metal,-6.2,15.92,0,3.4,1.5,2.32)
-   box(g,0xffcb53,3.1,13.45,0,2.1,2.16,2.3)
-   box(g,0x253552,3.1,13.73,0,2.2,1.05,2.38)
-   for(const z of [-1.6,1.6])box(g,metal,6,11,z,.13,8,.13)
-   box(g,0x32b4cd,6,6,0,3,2,5)
-   box(g,0xff394a,0,19.65,0,.48,.45,.5)
   }
   if(i%3!==0)return
   const tower=group(d,-32-rand()*20),h=10+rand()*34
+  if(model(tower,'Dock Night Offices',-4,1,(h+4)/30,1)){
+   for(let y=4;y<h;y+=3)rand()
+   return
+  }
   box(tower,0x20243d,0,h/2-2,0,13,h+4,15)
   for(let y=4;y<h;y+=3){
    const tint=rand()>.5?0x71caf5:0xffac63
@@ -207,8 +231,8 @@ function details(group,shape,rand,scene){
   if(zone===4&&d>310&&i%5!==2&&!course.rails.some(t=>Math.abs(stations(t)-d)<18))port(d,i)
   if((zone===0||zone===5)&&waterfront(d)&&i%3===1){
    const sail=group(d,22+rand()*20)
-   if(zone===0)boat(sail)
    sail.position.y=0;sail.rotation.y+=.45+rand()*.65
+   if(zone===0&&!model(sail,'Coast Day Sailer',-2.37,1,1,1,Math.PI/2))boat(sail)
   }
   for(const s of [-1,1]){
    const g=group(d,s*(10.55+widening(d)))
@@ -220,6 +244,7 @@ function details(group,shape,rand,scene){
     if(zone===4){
      lamps.push(point(d,s*(9.2+widening(d))))
      pools.push(point(d,s*7.9))
+     if(placeLocal(g,'Port Mast Light',-s*.46,-.08,0,s>0?Math.PI:0))continue
     }
     box(g,metal,s*.5,.53,0,.39,1.35,.39)
     box(g,metal,-s*1.35,6.91,0,1.02,.21,.56)
@@ -232,7 +257,7 @@ function details(group,shape,rand,scene){
    if(zone===1&&i%5===(s===1?2:0)){
     const home=group(d,s*16)
     if(s===1)home.rotation.y+=Math.PI
-    cabin(home)
+    if(!model(home,'Glacier Snow Cabin',-.18))cabin(home)
    }
    if(zone===2)cactus(group(d,s*(12+widening(d)+rand()*1.5)))
    if(zone<=1&&i%4!==3){
@@ -246,6 +271,18 @@ function details(group,shape,rand,scene){
     for(const offset of [0,8.5]){
      const end=local(offset),delta=end.clone().sub(start)
      const mid=start.clone().lerp(end,.5),span=delta.length()
+     if(zone===1){
+      // Align both posts with the original endpoints even on steep grades.
+      const centre=fence.localToWorld(mid.clone())
+      const edge=delta.clone().applyQuaternion(fence.quaternion)
+      const yaw=Math.atan2(-edge.z,edge.x),tilt=Math.asin(edge.y/span)
+      const frame=new T.Object3D()
+      frame.position.copy(centre);frame.rotation.set(0,yaw,tilt,'YXZ')
+      if(placeLocal(frame,'Alpine Rail Fence',0,-.17,0,0,span/8.82)){
+       start=end
+       continue
+      }
+     }
      box(fence,0x785239,start.x,start.y+.45,start.z,.21,2,.21)
      delta.normalize()
      for(const y of [.5,1.15]){
@@ -254,7 +291,7 @@ function details(group,shape,rand,scene){
      }
      start=end
     }
-    if(i%4===2||inSector(d+17)||d+17>=length||s>0&&waterfront(d+17))box(fence,0x785239,start.x,start.y+.45,start.z,.21,2,.21)
+    if((i%4===2||inSector(d+17)||d+17>=length||s>0&&waterfront(d+17))&&fence.children.length)box(fence,0x785239,start.x,start.y+.45,start.z,.21,2,.21)
    }
    for(let j=0;j<4;j++){
     const rock=shape(g,new T.IcosahedronGeometry(.51),zone===1?0xeaf5ff:zone===2?0xa64e32:0x619339,s*(.9+rand()*2.2),.04,rand()*13-6)

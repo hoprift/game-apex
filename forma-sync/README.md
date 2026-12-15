@@ -1,0 +1,85 @@
+# Streckenmodelle aus Forma
+
+Das Spiel lädt pro Strecke ein Paket aus `forma-sync/<id>.json` bei Bedarf. Jedes Paket gehört ins Repository. Der normale Build braucht weder das Studio noch dessen
+Abhängigkeiten. Für den Sync muss der Nachbarordner `../agent-threejs-os` mit
+installierten Abhängigkeiten vorhanden sein. `FORMA_LIBRARY` kann auf eine
+alternative Bibliothekskopie zeigen. Der Generator kommt immer aus dem Nachbarordner.
+
+- `npm run forma:sync` erzeugt alle Pakete vollständig neu. Im Dev-Server werden unveränderte IDs mit gleicher Revision aus der lokalen Datei übernommen. Bei einem Fehler endet der Befehl mit Status 1.
+- `npm run dev` synchronisiert beim Start und beobachtet Racing-Notizen sowie
+  Metadaten und Revisionen der zugehörigen IDs. Nach 300 ms Ruhe läuft ein
+  Export. Weitere Änderungen währenddessen werden gesammelt. Vite reagiert
+  mit einem vollständigen Seitenreload auf die geänderte JSON-Datei. Damit
+  wird auch der speicherinterne Cache verworfen. Ohne Studio
+  startet das Spiel mit dem lokalen Paket. Nach Installation oder Änderungen
+  am Forma-Generator den Dev-Server neu starten.
+- `npm run test:forma` prüft das Datenformat, einen temporären Vite-Server
+  mit Testbibliothek und den bytegleichen Neuaufbau aus dem aktuellen Studio.
+  Der letzte Test meldet auch einen veralteten Paketstand.
+
+## Auswahl und Freigabe
+
+Die Datei `models.json` nennt die Modelle pro Strecke einschließlich benötigter Ersatzteile. Die Tabellen in `library/Racing-*.md` liefern die zugehörigen IDs. Neue Props zusammen mit der Platzierung in die Modellliste aufnehmen. Freigegebene Revisionen vorhandener IDs kommen automatisch über den Sync. Unbenutzte Varianten und ähnlich benannte Objekte anderer Strecken bleiben in Forma.
+
+Wie beim Forma-Export mit `@approved` bestimmt `meta/<id>.json` über
+`approvedRevision` die exakte Revisionsdatei. Neuere Entwürfe bleiben außen vor.
+Für die 181 älteren Einträge in `legacy.json` gelten explizite Basisrevisionen aus Racing-02 (Revision 2) bzw. Racing-03 bis Racing-08 (Revision 1). Eine spätere
+Freigabe hat Vorrang. Fehlt diese danach, verhindert der Abgleich mit dem
+lokalen Paket den Rückfall auf eine ältere Basisrevision.
+
+Neue Modelle ohne Freigabe werden übersprungen. Fehlende bisherige Modelle,
+widersprüchliche IDs, ungültige Daten oder nicht lesbare freigegebene Revisionen
+stoppen den Austausch des gesamten Pakets. Bei einer beabsichtigten Umbenennung
+oder Entfernung müssen Spielreferenzen und Paket gemeinsam migriert werden.
+Der Sync liest Forma nur. Er schreibt erst nach Validierung per atomarer
+Umbenennung und nur bei geänderten Bytes.
+
+## Geometrie
+
+Jeder exakte Modellname führt zu `{id, revision, lods}`. Die drei Einträge
+in `lods` entsprechen LOD 0, 1 und 2. Sie stammen aus Formas `quality.ts`
+über `optimized`, derselben Funktion wie vor dem GLB-Export. Jedes Level
+enthält flache Arrays `position` (XYZ in Metern, Y oben, Minimum Y = 0),
+`color` (lineares RGB von 0 bis 1) und `index` (Dreiecke). Identische
+Positionen mit identischer Farbe teilen einen Index. Werte sind auf fünf
+Nachkommastellen gerundet. Für die Darstellung wie im Studio ein Material
+mit `vertexColors`, `flatShading` und `DoubleSide` verwenden. Die LEDs,
+Animationen und Spielphysik gehören zum Spiel.
+
+## Prüfung der Strecken
+
+Mit `npm test` die Platzierung, Sichtbarkeit, Animationen und Treffer prüfen. Die Testdatei `forma-districts.test.js` lädt jedes geprüfte Paket über den regulären Loader und fährt die Strecken in 40-Meter-Schritten ab. Für Sichtvergleiche `strecken.html?track=atlantis&m=380&pause` öffnen und für die prozedurale Version `&forma=0` ergänzen.
+
+| Strecke | ID | Modelle im Paket | Prüfstelle in Metern |
+| --- | --- | ---: | ---: |
+| Volcanic Rift | lava | 20 | 790 |
+| Hawaii Breakers | hawaii | 21 | 990 |
+| Afrika Safari | savanna | 32 | 645 |
+| Moon Drift | moon | 21 | 990 |
+| Vegas Jackpot | vegas | 37 | 1450 |
+| Jungle Escape | jungle | 26 | 780 |
+| Atlantis | atlantis | 27 | 380 |
+| Pirate Bay | pirate | 27 | 46 |
+| Mega Factory | factory | 33 | 920 |
+| Medieval Madness | medieval | 30 | 729 |
+
+Die Pakete enthalten fünf Ersatzmodelle für den Ausfall einzelner Baugruppen. In Jungle Escape sind das Canal Lime Cargo und Fruit Exchange Lamp, in Sakura Hills Sakura Pond Rock und Sakura Water Lily, in Monte Sole Mercato Hanging Lantern. Der normale Aufbau verwendet die jeweiligen Gesamtmodelle.
+
+## Laden im Spiel
+
+`forma-assets.js` registriert alle 20 Strecken. Jede Strecke bekommt eine eigene, von Vite mit einem Inhaltshash versehene JSON-Datei. Der gemeinsame Web-Einstieg enthält nur die URL. Das Menü, Streckenkarten, andere Strecken und die Party-Lobby lösen keinen Abruf aus. `?forma=0` überspringt das Laden auf der gesamten Seite, auch in den Vorschauen.
+
+- **Solo** lädt vor dem Aufbau der Welt. Während der Auswahl bleibt die letzte Strecke aktiv, die Startknöpfe für den Rennmodus sind vorübergehend gesperrt. Eine neue Auswahl oder das Verlassen der Ansicht verwirft den ausstehenden Wechsel.
+- **Party** lädt bei der Serverphase `loading`. Erst nach Aufbau der aktuellen Startaufstellung sendet der Client `ready`. Änderungen der Spielerliste werden berücksichtigt. Abbruch, Verlassen und ein neues Rennen machen ältere Ladevorgänge für die Startaufstellung ungültig.
+- **Vorschauen** warten vor `world()` auf die gewählte Strecke. Die allgemeine Streckenvorschau lädt beim Wechsel die Seite neu. Die Einzelauswahl in der Monte-Sole-Vorschau behält beim Vergleich Streckenmeter, Ansicht und Seitenwahl bei.
+- **Cache** bündelt gleichzeitige Abrufe pro ID. Erfolgreich geprüfte Daten bleiben für die Lebensdauer der Seite im Speicher, auch nach einem Wechsel. Ein abgewählter Abruf darf den Cache füllen. Bei einem Neuladen gilt der HTTP-Cache des Browsers. Für sehr viele zukünftige Strecken wäre eine Speichergrenze sinnvoll.
+- **Fehler** bei HTTP, ungültigem JSON, komplett unbrauchbarem Paket oder nach zehn Sekunden Wartezeit führen zum prozeduralen Aufbau. Die nächste Auswahl versucht den Abruf erneut. Bei einem teilweise gültigen Paket werden nur gültige Modelle gespeichert. Fehlende Modelle bleiben bis zum Neuladen prozedural. Der Wechsel zwischen beiden Darstellungen betrifft keine Kollisionsdaten.
+- **Standalone** enthält die JSON-Daten in inaktiven HTML-Scriptblöcken. `inline-forma.js` ersetzt beim Build die Vite-URLs durch Verweise auf diese Blöcke. Der Browser liest die komplette HTML-Datei inklusive aller enthaltenen Pakete. Erst vor Verwendung werden die jeweiligen Daten als JSON geparst. Kein Server und keine separaten Paketdateien sind erforderlich.
+
+Für eine weitere Strecke das geprüfte Paket im Sync bereitstellen, eine wörtliche `new URL('./forma-sync/<id>.json', import.meta.url)` in der Map registrieren und im zugehörigen Szenenbauer `formaAssets(id)` mit prozeduraler Ersatzdarstellung verwenden. Für sehr kleine Pakete Vites Inlining unterbinden. Die Strecke mit ihren Modellnamen in `forma-sync/models.json` eintragen. Im District nutzt `place` automatisch die Instanzen und die Kamera der gewählten Strecke. Bei Rückgabewert false bleibt die bisherige Darstellung aktiv. Bewegte Modelle hängen als `formaActor` am bisherigen Träger. Die 20 zerstörbaren Modelle in `breakables.js` verwenden bis zum Treffer das Forma-Modell und danach die vorhandenen Bruchstücke.
+
+### Erste Vergleichsmessung mit Monte Sole
+
+Im Web-Build vom 15.12.2026 sank der gemeinsame JS-Einstieg von 3.265 auf 1.665 kB, gzip von 969 auf 734 kB. Die separate Datei umfasst 1.604 kB, gzip etwa 233 kB. Die Vite-Warnung für den weiterhin über 500 kB großen Einstieg bleibt bestehen.
+
+Im lokalen Edge-Test zeigte das Netzwerkprotokoll bei Red Mesa keinen Paketabruf, nach der ersten Monte-Sole-Auswahl genau einen. Ein Wechsel zu Red Mesa und zurück sowie der Rennstart blieben bei einem Abruf. Geprüft wurden auch eine verzögerte Auswahl, HTTP 503 mit erfolgreichem zweiten Versuch, `forma=0`, die beiden Vite-Vorschauen und zwei Clients am lokalen Party-Server mit Ladeabbruch und Neustart. Alle drei HTML-Exporte wurden mit offline geschaltetem Browser über `file://` geöffnet, einschließlich Wechsel von Red Mesa zu Monte Sole im Spiel.

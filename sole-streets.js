@@ -5,22 +5,24 @@ import {islands,islandWidth} from './sole-map.js'
 const cream=0xffecc4,red=0xe34f3c,teal=0x14746b,ink=0x183648,wood=0x8b5034,gold=0xffbb33
 const colors=[red,teal,gold,0x459ad3,0xf18493,0x8446aa]
 
-export function streetLife(scene,put,leaf,spire,buildings){
+export function streetLife(scene,put,leaf,spire,buildings,place){
  const [piazza,cafes,flowers]=islands
  const cylinder=new T.CylinderGeometry(.5,.5,1,16)
  const {x:fx,z:fz}=point(piazza.center).p
  function tier(color,y,w,h){put(color,fx,y,fz,w,h,w,0,0,cylinder)}
- tier(0xb46747,.18,18,.52)
- tier(cream,.75,16,1.1)
- tier(0x20b2d8,1.33,15,.14)
- tier(cream,3,2,6)
- tier(cream,4,8,.52)
- tier(0x38d4ee,4.32,7.6,.18)
- tier(gold,6,2.8,.55)
- for(let i=0;i<32;i++){
-  const a=i*Math.PI/16
-  put(i%2?red:cream,fx+8.6*Math.sin(a),.48,fz+8.6*Math.cos(a),1.69,.34,.72,a)
-  if(i%4===0)put(gold,fx+7.75*Math.sin(a),1.45,fz+7.75*Math.cos(a),.4,.4,.4,0,0,leaf)
+ if(!place('Sole Festival Fountain',fx,0,fz)){
+  tier(0xb46747,.18,18,.52)
+  tier(cream,.75,16,1.1)
+  tier(0x20b2d8,1.33,15,.14)
+  tier(cream,3,2,6)
+  tier(cream,4,8,.52)
+  tier(0x38d4ee,4.32,7.6,.18)
+  tier(gold,6,2.8,.55)
+  for(let i=0;i<32;i++){
+   const a=i*Math.PI/16
+   put(i%2?red:cream,fx+8.6*Math.sin(a),.48,fz+8.6*Math.cos(a),1.69,.34,.72,a)
+   if(i%4===0)put(gold,fx+7.75*Math.sin(a),1.45,fz+7.75*Math.cos(a),.4,.4,.4,0,0,leaf)
+  }
  }
  // Jets follow ballistic arcs from the upper bowl into the pool.
  const drops=new T.InstancedMesh(leaf,new T.MeshBasicMaterial({color:0x9cffff}),12*28)
@@ -45,9 +47,11 @@ export function streetLife(scene,put,leaf,spire,buildings){
    const [x,z]=local(u,v)
    put(color,x,y,z,w,h,l,angle,tilt,geo)
   }
-  return {part,local,angle,p}
+  const prop=(name,turn=0)=>place(name,p.x,0,p.z,angle+turn)
+  return {part,local,angle,p,prop}
  }
  function parasol(g,i){
+  if(g.prop('Sole Cafe Set'))return
   const {part}=g
   part(wood,0,1.6,0,.12,3.2,.12)
   part(cream,0,.96,0,1.9,.15,1.9,0,cylinder)
@@ -59,7 +63,8 @@ export function streetLife(scene,put,leaf,spire,buildings){
    part(cream,.37*s,1.19,0,.2,.3,.2,0,cylinder)
   }
  }
- function planters({part},i){
+ function planters({part,prop},i){
+  if(prop('Sole Flower Box'))return
   part(0xbf6340,0,.4,0,1.2,.93,3.7)
   part(cream,0,.87,0,1.3,.16,3.85)
   for(let j=0;j<6;j++){
@@ -67,14 +72,16 @@ export function streetLife(scene,put,leaf,spire,buildings){
    part(colors[(i+j)%6],.2*Math.sin(j),1.55,j*.59-1.47,.72,.64,.78,0,leaf)
   }
  }
- function lamp({part}){
+ function lamp({part,prop}){
+  if(prop('Sole Piazza Lamp'))return
   part(ink,0,2.48,0,.16,5.1,.16)
   part(ink,0,.47,0,.52,1,.52)
   part(gold,0,4.86,0,.74,.15,.74)
   part(0xfff0a3,0,5.42,0,.6,1,.6)
   part(ink,0,6.17,0,1.25,.64,1.25,0,spire)
  }
- function scooter({part},i){
+ function scooter({part,prop},i){
+  if(prop('Sole Scooter',Math.PI))return
   for(const v of [-.79,.79]){
    part(ink,0,.39,v,.32,.82,.82,0,leaf)
    part(cream,0,.4,v,.36,.48,.48,0,leaf)
@@ -85,7 +92,8 @@ export function streetLife(scene,put,leaf,spire,buildings){
   part(ink,0,1.64,-.64,1.06,.1,.13)
   part(cream,0,1.48,-.88,.35,.35,.21,0,leaf)
  }
- function bench({part},side){
+ function bench({part,prop},side){
+  if(prop('Sole Piazza Bench',side>0?Math.PI:0))return
   for(const v of [-1.25,1.25])part(ink,0,.38,v,.7,.76,.2)
   part(wood,0,.8,0,1,.18,3.4)
   for(const y of [1.1,1.46])part(wood,.48*side,y,0,.15,.26,3.4)
@@ -118,7 +126,8 @@ export function streetLife(scene,put,leaf,spire,buildings){
   }
   // Paired chevrons face the driver before the island's nose.
   for(const s of [-1,1])for(let i=0;i<3;i++){
-   const {local,angle}=frame(center-span-16+i*7,s*4.6)
+   const {local,angle,p}=frame(center-span-16+i*7,s*4.6)
+   if(place('Sole Road Chevron',p.x,.025,p.z,angle))continue
    for(const a of [-1,1]){
     const [x,z]=local(a*.54,0)
     put(cream,x,.055,z,.28,.05,1.82,angle+a*.68)

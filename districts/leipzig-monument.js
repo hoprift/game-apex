@@ -97,10 +97,10 @@ function masonry(scene){
  scene.add(building)
 }
 
-function sculpture(put){
+function sculpture(place,put,model){
  // Each guardian faces radially outwards. Keep the broad shoulder line,
  // folded arms and separated feet legible from the opposite end of the pool.
- for(let i=0;i<12;i++){
+ if(!model)for(let i=0;i<12;i++){
   const a=(i+.5)*Math.PI/6,sn=Math.sin(a),cs=Math.cos(a)
   function part(c,x,y,r,w,h,l,tilt=0,kind='box'){
    put(c,X+r*sn+x*cs,y,Z+r*cs-x*sn,w,h,l,a,kind,tilt)
@@ -129,46 +129,57 @@ function sculpture(put){
  block(ledge,0,2.4,-48,52,.5,1.8)
  block(ledge,0,21.6,-42,54,.9,8)
  // Strong centre silhouette flanked by narrower, weathered stone reliefs.
- block(ashlar,0,10.5,-47.6,4.4,11,3.6)
- block(ledge,0,15.2,-48.3,7,2.6,3.2)
- block(granite,0,18.1,-48.4,3.5,4.5,3.5)
- block(ledge,0,19.4,-48.4,4.5,3.5,4.4,0,'tree')
- block(recess,0,18,-50.3,2.6,.48,.3)
- block(ledge,0,17.9,-50.6,.6,1.2,.6)
- block(granite,0,12,-49.3,4,4,1)
- block(ledge,0,12.4,-49.9,2.1,2.1,.38,0,'box',Math.PI/4)
+ const relief=model&&place('Monument Michael Relief',X,2,Z-49,Math.PI)
+ if(!relief){
+  block(ashlar,0,10.5,-47.6,4.4,11,3.6)
+  block(ledge,0,15.2,-48.3,7,2.6,3.2)
+  block(granite,0,18.1,-48.4,3.5,4.5,3.5)
+  block(ledge,0,19.4,-48.4,4.5,3.5,4.4,0,'tree')
+  block(recess,0,18,-50.3,2.6,.48,.3)
+  block(ledge,0,17.9,-50.6,.6,1.2,.6)
+  block(granite,0,12,-49.3,4,4,1)
+  block(ledge,0,12.4,-49.9,2.1,2.1,.38,0,'box',Math.PI/4)
+ }
  for(const s of sides){
-  block(ashlar,3.6*s,12.8,-48.6,1.6,5.5,2,0,'box',s*.34)
-  block(ledge,1.5*s,6,-48.3,2,7,2.5,0,'box',s*.09)
-  for(let i=0;i<8;i++){
-   const x=s*(6+i*2.5),h=4+(i*7%5)
-   block(i%2?granite:ashlar,x,2+h/2,-46.5,2.4,h,2.2)
-   block(i%2?ledge:granite,x,h-.1,-47.9,2.7,1.7,1.6,0,'box',.47*s*Math.sin(3*i+2))
-   block(ashlar,x,6.7,-48.3,2.7,2.4,1.5,0,'tree')
-   block(ledge,x,h+2,-46.8,2.3,2.6,2.4,0,'tree')
+  if(!relief){
+   block(ashlar,3.6*s,12.8,-48.6,1.6,5.5,2,0,'box',s*.34)
+   block(ledge,1.5*s,6,-48.3,2,7,2.5,0,'box',s*.09)
+  }
+  if(!place('Monument Stone Procession',X+s*15,2,Z-47.4,Math.PI)){
+   for(let i=0;i<8;i++){
+    const x=s*(6+i*2.5),h=4+(i*7%5)
+    block(i%2?granite:ashlar,x,2+h/2,-46.5,2.4,h,2.2)
+    block(i%2?ledge:granite,x,h-.1,-47.9,2.7,1.7,1.6,0,'box',.47*s*Math.sin(3*i+2))
+    block(ashlar,x,6.7,-48.3,2.7,2.4,1.5,0,'tree')
+    block(ledge,x,h+2,-46.8,2.3,2.6,2.4,0,'tree')
+   }
   }
   // Staircases bend in towards the portal above the relief.
-  for(let i=0;i<44;i++){
-   const y=.5*(i+1)
-   block(i%2?ashlar:0xc2aa92,s*32,y/2,-56+i*.46,10.8,y,.48)
+  if(!place('Monument Grand Stair',X+s*32,0,Z-43,Math.PI)){
+   for(let i=0;i<44;i++){
+    const y=.5*(i+1)
+    block(i%2?ashlar:0xc2aa92,s*32,y/2,-56+i*.46,10.8,y,.48)
+   }
+   for(let i=0;i<11;i++)for(const x of [26.5,37.5]){
+    block(granite,x*s,1+i,-55.3+i*1.84,1.6,2+2*i,1.88)
+    block(ledge,x*s,2.35+2*i,-55.3+i*1.84,1.8,.78,1.97)
+   }
+   block(ashlar,s*30,11,-33,15,22,6)
   }
-  for(let i=0;i<11;i++)for(const x of [26.5,37.5]){
-   block(granite,x*s,1+i,-55.3+i*1.84,1.6,2+2*i,1.88)
-   block(ledge,x*s,2.35+2*i,-55.3+i*1.84,1.8,.78,1.97)
+  if(!place('Monument Stair Sphinx',X+s*38,0,Z-56,Math.PI)){
+   block(granite,s*38,4,-56,5.8,8,6)
+   block(ledge,s*38,8,-56,6.3,.7,6.4)
+   block(ashlar,s*38,10,-56,4.3,4.6,4,0,'tree')
+   block(granite,s*38,9.3,-57.7,2.8,2.5,1.6,0,'tree')
+   block(shade,s*38,10.4,-57.83,2.2,.39,.39)
+   block(ledge,s*38,10.2,-58.12,.62,.86,.54)
   }
-  block(ashlar,s*30,11,-33,15,22,6)
-  block(granite,s*38,4,-56,5.8,8,6)
-  block(ledge,s*38,8,-56,6.3,.7,6.4)
-  block(ashlar,s*38,10,-56,4.3,4.6,4,0,'tree')
-  block(granite,s*38,9.3,-57.7,2.8,2.5,1.6,0,'tree')
-  block(shade,s*38,10.4,-57.83,2.2,.39,.39)
-  block(ledge,s*38,10.2,-58.12,.62,.86,.54)
  }
 }
 
 // Project a simplified mirror image into the pond from the current viewpoint.
 // The rippled silhouette needs no second scene render or reflection texture.
-function reflectingPool(scene,put){
+function reflectingPool(scene,place,put){
  const time={value:0}
  const water=new T.MeshBasicMaterial({color:0x55adbb})
  water.onBeforeCompile=shader=>{
@@ -195,15 +206,17 @@ function reflectingPool(scene,put){
  pond.rotation.x=-Math.PI/2
  pond.position.set(X,.23,-47)
  scene.add(pond)
- put(0xc9b397,X,.02,-47,59,.34,56)
- for(const s of sides){
-  put(ledge,X+s*26,.26,-47,1.3,.35,53)
-  put(ledge,X,.26,-47+s*26.5,53,.35,1.3)
+ if(!place('Monument Reflecting Pool',X,-.2,-47)){
+  put(0xc9b397,X,.02,-47,59,.34,56)
+  for(const s of sides){
+   put(ledge,X+s*26,.26,-47,1.3,.35,53)
+   put(ledge,X,.26,-47+s*26.5,53,.35,1.3)
+  }
  }
  return t=>{time.value=t}
 }
 
-function gardens(put,clear,tree){
+function gardens(place,put,clear,tree){
  // Backdrop groves, leaving a broad wedge free in front of the relief.
  let state=1813
  const rand=()=>(state=state*16807%2147483647)/2147483647
@@ -224,12 +237,16 @@ function gardens(put,clear,tree){
   put(0x879a3e,X+46*s,-.01,-44,16,.22,50)
   for(let i=0;i<4;i++){
    const z=-25-i*12
+   if(place('Leipzig Formal Parterre',X+44.5*s,0,z))continue
    put(0x366341,X+40*s,.5,z,1.6,1.1,10)
    put(0x49783b,X+49*s,.5,z,1.6,1.1,10)
    for(const j of sides)put(0x467239,X+44.5*s,.5,z+4.5*j,9,1,1.3)
    put(i%2?0xf9ca53:0xbd4546,X+44.5*s,.72,z,5,.79,7)
   }
-  for(let i=0;i<3;i++){
+  const terrace=place('Leipzig Garden Terrace',X+s*63,-.5,-47,-s*Math.PI/2,1,.93,1)
+  if(terrace){
+   for(let j=1;j<7;j++)place('Leipzig Garden Terrace',X+s*63,-.5,-47+j*12,-s*Math.PI/2,1,.93,1)
+  }else for(let i=0;i<3;i++){
    const y=.5+i*1.27,x=X+s*(57+i*6)
    put(ashlar,x,y/2,-11,6,y+1,88)
    put(0x5e8e41,x,y+.67,-11,6,.45,88)
@@ -243,6 +260,7 @@ function gardens(put,clear,tree){
   // Matching low exhibition halls to either side of the main staircase.
   const x=X+s*85
   put(0xbcab91,x,.04,-10,28,.32,58)
+  if(place('Monument Exhibition Hall',x,.18,-4,Math.PI))continue
   put(granite,x,4,-1,22,8,36)
   put(shade,x,4,-19,20,6,.45)
   put(bronze,x,10,-1,25,5,39,0,'roof')
@@ -264,8 +282,10 @@ function gardens(put,clear,tree){
  for(const s of sides)for(let i=0;i<8;i++){
   const x=i<5?X+s*(30.5+rand()*4):X+s*(80+rand()*11)
   const z=i<5?-25-i*9:-36+rand()*5
+  const group=place('Monument Garden Visitors',x+s,.2,z+1,Math.PI)
   for(let j=0;j<2+rand()*2;j++){
    const u=x+s*j,v=z+rand()*2,h=rand()>.24?1:.73
+   if(group){rand();continue}
    put(slate,u,.2+.39*h,v,.44*h,.83*h,.34*h)
    put(colors[Math.floor(rand()*6)],u,.2+1.12*h,v,.66*h,.77*h,.46*h)
    put(j%3?0xffbe87:0x9b6241,u,.2+1.76*h,v,.54*h,.57*h,.56*h,0,'tree')
@@ -273,7 +293,7 @@ function gardens(put,clear,tree){
  }
 }
 
-function boulevard(put,tree){
+function boulevard(place,put,tree){
  const banners=[]
  // Shape the footways to the racing spline. Set the last row of trees
  // further back on the outside as the road turns away from the pool.
@@ -284,13 +304,17 @@ function boulevard(put,tree){
     const {p,angle}=point(d,s*(x+offset))
     put(c,p.x,y,p.z,w,h,l,angle,kind)
    }
+   function prop(name,x,yaw=0){
+    const {p,angle}=point(d,s*(x+offset))
+    return place(name,p.x,0,p.z,angle+yaw)
+   }
    local(0xd9bf98,13,-.09,6,.28,6.8)
    local(0x799e4e,21,-.135,10,.31,8.2)
    local(0x837362,10.7,.07,.45,.27,6.8)
    if(d<1365||s===1){
     local(0x397040,16.9,.55,2.2,1.2,6.5)
     local(0x538739,16.9,1.21,2.1,.17,6.3)
-    if(d%24===3){
+    if(d%24===3&&!prop('Boulevard Bronze Finial',16.9)){
      local(ashlar,16.9,1,2.6,2,2.6)
      local(ledge,16.9,2,3,.32,3)
      local(bronze,16.9,2.58,1.14,1.14,1.14,'tree')
@@ -301,19 +325,21 @@ function boulevard(put,tree){
     tree(p.x,p.z,13+Math.sin(d)*1.5)
    }
    if(d%24===15&&d<1355){
-    local(bronze,12.1,4.4,.22,9,.22)
-    local(bronze,12.1,.9,.57,1.8,.57)
-    local(0xffe6a1,12.1,9,.69,1.2,.69)
-    local(bronze,12.1,9.8,1.1,.72,1.1,'roof')
+    if(!prop('Leipzig Boulevard Lantern',12.1)){
+     local(bronze,12.1,4.4,.22,9,.22)
+     local(bronze,12.1,.9,.57,1.8,.57)
+     local(0xffe6a1,12.1,9,.69,1.2,.69)
+     local(bronze,12.1,9.8,1.1,.72,1.1,'roof')
+    }
     const {p,right}=point(d,(12.1+offset)*s)
     banners.push({p,right:right.multiplyScalar(s)})
    }
-   if(d%12===9&&d<1370){
+   if(d%12===9&&d<1370&&!prop('Boulevard Cantilever Bench',14.4,-s*Math.PI/2)){
     local(0x9a563c,14.4,.63,1.05,.23,3.4)
     local(0xb97445,14.9,1.08,.22,1.04,3.4)
     local(slate,14.4,.27,.68,.54,1.9)
    }
-   if(d>1328){
+   if(d>1328&&!prop('Boulevard Marigold Border',11.9,Math.PI/2)){
     // Dropping to flower height keeps the bend readable in both lanes.
     local(0x568442,11.9,.18,1.9,.34,6.4)
     for(let i=0;i<6;i++){
@@ -328,7 +354,7 @@ function boulevard(put,tree){
 
 // Keep the outside of the bend open towards the water. On the inside,
 // a vine-covered walk rises in short flights up to the next district.
-function promenade(put){
+function promenade(place,put){
  for(let d=1431;d<=1527;d+=4){
   const {p,angle}=point(d,16)
   function part(c,x,y,w,h,l,kind='box'){
@@ -340,6 +366,7 @@ function promenade(put){
    part(0x456941,-2.4,.74,2,1.35,4)
    continue
   }
+  if(place('Leipzig Lime Walk Arbor',p.x,p.y,p.z,angle))continue
   part(0x5c4235,0,p.y+5.25,8.5,.4,4.46)
   part(0x386944,0,p.y+5.73,8.86,.75,4.57)
   for(let i=-1;i<=1;i++)part(0x669344,i*3,p.y+6.05,3.8,1.37,5.6,'tree')
@@ -420,12 +447,14 @@ function motion(scene,banners){
  }
 }
 
-export default function monument({scene,put,clear,tree}){
- masonry(scene)
- sculpture(put)
- gardens(put,clear,tree)
- promenade(put)
- const water=reflectingPool(scene,put)
- const fly=motion(scene,boulevard(put,tree))
+export default function monument({scene,put,clear,tree,place=()=>false}){
+ const model=place('Leipzig Battle Monument',X,0,Z,Math.PI)
+ if(model)place('Monument Bronze Portal',X,22,Z-33.3,Math.PI)
+ else masonry(scene)
+ sculpture(place,put,model)
+ gardens(place,put,clear,tree)
+ promenade(place,put)
+ const water=reflectingPool(scene,place,put)
+ const fly=motion(scene,boulevard(place,put,tree))
  return t=>{water(t);fly(t)}
 }

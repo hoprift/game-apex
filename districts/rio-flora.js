@@ -10,7 +10,10 @@ const blooms={
 }
 const species=Object.keys(blooms)
 
-function plant(put,name,x,y,z,scale,phase){
+const flowers={ipe:'Rio Golden Ipe',quaresmeira:'Rio Quaresmeira',flamboyant:'Rio Flamboyant',heliconia:'Rio Heliconia'}
+function plant(put,name,x,y,z,scale,phase,place){
+ const k=scale*(name==='heliconia'?1:name==='flamboyant'?1.72:1.55)
+ if(place?.(flowers[name],x,y-.15*scale,z,phase,k,k,k))return
  function part(color,r,a,h,w,l,d,tilt=0,kind='tree'){
   put(color,x+r*scale*Math.cos(a),y+h*scale,z-r*scale*Math.sin(a),w*scale,l*scale,d*scale,a,kind,tilt)
  }
@@ -60,7 +63,7 @@ export function floraProp(name){
  return model
 }
 
-export default function flora({put,heightAt,clear}){
+export default function flora({put,heightAt,clear,place}){
  let seed=19281
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  const flower=(x,z)=>species[Math.floor(9+Math.sin(.017*x+.019*z)*1.61+Math.cos(.037*z)*1.27)%3]
@@ -92,7 +95,7 @@ export default function flora({put,heightAt,clear}){
    const size=.84+rand()*.69
    if(mountain(x,z)&&clear(x,z,7*size)){
     const y=heightAt(x,z)
-    plant(put,flower(x,z),x,y,z,size,d)
+    plant(put,flower(x,z),x,y,z,size,d,place)
     for(let i=0;i<3;i++){
      const a=d+i*2.094,u=x+2*Math.cos(a),v=z+2*Math.sin(a)
      put(i?0x27924d:0x74bc2d,u,heightAt(u,v)+.61,v,4.2,2.4,3.54,a,'tree')
@@ -101,7 +104,7 @@ export default function flora({put,heightAt,clear}){
    if(rand()<.3)continue
    const p=point(d+6,side*(16.8+rand()*3)+(side>0?extraWidth(d+6):0)).p
    if(mountain(p.x,p.z)&&clear(p.x,p.z,2.8)){
-    plant(put,'heliconia',p.x,heightAt(p.x,p.z),p.z,.71+rand()*.51,d)
+    plant(put,'heliconia',p.x,heightAt(p.x,p.z),p.z,.71+rand()*.51,d,place)
    }
   }
  }

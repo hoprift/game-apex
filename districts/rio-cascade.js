@@ -3,7 +3,7 @@ import {point} from '../route.js'
 import {rio} from '../rio-map.js'
 import {mouth,source,riverZ,riverY,riverWidth} from '../rio-river.js'
 
-export function cascade({scene,put,clear,heightAt}){
+export function cascade({scene,put,clear,heightAt,place}){
  const pos=[],rgb=[],idx=[],uv=[]
  const color=new T.Color(),cols=32
  let seed=814
@@ -25,8 +25,9 @@ export function cascade({scene,put,clear,heightAt}){
    const v=z+side*(w+rand()*5-1),size=2+rand()*6
    if(!clear(x,v,size))continue
    const h=heightAt(x,v)
-   put(0x485c5d,x,h,v,size,size*1.35,size*1.4,x,'tree')
    if(x>1020&&x<1043)put(0x46534c,x,h-5,v+side*2,size*1.8,18,size*2,x,'tree')
+   if(place?.('Tijuca Moss Rocks',x,h-.6*size,v,x,size/8,size/6,size/6))continue
+   put(0x485c5d,x,h,v,size,size*1.35,size*1.4,x,'tree')
    put(0x458637,x,h+size*.46,v,size*.82,size*.54,size*1.15,x,'tree')
   }
  }
@@ -60,6 +61,7 @@ export function cascade({scene,put,clear,heightAt}){
  const [from,to]=rio.riverBridge
  for(let d=from;d<=to;d+=4){
   const {p,angle}=point(d)
+  if(place?.('Tijuca Bridge Deck',p.x,p.y-1.91,p.z,angle))continue
   put(0x43545a,p.x,p.y-1.25,p.z,24,1.32,4.7,angle)
   for(const s of [-1,1]){
    const {p}=point(d,s*12.4)
@@ -70,7 +72,7 @@ export function cascade({scene,put,clear,heightAt}){
  }
  for(const d of [3378,3435]){
   const {p,angle}=point(d)
-  put(0x5e5952,p.x,p.y-7,p.z,24,13.3,4,angle)
+  if(!place?.('Tijuca Abutment',p.x,p.y-13.95,p.z,angle))put(0x5e5952,p.x,p.y-7,p.z,24,13.3,4,angle)
  }
  const spray=new T.InstancedMesh(new T.IcosahedronGeometry(.5),new T.MeshBasicMaterial({color:0xe1fcf5}),150)
  spray.name='rio/spray'

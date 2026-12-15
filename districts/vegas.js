@@ -1,3 +1,4 @@
+import {formaActor} from '../sole-forma.js'
 import * as T from 'three'
 import {length,point,roadPoint,layout} from '../route.js'
 
@@ -6,11 +7,17 @@ const gold=0xffc149,pink=0xff287c,ice=0x5ffbff,cream=0xfff1b3,ink=0x161330,
 
 // An emissive LED skin. The moving sun sets behind striped dunes on the sphere.
 function show(scene,p){
+ const shell=formaActor('vegas',scene,'Strip Sunset Sphere',p.x,p.y-5,p.z)
  const mat=new T.ShaderMaterial({
+  defines:shell?{FORMA_SHELL:1}:{},
   uniforms:{time:{value:0}},
   vertexShader:`varying vec3 dir;
    void main(){
-    dir=normal;
+    #ifdef FORMA_SHELL
+     dir=normalize(position-vec3(0.,49.,0.));
+    #else
+     dir=normal;
+    #endif
     gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
    }`,
   fragmentShader:`uniform float time;
@@ -31,16 +38,24 @@ function show(scene,p){
     #include <colorspace_fragment>
    }`
  })
- const globe=new T.Mesh(new T.SphereGeometry(49,64,40),mat)
- globe.position.copy(p);globe.position.y+=44
- scene.add(globe)
+ if(shell){
+  shell.levels[0].object.material.dispose()
+  for(const {object} of shell.levels)object.material=mat
+ }else{
+  const globe=new T.Mesh(new T.SphereGeometry(49,64,40),mat)
+  globe.position.copy(p);globe.position.y+=44
+  scene.add(globe)
+ }
  return t=>mat.uniforms.time.value=t
 }
 
-export default function vegas({scene,put,clear,heightAt}){
+export default function vegas({scene,put,clear,heightAt,place=()=>false}){
  function frame({p,angle}){
   const c=Math.cos(angle),s=Math.sin(angle)
-  return (color,x,y,z,w,h,l,kind,tilt)=>put(color,p.x+x*c+z*s,p.y+y,p.z+z*c-x*s,w,h,l,angle,kind,tilt)
+  const drawPart=(color,x,y,z,w,h,l,kind,tilt)=>put(color,p.x+x*c+z*s,p.y+y,p.z+z*c-x*s,w,h,l,angle,kind,tilt)
+  drawPart.place=(name,x=0,y=0,z=0,yaw=0,sx=1,sy=1,sz=1,tint)=>
+   place(name,p.x+x*c+z*s,p.y+y,p.z+z*c-x*s,angle+yaw,sx,sy,sz,tint)
+  return drawPart
  }
  const panels=new Map(),reels=[]
  function sign(text,d,x,y,w,h,angle=0){
@@ -111,6 +126,9 @@ export default function vegas({scene,put,clear,heightAt}){
   const trim=colors[k%5],wall=[glass,0x423468,0x132d4f,0x5f3242][k%4]
   const floor=Math.min(-6,heightAt(p.x,p.z)-p.y-9)
   b(stone,0,(floor+5)/2,0,26,5-floor,32)
+  const pyramid=k%7===0,roundHotel=k%4===0
+  const name=pyramid?'Strip Pyramid Hotel':roundHotel?'Strip Violet Rotunda':'Strip Rose Needle Hotel'
+  if(b.place(name,0,0,0,0,1,pyramid?1:roundHotel?(h+6)/46.93:(h+19)/86))return
   b(trim,0,5,0,26.4,.61,32.4)
   if(k%7===0){
    b(ink,0,22,0,31,34,31,'roof')
@@ -137,6 +155,8 @@ export default function vegas({scene,put,clear,heightAt}){
   if(d>2440&&d<2655||d>3010&&d<3270)continue
   if(d>1370&&d<1720||s>0&&d>806&&d<1110||s<0&&d>2170&&d<2370)continue
   const pose=point(d,s*14),b=frame(pose),h=7+(d%5)
+  const scale=(h+1)/4.44
+  if(b.place('Strip Fan Palm',0,-.5,0,d,scale,scale,scale))continue
   b(0x995344,0,(h-5)/2,0,.63,h+5,.63,'cylinder')
   for(let j=0;j<5;j++){
    const a=j*2*Math.PI/5
@@ -146,76 +166,102 @@ export default function vegas({scene,put,clear,heightAt}){
  }
  for(const [d,label] of [[75,'VEGAS'],[1386,'JACKPOT'],[1694,'777'],[length-65,'VEGAS']]){
   const b=frame(point(d))
-  for(const s of sides)b(gold,12*s,4,0,1.4,16,1.4)
-  b(red,0,11.8,0,29,7,2)
-  b(gold,0,15.4,0,30,.48,2.4)
-  sign(label,d-1.1,0,11.8,27,6.6)
+  if(!b.place('Strip Jackpot Portal')){
+   for(const s of sides)b(gold,12*s,4,0,1.4,16,1.4)
+   b(red,0,11.8,0,29,7,2)
+   b(gold,0,15.4,0,30,.48,2.4)
+  }
+  sign(label,d-1.3,0,11.8,27,6.6)
  }
  // The parking aisle follows the upper route. Each bay is attached to the
  // actual deck rather than a parallel road at a guessed elevation.
  const parking=layout.fork+layout.rise
  for(let d=parking;d<layout.fork+layout.fall;d+=5){
   const b=frame(roadPoint(d,4.75)),i=(d-parking)/5
+  const stack=b.place('Strip Parking Stack',11,-13.06)
   for(let j=0;j<=3;j++){
    const y=-j*4.25
-   b(stone,11.3,y-.46,0,12.4,.83,7)
-   b(j===0?ice:gold,17.5,y+.2,0,.5,1.1,7)
+   if(!stack){
+    b(stone,11.3,y-.46,0,12.4,.83,7)
+    b(j===0?ice:gold,17.5,y+.2,0,.5,1.1,7)
+   }
    if((i+j)%3!==1){
+    if(b.place('Strip Valet Coupe',10,y))continue
     b(colors[(i+j)%5],10,y+.56,0,4.6,.95,2.12)
     b(ink,10,y+1.28,0,2.56,.64,1.95)
     b(cream,7.68,y+.7,0,.08,.23,1.5)
     for(const z of [-1.25,1.25])b(ink,9+z,y+.32,.94,.68,.64,.34,'tree')
    }
   }
-  if(i%2===0)for(const x of [6.4,16])b(0x9494a9,x,-10,2,.81,32,.88)
-  b(ink,11,5.6,0,14,.62,7)
-  b(ice,4.1,5.5,0,.43,.46,7)
+  if(!stack){
+   if(i%2===0)for(const x of [6.4,16])b(0x9494a9,x,-10,2,.81,32,.88)
+   b(ink,11,5.6,0,14,.62,7)
+   b(ice,4.1,5.5,0,.43,.46,7)
+  }
  }
  // A red carpet arcade with alternating gaming tables and rows of reel machines.
  for(let d=1400;d<=1700;d+=5){
   const b=frame(point(d)),i=(d-1400)/5
-  b(ink,0,13,0,49,2,8)
-  b(red,0,11.97,0,14,.22,6)
-  if(i%3===0){
-   b(gold,0,11.3,0,46,.85,.67)
-   b(gold,0,10.6,0,.31,2,.31)
-   for(let j=0;j<3;j++)b(j===1?cream:gold,0,9.85-j*.59,0,5-j*1.45,.62,5-j*1.45,'cylinder')
+  if(!(i%3===0&&b.place('Strip Casino Ceiling',0,7.5))){
+   b(ink,0,13,0,49,2,8)
+   b(red,0,11.97,0,14,.22,6)
+   if(i%3===0){
+    b(gold,0,11.3,0,46,.85,.67)
+    b(gold,0,10.6,0,.31,2,.31)
+    for(let j=0;j<3;j++)b(j===1?cream:gold,0,9.85-j*.59,0,5-j*1.45,.62,5-j*1.45,'cylinder')
+   }
   }
   for(const s of sides){
-   b(red,s*17,-4,0,14.7,8,7.5)
-   b(0x521541,23*s,6,0,2,13,8)
-   b(gold,8*s,11.8,0,.8,.58,6)
+   if(!b.place('Strip Gaming Arcade',s*17,-.55,0,-s*Math.PI/2,.38,1,1.8)){
+    b(red,s*17,-4,0,14.7,8,7.5)
+    b(0x521541,23*s,6,0,2,13,8)
+    b(gold,8*s,11.8,0,.8,.58,6)
+   }
    if(i%3===0){
-    b(cream,18*s,5.8,0,1.7,12,1.7,'cylinder')
-    for(const y of [.6,10.6])b(gold,18*s,y,0,2.5,1.5,2.5,'cylinder')
-    b(ink,13*s,1,0,2,2,2,'cylinder')
-    b(gold,13*s,2,0,5,.44,5,'cylinder')
-    b(0x069865,13*s,2.25,0,4.65,.18,4.65,'cylinder')
-    for(let j=0;j<3;j++)b(colors[j],12.2*s,2.56,j*.54-.54,.41,.5,.41,'cylinder')
+    if(!b.place('Strip Casino Column',18*s)){
+     b(cream,18*s,5.8,0,1.7,12,1.7,'cylinder')
+     for(const y of [.6,10.6])b(gold,18*s,y,0,2.5,1.5,2.5,'cylinder')
+    }
+    if(!b.place('Emerald Gaming Table',13*s,0,0,0,2.7,2.5,2.7)){
+     b(ink,13*s,1,0,2,2,2,'cylinder')
+     b(gold,13*s,2,0,5,.44,5,'cylinder')
+     b(0x069865,13*s,2.25,0,4.65,.18,4.65,'cylinder')
+     for(let j=0;j<3;j++)b(colors[j],12.2*s,2.56,j*.54-.54,.41,.5,.41,'cylinder')
+    }
    }else{
-    b(ink,14*s,2.6,0,2.4,5.2,3.8)
-    b(pink,14*s,5.18,0,2.6,.4,4.1)
-    b(gold,12.67*s,1.97,0,.7,.39,3.8)
-    for(let j=-1;j<2;j++)b(cream,12.73*s,3.46,j*1.13,.23,1.56,1)
-    sign('7 7 7',d,12.55*s,3.47,3.46,1.53,-s*Math.PI/2)
-    b(gold,11.32*s,.64,0,.25,1.3,.25,'cylinder')
-    b(red,11.32*s,1.31,0,1.34,.4,1.34,'cylinder')
+    if(!b.place('Strip Triple Seven',14*s,0,0,-s*Math.PI/2,3,3,3)){
+     b(ink,14*s,2.6,0,2.4,5.2,3.8)
+     b(pink,14*s,5.18,0,2.6,.4,4.1)
+     b(gold,12.67*s,1.97,0,.7,.39,3.8)
+     for(let j=-1;j<2;j++)b(cream,12.73*s,3.46,j*1.13,.23,1.56,1)
+     sign('7 7 7',d,12.55*s,3.47,3.46,1.53,-s*Math.PI/2)
+    }
+    if(!b.place('Casino Velvet Stool',11.32*s,0,0,0,2.5,2,2.5)){
+     b(gold,11.32*s,.64,0,.25,1.3,.25,'cylinder')
+     b(red,11.32*s,1.31,0,1.34,.4,1.34,'cylinder')
+    }
    }
   }
  }
- const slots=new T.InstancedMesh(new T.PlaneGeometry(),panels.get('7 7 7'),reels.length)
- reels.forEach((m,i)=>slots.setMatrixAt(i,m))
- scene.add(slots)
+ if(reels.length){
+  const slots=new T.InstancedMesh(new T.PlaneGeometry(),panels.get('7 7 7'),reels.length)
+  reels.forEach((m,i)=>slots.setMatrixAt(i,m))
+  scene.add(slots)
+ }
  for(let d=2200;d<=2340;d+=10){
   const b=frame(point(d))
-  b(red,-9,6.8,0,14,.75,12)
-  b(gold,-2,6.55,0,.47,.86,11)
-  b(gold,-11,2,0,.6,10,.6)
+  if(!b.place('Strip Valet Canopy',-9,-.75)){
+   b(red,-9,6.8,0,14,.75,12)
+   b(gold,-2,6.55,0,.47,.86,11)
+   b(gold,-11,2,0,.6,10,.6)
+  }
   b(ink,-13,-3,0,7,6,12)
-  b(colors[(d/10)%5],-13,.58,0,2.43,1.15,5.1)
-  b(glass,-13,1.48,0,2.25,.89,2.96)
+  if(!b.place('Strip Valet Coupe',-13,0,0,Math.PI/2,1.1,1,1)){
+   b(colors[(d/10)%5],-13,.58,0,2.43,1.15,5.1)
+   b(glass,-13,1.48,0,2.25,.89,2.96)
+  }
  }
- sign('VALET',2194, -9,6.8,12,2.1)
+ if(!frame(point(2193.7,-9)).place('Strip Valet Fascia',0,5.63))sign('VALET',2194,-9,6.8,12,2.1)
  const updateStrip=nightStrip(scene,frame,sign,heightAt,clear)
  return (time,d)=>{
   animate(time)
@@ -239,6 +285,7 @@ export default function vegas({scene,put,clear,heightAt}){
 function nightStrip(scene,frame,sign,heightAt,clear){
  const stage=(d,x=0)=>frame(point(d,x))
  function vehicle(b,x,y,z,color,cab=false){
+  if(cab?b.place('Strip Taxi Sedan',x,y,z):b.place('Strip Valet Coupe',x,y,z,Math.PI/2,1.1,1,1))return
   b(ink,x,y+.37,z,2.25,.58,4.7)
   b(color,x,y+.87,z,2.15,.77,5.2)
   b(glass,x,y+1.49,z+.08,1.98,.67,2.83)
@@ -250,6 +297,7 @@ function nightStrip(scene,frame,sign,heightAt,clear){
   }
  }
  function crowd(b,x,y,z,col){
+  if(b.place('Strip Show Guest',x,y,z,x<0?Math.PI/2:-Math.PI/2))return
   b(ink,x,y+.43,z,.51,.86,.38)
   b(col,x,y+1.17,z,.76,.83,.44)
   b(0xf7a46d,x,y+1.8,z,.55,.57,.53,'tree')
@@ -260,10 +308,13 @@ function nightStrip(scene,frame,sign,heightAt,clear){
  for(let i=0;i<9;i++){
   const d=2506+11*i,p=point(d),b=frame(p),r=4+3*Math.sin(Math.PI*i/8)
   b(stone,0,-1.3,0,r*2+1,4.7,11.3)
-  b(gold,0,1.12,0,r*2+1,.32,11.3)
-  b(0x066bce,0,1.38,0,r*2,.24,10.6)
+  const terrace=b.place('Strip Fountain Terrace',0,0,0,0,(r*2+1)/17,1,1)
+  if(!terrace){
+   b(gold,0,1.12,0,r*2+1,.32,11.3)
+   b(0x066bce,0,1.38,0,r*2,.24,10.6)
+  }
   for(const s of sides){
-   b(ice,s*r,1.55,0,.24,.31,11)
+   if(!terrace)b(ice,s*r,1.55,0,.24,.31,11)
    for(let j=-2;j<=2;j++){
     const root=point(d+j*1.78,s*(r-1.1)).p
     root.y=p.p.y+1.5
@@ -271,7 +322,8 @@ function nightStrip(scene,frame,sign,heightAt,clear){
    }
   }
   // Open-air stage with tiered seating faces the fountain across the left lane.
-  for(let k=0;k<4;k++){
+  const seats=b.place('Strip Amphitheatre',-30,-1.3,0,Math.PI/2,.84,1,1)
+  if(!seats)for(let k=0;k<4;k++){
    const x=-25-3*k
    b(ink,x,-3+k*.68,0,3.3,6+1.36*k,12.4)
    b(k%2?pink:ice,x+1.5,1.36*k,0,.36,.25,12.4)
@@ -281,21 +333,34 @@ function nightStrip(scene,frame,sign,heightAt,clear){
   b(i%2?ice:pink,-37,8,0,.8,7,1)
   // Full-height hotel arcade, with check-in counters and gilded chandeliers.
   b(red,32,-3.3,0,16,7,14)
-  b(ink,25,11,0,29,2.2,14.4)
-  b(gold,11,10.1,0,.55,1.62,13)
-  b(cream,24.5,4.6,3,1.32,12.2,1.32,'cylinder')
-  b(gold,17,9.1,0,.23,2.1,.23)
-  for(let k=0;k<3;k++)b(k===1?cream:gold,17,8-k*.45,0,3.6-k,.51,3.6-k,'cylinder')
-  b(glass,42,18,0,12,53,14)
-  for(let k=0;k<8;k++)b(k%3?cream:pink,35.9,10+k*4.6,0,.48,1.13,13.2)
+  const arcade=b.place('Strip Grand Hotel Arcade',29.25,-.3,0,-Math.PI/2)
+  if(!arcade){
+   b(ink,25,11,0,29,2.2,14.4)
+   b(gold,11,10.1,0,.55,1.62,13)
+   b(cream,24.5,4.6,3,1.32,12.2,1.32,'cylinder')
+  }
+  if(!b.place('Grand Hotel Pendant',17,6.6,0,0,2.4,2.4,2.4)){
+   b(gold,17,9.1,0,.23,2.1,.23)
+   for(let k=0;k<3;k++)b(k===1?cream:gold,17,8-k*.45,0,3.6-k,.51,3.6-k,'cylinder')
+  }
+  if(!arcade){
+   b(glass,42,18,0,12,53,14)
+   for(let k=0;k<8;k++)b(k%3?cream:pink,35.9,10+k*4.6,0,.48,1.13,13.2)
+  }
   if(i%2){
-   b(0x853323,28,1.06,0,1.5,1.72,7)
-   b(gold,28,1.98,0,1.93,.19,7.23)
+   if(!b.place('Strip Check In Desk',28,.2,0,-Math.PI/2,2.8,1.6,2.4)){
+    b(0x853323,28,1.06,0,1.5,1.72,7)
+    b(gold,28,1.98,0,1.93,.19,7.23)
+   }
    for(const s of sides)crowd(b,29.42,.18,s*1.4,cream)
   }else{
-   b(ink,28,.8,0,2.6,1.2,6)
-   b(red,28.8,1.84,0,1.3,1.34,6)
-   b(gold,26,.76,0,1.75,1,1.75,'cylinder')
+   if(!b.place('Hotel Lounge Sofa',28,.2,0,-Math.PI/2,2.5,2.2,2.6)){
+    b(ink,28,.8,0,2.6,1.2,6)
+    b(red,28.8,1.84,0,1.3,1.34,6)
+   }
+   if(!b.place('Brass Lounge Table',26,.2,0,0,2.4,2,2.4)){
+    b(gold,26,.76,0,1.75,1,1.75,'cylinder')
+   }
   }
  }
  sign('GRAND HOTEL',2499,14,10.7,20,3.1)
@@ -308,19 +373,24 @@ function nightStrip(scene,frame,sign,heightAt,clear){
  // The motel cinema faces approaching racers above a small parking court.
  for(let d=3108;d<=3172;d+=8){
   const b=stage(d)
-  b(ink,0,-.8,0,27,2,9)
-  for(const s of sides){
-   b(ice,13.3*s,.32,0,.28,.26,9)
-   b(cream,s*6,.23,3.65,11,.05,.13)
+  if(!b.place('Strip Cinema Parking Pad',0,-1.7)){
+   b(ink,0,-.8,0,27,2,9)
+   for(const s of sides){
+    b(ice,13.3*s,.32,0,.28,.26,9)
+    b(cream,s*6,.23,3.65,11,.05,.13)
+   }
   }
   if(d<3156)for(let k=-2;k<=2;k++)if((d/4+k)%4)
    vehicle(b,k*4.1,.22,0,[gold,ice,red,cream,stone][k+2])
  }
  const screen=stage(3159)
- for(const s of sides)screen(stone,10*s,6,0,1.8,13,1.4)
- screen(ink,0,11,0,26,13,1.1)
- for(const y of [4.6,17.4])screen(pink,0,y,.5,26,.42,.4)
- sign('DRIVE IN',3158,0,19,17,3.1)
+ const cinema=screen.place('Strip Sunset Cinema')
+ if(!cinema){
+  for(const s of sides)screen(stone,10*s,6,0,1.8,13,1.4)
+  screen(ink,0,11,0,26,13,1.1)
+  for(const y of [4.6,17.4])screen(pink,0,y,.5,26,.42,.4)
+ }
+ if(!screen.place('Drive In Roof Sign',0,17.4))sign('DRIVE IN',3158,0,19,17,3.1)
  const movie=new T.Mesh(new T.PlaneGeometry(24.4,11.6),new T.ShaderMaterial({
   uniforms:{clock:{value:0}},vertexShader:`varying vec2 v;
    void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -337,19 +407,23 @@ function nightStrip(scene,frame,sign,heightAt,clear){
    }`
  }))
  const pose=point(3159)
- movie.position.copy(pose.p).add(new T.Vector3(0,11,.63).applyQuaternion(pose.q))
+ movie.position.copy(pose.p).add(new T.Vector3(0,11,cinema ? 1.86 : .63).applyQuaternion(pose.q))
  movie.rotation.y=pose.angle;scene.add(movie)
  for(let i=0;i<11;i++){
   const d=3090+i*10,b=stage(d),c=[pink,ice,gold][i%3]
   // Covered neon food market to the left, cab rank on the open right.
   b(stone,-32,-1.7,0,14,3.4,11)
-  b(ink,-25,8.5,0,25,.89,11)
-  b(c,-25,7.92,0,25,.42,.47)
-  b(c,-27,4,4,.63,8,.63)
-  b(glass,-36,3.5,0,5,7,11)
-  b(c,-31,5,0,6,.47,8,'roof')
-  b(red,-30,1,0,2.5,2,7)
-  for(let j=-2;j<=2;j++)b([cream,gold,ice][(j+2)%3],-30,2.34,j*1.22,.84,.68,.85,'cylinder')
+  if(!b.place('Strip Food Market Canopy',-25.5)){
+   b(ink,-25,8.5,0,25,.89,11)
+   b(c,-25,7.92,0,25,.42,.47)
+   b(c,-27,4,4,.63,8,.63)
+   b(glass,-36,3.5,0,5,7,11)
+   b(c,-31,5,0,6,.47,8,'roof')
+  }
+  if(!b.place('Neon Supper Counter',-30,0,0,Math.PI/2,2.9,2,3)){
+   b(red,-30,1,0,2.5,2,7)
+   for(let j=-2;j<=2;j++)b([cream,gold,ice][(j+2)%3],-30,2.34,j*1.22,.84,.68,.85,'cylinder')
+  }
   crowd(b,-27.5,0,-1,c)
   b(ink,34,-1.7,0,18,3.4,11)
   b(gold,26.5,.16,0,.37,.31,11)
@@ -360,24 +434,31 @@ function nightStrip(scene,frame,sign,heightAt,clear){
   b(i%2?pink:gold,40,9,0,.63,1.27,11)
   crowd(b,38,.44,1,c)
  }
- sign('NIGHT MARKET',3084,-19,8.8,16,2.7)
- sign('TAXI',3084,27,3,6,2)
- stage(3085,27)(gold,0,1,0,.35,4,.35)
+ if(!stage(3084,-19).place('Strip Night Market Sign',0,7.3))sign('NIGHT MARKET',3084,-19,8.8,16,2.7)
+ if(!stage(3085,27).place('Strip Taxi Beacon')){
+  sign('TAXI',3084,27,3,6,2)
+  stage(3085,27)(gold,0,1,0,.35,4,.35)
+ }
 
  // Straight viaduct from the Sphere district to the upper hotel district.
  const rail=(x,z)=>frame({p:new T.Vector3(x,0,z),angle:0})
  for(let z=-510;z<550;z+=20){
   const b=rail(340,z+10)
-  b(stone,0,36,0,7,2,20.05)
-  for(const s of sides)b(ice,s*3.5,36,0,.16,.29,20.05)
+  if(!b.place('Strip Monorail Deck',0,35,0,0,1,2/2.49,1)){
+   b(stone,0,36,0,7,2,20.05)
+   for(const s of sides)b(ice,s*3.5,36,0,.16,.29,20.05)
+  }
   if(Math.abs(z%60)===30&&clear(340,z+10,6)){
     const y=heightAt(340,z+10)-3
-    b(ink,0,(y+35)/2,0,3.7,35-y,4.8)
-    b(stone,0,33,0,6,4,6)
+    if(!b.place('Strip Monorail Pier',0,y,0,0,1,(35-y)/35)){
+     b(ink,0,(y+35)/2,0,3.7,35-y,4.8)
+     b(stone,0,33,0,6,4,6)
+    }
   }
  }
  for(const z of [-475,515]){
   const b=rail(340,z)
+  if(b.place('Strip Monorail Station'))continue
   b(glass,0,14,0,30,44,65)
   b(gold,0,36,0,30,1.9,65)
   for(const s of sides)for(let k=-2;k<=2;k++)b(ice,s*11,41,k*14,1.3,10,1.3)
@@ -390,16 +471,19 @@ function nightStrip(scene,frame,sign,heightAt,clear){
   obj.position.set(x,y,z);parent.add(obj)
  }
  for(let i=-1;i<=1;i++){
+  if(formaActor('vegas',train,'Strip Monorail Coach',0,0,i*17))continue
   car(cream,0,2,i*17,4.7,4,16)
   car(glass,0,2.76,i*17,4.83,1.76,16.08)
   car(pink,0,.78,i*17,4.92,.54,16.15)
  }
- car(ink,0,.4,0,2.1,.64,4.8,cab)
- car(gold,0,.93,0,2.31,.84,5.1,cab)
- car(glass,0,1.58,0,2,.75,2.76,cab)
- car(gold,0,1.99,0,2,.14,2.75,cab)
- car(cream,0,2.23,0,.9,.42,.55,cab)
- for(const s of sides)car(cream,s*.77,.95,-2.61,.52,.33,.15,cab)
+ if(!formaActor('vegas',cab,'Strip Taxi Sedan')){
+  car(ink,0,.4,0,2.1,.64,4.8,cab)
+  car(gold,0,.93,0,2.31,.84,5.1,cab)
+  car(glass,0,1.58,0,2,.75,2.76,cab)
+  car(gold,0,1.99,0,2,.14,2.75,cab)
+  car(cream,0,2.23,0,.9,.42,.55,cab)
+  for(const s of sides)car(cream,s*.77,.95,-2.61,.52,.33,.15,cab)
+ }
  scene.add(train,cab)
  return (time,d)=>{
   train.position.set(340,37,20+495*Math.cos(time*.085))

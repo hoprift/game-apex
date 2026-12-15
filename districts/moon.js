@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {formaActor} from '../sole-forma.js'
 import {point} from '../route.js'
 
 // Each terrace has a pair of pressurised stations and an enclosed freight line.
@@ -12,11 +13,52 @@ export function reserve(x,z){
  return campuses.some(([a,b,n])=>Math.abs(z-b)<26&&x>a-26&&x<a+(n-1)*step+26)
 }
 
-export default function moon({scene,heightAt,put,clear}){
+export default function moon({scene,heightAt,put,clear,place=()=>false}){
  const ink=0x192644,steel=0x687d9c,ice=0xe0ebfa,glass=0x215079
  const cyan=0x49fbff,gold=0xffad33,green=0x53c596
  const ferries=[]
  const round=(c,x,y,z,w,h)=>put(c,x,y,z,w,h,w,0,'cylinder')
+ const stations=['Lunar Hydroponics','Lunar Tank Station','Lunar Solar Observatory']
+ function stationFallback(px,z,kind,rail,foot){
+  const h=rail-foot
+  const tone=[green,gold,cyan][kind]
+  // Lower decks taper into the crater wall. Floor lights mark the freight level.
+  round(steel,px,foot+h/2,z,31,h)
+  round(ink,px,rail+2,z,33,5)
+  round(tone,px,rail+.35,z,33.2,.51)
+  round(ice,px,rail+4.8,z,34,1.15)
+  for(let k=0;k<10;k++){
+   const a=2*Math.PI*k/10
+   put(glass,px+15*Math.sin(a),rail-3,z+15*Math.cos(a),3,8,2,a)
+  }
+  if(!kind){
+   // Stepped turquoise glazing reveals illuminated hydroponic beds at the base.
+   for(let k=0;k<5;k++){
+    const w=29-k*k*1.21
+    round(k%2?0x65d4b8:0x47a993,px,rail+6.6+k*2.7,z,w,2.75)
+    round(ice,px,rail+7.86+k*2.7,z,w+.6,.3)
+   }
+   for(let k=0;k<10;k++){
+    const a=2*Math.PI*k/10
+    put(0x9fe451,px+14.2*Math.sin(a),rail+6,z+14.2*Math.cos(a),5,1.4,1,a)
+   }
+  }else if(kind===1){
+   for(const dx of [-7,7])for(const dz of [-6,6]){
+    round(ice,px+dx,rail+13,z+dz,10,16)
+    for(const y of [8,17,21])round(y===17?gold:ink,px+dx,rail+y,z+dz,10.45,1.24)
+    round(steel,px+dx,rail+22,z+dz,4,1.5)
+   }
+  }else{
+   round(ice,px,rail+16,z,14,22)
+   round(ink,px,rail+28,z,23,6)
+   round(cyan,px,rail+28,z,23.5,2.1)
+   round(ice,px,rail+31.7,z,25,1.5)
+   round(steel,px,rail+39,z,.84,15)
+   round(gold,px,rail+47,z,1.55,1.63)
+   for(const s of [-1,1])for(let a=-2;a<=2;a++)
+    put(0x273b98,px+11*s,rail+12,z+4*a,7.8,.45,3.8,0,'box',s*.34)
+  }
+ }
  for(const [x,z,n,shift] of campuses){
   if(!clear(x+(n-1)*step/2,z,12))continue
   const span=(n-1)*step
@@ -30,51 +72,21 @@ export default function moon({scene,heightAt,put,clear}){
    const px=x+j*step,kind=(j+shift)%3
    if(!clear(px,z,21)){prev=null;continue}
    const foot=heightAt(px,z)-21
-   const h=rail-foot
-   const tone=[green,gold,cyan][kind]
-   // Lower decks taper into the crater wall. Floor lights mark the freight level.
-   round(steel,px,foot+h/2,z,31,h)
-   round(ink,px,rail+2,z,33,5)
-   round(tone,px,rail+.35,z,33.2,.51)
-   round(ice,px,rail+4.8,z,34,1.15)
-   for(let k=0;k<10;k++){
-    const a=2*Math.PI*k/10
-    put(glass,px+15*Math.sin(a),rail-3,z+15*Math.cos(a),3,8,2,a)
-   }
-   if(!kind){
-    // Stepped turquoise glazing reveals illuminated hydroponic beds at the base.
-    for(let k=0;k<5;k++){
-     const w=29-k*k*1.21
-     round(k%2?0x65d4b8:0x47a993,px,rail+6.6+k*2.7,z,w,2.75)
-     round(ice,px,rail+7.86+k*2.7,z,w+.6,.3)
-    }
-    for(let k=0;k<10;k++){
-     const a=2*Math.PI*k/10
-     put(0x9fe451,px+14.2*Math.sin(a),rail+6,z+14.2*Math.cos(a),5,1.4,1,a)
-    }
-   }else if(kind===1){
-    for(const dx of [-7,7])for(const dz of [-6,6]){
-     round(ice,px+dx,rail+13,z+dz,10,16)
-     for(const y of [8,17,21])round(y===17?gold:ink,px+dx,rail+y,z+dz,10.45,1.24)
-     round(steel,px+dx,rail+22,z+dz,4,1.5)
-    }
-   }else{
-    round(ice,px,rail+16,z,14,22)
-    round(ink,px,rail+28,z,23,6)
-    round(cyan,px,rail+28,z,23.5,2.1)
-    round(ice,px,rail+31.7,z,25,1.5)
-    round(steel,px,rail+39,z,.84,15)
-    round(gold,px,rail+47,z,1.55,1.63)
-    for(const s of [-1,1])for(let a=-2;a<=2;a++)
-     put(0x273b98,px+11*s,rail+12,z+4*a,7.8,.45,3.8,0,'box',s*.34)
-   }
+   // All three assemblies put the freight level eight metres above their base.
+   if(place(stations[kind],px,rail-8,z)){
+    if(foot<rail-8)round(steel,px,(foot+rail-8)/2,z,31,rail-8-foot)
+   }else stationFallback(px,z,kind,rail,foot)
    if(prev!==null){
     const mx=(px+prev)/2
-    put(ink,mx,rail-2,z,step,4,7)
-    put(ice,mx,rail,z,step,.54,7.55)
-    for(const s of [-1,1])put(cyan,mx,rail-.66,z+s*3.55,step,.36,.25)
     const base=heightAt(mx,z)-5
-    put(steel,mx,(rail+base)/2-1,z,4,rail-base-1,5)
+    if(place('Lunar Transfer Span',mx,rail-15,z,0,29/28)){
+     if(base<rail-15)put(steel,mx,(base+rail-15)/2,z,4,rail-15-base,5)
+    }else{
+     put(ink,mx,rail-2,z,step,4,7)
+     put(ice,mx,rail,z,step,.54,7.55)
+     for(const s of [-1,1])put(cyan,mx,rail-.66,z+s*3.55,step,.36,.25)
+     put(steel,mx,(rail+base)/2-1,z,4,rail-base-1,5)
+    }
     ferries.push([mx,rail+.35,z])
    }
    prev=px
@@ -84,6 +96,7 @@ export default function moon({scene,heightAt,put,clear}){
  // At the turn under the inverted magnetic rail, leave the rolling ring clear.
  for(let d=987;d<=1095;d+=4){
   const {p,angle}=point(d,-4.75)
+  if(place('Moon Maglev Gallery',p.x,p.y-.32,p.z,angle,1.08,1.05,.86))continue
   function local(c,x,y,w,h,l){
    put(c,p.x+Math.cos(angle)*x,p.y+y,p.z-Math.sin(angle)*x,w,h,l,angle)
   }
@@ -100,6 +113,7 @@ export default function moon({scene,heightAt,put,clear}){
  // Lighted airlocks at the two ends of the laboratory, away from both jumps.
  for(const d of [1358,1369,1594,1605]){
   const {p,angle}=point(d)
+  if(place('Moon Lab Airlock',p.x,p.y,p.z,angle))continue
   put(ice,p.x,p.y+8.45,p.z,24,1.15,3.2,angle)
   put(cyan,p.x,p.y+7.82,p.z,20,.17,3.24,angle)
   for(const s of [-1,1]){
@@ -109,6 +123,10 @@ export default function moon({scene,heightAt,put,clear}){
   }
  }
  if(!ferries.length)return
+ const pods=ferries.map(([x,y,z])=>formaActor('moon',scene,'Lunar Transit Pod',x,y,z))
+ if(pods[0])return time=>{
+  pods.forEach((pod,i)=>{pod.position.x=ferries[i][0]+9.8*Math.sin(time*.82+i*1.38)})
+ }
  const parts=[[gold,0,1.12,0,5.73,2.1,3.4],[glass,0,2.57,0,4.85,.94,3.24],[ice,0,3.21,0,5.29,.35,3.43]]
  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),ferries.length*parts.length)
  mesh.frustumCulled=false

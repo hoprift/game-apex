@@ -4,7 +4,7 @@ import * as T from 'three'
 import {box} from './car.js'
 import {jumps,forked,gap,course,length,point,interior,inSector,extraWidth,waterfront,turn} from './route.js'
 
-export function destinations(props,scene,heightAt){
+export function destinations(props,scene,heightAt,model){
  if(course.zone<5||course.zone===9)return ()=>{}
  let seed=547
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -24,6 +24,7 @@ export function destinations(props,scene,heightAt){
    if(s<0&&(d<305||Math.abs(d-1820)<28)||s>0&&Math.abs(d-3520)<44)continue
    const g=at(d,s*(i%3?16:21))
    if(i%3===0){
+    if(model?.(g,'Orbit Signal Dome',0,-2,0,-s*Math.PI/2))continue
     shape(g,new T.CylinderGeometry(7,7.8,5,16),0xbcc4d5,0,.5,0)
     shape(g,new T.CylinderGeometry(7.5,7.5,1.4,16),ink,0,2,0)
     shape(g,new T.SphereGeometry(7,16,8,0,Math.PI*2,0,Math.PI/2),0xe8edfa,0,3,0).scale.y=.74
@@ -32,6 +33,7 @@ export function destinations(props,scene,heightAt){
     box(g,ink,0,9,0,.2,5,.2)
     box(g,red,0,11.6,0,.42,.52,.42)
    }else{
+    if(model?.(g,'Orbit Solar Tracker',0,-.12,0,s>0?0:Math.PI))continue
     box(g,ivory,0,1,0,.35,5,.35)
     box(g,0x4a536a,0,.12,0,1.65,.46,2.1)
     for(const z of [-1,1])box(g,0x7489a3,0,2.54,z,.19,2.8,.18).rotation.x=z*.81
@@ -43,6 +45,7 @@ export function destinations(props,scene,heightAt){
   return
  }
  function spire(g){
+  if(model?.(g,'Dubai Spiral Pinnacle',0,-1))return
   for(let j=0;j<8;j++){
    const w=17-j*1.95,y=j*11
    shape(g,new T.CylinderGeometry(w*.48,w*.52,12,10),glass,0,y+5,0)
@@ -56,6 +59,7 @@ export function destinations(props,scene,heightAt){
  }
  function sail(g){
   g.position.y=0
+  if(model?.(g,'Dubai Sail Resort',0,-3.8))return
   shape(g,new T.CylinderGeometry(16,19,4,14),0xffdba6,0,-1.8,0)
   for(let i=0;i<21;i++){
    const t=i/21,w=4+Math.sin((t*.8+.17)*Math.PI)*15
@@ -66,9 +70,10 @@ export function destinations(props,scene,heightAt){
   box(g,ivory,6,26,0,1.2,55,1.2).rotation.z=.085
   shape(g,new T.CylinderGeometry(4,4,.85,16),gold,-9,39,0)
  }
- function sakura(g){
-  const h=3+rand()*3
-  broadleaf(g,shape,h,'sakura',Array.from({length:6},rand))
+ function sakura(g,clear){
+  const h=3+rand()*3,variation=Array.from({length:6},rand)
+  if(clear||model?.(g,'Sakura Blossom Tree',0,-.3,0,variation[0]*Math.PI*2,.88,h/4.5,.88))return
+  broadleaf(g,shape,h,'sakura',variation)
  }
  function pagoda(g){
   for(let i=0;i<5;i++){
@@ -81,6 +86,7 @@ export function destinations(props,scene,heightAt){
  }
  function torii(d){
   const g=at(d,0)
+  if(model?.(g,'Sakura Lantern Torii',0,-.12))return
   for(const s of [-1,1]){
    box(g,red,10.8*s,4.7,0,.9,11,1).rotation.z=s*.045
    box(g,ink,11*s,.71,0,1.33,2,1.35)
@@ -101,6 +107,7 @@ export function destinations(props,scene,heightAt){
   }
   const drop=Math.max(0,g.position.y-floor-3)
   if(drop>0)shape(g,new T.CylinderGeometry(w,w*1.08,drop,sides),0x382838,0,-4-drop/2,0)
+  if(model?.(g,'Caldera Summit Volcano',0,-4,0,0,w/33.5,(h*1.12+4)/61.95,w/34.34))return
   shape(g,new T.CylinderGeometry(w*.42,w,h+4,sides),0x382838,0,h/2-2,0)
   shape(g,new T.CylinderGeometry(w*.36,w*.44,h*.12,sides),0xff5414,0,h*.99,0)
   shape(g,new T.CylinderGeometry(w*.29,w*.37,h*.08,sides),0xffb232,0,h*1.08,0)
@@ -111,18 +118,21 @@ export function destinations(props,scene,heightAt){
   }
  }
  function beachHut(g,i){
-  const paint=[0xff565a,0x04b4ab,0xffb620][i%3]
-  box(g,paint,0,1.15,0,5,4.6,6)
-  box(g,ivory,0,3.43,0,5.6,.24,7)
-  shape(g,new T.CylinderGeometry(.6,5.1,2.4,4),0xc68339,0,4.64,0).rotation.y=Math.PI/4
-  for(const z of [-2.86,2.86])box(g,ivory,2.52,1.6,z,.19,3.54,.18)
-  box(g,ivory,0,1.33,3.03,1.65,2.86,.13)
-  box(g,0x276d74,0,1.25,3.12,1.38,2.59,.08)
-  box(g,ivory,2.58,2.98,0,.96,.2,5.6)
-  for(const z of [-1.6,1.6]){
-   box(g,ivory,2.52,2,z,.12,1.8,1.9)
-   box(g,0x186c85,2.6,2,z,.08,1.52,1.62)
+  if(!model?.(g,'Breakers Surf Hut',0,-.2)){
+   const paint=[0xff565a,0x04b4ab,0xffb620][i%3]
+   box(g,paint,0,1.15,0,5,4.6,6)
+   box(g,ivory,0,3.43,0,5.6,.24,7)
+   shape(g,new T.CylinderGeometry(.6,5.1,2.4,4),0xc68339,0,4.64,0).rotation.y=Math.PI/4
+   for(const z of [-2.86,2.86])box(g,ivory,2.52,1.6,z,.19,3.54,.18)
+   box(g,ivory,0,1.33,3.03,1.65,2.86,.13)
+   box(g,0x276d74,0,1.25,3.12,1.38,2.59,.08)
+   box(g,ivory,2.58,2.98,0,.96,.2,5.6)
+   for(const z of [-1.6,1.6]){
+    box(g,ivory,2.52,2,z,.12,1.8,1.9)
+    box(g,0x186c85,2.6,2,z,.08,1.52,1.62)
+   }
   }
+  if(model?.(g,'Breakers Board Stand',3.65,0,0,Math.PI/2))return
   for(let k=0;k<3;k++){
    const board=shape(g,new T.SphereGeometry(1,8,8),[0xff3055,0xffdf42,0x04e8bf][k],3.1,1.37,k*.87-1)
    board.scale.set(.12,1.65,.4);board.rotation.z=.31
@@ -131,6 +141,7 @@ export function destinations(props,scene,heightAt){
  function catamaran(g,i){
   g.position.y=-2.05
   g.rotation.y+=.48
+  if(model?.(g,'Breakers Racing Catamaran',0,-.49,0,Math.PI/2))return
   for(const x of [-1.8,1.8])shape(g,new T.SphereGeometry(1,7,5),ivory,x,.17,0).scale.set(.54,.65,4.6)
   box(g,ivory,0,.49,0,3.8,.26,4)
   box(g,ink,0,5,0,.12,10,.12)
@@ -165,19 +176,25 @@ export function destinations(props,scene,heightAt){
    if(dubai){
     if(Math.abs(d-jumps[0]-19)<69)continue
     const tree=at(d,s*12.2)
-    palm(tree,shape,6+rand()*5)
-    shape(tree,new T.CylinderGeometry(.94,1.12,.52,8),ivory,0,.12,0)
-    shape(tree,new T.CylinderGeometry(.8,.8,.09,8),0x814d38,0,.39,0)
+    const height=6+rand()*5
+    if(!model?.(tree,'Dubai Avenue Palm',0,-.12,0,0,1,height/7.91,1)){
+     palm(tree,shape,height)
+     shape(tree,new T.CylinderGeometry(.94,1.12,.52,8),ivory,0,.12,0)
+     shape(tree,new T.CylinderGeometry(.8,.8,.09,8),0x814d38,0,.39,0)
+    }
     if(s<0&&i%3===0){
-     tower(at(d,-23-i%8),i,14+rand()*36,false,12+i%5)
+     const lot=at(d,-23-i%8),h=14+rand()*36
+     if(i%5===3&&model?.(lot,'Dubai Broadcast Spire',0,-1,0,0,15/13.65,(h+19)/66.08,1)){
+      box(lot,0x2d4556,0,-38,0,15,75,15)
+     }else tower(lot,i,h,false,12+i%5)
     }
    }else if(japan){
     const tree=at(d,s*(15+rand()*3))
-    sakura(tree)
-    if(s<0&&temples.some(t=>Math.abs(t-d)<13))tree.clear()
+    sakura(tree,s<0&&temples.some(t=>Math.abs(t-d)<13))
     const sign=14+12*Math.round((d-14)/12)
     if(Math.abs(sign-d)<2&&((sign-14)%60===0||turn(sign)*s>.009))continue
     const g=at(d,s*11.85)
+    if(model?.(g,'Sakura Street Beacon',0,-.15))continue
     box(g,ink,0,1,0,.21,2.4,.21)
     box(g,0xffb55e,0,2.34,0,.71,1,.71)
     box(g,ink,0,1.83,0,.86,.14,.86)
@@ -190,6 +207,7 @@ export function destinations(props,scene,heightAt){
      const g=at(d,s*(15+rand()*6))
      const h=2+rand()*10
      g.rotation.y+=h
+     if(model?.(g,'Caldera Basalt Chimneys',0,-1,0,0,1,(h+1)/9.32,1))continue
      shape(g,new T.CylinderGeometry(1.7,3.8,h+1,6),0x322438,0,h/2-.5,0)
      for(const side of [-1,1]){
       const shard=shape(g,new T.CylinderGeometry(.62,1.44,h*.61+1,5),side>0?0x493142:0x241d31,side*2.61,h*.305-.5,0)

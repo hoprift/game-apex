@@ -1,0 +1,118 @@
+import * as T from 'three'
+import {formaAssets} from './forma-assets.js'
+
+// The world builder runs synchronously after the course package settles.
+function model(id,name){
+ const levels=formaAssets(id)?.[name]?.lods
+ if(!levels?.[0]?.position?.length)return null
+ const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
+ const geometries=levels.slice(0,3).map(({position,color,index})=>{
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(position,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(color,3))
+  if(index?.length)g.setIndex(index)
+  g.computeVertexNormals()
+  g.computeBoundingSphere()
+  return g
+ })
+ return {geometries,material}
+}
+
+// Moving props stay in their existing local animation frames.
+export const soleActor=(...args)=>formaActor('sole',...args)
+export function formaActor(id,parent,name,x=0,y=0,z=0,yaw=0,sx=1,sy=1,sz=1){
+ const asset=model(id,name)
+ if(!asset)return null
+ const lod=new T.LOD()
+ lod.name=name
+ lod.position.set(x,y,z);lod.rotation.y=yaw;lod.scale.set(sx,sy,sz)
+ asset.geometries.forEach((g,i)=>lod.addLevel(new T.Mesh(g,asset.material),[0,55,155][i],.08))
+ parent.add(lod)
+ return lod
+}
+
+export function formaInstances(id,parent,name,count){
+ const asset=model(id,name)
+ if(!asset)return null
+ return asset.geometries.map(g=>{
+  const mesh=new T.InstancedMesh(g,asset.material,count)
+  mesh.name=name;mesh.count=0;mesh.frustumCulled=false
+  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  parent.add(mesh)
+  return mesh
+ })
+}
+
+// One draw per visible model and level. Cull before uploading transforms,
+// especially for the thousands of vine segments behind the camera.
+export const soleScenery=scene=>formaScenery('sole',scene)
+export function formaScenery(id,scene){
+ const assets=formaAssets(id),groups=new Map(),tmp=new T.Object3D()
+ function place(name,x,y,z,yaw=0,sx=1,sy=1,sz=1,tint,tilt=0){
+  if(!assets?.[name])return false
+  tmp.position.set(x,y,z);tmp.rotation.set(0,yaw,tilt,'YXZ');tmp.scale.set(sx,sy,sz);tmp.updateMatrix()
+  return add(name,tmp.matrix,tint)
+ }
+ // Road frames are direct children of the untransformed static props root.
+ function local(frame,name,x=0,y=0,z=0,yaw=0,sx=1,sy=1,sz=1){
+  if(!assets?.[name])return false
+  frame.updateMatrix()
+  tmp.position.set(x,y,z);tmp.rotation.set(0,yaw,0);tmp.scale.set(sx,sy,sz);tmp.updateMatrix()
+  return add(name,tmp.matrix.premultiply(frame.matrix))
+ }
+ function add(name,matrix,tint){
+  if(!groups.has(name))groups.set(name,[])
+  groups.get(name).push({matrix:matrix.clone(),tint:typeof tint==='number'?new T.Color(tint):tint})
+  return true
+ }
+ const white=new T.Color(0xffffff)
+ const frustum=new T.Frustum(),projection=new T.Matrix4()
+ function finish(){
+  if(!groups.size)return ()=>{}
+  const batches=[]
+  for(const [name,items] of groups){
+   const meshes=formaInstances(id,scene,name,items.length)
+   const bounds=meshes[0].geometry.boundingSphere
+   const tiles=new Map()
+   for(const item of items){
+    item.sphere=bounds.clone().applyMatrix4(item.matrix)
+    const {x,z}=item.sphere.center
+    const key=Math.floor(x/96)+','+Math.floor(z/96)
+    if(!tiles.has(key))tiles.set(key,{bounds:new T.Sphere(),items:[]})
+    const tile=tiles.get(key)
+    tile.bounds.union(item.sphere)
+    tile.items.push(item)
+   }
+   // The simplified strokes of the entrance sign break up from the grid.
+   const near=['Mercato Entrance Lettering','Quay Two Platform Marker','Dock 07 Lift Header'].includes(name)?135:T.MathUtils.clamp(bounds.radius*5,32,90)
+   batches.push({tiles:[...tiles.values()],meshes,near})
+  }
+  return camera=>{
+   if(!camera)return
+   camera.updateMatrixWorld()
+   frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+   for(const {tiles,meshes,near} of batches){
+    for(const m of meshes)m.count=0
+    for(const tile of tiles){
+     if(!frustum.intersectsSphere(tile.bounds))continue
+     for(const {matrix,sphere,tint} of tile.items){
+      if(!frustum.intersectsSphere(sphere))continue
+      const d=camera.position.distanceTo(sphere.center)-sphere.radius
+      const mesh=meshes[Math.min(meshes.length-1,d<near?0:d<near*2.6?1:2)]
+      if(tint||mesh.instanceColor)mesh.setColorAt(mesh.count,tint??white)
+      mesh.setMatrixAt(mesh.count++,matrix)
+     }
+    }
+    for(const m of meshes){
+     m.visible=m.count>0
+     if(!m.visible)continue
+     m.instanceMatrix.clearUpdateRanges()
+     m.instanceMatrix.addUpdateRange(0,m.count*16)
+     m.instanceMatrix.needsUpdate=true
+     if(m.instanceColor)m.instanceColor.needsUpdate=true
+    }
+   }
+  }
+ }
+ return {place,local,finish}
+}

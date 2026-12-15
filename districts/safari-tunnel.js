@@ -3,7 +3,7 @@ import {course,length,point} from '../route.js'
 
 // Follow the actual bend with a vaulted bore and a continuous sandstone cap.
 // Both ends share their cross-section with the lining so no daylight leaks in.
-export function safariTunnel({scene,put}){
+export function safariTunnel({scene,put,place=()=>false}){
  const start=length-course.tube[0],end=length-course.tube[1]
  const pos=[],rgb=[],tint=new T.Color()
  function quad(a,b,c,d,color,light=1){
@@ -45,6 +45,8 @@ export function safariTunnel({scene,put}){
    }
    localBox(13.45,1.1,.42,.3,4.7,0xf5ab39)
    if(i%3===0||i===count){
+    const foot=local(12.18*side,-.16)
+    if(place('Safari Tunnel Brace',foot.x,foot.y,foot.z,angle+(side>0?Math.PI:0)))continue
     localBox(13.46,2.77,.94,6.45,.95,0x513028)
     localBox(12.1,7.15,.85,4.5,1.12,0x74452e,.69)
     localBox(13.05,3.54,.82,1.46,1.06,0xffdb73)

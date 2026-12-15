@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {formaInstances} from '../sole-forma.js'
 import {point} from '../route.js'
 
 const gold=0xffc526,pink=0xe81c68,blue=0x1654bd,aqua=0x08d6c3,ink=0x191837,cream=0xfff5dc
@@ -91,16 +92,18 @@ export function carnivalProp(kind){
  return root
 }
 
-export function carnaval({scene,props,put}){
+export function carnaval({scene,props,put,place:asset}){
  const casts=new Map(),tmp=new T.Object3D()
  function cast(name,d,x,phase){
   if(!casts.has(name))casts.set(name,[])
   const {p,q}=point(d,x)
-  casts.get(name).push({p,q,phase,side:Math.sign(x)})
+  casts.get(name).push({p,q,d,phase,side:Math.sign(x)})
  }
  // Stepped stands behind the procession and strands of pennants over the track.
  for(let i=0;i<30;i++){
   const d=3994+8*i
+  const center=point(d)
+  const strand=i%4===0&&asset?.('Samba Lantern Strand',center.p.x,center.p.y,center.p.z,center.angle)
   for(const s of [-1,1]){
    const {p,q}=point(d,s*21)
    const deck=new T.Mesh(new T.BoxGeometry(21,2.4,8.2),new T.MeshLambertMaterial({color:0xb1726a}))
@@ -109,7 +112,9 @@ export function carnaval({scene,props,put}){
     const {p,angle}=point(d+off,x*s)
     put(c,p.x,p.y+y,p.z,w,h,l,angle,kind)
    }
-   for(let j=0;j<4;j++){
+   const row=point(d,s*26.475)
+   const stands=asset?.('Samba Parade Bleachers',row.p.x,row.p.y-.5,row.p.z,row.angle-s*Math.PI/2)
+   if(!stands)for(let j=0;j<4;j++){
     const x=24+j*1.65
     place(x,j*.55-1,blue,1.8,4+j*1.1,8.6)
     place(x,j*1.1+1,gold,1.81,.17,8.6)
@@ -119,7 +124,7 @@ export function carnaval({scene,props,put}){
      place(x,y+.76,(i+k)%2?0xa35b37:0xf0af7c,.55,.57,.55,off,'tree')
     }
    }
-   if(i%4===0){
+   if(i%4===0&&!strand){
     place(12.8,6,ink,.18,12,.18,0,'cylinder')
     for(let j=0;j<10;j++){
      const y=9.6+.024*j*j
@@ -136,26 +141,39 @@ export function carnaval({scene,props,put}){
  }
  const batches=[]
  for(const [kind,actors] of casts){
-  const geo=carnivalProp(kind).children[0].geometry
-  const mesh=new T.InstancedMesh(geo,material,actors.length)
-  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
-  mesh.frustumCulled=false;scene.add(mesh)
-  batches.push({mesh,actors,float:kind==='sol'||kind==='arara'})
+  const names={arara:'Arara Parade Float',sol:'Sol Parade Float',bateria:'Rio Bateria Drummer',passista:'Rio Passista'}
+  const float=kind==='sol'||kind==='arara'
+  let meshes=formaInstances('rio',scene,names[kind],actors.length)
+  const scale=meshes&&float?3.4:1
+  if(!meshes){
+   const geo=carnivalProp(kind).children[0].geometry
+   const mesh=new T.InstancedMesh(geo,material,actors.length)
+   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+   mesh.frustumCulled=false;scene.add(mesh)
+   meshes=[mesh]
+  }
+  batches.push({meshes,actors,float,scale})
  }
  return (t,d)=>{
-  for(const {mesh,actors,float} of batches){
-   mesh.visible=d>3530&&d<4670
-   if(!mesh.visible)continue
-   actors.forEach(({p,q,side,phase},i)=>{
+  for(const {meshes,actors,float,scale} of batches){
+   for(const mesh of meshes){mesh.count=0;mesh.visible=false}
+   if(!(d>3530&&d<4670))continue
+   tmp.scale.setScalar(scale)
+   actors.forEach(({p,q,side,phase,d:meter})=>{
+    const distance=Math.abs(d-meter)
+    const mesh=meshes[distance<55?0:distance<155?1:2]??meshes[0]
     const beat=5*t+phase
     tmp.position.copy(p);tmp.quaternion.copy(q)
     tmp.translateZ(3*Math.sin(.53*t)+.18*Math.cos(beat))
     tmp.translateY(float?0:.15*Math.abs(Math.sin(beat)))
     tmp.rotateY(-side*1.28+(float?0:.32*Math.sin(beat)))
     tmp.rotateZ(Math.cos(beat)*(float?.013:.12))
-    tmp.updateMatrix();mesh.setMatrixAt(i,tmp.matrix)
+    tmp.updateMatrix();mesh.setMatrixAt(mesh.count++,tmp.matrix)
    })
-   mesh.instanceMatrix.needsUpdate=true
+   for(const mesh of meshes)if(mesh.count){
+    mesh.visible=true
+    mesh.instanceMatrix.needsUpdate=true
+   }
   }
  }
 }

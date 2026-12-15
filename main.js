@@ -1,3 +1,4 @@
+import {prepareForma,formaAssets} from './forma-assets.js'
 import {prefs,settings,action,binding,frameLimiter} from './settings.js'
 import {t} from './language.js'
 import {chooseTrack} from './course-picker.js'
@@ -67,9 +68,10 @@ let gridSlot=0,bots=fleet,online=false,solo,goAt,partyPlace,nextSend,party
 const keys=new Set(),bars=Array.from({length:22},()=>$('bar').appendChild(document.createElement('i')))
 const ctx=$('track').getContext('2d')
 let circuit,branch,mapXY,startFlag
-let builtCourse
+let builtCourse,builtAssets
 function buildWorld(){
- if(course===builtCourse){showCourse();return}
+ const assets=formaAssets(course.id)
+ if(course===builtCourse&&assets===builtAssets){showCourse();return}
  if(landscape){
   scene.remove(landscape)
   const resources=new Set()
@@ -100,7 +102,7 @@ function buildWorld(){
  animate=world(landscape)
  cargo=breakables(landscape)
  sky=paint(landscape)
- builtCourse=course
+ builtCourse=course;builtAssets=assets
  const samples=Array.from({length:601},(_,i)=>point(i*length/600).p)
  const bounds=new T.Box3().setFromPoints(samples),center=bounds.getCenter(new T.Vector3())
  const scale=Math.min(360/(bounds.max.x-bounds.min.x),192/(bounds.max.z-bounds.min.z))
@@ -173,7 +175,7 @@ let useAction=false,items,itemView
 $('actions').before($('raceSetup'),$('gameModes'),$('itemGuide'))
 const modeButtons=[...$('gameModes').children]
 modeButtons.forEach(button=>button.onclick=()=>{
- if(mode!=='solo')return
+ if(mode!=='solo'||loading)return
  useAction=button.dataset.mode==='action'
  startRace()
 })
@@ -211,13 +213,45 @@ let saved
 try{saved=localStorage.getItem('apex-course')}catch{}
 const initial=courses.find(c=>c.id===(new URLSearchParams(location.search).get('track')||saved))
 if(initial&&initial!==course)loadCourse(initial)
-$('chooseCourse').onclick=()=>chooseTrack($('chooseCourse'),course.id,next=>{
- if(mode!=='solo')return
- loadCourse(next)
+// Leave the current world and its route intact while a selection is pending.
+let loading
+function cancelSelection(){
+ if(!loading)return
+ loading=null
+ $('start').disabled=false
+ for(const button of modeButtons)button.disabled=false
+ updateLabels()
+ if(mode==='solo')showCourse()
+}
+async function selectSolo(next){
+ const opening=mode==='menu'
+ const pending=prepareForma(next.id)
+ if(pending){
+  const selection=loading={next}
+  $('start').disabled=true
+  for(const button of modeButtons)button.disabled=true
+  $(opening?'label':'courseName').textContent=next.name+' …'
+  await pending
+  if(loading!==selection)return
+  cancelSelection()
+  if(online||party?.open)return
+ }
+ if(course!==next)loadCourse(next)
  buildWorld()
- reset(false)
- try{localStorage.setItem('apex-course',course.id)}catch{}
-})
+ if(opening){
+  if(fleet.length<5){ensureFleet(5);reset()}
+  setMode('solo')
+  modeButtons[Number(useAction)].focus({preventScroll:true})
+ }else{
+  reset(false)
+  try{localStorage.setItem('apex-course',course.id)}catch{}
+ }
+}
+$('chooseCourse').onclick=()=>{
+ if(mode!=='solo')return
+ cancelSelection()
+ chooseTrack($('chooseCourse'),course.id,selectSolo)
+}
 resize();window.addEventListener('resize',resize)
 let podium,finishSolo,partyResult
 function showResults(){
@@ -274,6 +308,7 @@ function closeGarage(){
  })
 }
 function openGarage(before){
+ cancelSelection()
  switchShowroom(true,()=>{
   before?.()
   reset(false)
@@ -310,6 +345,7 @@ function updateLabels(){
  if(mode==='end')$('placement').textContent=t(['','ERSTER','ZWEITER','DRITTER','VIERTER','FÜNFTER','SECHSTER'][rank])
 }
 function setMode(next){
+ cancelSelection()
  if(next!=='race')$('perfectAction').hidden=true
  mode=next
  $('stunt').hidden=true
@@ -381,15 +417,9 @@ function startRace(){
  setMode('count')
 }
 function start(){
- if(online||party?.open)return
+ if(online||party?.open||loading)return
  if(sound)enableAudio()
- if(mode==='menu'){
-  buildWorld()
-  if(fleet.length<5){ensureFleet(5);reset()}
-  setMode('solo')
-  modeButtons[Number(useAction)].focus({preventScroll:true})
-  return
- }
+ if(mode==='menu')return selectSolo(course)
  if(mode==='paused')setMode(count>0?'count':'race')
  else if(mode==='end')startRace()
 }
@@ -748,6 +778,7 @@ function trackForRace(next,n){
  if(online)buildWorld()
 }
 party=initParty({
+ cancelSelection,
  garage:openGarage,
  exitGarage(){setMode('menu')},
  lineup:lobby.lineup,

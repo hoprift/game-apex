@@ -1,8 +1,21 @@
-import {rig} from './safari-animals.js'
+import * as T from 'three'
+import {formaActor} from '../sole-forma.js'
+import {rig,stride} from './safari-animals.js'
 
 const tawny=0xca803b,cream=0xfff0cc,dark=0x47262a,black=0x231e21
 let create
 export function springbok(){
+ const group=new T.Group()
+ const buck=formaActor('savanna',group,'Kalahari Springbok',0,0,0,Math.PI)
+ if(buck){
+  const gallop=stride(buck,.6)
+  group.userData.update=t=>{
+   gallop(.74*Math.sin(t*10))
+   buck.position.y=.47*Math.abs(Math.sin(t*5))
+   buck.rotation.x=.15*Math.sin(t*10)
+  }
+  return group
+ }
  if(!create)create=build()
  return create()
 }
