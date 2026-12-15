@@ -19,9 +19,9 @@ const spots={
  factory:[[50,'Autotransporter'],[920,'Förderband'],[1330,'Lackiererei'],[2250,'Transportband'],[2900,'Fahrzeugdepot']],
  medieval:[[128,'Markt'],[393,'Heuwagen'],[729,'Zugbrücke'],[793,'Fallgitter'],[1060,'Wehrgang'],[1368,'Drache'],[1510,'Bergfried']],
 
- coast2:[[960,'Poolterrassen'],[1650,'Hotelvorfahrt'],[2100,'Badeterrasse'],[3340,'Hotelviertel']],
+ coast2:[[50,'Skytrain'],[515,'Bannerflug'],[960,'Poolterrassen'],[1300,'Ocean Drive'],[1650,'Hotelvorfahrt'],[2110,'Delfinbucht'],[2150,'Straßenfest'],[2680,'Tankstelle'],[3070,'Sandbucht'],[3340,'Hotelviertel']],
  alpine:[[115,'Talstation'],[858,'Schneegalerie'],[1210,'Gipfel'],[1822,'Bergstation'],[2450,'Dorf']],
- mesa:[[1160,'Silos'],[1270,'Bahnverladung'],[2504,'Erzboxen'],[2820,'Förderturm']],
+ mesa:[[365,'Westlicher Canyon'],[981,'Westernstadt'],[1022,'Copper Saloon'],[1160,'Silos'],[1270,'Bahnverladung'],[1720,'Rote Schlucht'],[2504,'Erzboxen'],[2820,'Förderturm']],
  port:[[417,'Werftbecken'],[890,'Kühlhaus'],[1730,'Bahnterminal'],[1850,'Kontrolle'],[2340,'Zufahrt']],
  dubai:[[413,'Inselstation'],[835,'Sonnendach'],[1544,'Terminal'],[1720,'Überflug'],[2570,'Dünenmarkt']],
  sakura:[[210,'Unterstadt'],[970,'Tempel und Teich'],[1820,'Marktviertel'],[4090,'Rückkehr']],
@@ -62,10 +62,11 @@ sun.position.set(-5,9,-6);scene.add(sun,ambient)
 if(course.id==='rio')sunset(sun,ambient)
 await prepareCourse(course.id)
 const animate=world(scene),sky=paint(scene),driver=newDriver()
+const jetSki=scene.getObjectByName('Coast Jet Ski Racer')
 let d=wrap(Number(query.get('m'))||0),time=d/52,last=performance.now(),playing=!query.has('pause')
 slider.max=Math.floor(length)
 if(query.get('lane')==='right')lane.value='1'
-if(course.id==='rio'||course.id==='savanna'){
+if(['rio','savanna','coast2','mesa'].includes(course.id)){
  view.add(new Option('Ortsansicht','4'))
  if(query.has('view'))view.value=query.get('view')
  camera.far=course.id==='savanna'?1250:950
@@ -86,7 +87,11 @@ slider.oninput=()=>seek(+slider.value)
 section.onchange=()=>seek(+section.value)
 function pause(){el('toggle').textContent=playing?'Pause':'Weiter'}
 pause()
-el('toggle').onclick=()=>{playing=!playing;pause()}
+el('toggle').onclick=()=>{
+ playing=!playing
+ if(playing&&query.has('live')&&view.value==='4')view.value='0'
+ pause()
+}
 const tour=course.id==='savanna'&&query.has('tour')
 const line=[[0,0],[295,0],[360,1.8],[520,-1.8],[680,1.8],[785,0],[1040,0],
  [fork,-4.75],[fork+span,-4.75],...checkpoints,[1875,5],[1910,5],[2000,0],
@@ -109,8 +114,8 @@ function offset(a){
  return 0
 }
 renderer.setAnimationLoop(now=>{
- const dt=playing?T.MathUtils.clamp((now-last)/1000,0,.1):0
- last=now;time+=dt;d=wrap(d+dt*Number(el('speed').value))
+ const dt=playing||query.has('live')?T.MathUtils.clamp((now-last)/1000,0,.1):0
+ last=now;time+=dt;if(playing)d=wrap(d+dt*Number(el('speed').value))
  slider.value=d
  if(document.activeElement!==section)section.selectedIndex=stops.findLastIndex(([m])=>m<=d)
  const x=offset(d),pose=roadPoint(d,x),mode=+view.value
@@ -130,6 +135,27 @@ renderer.setAnimationLoop(now=>{
  if(mode===1){
   camera.up.set(0,1,0);camera.position.copy(point(d-65,38).p);camera.position.y+=108
   target.copy(point(d+25).p)
+ }else if(mode===4&&course.id==='mesa'){
+  camera.up.set(0,1,0)
+  const [eye,aim]=d<800?[[-76,24,-357],[7,48,-404]]:
+   d<1000?[[536,19,-421],[599,10,-420]]:
+   d<1100?[[566,10,-416],[583,13,-441]]:
+   d<1500?[[610,39,-335],[742,22,-355]]:
+   d<2200?[[541,62,-190],[421,34,-172]]:
+   [[415,62,307],[359,31,188]]
+  camera.position.set(...eye);target.set(...aim)
+ }else if(mode===4&&course.id==='coast2'){
+  camera.up.set(0,1,0)
+  const [eye,aim]=d<350?[[4,5,-104],[0,11,-179]]:
+   d<760?[[342,23,-426],[405,38,-427]]:
+   d<1200?[[536,40,-391],[605,16,-371]]:
+   d<1650?[[578,16,-126],[508,15,-154]]:
+   d<2100?[[jetSki.position.x,7,jetSki.position.z+24],[jetSki.position.x,-1,jetSki.position.z]]:
+   d<2140?[[683,6,104],[655,0,136]]:
+   d<2550?[[703,6,113],[733,6,101]]:
+   d<2900?[[428,17,321],[389,16,351]]:
+   [[-65,39,204],[11,4,162]]
+  camera.position.set(...eye);target.set(...aim)
  }else if(mode===4&&course.id==='savanna'){
   camera.up.set(0,1,0)
   const [eye,aim]=d<950?[[997,100,-152],[565,34,-290]]:

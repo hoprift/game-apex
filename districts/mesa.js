@@ -1,15 +1,16 @@
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {point} from '../route.js'
+import {frontier} from './mesa-frontier.js'
 
-export const reserve=(x,z)=>(x>590&&x<960&&z< -100)||(x<160&&z> -35)||(x>225&&x<695&&z>145)
+export const reserve=(x,z)=>(x>515&&x<960&&z< -100)||(x<160&&z> -35)||(x>225&&x<695&&z>145)
 
 // Two sides of the same copper works. The unloading shed faces the railway,
 // the headframes and rows of miners' cottages follow the valley below the mine.
 export default function mesa({scene,put,heightAt,clear,place=()=>false}){
  const ink=0x342d32,iron=0x514342,tin=0x779294,rust=0xa84426,cream=0xffdb94,amber=0xf49b23
  const copper=0x32867d,glass=0x233640,sides=[-1,1]
- const skips=[]
+ const skips=[frontier({scene,place,clear,heightAt})]
  function frame(x,y,z,a=0){
   const c=Math.cos(a),s=Math.sin(a)
   const draw=(t,u,v,w,b,h,l,kind='box',tilt=0)=>put(t,x+c*u+s*w,y+v,z-s*u+c*w,b,h,l,a,kind,tilt)

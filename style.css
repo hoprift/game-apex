@@ -145,8 +145,12 @@ footer button[data-key=shift]{background:var(--hover)}
 #stages i{flex:1;height:6px;background:linear-gradient(to right,currentColor var(--fill),#10152cce var(--fill));box-shadow:0 1px 5px #090e22}
 @media(max-height:520px){#stages{bottom:calc(100% + 25px)}#launch{top:28%;padding-block:7px}}
 
-#raceSetup{display:flex;justify-content:center;gap:12px;margin:12px auto 18px}
-#courses,#laps{display:flex;align-items:center;padding:5px;background:var(--secondary);border:1px solid #ffffff47;border-radius:9px;box-shadow:0 6px 24px #0004;text-align:center}
+#raceSetup{display:grid;grid-template-columns:auto auto;justify-content:center;gap:12px;margin:12px auto 18px}
+#courses,#laps,#opponents{display:flex;align-items:center;padding:5px;background:var(--secondary);border:1px solid #ffffff47;border-radius:9px;box-shadow:0 6px 24px #0004;text-align:center}
+#opponents{grid-column:1/-1;gap:3px;transform:var(--action-angle)}
+#opponentLabel{margin:0 8px;transform:skew(12deg)}
+#raceSetup #opponents button{flex:1;width:auto;height:34px;font:900 italic clamp(13px,3.5vw,17px) Barlow;padding:0 5px}
+#raceSetup #opponents button[aria-pressed=true]{background:var(--primary)}
 #courses div{min-width:212px}
 #laps div{min-width:78px}
 #raceSetup small{display:block;color:var(--muted);letter-spacing:.13em;font-size:11px;white-space:pre}
@@ -163,7 +167,7 @@ footer button[data-key=shift]{background:var(--hover)}
  #raceSetup small{font-size:9px}
  #raceSetup button{height:32px;width:32px}
 }
-@media(max-width:365px){#raceSetup{flex-direction:column;align-items:center}}
+@media(max-width:365px){#raceSetup{grid-template-columns:auto;justify-items:center}#opponentLabel{margin:0 3px}}
 @media(max-width:600px){#map{font-size:9px;letter-spacing:.07em}}
 
 /* Lobby and finish broadcast */

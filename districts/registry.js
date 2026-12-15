@@ -1,4 +1,4 @@
-import * as coast2 from './coast2.js'
+import * as coast2 from './coast-city.js'
 import * as alpine from './alpine.js'
 import * as mesa from './mesa.js'
 import * as port from './port.js'

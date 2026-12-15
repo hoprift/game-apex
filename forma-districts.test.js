@@ -85,14 +85,18 @@ for(const [id,prop] of Object.entries({rio:'Rio Fruit Crate',leipzig:'Leipzig Tr
    lava:['Caldera Ember Rock',20,364],hawaii:['Lagoon Floatplane',1,3100],
    moon:['Lunar Surface Rover',1,215],factory:['West Gate Loaded Carrier',9],
    vegas:['Strip Taxi Sedan',1],atlantis:['Atlantis Survey Sub',1],
-   coast2:['Coast Jet Ski',1],alpine:['Alpine Lift Cabin',30],mesa:['Copper Mine Cage',2],port:['Harbour Container Ship',1,417],dubai:['Dubai Passenger Jet',1,1750],sakura:['Sakura Bullet Cab',1,570]}[id]
+   coast2:['Coast Jet Ski',3],alpine:['Alpine Lift Cabin',30],mesa:['Copper Mine Cage',2],port:['Harbour Container Ship',1,417],dubai:['Dubai Passenger Jet',1,1750],sakura:['Sakura Bullet Cab',1,570]}[id]
   if(moving){
    const [name,count,marker=90]=moving,parts=scene.getObjectsByProperty('name',name).filter(m=>m.isLOD)
    assert.equal(parts.length,count)
-   update(0,marker,camera)
-   const start=parts.map(part=>part.getWorldPosition(new T.Vector3()))
-   update(1,marker,camera)
-   parts.forEach((part,i)=>assert.ok(part.getWorldPosition(new T.Vector3()).distanceTo(start[i])>.001,name))
+   for(const at of id==='coast2'?[marker,1980]:[marker]){
+    const active=id==='coast2'?parts.filter(part=>(part.parent.name==='Coast Jet Ski Racer')===(at===1980)):parts
+    if(id==='coast2')assert.equal(active.length,at===1980?2:1)
+    update(0,at,camera)
+    const start=active.map(part=>part.getWorldPosition(new T.Vector3()))
+    update(1,at,camera)
+    active.forEach((part,i)=>assert.ok(part.getWorldPosition(new T.Vector3()).distanceTo(start[i])>.001,name))
+   }
   }
   if(id==='sakura')for(const d of [1710,1600,1450]){
    update(0,d,camera)
@@ -120,6 +124,13 @@ for(const [id,prop] of Object.entries({rio:'Rio Fruit Crate',leipzig:'Leipzig Tr
   }
   t.diagnostic(id+' named model types '+used.size+', visible instance types '+visible.size+', animated or individual LOD types '+actors.size)
   assert.ok(visible.has(prop))
+  if(id==='mesa'){
+   for(const name of ['Copper Saloon','Sunset Hotel','Post House','General Store','Frontier Bank',
+    'Sheriff Office','Hitching Rail','Prairie Water Tower','Painted Escarpment','Split Rock']){
+    assert.ok(visible.has('Mesa '+name),name)
+   }
+   assert.equal(scene.getObjectsByProperty('name','Mesa Hitching Horse/tail').length,2)
+  }
   assert.ok(visible.size>=({rio:50,leipzig:80,santorini:25,coast2:16,alpine:12,mesa:12,port:22,dubai:12,sakura:15,lava:14,hawaii:14,savanna:19,moon:10,vegas:26,jungle:15,atlantis:13,pirate:17,factory:23,medieval:20})[id])
   const target=objects.objects.find(o=>!o.ribbon)
   objects.draw(120,target.d,[{distance:target.d,x:target.x,v:20}])

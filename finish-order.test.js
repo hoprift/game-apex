@@ -4,6 +4,14 @@ import {length} from './route.js'
 import {finishField,finishTimeLabel,partyOrder} from './finish-order.js'
 import {drawMarkers,placeFlag} from './race-feedback.js'
 
+test('solo difficulty affects race pace and keeps the original pace on medium',()=>{
+ const time=difficulty=>finishField([{i:2,d:23,x:-4.5,speed:0,difficulty}],0,650)()[0].finish
+ assert.ok(time('easy')>time('medium'))
+ assert.equal(time('medium'),time(undefined))
+ assert.ok(time('medium')>time('hard'))
+ assert.deepEqual(finishField([],60,length)(),[])
+})
+
 test('solo podium finishes trailing cars without modifying the replay',()=>{
  const bots=[
   {i:0,d:length+8,x:-3,speed:45,finish:59.8},

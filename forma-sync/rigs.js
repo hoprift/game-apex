@@ -14,6 +14,21 @@ const rigs = {
 }
 
 export function sections(asset) {
+  // These Forma assemblies use named, untransformed groups for movable parts.
+  const keys = asset.name === 'Coast Banner Plane' ? ['rotor']
+    : asset.name.startsWith('Coast Lowrider ') ? ['body']
+    : asset.name.startsWith('Coast Dancer ') ? ['left', 'right'] : null
+  if (keys) {
+    const groups = {base: []}
+    for (const key of keys) groups[key] = []
+    for (const part of asset.parts) {
+      const key = keys.includes(part.group) ? part.group : 'base'
+      groups[key].push(part)
+    }
+    if (asset.edits?.length || Object.values(groups).some(parts => !parts.length))
+      throw Error('Review animated groups for ' + asset.name)
+    return groups
+  }
   const rig = rigs[asset.name]
   if (!rig) return
   const parts = asset.parts

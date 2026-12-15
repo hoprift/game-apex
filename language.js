@@ -1,5 +1,6 @@
 // Translate interface strings only. Player names, codes and plates are never dictionary keys.
 const en={
+ GEGNER:'OPPONENTS',Keine:'None',Leicht:'Easy',Mittel:'Medium',Schwer:'Hard',
  Rad:'Wheel','Vorherige Ansicht':'Previous view','Nächste Ansicht':'Next view',
  Kameraposition:'Camera view',Schrägansicht:'Three-quarter',Seite:'Side',Heck:'Rear',Dach:'Roof',Bodenperspektive:'Ground level','Freie Kamera':'Free camera','Automatische Drehung':'Auto rotate',Verkleinern:'Zoom out',Vergrößern:'Zoom in','Kamera zurücksetzen':'Reset camera',
  Designname:'Design name',Speichern:'Save','Speichern fehlgeschlagen':'Save failed','Noch keine Designs':'No designs yet',Geladen:'Loaded',Löschen:'Delete','Design löschen?':'Delete design?','Design überschreiben?':'Overwrite design?',Gespeichert:'Saved','Designs nicht verfügbar':'Designs unavailable',

@@ -474,6 +474,7 @@ export function updateDraft(car,bots,dt){
  car.draft=tow>.04
  if(car.draft&&!car.boost)car.nitro=Math.min(100,car.nitro+dt*11*tow)
 }
+const paceByLevel={easy:.78,medium:1,hard:1.12}
 export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
  for(const b of bots){
   if(b.finish){
@@ -493,6 +494,7 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
   const spec=handling
   let speed=Math.min(spec.top,(alternate(b.d,b.x)?upperPlans:plans)[b.i][index(b.d)])
   const old=b.d
+  const pace=paceByLevel[b.difficulty]??1
   // Allow the field to launch in parallel before opening up lateral movement.
   b.gridD??=old
   const freedom=MathUtils.smoothstep(old-b.gridD,40,90)
@@ -517,6 +519,7 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
   if(style==='hunter'&&gap<0&&gap>-30&&gap<-10)lane=car.x
   const deploy=counter||(style==='strategist'?last:attacking||last||style==='risk'&&old>280)
   if(counter&&gap< -7)lane=car.x+(car.x>0?-3.4:3.4)
+  speed=Math.min(spec.top,speed*pace)
   // Match a timed start without spending the rival's nitro reserve.
   if(car.launched&&!b.launched)launch(b,0)
   const starting=b.turbo>0
@@ -595,7 +598,7 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
   if(!b.air){
    const v=b.speed??0
    const tow=counter&&gap< -5&&Math.abs(b.x-car.x)<2.1?4:0
-   const accel=engineThrust(v,b.shift)+tow-9.81*grade(b.d)+(starting?turboThrust:nitro?nitroThrust:0)
+   const accel=engineThrust(v,b.shift)*pace+tow-9.81*grade(b.d)+(starting?turboThrust:nitro?nitroThrust:0)
    b.speed=Math.max(0,v-dt*spec.brake,Math.min(v+dt*accel,speed))
    changeGear(b,b.speed)
   }

@@ -6,6 +6,12 @@ Arcade-Rennspiel im Browser mit Three.js und einem Rust-Server für private Renn
 
 Klicke auf den Streckennamen und wähle eine der 18 Strecken. Jede Karte zeigt ein Vorschaubild, den Streckenverlauf und die Länge. Fahre eine bis drei Runden. In der Garage kannst du Fahrzeugtyp, Lackierung und Anbauteile ändern. In einer Party sehen die anderen Fahrer deine Änderungen direkt in der Lobby.
 
+## Neue Props in Forma erstellen
+
+Für alle Strecken gilt verbindlich, dass neue Props ausschließlich in **Forma** modelliert werden. Im Spielcode darf keine neue Prop-Geometrie prozedural entstehen, auch nicht als Platzhalter oder Ersatzmodell. Das Spiel lädt, platziert und animiert die synchronisierten Modelle.
+
+Die [Projektregeln für Agents](AGENTS.md) beschreiben den Ablauf und den Umgang mit fehlenden Modellen.
+
 ## Lokal starten
 
 Für das Frontend brauchst du Node.js 22.12 oder neuer und npm. Führe im Projektordner diese Befehle aus und öffne die von Vite angezeigte Adresse.

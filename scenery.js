@@ -29,10 +29,24 @@ export function propsAlongRoad(props,scene,heightAt){
    const b=biome(d),x=s*(w+4.5+rand()*10)
    if(b>=5||tracks.some(t=>Math.abs(t-d)<10)||s<0&&d<310||b===4||waterfront(d)&&s===1)continue
    const g=group(d,x)
+   if(course.id==='mesa'&&d>971&&d<1086){
+    // Keep the boardwalks open and move the roadside hoodoos behind town.
+    g.position.copy(point(d,s*(47+4*Math.sin(d))).p)
+   }
    // Beyond the flat verge follow the higher of the bank and the terrain mesh.
    const offset=Math.abs(x)
    const bank=g.position.y-.065-.38*T.MathUtils.clamp((offset-16.5)/3,0,1)-2.42*Math.max(0,(offset-19.5)/4)
    g.position.y=Math.max(bank,heightAt(g.position.x,g.position.z))
+   // Keep the original trees and rocks, with clear aisles at the new venues.
+   if(course.id==='coast2'){
+    const fuel=d>2698&&d<2762,party=d>2135&&d<2257
+    if(s<0&&(fuel||party)){
+     g.position.copy(point(d,fuel?-49:-29).p)
+     g.position.y=heightAt(g.position.x,g.position.z)
+    }else if(s>0&&d>1317&&d<1510){
+     g.position.copy(point(d,16.9).p)
+    }
+   }
    g.rotation.y+=rand()*6
    if(b===2){
     const h=3+rand()**1.5*17
@@ -231,6 +245,8 @@ function details(group,shape,rand,scene,model,placeLocal){
   if(zone===4&&d>310&&i%5!==2&&!course.rails.some(t=>Math.abs(stations(t)-d)<18))port(d,i)
   if((zone===0||zone===5)&&waterfront(d)&&i%3===1){
    const sail=group(d,22+rand()*20)
+   // Moor beyond the eastern jet ski turn and the dolphin jumps.
+   if(course.id==='coast2'&&d>2100&&d<2210)sail.position.z=164
    sail.position.y=0;sail.rotation.y+=.45+rand()*.65
    if(zone===0&&!model(sail,'Coast Day Sailer',-2.37,1,1,1,Math.PI/2))boat(sail)
   }

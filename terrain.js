@@ -4,6 +4,7 @@ import {reserved} from './districts/index.js'
 import {hillside} from './sole-map.js'
 import {rioGround,rioTint,rioGrove} from './rio-terrain.js'
 import {riverBed} from './rio-river.js'
+import {coastGround,coastTint} from './coast-terrain.js'
 import {safariHeight,safariTint,waterLevel} from './safari-terrain.js'
 import * as T from 'three'
 import {staticBatch} from './scenery-lod.js'
@@ -112,6 +113,26 @@ export function terrainField(){
   }
  }
  if(course.id==='rio')for(let i=0;i<size;i++)heights[i]=riverBed(X(i),Z(i),heights[i],dist[i])
+ if(course.id==='mesa'){
+  // Two stepped canyon rims. Leave the rasterized road, bridge and railway cuts intact.
+  for(let i=0;i<size;i++){
+   const x=X(i),z=Z(i),r=dist[i]
+   if(r<27||r>200)continue
+   const west=(1-smoothstep(z,-341,-260))*(1-smoothstep(x,102,182))
+   const east=smoothstep(x,210,316)*(1-smoothstep(x,505,598))*
+    smoothstep(z,-331,-264)*(1-smoothstep(z,-85,-19))
+   const strength=Math.max(west,east)*(1-smoothstep(r,123,200))
+   if(!strength)continue
+   const ledge=r+6*Math.sin(x*.071+z*.04)+4*Math.cos(z*.135)
+   const rim=22*smoothstep(ledge,32,41)+36*smoothstep(ledge,56,66)+
+    (29+13*Math.sin(x*.05-z*.023))*smoothstep(ledge,79,91)
+   heights[i]=Math.min(deck[i],heights[i]+strength*rim*smoothstep(r,27,40))
+  }
+ }
+ if(course.id==='coast2'){
+  const ground=coastGround()
+  for(let i=0;i<size;i++)heights[i]=Math.min(deck[i],ground(X(i),Z(i),dist[i],datum[i],heights[i]))
+ }
  function heightAt(x,z){
   const u=(x-x0)/step,v=(z-z0)/step
   const i=Math.floor(u)+Math.floor(v)*nx,a=u%1,b=v%1
@@ -139,10 +160,10 @@ export function landscape(scene,placeModel){
   if(dist[i]>25){
    if(b===1&&slope>5&&y<66)tint=0x7890a1
    if(b===3&&slope>5)tint=0x7c8971
-   if(b===2&&slope>3)tint=0xaf5939
-   if(b===0&&y<1)tint=0xe6cf86
+   if(b===2&&slope>3)tint=[0x963922,0xb64c2e,0xd66a35,0xf19351,0xb7472f][Math.floor(Math.abs(y)/7)%5]
    if(b===3&&y>35)tint=0x337760
   }
+  if(course.id==='coast2')tint=coastTint(X(i),Z(i),y,dist[i],slope)
   color.setHex(tint).multiplyScalar(.79+.16*random()+.12*Math.sin(X(i)*.07+Z(i)*.038))
   color.toArray(colors,3*i)
  }
@@ -224,7 +245,7 @@ export function landscape(scene,placeModel){
    continue
   }
   if(b===3&&(x<280||r<52))continue
-  if(r<30||r>220||onRail(x,z)||y< -1.65||sea[i]&&r<60)continue
+  if(r<30||r>220||onRail(x,z)||y< -1.65||sea[i]&&(r<60||course.id==='coast2'))continue
   // Avoid planting on cliffs where the uphill side would swallow the crown.
   const steep=Math.max(...[-1,1,-nx,nx].map(k=>Math.abs(heights[i+k]-y)))>4.2
   if(b===8||b===9){

@@ -1,11 +1,19 @@
 import * as T from 'three'
 import {formaAssets} from './forma-assets.js'
 
+const frontierModels=new Set([
+ 'Mesa Copper Saloon','Mesa Frontier Bank','Mesa Sunset Hotel','Mesa Sheriff Office',
+ 'Mesa General Store','Mesa Post House','Mesa Prairie Water Tower','Mesa Hitching Rail',
+ 'Mesa Painted Escarpment','Mesa Split Rock'
+])
+
 // The world builder runs synchronously after the course package settles.
 function model(id,name,part){
  const levels=(part??formaAssets(id)?.[name]??formaAssets('specials')?.[name])?.lods
  if(!levels?.[0]?.position?.length)return null
  const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
+ // Forma mirrors the boardwalk details with a negative scale, reversing their winding.
+ if(id==='mesa'&&frontierModels.has(name))material.side=T.DoubleSide
  const geometries=levels.slice(0,3).map(({position,color,index})=>{
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(position,3))
@@ -104,8 +112,9 @@ export function formaScenery(id,scene){
     tile.items.push(item)
    }
    // The simplified strokes of the entrance sign break up from the grid.
-   const near=['Mercato Entrance Lettering','Quay Two Platform Marker','Dock 07 Lift Header'].includes(name)?135:T.MathUtils.clamp(bounds.radius*5,32,90)
-   batches.push({tiles:[...tiles.values()],meshes,near})
+   const near=['Mercato Entrance Lettering','Quay Two Platform Marker','Dock 07 Lift Header','Coast Ocean Drive Sign','Coast Gas Pylon','Coast Skytrain Pier'].includes(name)?135:T.MathUtils.clamp(bounds.radius*5,32,90)
+   const western=id==='mesa'&&frontierModels.has(name)
+   batches.push({tiles:[...tiles.values()],meshes,near:western?140:near})
   }
   return camera=>{
    if(!camera)return

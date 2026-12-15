@@ -17,6 +17,7 @@ import {raceEvents} from './events.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {box,car} from './car.js'
+import {coastVerge} from './coast-terrain.js'
 import {crossingBank,layout,forked,waterfront,gap,narrowing,extraWidth,course,length,point,biome,interior,inSector,halfWidth as w,jumps,rampLength} from './route.js'
 import {propsAlongRoad} from './scenery.js'
 import {staticBatch,sceneryDetail} from './scenery-lod.js'
@@ -103,6 +104,7 @@ export function world(scene){
     const y=water&&j>=(zone===5?3:2)?-2.5:p.y+right.y*a-.065-(j===5?2.8:j===4?.38:0)
     verts.push(p.x+a*Math.cos(angle),y,p.z-a*Math.sin(angle))
     const color=new T.Color(theme?theme.ground:sole?(p.x<265?0xd4ad80:0x9ca34c):[0x63c653,0xdce9f7,0xd88c55,0x419755,0x45495b,0xf7ca88,0x649e50,0x39263a,0xffdb91,0xdfa341,0x9396a4][zone])
+    if(course.id==='coast2')color.setHex(coastVerge(d,s,j,water))
     color.multiplyScalar(.84+.19*hill+(j%2)*.12)
     colors.push(...color.toArray())
     const k=i*N+j

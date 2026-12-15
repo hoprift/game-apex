@@ -66,7 +66,7 @@ function ensureFleet(count){
   fleet.push({mesh,i,x:i%2?4.5:-4.5})
  }
 }
-let gridSlot=0,bots=fleet,online=false,solo,goAt,partyPlace,nextSend,party
+let gridSlot=0,bots=[],online=false,solo,goAt,partyPlace,nextSend,party
 const keys=new Set(),bars=Array.from({length:22},()=>$('bar').appendChild(document.createElement('i')))
 const ctx=$('track').getContext('2d')
 let circuit,branch,mapXY,startFlag
@@ -179,6 +179,27 @@ let mode='menu',driver,elapsed,count,rank,prior,audio,sky,sound=prefs.sound
 let useAction=false,items,itemView
 $('actions').before($('raceSetup'),$('gameModes'),$('itemGuide'))
 const modeButtons=[...$('gameModes').children]
+const opponentButtons=[...$('opponents').querySelectorAll('button')]
+let difficulty='medium'
+try{
+ const saved=localStorage.getItem('apex-opponents')
+ if(opponentButtons.some(button=>button.dataset.level===saved))difficulty=saved
+}catch{}
+function setupOpponents(){
+ for(const button of opponentButtons)button.setAttribute('aria-pressed',String(button.dataset.level===difficulty))
+ const count=difficulty==='none'?0:5
+ ensureFleet(count)
+ bots=fleet.slice(0,count)
+ for(const b of fleet)b.mesh.visible=b.i<count
+ for(const b of bots)b.difficulty=difficulty
+ reset()
+}
+for(const button of opponentButtons)button.onclick=()=>{
+ if(mode!=='solo'||difficulty===button.dataset.level)return
+ difficulty=button.dataset.level
+ setupOpponents()
+ try{localStorage.setItem('apex-opponents',difficulty)}catch{}
+}
 modeButtons.forEach(button=>button.onclick=()=>{
  if(mode!=='solo'||loading)return
  useAction=button.dataset.mode==='action'
@@ -244,7 +265,7 @@ async function selectSolo(next){
  if(course!==next)loadCourse(next)
  buildWorld()
  if(opening){
-  if(fleet.length<5){ensureFleet(5);reset()}
+  setupOpponents()
   setMode('solo')
   modeButtons[Number(useAction)].focus({preventScroll:true})
  }else{
@@ -276,7 +297,7 @@ function reset(randomize=true){
   const grid=randomGrid()
   bots.forEach((b,i)=>{b.mesh.userData.customize(grid[i]);b.type=grid[i].type})
  }
- marks(null);driver=newDriver(player.userData.type,online);elapsed=0;rank=6;puffs(driver,0,true)
+ marks(null);driver=newDriver(player.userData.type,online);elapsed=0;rank=bots.length+1;puffs(driver,0,true)
  driver.topSpeed=0
  driver.onCue=(event,value)=>{
   perfectAction(event,value)
@@ -485,6 +506,12 @@ window.addEventListener('keydown',e=>{
  if(mode==='solo'&&e.target.tagName==='BUTTON'&&['Enter',' '].includes(e.key))return
  if(mode==='solo'&&['ArrowLeft','ArrowRight'].includes(e.key)){
   e.preventDefault()
+  const index=opponentButtons.indexOf(e.target)
+  if(index!==-1){
+   const step=e.key==='ArrowRight'?1:-1
+   opponentButtons[(index+step+opponentButtons.length)%opponentButtons.length].focus()
+   return
+  }
   modeButtons[Number(e.key==='ArrowRight')].focus()
   return
  }
@@ -847,7 +874,8 @@ party=initParty({
  },
  home(){
   if(!online)return
-  online=false;partyPlace=0;bots=fleet
+  online=false;partyPlace=0;bots=[]
+  for(const b of fleet)b.mesh.visible=false
   $('racerNames').replaceChildren()
   trackForRace(solo.course,solo.laps)
   reset();setMode('menu')

@@ -2,7 +2,21 @@
 
 ## Zuordnung
 
-Die 22 Modelltypen sind in forma-sync/mesa.json mit ID und Revision hinterlegt.
+Das Paket `forma-sync/mesa.json` enthält 41 Modelltypen mit ID und Revision.
+
+## Westernstadt und Schluchten
+
+Zwischen 998 und 1065 m stehen Copper Saloon, Frontier Bank, Sheriff Office,
+General Store, Post House und Sunset Hotel mit Anbindebalken und Wasserturm.
+Die Pferde und Fässer verwenden bestehende Forma-Modelle. Die zwei großen
+Schluchten bei 325–585 und 1600–1930 m kombinieren das Höhenfeld mit den
+Forma-Modellen Painted Escarpment und Split Rock. Die zehn neuen Modelle
+stehen in Formas `library/Racing-Red-Mesa-Frontier.md` mit ID und Detailstufen.
+
+Die [Ortsansicht des Saloons](../strecken.html?track=mesa&m=1022&view=4&pause)
+und die Kameras bei 365 und 1720 m zeigen die neuen Abschnitte.
+
+## Bestehende Modelle
 
 | Bereich | Modelle |
 | --- | --- |
@@ -14,7 +28,7 @@ Die 22 Modelltypen sind in forma-sync/mesa.json mit ID und Revision hinterlegt.
 
 Die Bergwerkssiedlung nutzt die bisherigen Höhenproben und Sockel. Zwei Förderkörbe folgen dem bisherigen Hub. Die Seillänge ergibt sich aus der Position des Korbs. Die Wagen folgen den vorhandenen Zügen. Das Signal bleibt dynamisch. Beim Treffer zerfällt das Fass in die bisherigen Bruchstücke.
 
-Die Kurve bestimmt die Position der Träger und Einzelbretter. Pferde, Geier, Klappbretter, Träger und der zerbrechliche Zaun kommen aus Forma. Das Paket enthält 31 Modelltypen.
+Die Kurve bestimmt die Position der Träger und Einzelbretter. Pferde, Geier, Klappbretter, Träger und der zerbrechliche Zaun kommen aus Forma.
 
 ## Prüfung
 
