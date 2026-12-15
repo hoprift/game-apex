@@ -27,7 +27,9 @@ export function createAudio(ac,mix,cues){
  const gaps=new WeakMap()
  let nextSmash=0
  function event(name,value){
-  if(name==='smash'){
+  if(name==='bump'){
+   sample('bump',.32+.08*value)
+  }else if(name==='smash'){
    if(ac.currentTime<nextSmash)return
    nextSmash=ac.currentTime+.12
    if(value==='paper'){rush(4400,750,.38,.27);return}
@@ -68,11 +70,7 @@ export function createAudio(ac,mix,cues){
   if(c.hit>p.hit&&t>nextHit){
    const force=Math.min(1,c.hit/.56),lr=Math.tanh(c.x/6)*.7
    nextHit=t+.11
-   pulse(170+force*45,46,.18+.23*force,.22)
-   sample(force>.68?'Metal_heavy':'Metal_medium',.22+.42*force,.96,lr)
-   sample('Generic_light',.3,1.18,lr,.034)
-   if(force>.7)sample('Glass_medium',.28,1.25,-lr,.067)
-   rush(1780,335,force*.37,.34,lr)
+   sample(c.hit>.35?'crash':'bump',.42+.45*force,1,lr)
   }
   if(c.boost&&!p.boost&&t>nextBoost){
    nextBoost=t+.35

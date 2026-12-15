@@ -126,19 +126,20 @@ function settleSlide(car){
  car.lock=(car.lock||0)*.25
  car.releaseTime=.24
 }
-function sideContact(car,side,closing,offset,blocked){
+function sideContact(car,side,closing,offset,blocked,fresh){
  // Only remove motion into the other car. Repeated overlap corrections
  // must not add another kick when both vehicles are already separating.
  if(closing<=0)return
- const rebound=blocked?0:Math.min(2.6,closing*.18)
- car.lateral=side*rebound
+ const rebound=blocked||!fresh?0:Math.min(2.6,.45+closing*.18)
+ car.lateral=side*Math.max(side*car.lateral,rebound)
+ if(!fresh)return
  car.yawRate+=clamp(side*offset*closing*.028,-.65,.65)
  if(closing>5){
   settleSlide(car)
   car.hit=Math.max(car.hit,.18+.14*MathUtils.smoothstep(closing,5,14))
  }
 }
-export function partyImpact(car,{dx,dv,back,hard}){
+export function partyImpact(car,{dx,dv,back,hard,fresh=true}){
  const reverse=car.gear===-1
  const speed=signedSpeed(car)
  car.distance=Math.max(-length,car.distance-Math.sign(speed)*back)
@@ -146,14 +147,16 @@ export function partyImpact(car,{dx,dv,back,hard}){
  if(dx){
   car.x=clamp(car.x+dx,...limits(car.distance,car.x))
   const side=Math.sign(dx)
+  car.rubUntil=car.time+.16
+  car.rubSide=-side
   const [left,right]=limits(car.distance,car.x)
   const blocked=side>0?car.x>=right:car.x<=left
-  sideContact(car,side,-car.lateral*side,0,blocked)
-  if(!blocked&&car.lateral*side>=0)car.lateral=side*Math.max(Math.abs(car.lateral),Math.min(1.6,Math.abs(dx)*2))
+  sideContact(car,side,-car.lateral*side,0,blocked,fresh)
+  if(fresh&&!blocked)car.lateral=side*Math.max(side*car.lateral,Math.min(1.6,Math.abs(dx)*2))
  }
  if(hard)settleSlide(car)
  if(hard&&dv>0)car.yawRate+=clamp((dx||car.steer)*dv*.06,-1,1)
- car.hit=Math.max(car.hit,hard?.42:.15)
+ if(fresh)car.hit=Math.max(car.hit,hard?.42:.15)
  car.contact=true
  breakChain(car)
 }
@@ -222,7 +225,8 @@ export function driveCar(car,keys,dt){
  car.hit=Math.max(0,car.hit-dt);car.contact=false
  car.shift=Math.max(0,car.shift-dt)
  const correcting=input*steer<0||input*slip<-.1
- const response=correcting?(Math.abs(slip)>.2?2.45:1.65):input===0?1.35:Math.abs(steer)<.24&&v>32?.72:1
+ const straight=(1-MathUtils.smoothstep(Math.abs(curve),.001,.004))*(1-MathUtils.smoothstep(Math.abs(slip),.05,.2))
+ const response=correcting?(Math.abs(slip)>.2?2.45:1.65+.5*straight):input===0?1.35:Math.abs(steer)<.24&&v>32?.72+.38*straight:1
  steer=damp(steer,input,response*spec.response*(1.15-.32*Math.min(1,v/75)),dt)
 
  // Handbrake initiates rotation. Throttle carries the slide until countersteer.
@@ -281,7 +285,9 @@ export function driveCar(car,keys,dt){
   const accel=braking?-brakeForce:pull-9.81*slope-drag
   // Carry momentum briefly, then return to the normal limit even at full throttle.
   const cap=manual?spec.nitroTop:Math.max(v-10*dt,spec.top)
-  v=clamp(v+dt*(accel-Math.abs(slip)*(gas?3.2:8)-road.drag),0,cap)
+  const driftLoss=gas?3.2:8
+  const control=1-MathUtils.smoothstep(Math.abs(slip),.7,.95)
+  v=clamp(v+dt*(accel-Math.abs(slip)*driftLoss*(1-.12*control)-road.drag),0,cap)
   changeGear(car,v)
  }
 
@@ -323,6 +329,7 @@ export function driveCar(car,keys,dt){
    if(fresh){
     v*=1-.65*severity
     if(normal>5)car.hit=Math.max(car.hit,.29+.55*severity)
+    else if(normal>1)car.onCue?.('bump',normal)
    }
    lateral=-side*Math.min(v,2.7,normal*(.07+.15*severity))
    if(side*car.yawRate>0)car.yawRate*=.35
@@ -635,7 +642,7 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
   updateFlight(b,old,b.d,b.speed,dt)
   if(Math.floor(b.d/length)>Math.floor(old/length))b.reserve=style==='strategist'?2.8:1.75
   if(b.d>=goal){b.finish=finishTime(elapsed,dt,b.d,goal,old);continue}
-  if(car.power){b.previousGap=undefined;continue}
+  if(car.power){b.previousGap=undefined;b.touching=false;continue}
   const dx=car.x-b.x
   const separation=relative(b.d,car.distance)
   if(b.previousGap>0&&gap<=0&&gap>-3&&Math.abs(dx)>2.35&&Math.abs(dx)<3.65&&car.v>26&&!car.hit&&!car.contact&&!car.air&&!b.air&&elapsed>(b.rewardAt||0)){
@@ -645,7 +652,11 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
    reward(car,'KNAPP VORBEI',12);b.rewardAt=elapsed+6
   }
   b.previousGap=gap
+  // Keep the contact through tiny gaps caused by overlap correction.
+  if(Math.abs(separation)>4.5||Math.abs(dx)>2.58||Math.abs(car.lift-b.lift)>=1.35)b.touching=false
   if(Math.abs(separation)<4.16&&Math.abs(dx)<2.33&&Math.abs(car.lift-b.lift)<1.35){
+   const fresh=!b.touching
+   b.touching=true
    b.rewardAt=elapsed+6
    const share=spec.mass/(spec.mass+car.spec.mass)
    const direction=Math.sign(separation)
@@ -662,11 +673,11 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
     b.speed=clamp(b.speed+impulse*(1-share),0,b.boost?spec.nitroTop:Math.max(b.speed,spec.top))
     if(closing>5){
      car.yawRate+=clamp(dx*closing*.024,-.8,.8)
-     car.hit=Math.max(car.hit,.42)
+     if(fresh)car.hit=Math.max(car.hit,.42)
      settleSlide(car)
      car.contact=true
      breakChain(car)
-    }
+    }else if(fresh&&closing>1)car.onCue?.('bump',closing)
    }else{
     const side=Math.sign(dx)||1
     car.rubUntil=elapsed+.16
@@ -677,11 +688,14 @@ export function advanceBots(bots,car,elapsed,dt,goal=Infinity){
     const margin=Math.min(Math.abs(Math.sin(car.yaw))*1.6,(hi-lo)*.4)
     const room=Math.max(0,side>0?hi-margin-car.x:car.x-lo-margin)
     const botRoom=Math.max(0,side>0?b.x-botLo:botHi-b.x)
-    const push=Math.min(room,Math.max(overlap*share,overlap-botRoom))
+    const clearance=overlap+(fresh?.09:0)
+    const push=Math.min(room,Math.max(clearance*share,clearance-botRoom))
     const sideSpeed=dt>0?(b.x-oldX)/dt:0
     car.x+=side*push
-    b.x-=side*Math.min(botRoom,overlap-push)
-    sideContact(car,side,side*(sideSpeed-car.lateral),separation,room<=push)
+    b.x-=side*Math.min(botRoom,clearance-push)
+    const sideClosing=side*(sideSpeed-car.lateral)
+    sideContact(car,side,sideClosing,separation,room<=push,fresh)
+    if(fresh&&sideClosing>1&&sideClosing<=5)car.onCue?.('bump',sideClosing)
     car.contact=true
     breakChain(car)
    }

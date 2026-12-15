@@ -188,11 +188,9 @@ impl Room {
             }
             let Some(last) = b.last else { continue };
             let age = now.saturating_duration_since(last).as_secs_f64();
-            if age > 0.25 || (a.motion.lift - b.motion.lift).abs() > 1.35 {
-                continue;
-            }
             let key = (a.id.min(b.id), a.id.max(b.id));
-            if self.cooldown.get(&key).is_some_and(|t| *t > now) {
+            if age > 0.25 || (a.motion.lift - b.motion.lift).abs() > 1.35 {
+                self.cooldown.remove(&key);
                 continue;
             }
             let dx = a.motion.x - b.motion.x;
@@ -200,6 +198,15 @@ impl Room {
                 - lap / 2.;
             let relative = a.motion.speed - b.motion.speed;
             let previous = gap + relative * 0.06;
+            // A timer limits corrections. Only a clear gap ends the contact.
+            if dx.abs() > 2.58 || (gap.abs() > 4.5 && previous * gap >= 0.) {
+                self.cooldown.remove(&key);
+                continue;
+            }
+            if self.cooldown.get(&key).is_some_and(|t| *t > now) {
+                continue;
+            }
+            let fresh = !self.cooldown.contains_key(&key);
             // Swept longitudinal check catches a fast pass between two snapshots.
             if dx.abs() >= 2.32 || (gap.abs() >= 4.2 && previous * gap >= 0.) {
                 continue;
@@ -214,7 +221,8 @@ impl Room {
             let push = if rear {
                 0.
             } else {
-                side * (2.36 - dx.abs()) * 0.52
+                let clearance = if fresh { 2.44 } else { 2.36 };
+                side * (clearance - dx.abs()) * 0.5
             };
             let impulse = if rear { relative * 0.56 } else { 0. };
             let correction = if rear {
@@ -231,7 +239,7 @@ impl Room {
                 };
                 send(
                     &p.tx,
-                    json!({"type":"impact","race":self.race,"dx":push*dir,"dv":dv,"back":back,"hard":rear&&closing>6.}),
+                    json!({"type":"impact","race":self.race,"dx":push*dir,"dv":dv,"back":back,"hard":rear&&closing>6.,"fresh":fresh}),
                 );
             }
             self.cooldown.insert(

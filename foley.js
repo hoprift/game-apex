@@ -1,4 +1,7 @@
 import skid from './samples/skid-loop.wav?inline'
+import bump from './samples/bump.wav?inline'
+import crash from './samples/crash.wav?inline'
+import scrapeSound from './samples/scrape.wav?inline'
 
 const files=import.meta.glob('./samples/impacts/*.ogg',{query:'?inline',import:'default',eager:true})
 export function foley(ac,out,ambient){
@@ -24,18 +27,22 @@ export function foley(ac,out,ambient){
    smooth(gain.gain,level,.026);smooth(pan.pan,lr);smooth(pitch,hz)
   }
  }
- let rubber
+ let rubber,scrape
  async function load(name,url){
   try{
    const bytes=Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0))
    const sample=await ac.decodeAudioData(bytes.buffer)
    if(name==='skid')rubber=loop(0,out,sample)
+   else if(name==='scrape')scrape=loop(0,out,sample)
    else clips[name]=sample
   }catch{
-   // Browsers without Vorbis decoding still get the procedural impact layers.
+   // Unsupported clips stay silent without interrupting the rest of the mix.
   }
  }
  load('skid',skid)
+ load('bump',bump)
+ load('crash',crash)
+ load('scrape',scrapeSound)
  for(const [path,url] of Object.entries(files))load(path.split('impact').at(-1).split('_0')[0],url)
  function one(source,level,duration,delay,lr,output,attack=.005){
   const gain=ac.createGain(),pan=ac.createStereoPanner(),t=ac.currentTime+delay
@@ -72,7 +79,7 @@ export function foley(ac,out,ambient){
   osc.frequency.exponentialRampToValueAtTime(to,t+duration*.85)
   osc.start(t);osc.stop(t+duration)
  }
- const road=loop(.65),grit=loop(1),tires=loop(4),scrape=loop(1.7)
+ const road=loop(.65),grit=loop(1),tires=loop(4)
  const wind=[loop(.65,ambient),loop(.69,ambient)],air=loop(1),turbine=loop(29),whine=loop(48)
  const nature=loop(.7,ambient),shop=loop(2,ambient)
  let chirp=0,tool=0,lastD=null,bell,ringAt=-Infinity
@@ -137,7 +144,7 @@ export function foley(ac,out,ambient){
   }
  }
  function update(c,edge,lr,pan=0,volume=1){
-  const {v,slip,angle,air:flying,draft,boost,distance,contact}=c
+  const {v,slip,angle,air:flying,draft,boost,distance}=c
   const t=ac.currentTime,speed=Math.min(v/85,1)*volume
   const ground=flying?0:speed
   const slide=flying?0:Math.min(1,Math.max(c.wheelspin||0,Math.abs(slip)*(.78+angle/90)*Math.min(1,ground*3),.33*(c.scrub||0)*ground))
@@ -145,7 +152,8 @@ export function foley(ac,out,ambient){
   wind.forEach((w,i)=>w(flow,730+v*11+i*170,i?.73:-.73))
   road(ground*(.16+.027*Math.sin(distance*.64)),125+v*3,pan)
   grit(ground*(.028+edge*(.09+.085*Math.sin(distance*3.1))),1200+v*6,lr*.7)
-  scrape(c.scrape||contact&&edge>.35?ground*.28:0,1150+350*Math.sin(t*46),lr*.8)
+  const rubbing=c.time<c.rubUntil
+  scrape?.(c.scrape||rubbing?ground*.75:0,.83+.32*speed,(rubbing?c.rubSide:lr)*.7)
   tires(slide*(rubber?.07:.23),1350+slide*480+Math.sin(t*39)*120,pan)
   rubber?.(slide*.39,.79+.21*slide+.15*speed+.017*Math.sin(t*29),pan)
   air(boost?.135*volume:0,960+v*14,pan)

@@ -87,6 +87,27 @@ test('side contact leaves space at a wall and does not kick a separating driver'
  }
 })
 
+test('side impacts rearm only after the cars have separated',()=>{
+ const c=moving(),b={i:0,speed:46,lift:0}
+ function touch(x){
+  Object.assign(c,{x:0,lateral:8,hit:0})
+  Object.assign(b,{x,d:0})
+  advanceBots([b],c,dt,dt)
+  return c.hit
+ }
+ assert.ok(touch(2.2)>0)
+ assert.ok(b.x-c.x>2.4)
+ touch(2.45)
+ assert.equal(touch(2.2),0)
+ touch(3)
+ assert.ok(touch(2.2)>0)
+ partyImpact(c,{dx:-.1,back:0,dv:0,hard:false,fresh:false})
+ assert.ok(c.hit>0)
+ c.hit=0
+ partyImpact(c,{dx:-.1,back:0,dv:0,hard:false,fresh:false})
+ assert.equal(c.hit,0)
+})
+
 test('a separating bumper contact never shoves the driver into the next lane',()=>{
  const c=moving({v:35})
  const b={d:3.3,i:0,x:0,speed:41,lift:0}
