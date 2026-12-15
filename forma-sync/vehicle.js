@@ -4,6 +4,11 @@ import {bodies,wheels} from '../fleet-models.js'
 // carriers, live materials, livery, number plate and interchangeable spoilers.
 export function vehicle(asset){
  const {name,parts}=asset
+ const slots={'Apex Club Roll Cage':0,'GT Twin Plane Wing':0,'Roadster Bucket Seat':1,'Roadster Sport Steering':0,'Muscle Bonnet Scoop':0}
+ if(Object.hasOwn(slots,name)){
+  const slot=slots[name]
+  return {groups:{base:parts.filter(p=>p.color!==slot),accent:parts.filter(p=>p.color===slot)}}
+ }
  const wheel=Object.values(wheels).includes(name)
  if(!wheel&&!Object.values(bodies).includes(name))return
  const groups={base:[]},omit=new Set()
@@ -22,6 +27,17 @@ export function vehicle(asset){
   const [x,y,z]=tires[0].at
   mounts={span:Math.abs(x),radius:y,rear:-z,front:-z-tires[0].step[2],plate:plate.at,profile:parts[0].profile.slice(15)}
   omit.add(plate)
+  // Remove fixed preview accessories replaced by independently synced parts.
+  if(name===bodies.roadster)for(const p of parts.slice(30))omit.add(p)
+  if(name===bodies.muscle)for(const p of parts){
+   if(p.at[0]===0&&p.at[1]>.95&&p.at[2]>1)omit.add(p)
+  }
+  for(const p of parts){
+   if(p.type==='extrude'&&p.color==='#151526'&&p.at[1]<.5&&Math.abs(p.at[2])>1.7){
+    groups[p.at[2]>0?'frontBumper':'rearBumper']=[p]
+    omit.add(p)
+   }
+  }
   const roof=parts.find(p=>p.type==='extrude'&&p.at[0]===0&&p.at[1]>1.1)
   if(roof)mounts.roof=[roof.at[1]+Math.max(...roof.profile.map(p=>p[1])),-roof.at[2],roof.size[2]]
   const lamp=parts.find(p=>p.color==='#c30e36'&&p.repeat===2)

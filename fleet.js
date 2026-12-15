@@ -4,7 +4,7 @@ export const rims={Silber:'#c2d7ee',Bronze:'#ad6845',Weiß:'#fafaff',Titan:'#616
 export const stripes={Aus:'off',Weiß:'#ffffff',Schwarz:'#111427',Gelb:'#ffe536',Mint:'#00edab',Pink:'#ff3789',Orange:'#ff7017'}
 
 export const lighting={Aus:'off',Eis:'#25ecff',Pink:'#ff128d',Lila:'#9142ff',Grün:'#43ff79',Gold:'#ffb627'}
-export const wings={Aus:'off',Lippe:'lip',Sport:'on',GT:'gt'}
+export const wings={Aus:'off',Lippe:'lip',Sport:'on',GT:'gt',Doppeldecker:'twin'}
 export const spokes={Stern:'star',Turbine:'turbo',Kreuz:'cross',Y:'split','LM-10':'lm',Mesh:'mesh',Aero:'aero',Rally:'rally'}
 export function randomGrid(){
  const types=Object.keys(models),colors=Object.values(paints)

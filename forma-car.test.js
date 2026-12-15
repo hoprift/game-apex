@@ -51,6 +51,56 @@ test('Forma showroom and race share configurable bodies with independent wheel c
    player.updateMatrixWorld()
    player.traverse(o=>assert.ok(o.matrixWorld.elements.every(Number.isFinite),body))
   }
+  const opts={type,paint:'#00edab',rim:'#ffb33a',ride:'low',camber:'race',rimSize:'large',
+   frontKit:'rally',rearKit:'race',wing:'twin',wingHeight:'high',intake:'twin',hood:'carbon',
+   seat:'#ef2042',steering:'#00edab',steeringSize:'small',cage:'#ffb33a'}
+  player.userData.customize(opts)
+  player.userData.animate({landing:0,distance:0})
+  const get=name=>player.getObjectByName(name)
+  for(const name of ['Rally Quad Light Bar','Seven Fin Diffuser','GT Twin Plane Wing','Apex Club Roll Cage']){
+   const part=get(name)
+   assert.ok(part.visible&&part.children.length,name)
+  }
+  assert.ok(get('Rally Quad Light Bar').position.z<0&&get('Seven Fin Diffuser').position.z>0)
+  assert.equal(get('Roadster Sport Steering').scale.x,.82)
+  assert.equal(material(player,'Roadster Bucket Seat/mesh/accent').color.getHex(),0xef2042)
+  assert.equal(material(player,'Apex Club Roll Cage/mesh/accent').color.getHex(),0xffb33a)
+  const {roof}=formaAssets('fleet')[body].mounts
+  const frame=new T.Box3().setFromObject(get('Apex Club Roll Cage'),true)
+  if(roof)assert.ok(frame.max.y<roof[0]-.072,body)
+  assert.equal(player.getObjectsByProperty('name','Muscle Bonnet Scoop').filter(p=>p.visible).length,2)
+  // Probe the actual foot vertices against the rendered hood, including
+  // both outside rails and the front and back edges of the centre section.
+  const surfaces=['paint','edge'].map(slot=>get(body+'/'+slot).levels[0].object)
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
+  for(const intake of ['single','twin']){
+   player.userData.customize({...opts,intake})
+   player.updateMatrixWorld(true)
+   const visible=player.getObjectsByProperty('name','Muscle Bonnet Scoop').filter(p=>p.visible)
+   assert.equal(visible.length,intake==='single'?1:2)
+   for(const vent of visible){
+    const base=vent.getObjectByName('Muscle Bonnet Scoop/mesh').levels[0].object
+    const points=base.geometry.attributes.position
+    let contacts=0
+    for(let i=0;i<points.count;i++){
+     if(points.getY(i)>.0001)continue
+     const foot=new T.Vector3().fromBufferAttribute(points,i).applyMatrix4(base.matrixWorld)
+     ray.ray.origin.set(foot.x,foot.y+.05,foot.z)
+     const hit=ray.intersectObjects(surfaces,false)[0]
+     const overlap=hit?.point.y-foot.y
+     assert.ok(overlap>=0&&overlap<.005,body+' '+intake+' overlap '+overlap)
+     contacts++
+    }
+    assert.ok(contacts>=8)
+   }
+  }
+  assert.equal(get(wheels.star+'/rim').parent.scale.x,1.15)
+  assert.ok(Math.abs(new T.Box3().setFromObject(player.userData.frontWheel,true).min.y)<.015,body)
+  player.userData.customize({type,paint:'#ffffff',rim:'#ffffff',wing:'off'})
+  assert.equal(get('GT Twin Plane Wing').visible,false)
+  assert.equal(get('Apex Club Roll Cage').visible,false)
+  assert.equal(get(wheels.star+'/rim').parent.scale.x,1)
+  assert.equal(player.children[0].position.y,0)
  }
  assert.equal(material(other,bodies.coupe+'/paint').color.getHex(),0xff0000)
 })

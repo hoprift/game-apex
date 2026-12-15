@@ -584,7 +584,8 @@ body[data-mode=solo] #headline{font:900 italic clamp(23px,4vh,46px) Barlow;text-
 #garageCamera button[aria-pressed=true],#options #garageDesigns>button{background:var(--primary);border-color:transparent}
 #garageTabs{gap:2px;padding:3px}
 #garageTabs button{font-size:clamp(10px,1.08vw,13px)}
-#garageTabs button:last-child{flex:1.15}
+#garageTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#garageTabs button{width:100%;height:28px}
 #options #garageDesigns{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:0 4px;min-width:0}
 #options #garageDesigns .field::before{background:#0e1014;border:1px solid var(--edge)}
 #options #garageDesigns input{height:38px;color:white;font:700 15px Barlow;text-align:left;letter-spacing:normal}
@@ -620,3 +621,14 @@ body[data-mode=solo] #headline{font:900 italic clamp(23px,4vh,46px) Barlow;text-
  .editing header{justify-content:flex-end}
  #garageCamera{top:12px;left:12px;transform:var(--action-angle);max-width:calc(100vw - 160px)}
 }
+
+/* Garage scroll track */
+#garage,#garage #options{scrollbar-width:none}
+#garage::-webkit-scrollbar,#garage #options::-webkit-scrollbar{display:none}
+#garage #options{padding-right:17px}
+#garage #garageRail{position:absolute;right:2px;width:14px;cursor:pointer;touch-action:none;user-select:none;z-index:2}
+#garageRail::before,#garageRail>div{position:absolute;inset:0 5px;border-radius:4px;background:#ffffff20}
+#garageRail::before{content:""}
+#garage #garageRail>div{bottom:auto;background:var(--primary);touch-action:none;cursor:grab}
+#garageRail:hover>div,#garageRail:active>div{inset-inline:4px;filter:brightness(1.25)}
+#garage #garageRail:active>div{cursor:grabbing}

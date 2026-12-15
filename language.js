@@ -1,5 +1,8 @@
 // Translate interface strings only. Player names, codes and plates are never dictionary keys.
 const en={
+ Lenkradgröße:'Steering wheel size',Kompakt:'Compact',Perleffekt:'Pearlescent',Chrom:'Chrome',Schach:'Checks',Blitz:'Bolt',Pfeile:'Arrows',Flügelhöhe:'Wing height',Tief:'Low',Hoch:'High',Doppeldecker:'Twin plane',
+ Frontstoßstange:'Front bumper',Heckstoßstange:'Rear bumper',Diffusor:'Diffuser',Motorhaube:'Hood',Lufteinlass:'Air intake',Einfach:'Single',
+ Felgengröße:'Rim size',Klein:'Small',Groß:'Large',Fahrwerk:'Ride height',Radsturz:'Camber',Überrollkäfig:'Roll cage',Bügel:'Hoops',Sitzpolster:'Seat upholstery',Lenkrad:'Steering wheel',Creme:'Cream',
  BESTZEIT:'BEST LAP',
  GEGNER:'OPPONENTS',Keine:'None',Leicht:'Easy',Mittel:'Medium',Schwer:'Hard',
  Rad:'Wheel','Vorherige Ansicht':'Previous view','Nächste Ansicht':'Next view',

@@ -448,7 +448,8 @@ fn read_car(v: &Value) -> Value {
     let mut car = json!({});
     for key in [
         "type", "paint", "stripe", "rim", "tint", "finish", "wheel", "wing", "neon", "kit",
-        "detail", "lamps", "brake", "pattern",
+        "detail", "lamps", "brake", "pattern", "rimSize", "ride", "camber", "wingHeight",
+        "frontKit", "rearKit", "hood", "intake", "seat", "steering", "steeringSize", "cage",
     ] {
         if let Some(value) = v["car"][key]
             .as_str()

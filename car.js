@@ -378,7 +378,8 @@ function buildCar(color,player,type,showroom){
  return controls({m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing,wheels,neon,glowMat,glass,letter,accent,patterns,flames,surf,hood,trim,suspension,radius})
 }
 
-function controls({m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing,wheels,neon,glowMat,glass,letter,accent,patterns,flames,surf,hood,trim,suspension,radius}){
+function controls({tune,m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing,wheels,neon,glowMat,glass,letter,accent,patterns,flames,surf,hood,trim,suspension,radius}){
+ let lift=0
  m.userData.customize=options=>{
   paint.color.set(options.paint);rim.color.set(options.rim)
   edge.color.set(options.detail==='body'||!options.detail?options.paint:options.detail)
@@ -391,15 +392,27 @@ function controls({m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing
   fins.visible=options.wing==='gt'
   spoiler.position.y=baseWing
   spoiler.scale.set(fins.visible?1.13:1,1,fins.visible?1.05:1)
+  spoiler.scale.y=options.wingHeight==='high'?1.45:options.wingHeight==='low'?.68:1
+  lift=options.ride==='low'?-.072:options.ride==='high'?.105:0
+  m.position.y=lift*m.scale.y
+  suspension.position.y=-lift
+  const angle=options.camber==='race'?8:options.camber==='sport'?4:0
+  for(const {carrier} of wheels){
+   carrier.rotation.order='YXZ'
+   carrier.rotation.x=-angle*Math.PI/180
+   if(tune)carrier.position.y=radius*Math.cos(carrier.rotation.x)-.205*Math.sin(carrier.rotation.x)
+  }
+  tune?.(options)
   const style=Object.values(spokes).includes(options.wheel)?options.wheel:'star'
-  for(const {face} of wheels)face.select(style)
+  for(const {face} of wheels)face.select(style,options.rimSize)
   neon.visible=glowMat.userData.enabled=!!options.neon&&options.neon!=='off'
   if(neon.visible)glowMat.color.set(options.neon)
   lampColor.copy(led.color)
   neonColor.copy(glowMat.color)
   const matte=options.finish==='matte'
-  paint.specular.setHex(matte?0x080808:0x947b85)
-  paint.shininess=matte?3:32
+  const metallic=options.finish==='metallic',pearl=options.finish==='pearl'
+  paint.specular.setHex(matte?0x080808:metallic?0xe1ecff:pearl?0xffdbf8:0x947b85)
+  paint.shininess=matte?3:metallic?72:pearl?48:32
   edge.specular.copy(paint.specular);edge.shininess=paint.shininess
   glass.color.set(options.tint||'#161f34')
   letter?.(options.plate||'APEX')
@@ -434,8 +447,8 @@ function controls({m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing
   const pitch=c.pitch||0,roll=c.bodyRoll||0
   m.rotation.set(pitch,0,roll)
   const compress=c.showroom?-c.travel*m.scale.y:c.spec?-c.travel:.085*Math.sin(c.landing/.23*Math.PI)
-  m.position.y=-compress
-  suspension.position.y=c.showroom?-c.travel:compress
+  m.position.y=lift*m.scale.y-compress
+  suspension.position.y=(c.showroom?-c.travel:compress)-lift
   suspension.quaternion.copy(m.quaternion).invert()
   for(const {wheel,carrier,s,z,pivot} of wheels){
    const steering=z<0?(c.steer||0)*.14:0
@@ -451,4 +464,3 @@ function controls({m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing
  shade.rotation.x=-Math.PI/2;shade.position.y=.018;suspension.add(shade);m.userData.shade=shade
  return m
 }
-

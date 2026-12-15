@@ -1,3 +1,4 @@
+import {finishMaterial} from './finishes.js'
 import * as T from 'three'
 import {formaAssets} from './forma-assets.js'
 import {bodies,wheels as designs} from './fleet-models.js'
@@ -7,7 +8,7 @@ const buffers=new WeakMap()
 function piece(parent,name,asset,material){
  const lod=new T.LOD()
  lod.name=name
- lod.position.fromArray(asset.offset)
+ if(asset.offset)lod.position.fromArray(asset.offset)
  asset.lods.forEach((level,i)=>{
   let geo=buffers.get(level)
   if(!geo){
@@ -22,10 +23,11 @@ function piece(parent,name,asset,material){
   lod.addLevel(new T.Mesh(geo,material),[0,32,90][i],.08)
  })
  parent.add(lod)
+ return lod
 }
 function assembly(parent,name,asset,materials){
  piece(parent,name,asset,materials.base)
- for(const [key,part] of Object.entries(asset.joints))piece(parent,name+'/'+key,part,materials[key])
+ for(const [key,part] of Object.entries(asset.joints??{}))piece(parent,name+'/'+key,part,materials[key])
 }
 
 // Sweep a bevelled lip in the wheel plane (YZ). Its inner shoulder
@@ -58,6 +60,30 @@ function wheelArch(width,radius){
  return geometry
 }
 
+// Usable straight run between windscreen and nose bevel, in Forma metres.
+// The van and overlander have raised panels above the painted shell.
+const hoodRuns={
+ coupe:[1.44,1.81],muscle:[1.54,1.95],rally:[1.27,1.55],roadster:[1.31,1.615],
+ pickup:[1.44,1.81],hyper:[1.6,2.045],safari:[1.38,1.97],surf:[2.06,2.194]
+}
+function fitIntakes(type,body,name,vents){
+ const [back,front]=hoodRuns[type]
+ const panels=['paint','edge'].map(slot=>body.getObjectByName(name+'/'+slot).levels[0].object)
+ body.updateMatrixWorld(true)
+ const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
+ function surface(z){
+  ray.ray.origin.set(0,3,-z)
+  return ray.intersectObjects(panels,false)[0].point.y
+ }
+ const start=surface(back),rise=surface(front)-start,run=front-back
+ const depth=Math.hypot(run,rise)/.636 // full length of the two mounting rails
+ for(const vent of vents){
+  vent.position.set(0,start+rise/2-.003,-(back+front)/2)
+  vent.rotation.set(Math.atan2(rise,run),Math.PI,0)
+  vent.scale.set(1,Math.max(.5,Math.sqrt(depth)),depth)
+ }
+}
+
 export function formaCar(type,color,player,box,halo,glow){
  const fleet=formaAssets('fleet'),name=bodies[type],asset=fleet?.[name]
  if(!asset?.mounts||!['paint','edge','glass','led'].every(k=>asset.joints?.[k])||
@@ -73,7 +99,7 @@ export function formaCar(type,color,player,box,halo,glow){
  const spoiler=new T.Group(),fins=new T.Group(),lip=new T.Group(),kit=new T.Group(),wide=new T.Group()
  m.add(body,suspension,flames,spoiler,lip,kit,wide)
  body.rotation.y=Math.PI
- assembly(body,name,asset,{base,paint,edge,glass,led})
+ assembly(body,name,asset,{base,paint,edge,glass,led,frontBumper:trim,rearBumper:trim})
  const wheels=[]
  for(const s of [-1,1])for(const z of [front,rear]){
   const carrier=new T.Group(),wheel=new T.Group()
@@ -85,14 +111,18 @@ export function formaCar(type,color,player,box,halo,glow){
   wheel.scale.set(radius/.38,radius/.38,1)
   caliper.scale.copy(wheel.scale)
   let current
-  const face={select(style){
+  const insert=new T.Group()
+  const face={select(style,size){
+   const factor=size==='large'?1.15:size==='small'?.86:1
+   insert.scale.set(factor,factor,1)
    if(current===style)return
    current=style
    wheel.clear()
    const n=designs[style]
    caliper.clear()
    piece(wheel,n,fleet[n],base)
-   piece(wheel,n+'/rim',fleet[n].joints.rim,rim)
+   insert.clear();wheel.add(insert)
+   piece(insert,n+'/rim',fleet[n].joints.rim,rim)
    piece(caliper,n+'/brake',fleet[n].joints.brake,brake)
   }}
   wheels.push({carrier,wheel,s,z,face})
@@ -110,8 +140,8 @@ export function formaCar(type,color,player,box,halo,glow){
  box(fins,trim,0,.394,-.08,2*width,.055,.19)
  box(lip,edge,0,.047,end-.25,width*1.82,.095,.21)
  lip.position.set(0,baseWing,wingZ-(end-.25))
- box(kit,edge,0,radius*.38,-nose-.095,width*2.1,.066,.26)
- box(kit,trim,0,radius*.43,end+.04,width*1.8,.12,.21)
+ const splitter=box(kit,edge,0,radius*.38,-nose-.095,width*2.1,.066,.26)
+ const skirt=box(kit,trim,0,radius*.43,end+.04,width*1.8,.12,.21)
  for(const s of [-1,1]){
   box(spoiler,trim,s*.65,.108,0,.065,.345,.16)
   if(tailLamp){
@@ -184,5 +214,77 @@ export function formaCar(type,color,player,box,halo,glow){
    if(roof)box(patterns.sprint,accent,s*(.17+i*.117),roof[0]+.006,roof[1]-roof[2]/2,.064,.01,roof[2]-.04)
   }
  }
- return {m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing,wheels,neon,glowMat,glass,letter,accent,patterns,flames,surf,hood,trim,suspension,radius}
+ const finish=finishMaterial(paint,asset.joints.paint.offset,nose,hood,roof)
+ const accessory=(parent,key,material=base)=>{
+  const group=new T.Group()
+  group.name=key
+  parent.add(group)
+  if(fleet[key])assembly(group,key+'/mesh',fleet[key],{base,accent:material})
+  return group
+ }
+ const frontBar=body.getObjectByName(name+'/frontBumper')
+ const rearBar=body.getObjectByName(name+'/rearBumper')
+ const lamps=accessory(m,'Rally Quad Light Bar')
+ lamps.rotation.y=Math.PI
+ lamps.position.set(0,profile[5][1]-.12,-nose-.09)
+ const diffuser=accessory(m,'Seven Fin Diffuser')
+ diffuser.position.set(0,radius*.25,end+.14)
+ diffuser.scale.x=width/1.125
+ const wing=accessory(m,'GT Twin Plane Wing',edge)
+ wing.rotation.y=Math.PI
+ wing.position.set(0,baseWing-.012,wingZ)
+ const vents=[-1,1].map(()=>accessory(m,'Muscle Bonnet Scoop',edge))
+ fitIntakes(type,body,name,vents)
+ const cabin=new T.Group()
+ cabin.name='cockpit'
+ m.add(cabin)
+ const seat=phong(0x242831),steering=phong(0x151526),cage=phong(0xff3824)
+ for(const s of [-1,1]){
+  const bucket=accessory(cabin,'Roadster Bucket Seat',seat)
+  bucket.rotation.y=Math.PI
+  bucket.position.set(.409*s,.135,0)
+ }
+ const helm=accessory(cabin,'Roadster Sport Steering',steering)
+ helm.position.set(.409,.542,-.443)
+ helm.rotation.x=-.32
+ const frame=accessory(cabin,'Apex Club Roll Cage',cage)
+ frame.rotation.y=Math.PI
+ const hoops=accessory(cabin,'Roadster Roll Hoops')
+ hoops.position.set(0,.39,.53)
+ const floor=hood-.135
+ cabin.scale.set(.97,(roof?roof[0]-.08:1.41)-floor,type==='pickup'?.8:1)
+ cabin.position.set(0,floor,type==='pickup'?-.42:surf?-.92:type==='safari'?-.29:0)
+ const tune=options=>{
+  finish(options)
+  const front=options.frontKit??'auto',rear=options.rearKit??'auto'
+  kit.visible=true
+  splitter.visible=front==='auto'?options.kit!=='stock':front!=='stock'
+  skirt.visible=rear==='auto'?options.kit!=='stock':rear==='sport'
+  lamps.visible=front==='rally'
+  splitter.scale.set(front==='race'?1.09:1,1,front==='race'?1.85:1)
+  diffuser.visible=rear==='race'
+  for(const [part,style] of [[frontBar,front],[rearBar,rear]])if(part){
+   part.scale.set(style==='race'?1.08:1,style==='race'?1.26:1,style==='race'?1.35:1)
+   for(const {object} of part.levels)object.material=style==='sport'?edge:trim
+  }
+  wing.visible=options.wing==='twin'
+  wing.scale.set(width/1.12,spoiler.scale.y,1)
+  if(wing.visible)spoiler.visible=false
+  for(const [i,vent] of vents.entries()){
+   const twin=options.intake==='twin'
+   vent.visible=twin||(!i&&options.intake==='single')
+   vent.position.x=twin?(i?-.46:.46):0
+   vent.scale.x=twin?.65:1
+  }
+  seat.color.set(options.seat||'#242831')
+  helm.scale.setScalar(options.steeringSize==='small'?.82:options.steeringSize==='large'?1.16:1)
+  steering.color.set(options.steering||'#151526')
+  frame.visible=!!options.cage&&options.cage!=='off'&&options.cage!=='hoops'
+  if(frame.visible)cage.color.set(options.cage)
+  hoops.visible=options.cage==='hoops'||(!options.cage&&type==='roadster')
+ }
+ glass.transparent=true
+ glass.opacity=type==='roadster'?.65:.56
+ glass.depthWrite=false
+ return {tune,m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing,wheels,neon,glowMat,glass,letter,accent,patterns,flames,surf,hood,trim,suspension,radius}
 }
