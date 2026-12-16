@@ -1,83 +1,82 @@
 # Apex Rush
 
-Arcade-Rennspiel im Browser mit Three.js und einem Rust-Server für private Rennen. Fahre solo gegen die KI oder in einer privaten Party mit insgesamt zwei bis sechs Fahrern.
+Apex Rush is a browser-based arcade racing game built with Three.js and a Rust server for private races. Race solo against the AI or join a private party of two to six drivers.
 
-![Apex Rush – rotes Sportcoupé am Leipziger Riesenrad](public/apex-rush-leipzig.jpg)
+![Apex Rush – a red sports coupe by the Ferris wheel in Leipzig](public/apex-rush-leipzig.jpg)
 
-Klicke auf den Streckennamen und wähle eine der 18 Strecken. Jede Karte zeigt ein Vorschaubild, den Streckenverlauf und die Länge. Fahre eine bis drei Runden. In der Garage kannst du Fahrzeugtyp, Lackierung und Anbauteile ändern. In einer Party sehen die anderen Fahrer deine Änderungen direkt in der Lobby.
+Click the track name to choose from 18 tracks. Each card shows a preview image, the track layout, and its length. Races last one to three laps. In the garage, you can change your car type, paint, and accessories. Other drivers in your party see your changes immediately in the lobby.
 
-## Neue Props in Forma erstellen
+## Creating props in Forma
 
-Für alle Strecken gilt verbindlich, dass neue Props ausschließlich in **Forma** modelliert werden. Im Spielcode darf keine neue Prop-Geometrie prozedural entstehen, auch nicht als Platzhalter oder Ersatzmodell. Das Spiel lädt, platziert und animiert die synchronisierten Modelle.
+All new props for every track must be modeled exclusively in **Forma**. Never generate new prop geometry procedurally in the game code, even for placeholders or fallback models. The game loads, places, and animates the synced models.
 
-Die [Projektregeln für Agents](AGENTS.md) beschreiben den Ablauf und den Umgang mit fehlenden Modellen.
+The [project rules for agents](AGENTS.md) explain the workflow and what to do if a model is missing.
 
-## Lokal starten
+## Running locally
 
-Für das Frontend brauchst du Node.js 22.12 oder neuer und npm. Führe im Projektordner diese Befehle aus und öffne die von Vite angezeigte Adresse.
+The frontend requires Node.js 22.12 or later and npm. Run these commands from the project root, then open the URL printed by Vite.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Solo und Garage funktionieren ohne Server. Für den Party-Modus brauchst du zusätzlich eine aktuelle stabile Rust-Toolchain mit Cargo. Starte den Server in einem zweiten Terminal im Projektordner.
+Solo races and the garage work without the Rust server. Party mode also requires a current stable Rust toolchain with Cargo. Open a second terminal in the project root and start the server.
 
 ```sh
 npm run party
 ```
 
-Wähle **Party → Party erstellen**. Teile den Link oder den sechsstelligen Code. Sobald mindestens zwei Fahrer in der Lobby sind und alle einschließlich Host **Bereit melden** gewählt haben, kann der Host starten. Ein Link mit `localhost` funktioniert nur auf demselben Gerät. Für weitere Geräte im WLAN nutze `npm run lan` und die angezeigte Netzwerkadresse.
+Select **Party → Create party** and share the link or the six-character code. The host can start the race once at least two drivers are in the lobby and everyone, including the host, has selected **Ready up**. A `localhost` link only works on the same device. To play on other devices on the same Wi-Fi network, run `npm run lan` and use the network address it displays.
 
-## Einstellungen
+## Settings
 
-Über das Zahnrad öffnest du die Einstellungen. Unter **Grafik** wählst du Deutsch oder Englisch, FPS-Limit, FPS-Anzeige, Sichtfeld, Kamerawackeln und HUD-Größe. Die Renderauflösung passt sich automatisch an die Leistung an. Unter **Audio** kannst du Musik unabhängig von den fünf Lautstärkereglern ausschalten.
+Click the gear icon to open settings. Under **Graphics**, you can switch between English and German, set the FPS cap, toggle the FPS counter, and adjust the field of view, camera shake, and HUD size. The game automatically adjusts the rendering resolution based on performance. Under **Audio**, you can turn music off independently of the five volume sliders.
 
-Unter **Steuerung** klickst du auf eine Taste und drückst die neue. Bei einer Doppelbelegung tauschen die Aktionen ihre Tasten. Esc bricht die Eingabe ab. Die Einstellungen und dein Fahrzeug bleiben lokal im jeweiligen Browserprofil gespeichert.
+Under **Controls**, click a key binding and press the new key. If the key is already assigned, the two actions swap keys. Press Esc to cancel. Your browser saves your settings and car locally in the current profile.
 
-## Steuerung
+## Controls
 
-| Taste | Aktion |
+| Key | Action |
 | --- | --- |
-| W / ↑ | Gas geben |
-| S / ↓ | Bremsen, im Stand rückwärtsfahren |
-| A und D / ← und → | Lenken |
-| Leertaste | Driften |
-| Shift | Nitro |
-| 1 / 2 / 3 | Verfolgerkamera / Motorhaube / Stoßstange |
-| P | Rennmenü oder Solopause |
-| Esc | Im Solorennen pausieren oder die Garage verlassen |
+| W / ↑ | Accelerate |
+| S / ↓ | Brake or reverse from a standstill |
+| A and D / ← and → | Steer |
+| Space | Drift |
+| Shift | Activate nitro |
+| 1 / 2 / 3 | Chase / hood / bumper camera |
+| P | Open the race menu or pause a solo race |
+| Esc | Pause a solo race or leave the garage |
 
-### Fahrtechnik
+### Driving techniques
 
-Alle Modelle teilen sich Motorleistung, Getriebe, Bremskraft und Nitro. Die Höchstgeschwindigkeit beträgt 240 km/h und mit manuellem Nitro 280 km/h. Im Solorennen unterscheiden sich Lenkung, Federung und Driftverhalten. In einer Party fahren alle mit der Abstimmung des Sportcoupés.
+All cars share the same engine power, transmission, braking force, and nitro. Top speed is 240 km/h, or 280 km/h with manual nitro. In solo races, steering, suspension, and drift handling vary by car. In party mode, everyone uses the sports coupe setup.
 
-- **Kurven** – Die Kurvenhilfe nimmt bei zu hohem Tempo automatisch Gas weg. Vor engen Kurven trotzdem auf den Bremshinweis achten und selbst anbremsen. Beim Einlenken die Bremse lösen und am Scheitelpunkt wieder Gas geben. Manuelles Nitro übersteuert die Kurvenhilfe.
-- **Drift** – Beim Einlenken kurz die Leertaste drücken, dann mit Gas den Winkel halten. Zum Korrigieren kurz gegenlenken und wieder in die Kurve lenken. Zum Beenden die Lenkung loslassen. Für eine S-Kurve die Handbremse erneut ziehen und die Gegenrichtung länger halten.
-- **Lastwechsel** – In schnellen Kurven kurz vom Gas gehen und wieder beschleunigen, um das Heck zu lösen. Für einen Pendeldrift erst kurz in die Gegenrichtung lenken.
-- **Burnout** – Im Stand zuerst die Leertaste halten und Gas geben. Zum Losfahren die Leertaste lösen.
-- **Sprünge** – Mit W und S die Nase ausrichten, mit A und D die Seitenneigung korrigieren. Eine gerade Landung gibt Nitro und einen Schub.
+- **Cornering** – Corner assist automatically eases off the throttle if you enter a turn too fast. Watch for the braking prompt and brake before tight turns. Release the brake as you turn in and get back on the throttle at the apex. Manual nitro overrides corner assist.
+- **Drifting** – Tap Space as you turn in, then use the throttle to hold the drift angle. To correct your line, briefly countersteer and then steer back into the turn. Release the steering controls to end the drift. For an S-bend, pull the handbrake again and hold the opposite steering input longer.
+- **Weight transfer** – In fast corners, briefly lift off the throttle and accelerate again to break rear traction. To start a pendulum drift, briefly steer away from the turn first.
+- **Burnouts** – From a standstill, hold Space and then accelerate. Release Space to launch.
+- **Jumps** – Use W and S to adjust the pitch and A and D to correct the roll. A level landing earns you nitro and a speed boost.
 
-Im Rennen funktioniert auch ein Gamepad mit Standardbelegung. Der linke Stick lenkt, RT/R2 gibt Gas und LT/L2 bremst. A/Kreuz zieht die Handbremse, X/Quadrat zündet Nitro.
+You can also race with a standard gamepad. Steer with the left stick, accelerate with RT/R2, and brake with LT/L2. Press A/Cross for the handbrake and X/Square for nitro.
 
 ## Hosting
 
-Frontend und Backend können aus demselben Repository bereitgestellt werden.
+You can deploy the frontend and backend from the same repository.
 
-1. **Rust-Server auf Render** – Erstelle einen Web Service mit dem Stammverzeichnis `backend`, der Docker-Laufzeit und einer Instanz. Der Container liest `PORT`. Der Healthcheck liegt unter `/health`.
-2. **Frontend auf Vercel** – Verwende das Projektverzeichnis, den Build-Befehl `npm run build` und das Ausgabeverzeichnis `dist`.
-3. **Verbindung** – Setze in Vercel vor dem Build `VITE_PARTY_URL` auf die öffentliche WebSocket-Adresse deines Servers, etwa `wss://dein-dienst.onrender.com/party-ws`. Nach Änderungen an der Variable ist ein neuer Frontend-Build erforderlich.
+1. **Rust server on Render** – Create a web service with `backend` as the root directory, the Docker runtime, and one instance. The container reads `PORT`. The health check endpoint is `/health`.
+2. **Frontend on Vercel** – Use the project root, set the build command to `npm run build`, and set the output directory to `dist`.
+3. **Connection** – Before building, set `VITE_PARTY_URL` in Vercel to your server’s public WebSocket URL, such as `wss://your-service.onrender.com/party-ws`. Rebuild the frontend whenever you change this variable.
 
-Der Server speichert die Partys im Arbeitsspeicher. Ein Neustart beendet laufende Partys. Weitere Hinweise zu LAN, Linkvorschau und öffentlichem Betrieb stehen in [PARTY.md](PARTY.md).
+The server stores parties in memory. Restarting it ends all active parties. See [PARTY.md](PARTY.md) for more on LAN play, link previews, and public hosting.
 
-## Entwicklung
+## Development
 
-| Befehl | Zweck |
+| Command | Purpose |
 | --- | --- |
-| `npm run tracks` | Streckenlängen für den Server und Kartensilhouetten neu erzeugen |
-| `npm test` | Fahrphysik und Strecken testen |
-| `cargo test --manifest-path backend/Cargo.toml` | Party-Logik testen |
-| `npm run build` | Web-Build in `dist/` und lokale Soloversion `Apex-Rush.html` erzeugen |
-| `npm run tracks` | Streckenlängen für den Server aktualisieren |
+| `npm run tracks` | Regenerate track lengths for the server and track outlines for the maps |
+| `npm test` | Test driving physics and tracks |
+| `cargo test --manifest-path backend/Cargo.toml` | Test party logic |
+| `npm run build` | Generate the web build in `dist/` and the standalone solo version in `Apex-Rush.html` |
 
-Nach Änderungen an den Streckenlängen die aktualisierte Datei `backend/tracks.json` mit einchecken und den Server neu bauen. Die GT-Motorsounds in `samples/gt/` werden beim Frontend-Build eingebettet.
+After changing track lengths, commit the updated `backend/tracks.json` and rebuild the server. The frontend build embeds the GT engine sounds from `samples/gt/`.
