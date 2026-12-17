@@ -1,20 +1,18 @@
 import {createServer as http} from 'node:http'
 import {createServer as https} from 'node:https'
-import {mkdirSync,existsSync,readFileSync,readdirSync,createReadStream,statSync} from 'node:fs'
-import {join,dirname,extname,resolve,relative} from 'node:path'
+import {mkdirSync,readFileSync} from 'node:fs'
+import {join,dirname,resolve,relative} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {randomBytes,timingSafeEqual} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
 import {once} from 'node:events'
 import {closedTest,telemetry} from './access.mjs'
+import {gameFiles} from './static.mjs'
 import {installParty} from './party.mjs'
 
 const root=dirname(fileURLToPath(new URL('../package.json',import.meta.url)))
 const web=join(root,'dist')
 const devHosts=new Set(['localhost:5173','127.0.0.1:5173','localhost:4173','127.0.0.1:4173'])
-const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css',
-    '.flac':'audio/flac','.wasm':'application/wasm','.json':'application/json','.svg':'image/svg+xml','.jpg':'image/jpeg',
-    '.png':'image/png','.woff':'font/woff','.woff2':'font/woff2','.webp':'image/webp','.glb':'model/gltf-binary'}
 export function results(file){
     const db=new DatabaseSync(file)
     db.exec(`PRAGMA journal_mode=WAL;
@@ -47,11 +45,7 @@ export async function listen({host='127.0.0.1',port=0,origin,tls,file=':memory:'
     if(!['127.0.0.1','localhost'].includes(host)&&(!tls||!origin?.startsWith('https://')||file===':memory:'))
         throw Error('Öffentliche Bindung erfordert TLS, Origin und Datenbank')
     if(file!==':memory:'&&!relative(web,file).startsWith('..'))throw Error('Datenbank im Webverzeichnis')
-    const files=new Map()
-    for(const name of existsSync(web)?readdirSync(web,{recursive:true}):[]){
-        const path=join(web,name)
-        if(mime[extname(name)]&&statSync(path).isFile())files.set('/'+name.replaceAll('\\','/'),path)
-    }
+    const sendFile=gameFiles(web,closed!==undefined)
     const gate=closed===undefined?null:closedTest(closed,permit,!!tls)
     const metrics=telemetry()
     if(file!==':memory:')mkdirSync(dirname(file),{recursive:true})
@@ -117,13 +111,7 @@ export async function listen({host='127.0.0.1',port=0,origin,tls,file=':memory:'
             return res.writeHead(draining||failed?503:200,{'Content-Type':'application/json'})
                 .end(JSON.stringify({ready:!draining&&!failed,...party.stats(),...(gate?metrics():{}),saved,resumed,rejected,invalidInputs}))
         }
-        const key=req.url.split('?')[0],path=files.get(key==='/'?'/index.html':key)
-        if(!path&&key==='/')return res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8'})
-            .end('Spiel fehlt. Bitte npm run build ausführen und Server neu starten.')
-        if(!path)return res.writeHead(404).end()
-        res.setHeader('Content-Type',mime[extname(path)])
-        if(req.method==='HEAD')return res.end()
-        createReadStream(path).on('error',()=>res.destroy()).pipe(res)
+        return sendFile(req,res)
     })
     server.maxConnections=512
     const party=installParty(server,{privateRooms:!!gate,admit,grace,permit,draining:()=>draining||failed,

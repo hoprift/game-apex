@@ -3,12 +3,13 @@ import {readFileSync,writeFileSync} from 'node:fs'
 const read=file=>readFileSync('dist/'+file,'utf8')
 // Web builds fetch previews and emotes on demand. Keep file:// play offline.
 function offlineScript(path){
- return read(path).replace(/\/(assets\/[\w.-]+\.(jpg|flac|wasm))/g,(_,asset,extension)=>{
-  const mime=extension==='wasm'?'application/wasm':extension==='jpg'?'image/jpeg':'audio/flac'
+ return read(path).replace(/\/(assets\/[\w.-]+\.(jpg|flac|wasm|wav|ogg))/g,(_,asset,extension)=>{
+  const mime=extension==='wasm'?'application/wasm':extension==='jpg'?'image/jpeg':'audio/'+extension
   return 'data:'+mime+';base64,'+readFileSync('dist/'+asset).toString('base64')
  })
 }
 const html=read('index.html')
+ .replace(/<link [^>]*rel="preload"[^>]*>/g,'')
  .replace('href="/favicon.svg"',()=>`href="data:image/svg+xml,${encodeURIComponent(read('favicon.svg'))}"`)
  .replace(/src="\/(apex-rush-[\w-]+\.jpg)"/g,(_,file)=>'src="data:image/jpeg;base64,'+readFileSync('dist/'+file).toString('base64')+'"')
  .replace(/<link rel="stylesheet"[^>]+href="\/([^"]+)"[^>]*>/,(_,path)=>{

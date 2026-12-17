@@ -4,8 +4,9 @@ const files=import.meta.glob('./samples/gt/*.wav',{query:'?inline',import:'defau
 
 // Match the mono downmix and crank phase used for the auditions.
 function decode(ac,url,rpm){
- const raw=atob(url.slice(url.indexOf(',')+1))
- const data=new DataView(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer)
+ const raw=url.slice(url.indexOf(',')+1)
+ const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(raw):Uint8Array.from(atob(raw),c=>c.charCodeAt(0))
+ const data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
  const buffer=ac.createBuffer(1,data.getUint32(40,true)/4,data.getUint32(24,true))
  const pcm=buffer.getChannelData(0)
  for(let i=0;i<pcm.length;i++)pcm[i]=(data.getInt16(44+4*i,true)+data.getInt16(46+4*i,true))/65536

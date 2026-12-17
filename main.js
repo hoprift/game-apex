@@ -75,7 +75,13 @@ function ensureFleet(count){
 let bots=[],online=false,solo,goAt,party
 const keys=new Set(),bars=Array.from({length:22},()=>$('bar').appendChild(document.createElement('i')))
 const ctx=$('track').getContext('2d')
-let circuit,branch,mapXY,startFlag
+let mapXY,startFlag,litBars=0
+const mapBase=document.createElement('canvas')
+mapBase.width=ctx.canvas.width
+mapBase.height=ctx.canvas.height
+function hudText(node,text){
+ if(node.textContent!==text)node.textContent=text
+}
 let builtCourse,builtAssets,builtSpecials
 function buildWorld(){
  const assets=formaAssets(course.id),specials=formaAssets('specials')
@@ -116,13 +122,13 @@ function buildWorld(){
  const scale=Math.min(360/(bounds.max.x-bounds.min.x),192/(bounds.max.z-bounds.min.z))
  mapXY=p=>[200+(p.x-center.x)*scale,115+(p.z-center.z)*scale]
  startFlag=placeFlag(samples.map(mapXY))
- circuit=new Path2D()
+ const circuit=new Path2D()
  samples.forEach((p,i)=>{
   const d=i*length/600
   if(citySplit(d))circuit.moveTo(...mapXY(p))
   else circuit.lineTo(...mapXY(p))
  })
- branch=new Path2D()
+ const branch=new Path2D()
  for(const {center,span} of blocks())for(const s of [-1,1]){
   branch.moveTo(...mapXY(point(center-span).p))
   for(let t=-span;t<=span;t+=2)branch.lineTo(...mapXY(roadPoint(center+t,s*4.75).p))
@@ -140,6 +146,12 @@ function buildWorld(){
   const x=layout.side*4.75*Math.min(1,t/18,(layout.span-t)/18)
   branch.lineTo(...mapXY(roadPoint(layout.fork+t,x).p))
  }
+ // The course path is static. Only the markers change during a race.
+ const base=mapBase.getContext('2d')
+ base.clearRect(0,0,mapBase.width,mapBase.height)
+ base.strokeStyle='#07162c';base.lineWidth=13;base.stroke(circuit)
+ base.strokeStyle='#f6fbff';base.lineWidth=7;base.stroke(circuit)
+ base.strokeStyle='#14ffc7';base.lineWidth=4;base.stroke(branch)
  document.title='Apex Rush • '+course.name
  showCourse()
 }
@@ -152,9 +164,7 @@ function showCourse(){
 }
 function drawMap(){
  ctx.clearRect(0,0,400,230)
- ctx.strokeStyle='#07162c';ctx.lineWidth=13;ctx.stroke(circuit)
- ctx.strokeStyle='#f6fbff';ctx.lineWidth=7;ctx.stroke(circuit)
- ctx.strokeStyle='#14ffc7';ctx.lineWidth=4;ctx.stroke(branch)
+ ctx.drawImage(mapBase,0,0)
  drawMarkers(ctx,mapXY,bots,player,startFlag)
 }
 let laps=1
@@ -706,7 +716,7 @@ function render(dt){
  }
  const turbo=driver.turbo>0&&driver.boost&&driver.padTime<=0
  $('effect').hidden=mode!=='race'||(!turbo&&driver.padTime<=0)
- $('effect').textContent=turbo?t(driver.turboLabel):driver.pad>0?'BOOST':'TEMPO −'
+ hudText($('effect'),turbo?t(driver.turboLabel):driver.pad>0?'BOOST':'TEMPO −')
  $('effect').style.color=turbo||driver.pad>0?'#29ffbb':'#ff6243'
 
  const {distance,x,v,yaw}=driver
@@ -721,7 +731,7 @@ function render(dt){
  cargo.draw(elapsed,distance,mode==='race'?[driver,...bots]:[],sound?smashSound:null)
  const stunt=driver.stunt
  $('stunt').hidden=!stunt||mode!=='race'||driver.time>=stunt.until
- if(!$('stunt').hidden)$('stunt').textContent=t(stunt.name)+'  +'+stunt.earned+' PTS'+(stunt.flow>1?'  ·  FLOW ×'+stunt.flow:'')
+ if(!$('stunt').hidden)hudText($('stunt'),t(stunt.name)+'  +'+stunt.earned+' PTS'+(stunt.flow>1?'  ·  FLOW ×'+stunt.flow:''))
  if(mode==='race'||mode==='count')itemView?.draw()
  chase(camera,driver,mode==='race'?dt:0,prefs)
  if(view!=='chase'&&(mode==='race'||mode==='paused'))mountedCamera(camera,player,driver,view,prefs.shake)
@@ -748,18 +758,24 @@ function render(dt){
  }
  animate(mode==='paused'||freeze?0:dt,mode==='solo'?phase:elapsed,distance,camera,driver,laps)
  puffs(driver,mode==='race'?dt:0,mode==='replay')
- $('gear').textContent=driver.gear===-1?'R':'G'+driver.gear
+ hudText($('gear'),driver.gear===-1?'R':'G'+driver.gear)
  $('gear').hidden=mode!=='race'
  $('gear').style.color=driver.shift>0?'#29ffe9':'white'
  $('brake').hidden=mode!=='race'||!!driver.power||driver.air||v<brakeSpeed(distance+v*.6,x)+1
- $('km').textContent=String(Math.round(v*3.6)).padStart(3,'0')
- bars.forEach((b,i)=>b.style.background=i<2+v*20/(driver.gear===-1?reverseLimit:driver.spec.top)?(i>16?'#ff205f':'#36eeff'):'')
- $('pos').textContent=rank+' / '+(bots.length+1);$('lap').textContent=Math.min(laps,driver.lapTimes.length+1)+' / '+laps
- $('time').textContent=clock(!online&&!bots.length?elapsed-driver.lastLap:elapsed)
+ hudText($('km'),String(Math.round(v*3.6)).padStart(3,'0'))
+ const lit=T.MathUtils.clamp(Math.ceil(2+v*20/(driver.gear===-1?reverseLimit:driver.spec.top)),0,bars.length)
+ while(litBars<lit){
+  bars[litBars].style.background=litBars>16?'#ff205f':'#36eeff'
+  litBars++
+ }
+ while(litBars>lit)bars[--litBars].style.background=''
+ hudText($('pos'),rank+' / '+(bots.length+1))
+ hudText($('lap'),Math.min(laps,driver.lapTimes.length+1)+' / '+laps)
+ hudText($('time'),clock(!online&&!bots.length?elapsed-driver.lastLap:elapsed))
  $('fill').style.transform='scaleX('+driver.nitro/100+')'
- $('charge').textContent=Math.floor(driver.nitro)+'%'
+ hudText($('charge'),Math.floor(driver.nitro)+'%')
  $('nitro').classList.toggle('burning',driver.boost)
- if(driver.lastLap)$('split').textContent=t('RUNDE')+' '+driver.lapTimes.length+'  ·  '+clock(driver.lapTimes.at(-1))
+ if(driver.lastLap)hudText($('split'),t('RUNDE')+' '+driver.lapTimes.length+'  ·  '+clock(driver.lapTimes.at(-1)))
  $('split').hidden=!driver.lastLap||elapsed-driver.lastLap>3
  const drifting=driver.driftPoints>0
  $('stages').hidden=!drifting
@@ -777,8 +793,8 @@ function render(dt){
  const hint=inSector(distance)&&driver.rings<3?'RINGE  '+driver.rings+'/3  ·  TRIPLE TURBO':''
  const warning=hazard&&(hazard.vent?'⚠  LAVA IN DER MITTE':hazard.travel?'⚠  BEWEGLICHE SPERRE':hazard.x===0?'⚠  MITTE BLOCKIERT':hazard.x>0?'◀  LINKS VORBEI':'RECHTS VORBEI  ▶')
  const feedback=driver.notice>0&&/^(PERFEKTE LANDUNG|TOR VERFEHLT|HÖHENROUTE|GEHEIMWEG|GÜTERZUG|CONTAINER|VERKEHR|SAVANNE|TOR VERPASST)/.test(driver.message)
- $('reward').textContent=t((feedback?driver.message:activityHint(driver)||routeHint(distance,x))||warning|| (driver.wheelspin>.55?'BURNOUT':drifting?driver.angle+'°  ·  '+(driver.precision>.46&&stage>=2?'PERFEKT ×':'DRIFT ×')+Math.min(5,driver.combo+1)+'   '+Math.round(driver.driftPoints*Math.min(5,driver.combo+1))+' PTS':
-  course.express&&wrap(distance)>86&&wrap(distance)<179?'EXPRESS  ↗  RECHTS':driver.notice>0?driver.message:hint?hint:driver.air?'FLUG · '+binding('w')+' / '+binding('s')+'  NEIGEN':driver.boost?'NITRO':driver.chain>0?'KOMBO ×'+driver.combo+' · '+driver.chain.toFixed(1)+' s':''))
+ hudText($('reward'),t((feedback?driver.message:activityHint(driver)||routeHint(distance,x))||warning|| (driver.wheelspin>.55?'BURNOUT':drifting?driver.angle+'°  ·  '+(driver.precision>.46&&stage>=2?'PERFEKT ×':'DRIFT ×')+Math.min(5,driver.combo+1)+'   '+Math.round(driver.driftPoints*Math.min(5,driver.combo+1))+' PTS':
+  course.express&&wrap(distance)>86&&wrap(distance)<179?'EXPRESS  ↗  RECHTS':driver.notice>0?driver.message:hint?hint:driver.air?'FLUG · '+binding('w')+' / '+binding('s')+'  NEIGEN':driver.boost?'NITRO':driver.chain>0?'KOMBO ×'+driver.combo+' · '+driver.chain.toFixed(1)+' s':'')))
  drawMap()
  audio?.update(driver,bots,driver.gear===-1?(controls.has('s')||controls.brake)&&!controls.has('w'):driver.prevGas>0,mode,sound,rank,replay)
  if(mode==='race')drawSpeed(scene,camera,driver)

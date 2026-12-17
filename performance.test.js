@@ -87,6 +87,37 @@ test('Monte Sole culls tiles and draws each visible prop at exactly one detail l
  assert.ok(scene.children.every(m=>!m.visible))
 })
 
+test('static Forma transforms and colors update only when visible slots change',async()=>{
+ await prepareForma('sole',async url=>new Response(await readFile(url)))
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.1,440)
+ const {place,finish}=soleScenery(scene)
+ place('Sole Piazza Lamp',0,0,-10,0,1,1,1,0xff0000)
+ place('Sole Piazza Lamp',0,0,10,0,1,1,1,0x0000ff)
+ const update=finish()
+ const mesh=scene.children[0]
+ update(camera)
+ assert.equal(mesh.count,1)
+ assert.equal(mesh.instanceMatrix.array[14],-10)
+ assert.deepEqual([...mesh.instanceColor.array.slice(0,3)],[1,0,0])
+ const versions=()=>[mesh.instanceMatrix.version,mesh.instanceColor.version]
+ const first=versions()
+ camera.position.z=.2
+ update(camera)
+ assert.deepEqual(versions(),first)
+ camera.rotation.y=Math.PI
+ update(camera)
+ assert.deepEqual(versions(),first.map(v=>v+1))
+ assert.equal(mesh.instanceMatrix.array[14],10)
+ assert.deepEqual([...mesh.instanceColor.array.slice(0,3)],[0,0,1])
+ assert.equal(mesh.instanceColor.updateRanges[0].count,3)
+ camera.position.x=100
+ update(camera)
+ assert.equal(mesh.count,0)
+ camera.position.x=0
+ update(camera)
+ assert.deepEqual(versions(),first.map(v=>v+2))
+})
+
 test('Forma only requests migrated courses, shares pending downloads and retries after failure',async t=>{
  const loader=await import('./forma-assets.js?cache-test')
  let calls=0

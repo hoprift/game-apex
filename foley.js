@@ -1,9 +1,9 @@
-import skid from './samples/skid-loop.wav?inline'
-import bump from './samples/bump.wav?inline'
-import crash from './samples/crash.wav?inline'
-import scrapeSound from './samples/scrape.wav?inline'
+import skid from './samples/skid-loop.wav?url'
+import bump from './samples/bump.wav?url'
+import crash from './samples/crash.wav?url'
+import scrapeSound from './samples/scrape.wav?url'
 
-const files=import.meta.glob('./samples/impacts/*.ogg',{query:'?inline',import:'default',eager:true})
+const files=import.meta.glob('./samples/impacts/*.ogg',{query:'?url',import:'default',eager:true})
 export function foley(ac,out,ambient){
  const clips={}
  const buf=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate)
@@ -30,8 +30,9 @@ export function foley(ac,out,ambient){
  let rubber,scrape
  async function load(name,url){
   try{
-   const bytes=Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0))
-   const sample=await ac.decodeAudioData(bytes.buffer)
+   const response=await fetch(url,{signal:AbortSignal.timeout(15000)})
+   if(!response.ok)return
+   const sample=await ac.decodeAudioData(await response.arrayBuffer())
    if(name==='skid')rubber=loop(0,out,sample)
    else if(name==='scrape')scrape=loop(0,out,sample)
    else clips[name]=sample

@@ -1,4 +1,5 @@
 import {defineConfig,loadEnv} from 'vite'
+import {racingAssets} from './build-assets.js'
 import {formaSync} from './forma-sync/dev.js'
 export default defineConfig(({mode})=>{
  const env=loadEnv(mode,process.cwd(),['VITE_SITE_URL','VERCEL_'])
@@ -7,7 +8,7 @@ export default defineConfig(({mode})=>{
  return {
  optimizeDeps:{exclude:['@kern/runtime']},
  build:{target:'esnext'},
- plugins:[formaSync(),{
+ plugins:[racingAssets(),formaSync(),{
   name:'social-image-url',
   transformIndexHtml(html){
    if(!site) return html

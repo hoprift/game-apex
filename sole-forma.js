@@ -71,6 +71,12 @@ export function formaInstances(id,parent,name,count){
  })
 }
 
+function updatePrefix(attribute,count){
+ attribute.clearUpdateRanges()
+ attribute.addUpdateRange(0,count*attribute.itemSize)
+ attribute.needsUpdate=true
+}
+
 // One draw per visible model and level. Cull before uploading transforms,
 // especially for the thousands of vine segments behind the camera.
 export const soleScenery=scene=>formaScenery('sole',scene)
@@ -114,31 +120,37 @@ export function formaScenery(id,scene){
    // The simplified strokes of the entrance sign break up from the grid.
    const near=['Mercato Entrance Lettering','Quay Two Platform Marker','Dock 07 Lift Header','Coast Ocean Drive Sign','Coast Gas Pylon','Coast Skytrain Pier'].includes(name)?135:T.MathUtils.clamp(bounds.radius*5,32,90)
    const western=id==='mesa'&&frontierModels.has(name)
-   batches.push({tiles:[...tiles.values()],meshes,near:western?140:near})
+   // The transforms are immutable. Repack a slot only when a different
+   // instance moves into it through culling or a detail-level change.
+   const levels=meshes.map(mesh=>({mesh,slots:[],dirty:false}))
+   batches.push({tiles:[...tiles.values()],levels,near:western?140:near})
   }
   return camera=>{
    if(!camera)return
    camera.updateMatrixWorld()
    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-   for(const {tiles,meshes,near} of batches){
-    for(const m of meshes)m.count=0
+   for(const {tiles,levels,near} of batches){
+    for(const level of levels){level.mesh.count=0;level.dirty=false}
     for(const tile of tiles){
      if(!frustum.intersectsSphere(tile.bounds))continue
      for(const {matrix,sphere,tint} of tile.items){
       if(!frustum.intersectsSphere(sphere))continue
       const d=camera.position.distanceTo(sphere.center)-sphere.radius
-      const mesh=meshes[Math.min(meshes.length-1,d<near?0:d<near*2.6?1:2)]
+      const level=levels[Math.min(levels.length-1,d<near?0:d<near*2.6?1:2)]
+      const mesh=level.mesh
+      if(level.slots[mesh.count]===matrix){mesh.count++;continue}
+      level.slots[mesh.count]=matrix
+      level.dirty=true
       if(tint||mesh.instanceColor)mesh.setColorAt(mesh.count,tint??white)
       mesh.setMatrixAt(mesh.count++,matrix)
      }
     }
-    for(const m of meshes){
+    for(const {mesh:m,slots,dirty} of levels){
+     slots.length=m.count
      m.visible=m.count>0
-     if(!m.visible)continue
-     m.instanceMatrix.clearUpdateRanges()
-     m.instanceMatrix.addUpdateRange(0,m.count*16)
-     m.instanceMatrix.needsUpdate=true
-     if(m.instanceColor)m.instanceColor.needsUpdate=true
+     if(!dirty)continue
+     updatePrefix(m.instanceMatrix,m.count)
+     if(m.instanceColor)updatePrefix(m.instanceColor,m.count)
     }
    }
   }
