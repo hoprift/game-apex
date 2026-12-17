@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "lan": "npm run build && vite preview --host 0.0.0.0",
-    "test": "node --test records.test.js action.test.js driving.test.js driving-matrix.test.js specials.test.js scene-life.test.js branches.test.js handling.test.js finish-order.test.js performance.test.js network-prediction.test.js racing-features.test.js rio-terrain.test.js rio-city.test.js forma-car.test.js forma-districts.test.js rio-forma.test.js coast2-forma.test.js coast-nature.test.js coast-city.test.js port-forma.test.js dubai-forma.test.js sakura-forma.test.js",
+    "test": "node --test \"*.test.js\"",
     "tracks": "node tracks.js && node course-outlines.js",
     "party": "node server/online.mjs",
     "dev": "vite",

@@ -121,8 +121,15 @@ export async function listen({host='127.0.0.1',port=0,origin,tls,file=':memory:'
             try{saved+=db.save(room);log({type:'result',race:room.run,drivers:room.players.length})}
             catch(err){failed=true;log({type:'storage-error',code:err.code});throw err}
         }})
-    server.listen(port,host)
-    await once(server,'listening')
+    try{
+        server.listen(port,host)
+        await once(server,'listening')
+    }catch(error){
+        clearInterval(sweep)
+        party()
+        db.close()
+        throw error
+    }
     origin??=(tls?'https://':'http://')+host+':'+server.address().port
     log({type:'listening',origin})
     let closing

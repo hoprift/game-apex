@@ -29,6 +29,10 @@ test('compressed startup assets decode to the exact original for both supported 
   assert.ok(name)
   assert.ok(html.includes('/assets/'+name))
   const raw=readFileSync(new URL(name,assets))
+  if(name.endsWith('.wasm')){
+   const sdk=readFileSync(new URL('../../node_modules/@kern/runtime/engine_wasm_bg.wasm',import.meta.url))
+   assert.ok(raw.equals(sdk),'Browser and server must run the same WASM build')
+  }
   for(const [header,encoding,decode] of [
    ['gzip, br','br',brotliDecompressSync],['br;q=0, gzip','gzip',gunzipSync],['identity',undefined,b=>b]
   ]){
@@ -66,4 +70,12 @@ test('closed game files stay behind login and are not cached',async t=>{
  assert.equal(asset.status,200)
  assert.equal(asset.headers['cache-control'],'no-store')
  assert.equal(asset.headers['content-encoding'],'br')
+})
+
+test('a failed bind leaves the running instance available',async t=>{
+ const server=await listen()
+ t.after(()=>server.close())
+ const port=Number(new URL(server.origin).port)
+ await assert.rejects(listen({port}),{code:'EADDRINUSE'})
+ assert.equal((await get(server.origin,'/','identity')).status,200)
 })
