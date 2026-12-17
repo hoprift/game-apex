@@ -250,7 +250,7 @@ export function installParty(http,options={}){
     })
     function upgrade(req,socket,head){
         if(req.url!=='/party-ws'||sockets.clients.size>=128||!options.admit(req))return socket.destroy()
-        sockets.handleUpgrade(req,socket,head,ws=>sockets.emit('connection',ws,req.socket.remoteAddress))
+        sockets.handleUpgrade(req,socket,head,ws=>sockets.emit('connection',ws,options.client?.(req)??req.socket.remoteAddress))
     }
     http.on('upgrade',upgrade)
     function probe(ws){

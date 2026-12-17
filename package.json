@@ -6,6 +6,8 @@
     "lan": "npm run build && vite preview --host 0.0.0.0",
     "test": "node --test \"*.test.js\"",
     "tracks": "node tracks.js && node course-outlines.js",
+    "render:pack": "node backend/pack.mjs",
+    "render:check": "node backend/pack.mjs --check",
     "party": "node server/online.mjs",
     "dev": "vite",
     "build": "vite build && node standalone.js",

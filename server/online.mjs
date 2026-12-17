@@ -31,6 +31,17 @@ export function results(file){
     }
 }
 export function config(env){
+    // Render terminates TLS before forwarding to the container's private HTTP port.
+    if(env.RENDER==='true'){
+        const origin=env.KERN_ORIGIN||env.RENDER_EXTERNAL_URL
+        const url=new URL(origin)
+        const port=Number(env.PORT||10000)
+        if(url.protocol!=='https:'||url.origin!==origin)throw Error('KERN_ORIGIN: HTTPS ohne Pfad erforderlich')
+        if(!Number.isInteger(port)||port<1||port>65535)throw Error('PORT ungültig')
+        if(!env.KERN_CLOSED_ACCESS||env.KERN_CLOSED_ACCESS.trim().length<16)throw Error('KERN_CLOSED_ACCESS fehlt oder zu kurz')
+        return {host:'0.0.0.0',port,origin,render:true,closed:env.KERN_CLOSED_ACCESS,
+            file:resolve(env.KERN_DB||join(root,'.local/racing.sqlite'))}
+    }
     const host=env.KERN_HOST||'127.0.0.1',port=Number(env.KERN_PORT||5345)
     const origin=env.KERN_ORIGIN||'http://'+host+':'+port
     const secure=new URL(origin).protocol==='https:'
@@ -41,12 +52,15 @@ export function config(env){
     const tls=secure?{key:readFileSync(env.KERN_KEY),cert:readFileSync(env.KERN_CERT),minVersion:'TLSv1.2'}:null
     return {host,port,origin,tls,file:resolve(env.KERN_DB||join(root,'.local/racing.sqlite')),password:env.KERN_ACCESS}
 }
-export async function listen({host='127.0.0.1',port=0,origin,tls,file=':memory:',password,closed,grace=20000,log=data=>console.log(JSON.stringify(data))}={}){
-    if(!['127.0.0.1','localhost'].includes(host)&&(!tls||!origin?.startsWith('https://')||file===':memory:'))
+export async function listen({host='127.0.0.1',port=0,origin,tls,render=false,file=':memory:',password,closed,grace=20000,log=data=>console.log(JSON.stringify(data))}={}){
+    if(render&&(!closed||tls||new URL(origin).origin!==origin))throw Error('Render benötigt geschlossenen HTTPS-Zugang')
+    if(!['127.0.0.1','localhost'].includes(host)&&(!tls&&!render||!origin?.startsWith('https://')||file===':memory:'))
         throw Error('Öffentliche Bindung erfordert TLS, Origin und Datenbank')
     if(file!==':memory:'&&!relative(web,file).startsWith('..'))throw Error('Datenbank im Webverzeichnis')
     const sendFile=gameFiles(web,closed!==undefined)
-    const gate=closed===undefined?null:closedTest(closed,permit,!!tls)
+    const gate=closed===undefined?null:closedTest(closed,permit,!!tls||render)
+    // Tickets and upgrades may travel through different proxy instances.
+    const client=req=>render?gate.session(req):req.socket.remoteAddress
     const metrics=telemetry()
     if(file!==':memory:')mkdirSync(dirname(file),{recursive:true})
     const db=results(file)
@@ -76,7 +90,7 @@ export async function listen({host='127.0.0.1',port=0,origin,tls,file=':memory:'
             devHosts.has(authority)&&req.headers.origin==='http://'+authority
     }
     function issue(req,res){
-        const ip=req.socket.remoteAddress
+        const ip=client(req)
         if(draining||failed||tickets.size>=1024)return res.writeHead(503).end()
         if(!trusted(req)||req.headers['x-kern']!=='45')return res.writeHead(403).end()
         if(!permit(ip,2)){rejected++;return res.writeHead(429).end()}
@@ -89,7 +103,7 @@ export async function listen({host='127.0.0.1',port=0,origin,tls,file=':memory:'
         res.end(ticket)
     }
     function admit(req){
-        const ip=req.socket.remoteAddress
+        const ip=client(req)
         const key=req.headers['sec-websocket-protocol']
         const t=tickets.get(key)
         if(gate&&!gate.authorized(req)||!permit(ip,1)||!trusted(req)||!t||t.ip!==ip||t.until<=Date.now()){
@@ -103,6 +117,11 @@ export async function listen({host='127.0.0.1',port=0,origin,tls,file=':memory:'
         res.setHeader('Referrer-Policy','no-referrer')
         res.setHeader('Cache-Control','no-store')
         res.setHeader('X-Frame-Options','DENY')
+        if(render&&req.url==='/healthz'&&['GET','HEAD'].includes(req.method)&&!gate.authorized(req)){
+            try{db.check()}catch{failed=true}
+            return res.writeHead(draining||failed?503:200,{'Content-Type':'application/json'})
+                .end(JSON.stringify({loginRequired:true}))
+        }
         if(gate?.route(req,res,origin))return
         if(req.url==='/party-ticket'&&req.method==='POST')return issue(req,res)
         if(req.method!=='GET'&&req.method!=='HEAD')return res.writeHead(405).end()
@@ -114,7 +133,7 @@ export async function listen({host='127.0.0.1',port=0,origin,tls,file=':memory:'
         return sendFile(req,res)
     })
     server.maxConnections=512
-    const party=installParty(server,{privateRooms:!!gate,admit,grace,permit,draining:()=>draining||failed,
+    const party=installParty(server,{privateRooms:!!gate,admit,grace,permit,client,draining:()=>draining||failed,
         invalid(){invalidInputs++},
         event(type){if(type==='resume')resumed++;log({type})},
         save(room){

@@ -41,6 +41,7 @@ async function refresh(){
         const res=await fetch('/healthz',{signal:AbortSignal.timeout(4000)})
         if(res.status===401){form.hidden=false;board.hidden=true;return}
         const data=await res.json()
+        if(data.loginRequired){form.hidden=false;board.hidden=true;return}
         for(const [key,cell] of Object.entries(cells))cell.textContent=data[key]??'–'
         statusLine.textContent=(data.ready?'Bereit':'Keine neuen Rennen')+' · '+new Date().toLocaleTimeString('de-DE')
         board.hidden=false

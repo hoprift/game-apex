@@ -8,10 +8,11 @@ export function closedTest(password,permit,secure){
     const sessions=new Map()
     const cookie='kern46_'+randomBytes(6).toString('hex')
     const expected=Buffer.from('Bearer '+password)
-    function authorized(req){
+    function session(req){
         const value=req.headers.cookie?.split(/; */).find(c=>c.startsWith(cookie+'='))?.slice(cookie.length+1)
-        return sessions.get(value)>Date.now()
+        return sessions.get(value)>Date.now()?value:undefined
     }
+    const authorized=req=>!!session(req)
     function route(req,res,origin){
         if(req.headers.host!==new URL(origin).host)return res.writeHead(403).end()
         const path=req.url.split('?')[0]
@@ -33,7 +34,7 @@ export function closedTest(password,permit,secure){
         }
         if(!ok)return res.writeHead(401).end()
     }
-    return {route,authorized}
+    return {route,authorized,session}
 }
 
 export function telemetry(){

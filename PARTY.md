@@ -26,6 +26,8 @@ Nach dem letzten Rennen gewinnt die höchste Gesamtpunktzahl. Punktgleiche Spitz
 
 ## Betrieb
 
+Für den geschlossenen Docker-Test auf Render gilt die [Anleitung im Backend-Ordner](backend/README.md). Die folgenden Angaben beziehen sich auf den direkten Serverbetrieb.
+
 Kern berechnet die Rennen mit 120 Hz. Der Browser schickt Eingaben. Der Server bestätigt sie mit Zuständen bei regulär 20 Hz. Nach einem Verbindungsabbruch kann derselbe Tab seinen Platz 20 Sekunden lang wieder übernehmen. Gewertete Ergebnisse stehen in `.local/racing.sqlite`, im geschlossenen Test in `.local/results.sqlite`.
 
 Der Standardstart bindet an Loopback. Host, Port und Origin sind über KERN_HOST, KERN_PORT und KERN_ORIGIN einstellbar. Für andere Bindungen sind HTTPS mit KERN_CERT und KERN_KEY und eine persistente Datei KERN_DB nötig. KERN_ACCESS schützt den Beitritt im normalen Modus. Spiel, POST /party-ticket und /party-ws verwenden dieselbe Origin. GET /healthz meldet die Bereitschaft. SIGINT und SIGTERM lassen laufende Rennen bis zu 16 Minuten auslaufen.
