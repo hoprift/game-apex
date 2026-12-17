@@ -72,3 +72,7 @@ To upgrade Kern, replace the versioned SDK archive, update the local npm depende
 | `npm run build` | Generate dist, Apex-Rush.html and previews |
 | `npm run test:party` | Test the built site and multiplayer, including local TLS with OpenSSL |
 | `npm run test:browser` | Test the standalone game, built multiplayer and complete solo laps in Edge. Set KERN_BROWSER for another Chromium executable |
+| `node browser-cycles.mjs` | After building, start and leave four solo races in one Edge tab. Report software rendering FPS, heap after collection and canvas count |
+| `node browser-benchmark.mjs` | Measure four start assets and time to menu in three fresh contexts. Set RACING_SHAPED=1 for a 2 MB/s download cap |
+| `node drive-benchmark.mjs` | Measure six-driver standings and WASM call costs |
+| `node render-benchmark.mjs` | Compare Sole instance updates against local Git revision 5e5d28b |
