@@ -949,14 +949,17 @@ party=initParty({
 })
 $('partyRace').onclick=()=>{keys.clear();party.refresh()}
 
+import {predictionWindow} from './network-prediction.js'
+
 // Only control samples cross the client-to-server boundary.
 function createNetworkRace(){
- let sequence=0,ack=0,lastTick=0,localTick=0,nextInput=0,fire=0
- let history=[],latest=null,offsetD=0,offsetX=0,lastReceive=0,finished=false
+ const prediction=predictionWindow()
+ let sequence=0,ack=0,lastTick=0,nextInput=0,fire=0
+ let latest=null,offsetD=0,offsetX=0,finished=false
  const dt=1/120
  function reset(){
-  sequence=ack=lastTick=localTick=nextInput=fire=offsetD=offsetX=0
-  history=[];latest=null;finished=false;lastReceive=performance.now()
+  sequence=ack=lastTick=nextInput=fire=offsetD=offsetX=0
+  prediction.reset();latest=null;finished=false
  }
  // A held control must survive a slow render frame. Stop renewing on loss of focus.
  const renewal=setInterval(()=>{
@@ -965,7 +968,7 @@ function createNetworkRace(){
    else transmit(sample())
   }
  },50)
- addEventListener('pagehide',()=>clearInterval(renewal),{once:true})
+ addEventListener('pagehide',event=>{if(!event.persisted)clearInterval(renewal)})
  function sample(){
   if(document.hidden||party.open)return {axis:0,gas:0,brake:0,hand:false,nitro:false}
   const k=controls
@@ -993,7 +996,7 @@ function createNetworkRace(){
  }
  function receive(m){
   if(!online||m.tick<=lastTick||m.seq<ack)return
-  lastTick=m.tick;ack=m.seq;lastReceive=performance.now()
+  lastTick=m.tick;ack=m.seq
   for(const p of m.field){
    if(p.id===driver.id)continue
    const b=bots.find(b=>b.id===p.id)
@@ -1018,13 +1021,11 @@ function createNetworkRace(){
    setMode('replay')
    return
   }
-  // Re-run the unconfirmed tail once, without replaying audio or item commands.
-  history=history.filter(h=>h.seq>m.seq&&h.tick>m.tick).slice(-24)
+  // Never replay audio or item commands during reconciliation.
   const cue=driver.onCue
   driver.onCue=undefined
-  try{for(const h of history)predict(h.input)}finally{driver.onCue=cue}
-  localTick=m.tick+history.length
-  history.forEach((h,i)=>h.tick=m.tick+i+1)
+  try{prediction.reconcile(m.tick,predict)}finally{driver.onCue=cue}
+  elapsed=prediction.tick*dt
   offsetD=Math.abs(d-driver.distance)<6?d-driver.distance:0
   offsetX=Math.abs(x-driver.x)<2?x-driver.x:0
  }
@@ -1033,12 +1034,10 @@ function createNetworkRace(){
   if(finished)return
   const input=sample()
   transmit(input)
-  if(performance.now()-lastReceive>450&&localTick-lastTick>=48)return
-  if(localTick>=Math.ceil((performance.now()-goAt)*.12)+2)return
-  history.push({seq:sequence,tick:++localTick,input})
-  if(history.length>48)history.shift()
+  if(prediction.tick>=Math.ceil((performance.now()-goAt)*.12)+2)return
+  if(!prediction.advance(input))return
   predict(input)
-  elapsed=localTick*dt
+  elapsed=prediction.tick*dt
   offsetD*=.86;offsetX*=.86
   interpolateField(dt,laps*length,elapsed)
   marks(driver);film.record(driver,bots,elapsed,false)
@@ -1064,7 +1063,11 @@ function createNetworkRace(){
    }
   }
  }
- function resume(seq){sequence=seq;history=[];fire=0}
+ function resume(seq){
+  sequence=seq
+  prediction.reset(lastTick)
+  offsetD=offsetX=nextInput=fire=0
+ }
  return {resume,reset,receive,step,render,inventory,count:()=>transmit(sample()),
-  status:()=>({sequence,ack,lastTick,localTick,finished,rank,mode,distance:driver.distance})}
+  status:()=>({sequence,ack,lastTick,localTick:prediction.tick,finished,rank,mode,distance:driver.distance})}
 }

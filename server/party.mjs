@@ -32,8 +32,13 @@ export function installParty(http,options={}){
     const rooms=new Map()
     let lastId=0,disconnects=0
     function broadcast(r,m){for(const p of r.players)send(p.ws,m)}
+    const connected=p=>p.ws.readyState===WebSocket.OPEN
     function sync(r){
-        const players=r.players.map(({ws,seq,token,expiry,lastFrame,...data})=>data)
+        // Keep seat secrets and recovery snapshots strictly per-connection.
+        const players=r.players.map(p=>({
+            id:p.id,name:p.name,car:p.car,points:p.points,earned:p.earned,place:p.place,time:p.time,
+            disconnected:!connected(p),ready:connected(p)&&p.ready,lobbyReady:connected(p)&&p.lobbyReady
+        }))
         const {track,laps,action,collisions,phase,race,completed,series,standings}=r
         broadcast(r,{type:'room',players,track,laps,action,collisions,phase,race,completed,series,standings,points})
     }
@@ -47,7 +52,7 @@ export function installParty(http,options={}){
     }
     function cancel(r,reason){
         stop(r)
-        for(const p of r.players){p.place=null;p.time=null}
+        for(const p of r.players){p.place=null;p.time=null;p.lastFrame=null}
         sync(r)
         if(reason)broadcast(r,{type:'error',message:reason})
     }
@@ -65,7 +70,7 @@ export function installParty(http,options={}){
         sync(r)
     }
     function ready(r){
-        if(!r.loaded||r.phase!=='loading'||!r.players.every(p=>p.ready))return
+        if(!r.loaded||r.phase!=='loading'||!r.players.every(p=>connected(p)&&p.ready))return
         clearTimeout(r.timeout)
         r.phase='racing'
         r.rate=null;r.rateTick=0
@@ -76,7 +81,7 @@ export function installParty(http,options={}){
         r.timeout=setTimeout(()=>cancel(r,'Zeitlimit erreicht.'),15*60*1000)
     }
     function start(r){
-        if(options.draining?.()||r.players.some(p=>p.expiry)||r.players.length<2||!r.players.every(p=>p.lobbyReady))return
+        if(options.draining?.()||r.players.length<2||!r.players.every(p=>connected(p)&&p.lobbyReady))return
         if(r.completed===r.series.length){
             r.completed=0;r.standings=[]
             if(r.series.length)Object.assign(r,r.series[0])
@@ -186,12 +191,15 @@ export function installParty(http,options={}){
                 const driver=room?.players.find(q=>q.token&&q.token===m.token)
                 if(!driver)return ws.close(1008)
                 r=room;p=driver
+                // A client watchdog can replace a half-open socket before its close event.
+                if(!p.expiry&&r.phase==='racing')r.worker.postMessage({type:'suspend',id:p.id})
                 clearTimeout(p.expiry);p.expiry=null
                 const old=p.ws
                 p.ws=ws;old.terminate()
                 welcome()
                 if(p.lastFrame)send(ws,p.lastFrame)
                 if(r.phase==='racing')send(ws,{type:'clock',race:r.race,delay:r.start-now()})
+                else if(r.phase==='loading')ready(r)
                 options.event?.('resume')
                 return
             }
@@ -220,7 +228,10 @@ export function installParty(http,options={}){
             if(!p||p.ws!==ws||!rooms.has(r.code))return
             if(options.grace&&p.token&&code!==1008&&code!==1000){
                 disconnects++
+                // Reserve the seat but never continue driving on a stale control.
+                if(r.phase==='racing')r.worker.postMessage({type:'suspend',id:p.id})
                 p.expiry=setTimeout(remove,options.grace)
+                sync(r)
                 return
             }
             remove()

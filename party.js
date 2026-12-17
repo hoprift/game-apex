@@ -138,6 +138,7 @@ export function initParty(game){
    const el=document.createElement('div'),detail=document.createElement('span')
    detail.textContent=p.place?partyText('Platz')+' '+p.place:busy?partyText(p.ready?'Bereit':'Lädt …'):Object.hasOwn(models,p.car.type)?partyText(models[p.car.type]):''
    if(lobby&&p.lobbyReady!=null)detail.textContent=partyText(p.lobbyReady?'Bereit':'Nicht bereit')
+   if(p.disconnected)detail.textContent=partyText('Verbindung wird aufgebaut …')
    el.textContent=(p===room.players[0]?'★ ':'')+p.name+(p.id===me?' ('+partyText('DU')+')':'')
    el.append(detail);$('roster').append(el)
   }
@@ -234,15 +235,16 @@ export function initParty(game){
  $('nickname').oninput=saveName
  // Keep the resume secret in this tab's memory only.
  let invitation=new URLSearchParams(location.hash.slice(1)).get("invite")
- let generation=0,secret,access,retry,started
+ let generation=0,secret,access,retry,started,accepted
  function forget(){
   generation++
   clearTimeout(retry)
-  invitation=secret=started=null
+  invitation=secret=started=accepted=null
   send({type:'leave'})
  }
  async function dial(initial,attempt=0){
   const current=++generation
+  accepted=null
   clearTimeout(timeout)
   clearInterval(ping)
   const again=()=>{
@@ -250,7 +252,8 @@ export function initParty(game){
    clearTimeout(timeout)
    clearInterval(ping)
    if(!secret||attempt>=7)return leave('Verbindung zum Party-Server verloren. Bitte erneut verbinden.')
-   status('Verbindung wird wiederhergestellt …')
+   showPing(null)
+   status('Verbindung wird aufgebaut …')
    retry=setTimeout(()=>dial(null,attempt+1),Math.min(2000,300*2**attempt))
   }
   try{
@@ -267,7 +270,13 @@ export function initParty(game){
    const ticket=await response.text()
    if(current!==generation)return
    const s=socket=new WebSocket(endpoint(),ticket)
-   timeout=setTimeout(()=>{if(socket===s)s.close()},4000)
+   timeout=setTimeout(()=>{
+    // A stalled handshake can remain CLOSING longer than the reserved seat.
+    if(socket!==s)return
+    socket=null
+    s.close()
+    again()
+   },4000)
    let last=performance.now()
    s.onopen=()=>{
     if(socket!==s)return
@@ -286,6 +295,7 @@ export function initParty(game){
     last=performance.now()
     const m=JSON.parse(e.data)
     if(m.type==='welcome'){
+     accepted=s
      if(!initial)game.resume(m.seq)
      invitation=m.invite;secret=m.token;attempt=0
     }
@@ -300,6 +310,7 @@ export function initParty(game){
    }
    s.onclose=e=>{
     if(socket!==s)return
+    socket=null
     if(e.code===1008)secret=null
     again()
    }
@@ -393,6 +404,15 @@ export function initParty(game){
   game.cancelSelection()
   show()
   $('partyTitle').textContent=partyText(key?'Party beitreten':'Party-Modus')
+  if(location.protocol==='file:'){
+   $('entry').hidden=true
+   $('partyKicker').textContent='OFFLINE'
+   $('partyStatus').textContent=document.documentElement.lang==='en'
+    ?'Open the game on the Racing server to play with friends. You can race solo in this file.'
+    :'Öffne das Spiel auf dem Racing-Server, um mit Freunden zu fahren. In dieser Datei kannst du solo spielen.'
+   $('partyClose').focus()
+   return
+  }
   $('partyKicker').textContent=partyText('ONLINE  /  PRIVAT')
   $('joinCode').value=key
   $('createParty').hidden=!!key
@@ -412,7 +432,7 @@ export function initParty(game){
   leave,refresh,returnToLobby,podiumControls,finish(){dialog.close()},carChanged,returnFromGarage,
   get open(){return dialog.open},get room(){return room},get me(){return me},
   input(data){
-   if(socket?.readyState!==WebSocket.OPEN||!room)return false
+   if(socket!==accepted||socket?.readyState!==WebSocket.OPEN||room?.phase!=='racing')return false
    send({...data,type:'input',race:room.race})
    return true
   }

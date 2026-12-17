@@ -41,6 +41,11 @@ export function createRace({players,track,laps,action,collisions,seed,race}){
         u.held=m.gas>0;u.seq=m.seq;u.k=keys(m);u.until=tick+36
         if(m.fire)u.fire=m.fire
     }
+    function suspend(id){
+        const index=cars.findIndex(c=>c.id===id)
+        // Keep seq so that old inputs cannot be replayed after recovery.
+        if(index>=0)Object.assign(controls[index],{k:idle,held:false,until:0,fire:0})
+    }
     function collide(){
         for(const [i,[a,b]] of pairs.entries()){
             const disabled=inactive(a)||inactive(b)||a.power||b.power||
@@ -95,6 +100,6 @@ export function createRace({players,track,laps,action,collisions,seed,race}){
         }),items:items?{time:items.time,boxes:items.boxes.map(b=>b.ready),
             shots:items.shots.map(({owner,...s})=>s)}:null}
     }
-    return {input,step,snapshot,cars,items,get tick(){return tick},get done(){return cars.every(inactive)},
+    return {input,suspend,step,snapshot,cars,items,get tick(){return tick},get done(){return cars.every(inactive)},
         leave(id){const c=cars.find(c=>c.id===id);if(c)c.gone=true}}
 }

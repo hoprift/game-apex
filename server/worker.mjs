@@ -14,6 +14,7 @@ function pump(){
 parentPort.on('message',m=>{
     if(m.type==='go'&&!timer){start=m.at;timer=setInterval(pump,5)}
     if(m.type==='leave')race.leave(m.id)
+    if(m.type==='suspend')race.suspend(m.id)
     if(m.type==='input'&&timer){
         pump()
         race.input(m.id,m,Math.max(0,(start-now())/1000))
