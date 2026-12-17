@@ -1,6 +1,6 @@
 # Apex Rush
 
-Apex Rush is a browser-based arcade racing game built with Three.js and a Rust server for private races. Race solo against the AI or join a private party of two to six drivers.
+Apex Rush is a browser-based arcade racing game built with Three.js and the Kern Rust/WebAssembly runtime for solo and private races. Race solo against the AI or join a private party of two to six drivers.
 
 ![Apex Rush – a red sports coupe by the Ferris wheel in Leipzig](public/apex-rush-leipzig.jpg)
 
@@ -14,20 +14,16 @@ The [project rules for agents](AGENTS.md) explain the workflow and what to do if
 
 ## Running locally
 
-The frontend requires Node.js 22.12 or later and npm. Run these commands from the project root, then open the URL printed by Vite.
+Use Node.js 24 or later and npm. The repository includes the pinned Kern SDK 0.11.0 in `vendor/`. Its archive integrity is locked in `package-lock.json`. No local Rust compiler, engine checkout or Forma studio is needed. Run these commands from the project root, then open the URL printed by Vite.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Solo races and the garage work without the Rust server. Party mode also requires a current stable Rust toolchain with Cargo. Open a second terminal in the project root and start the server.
+For multiplayer, run `npm run party` in another terminal. Vite forwards the ticket request and WebSocket on port 5173. To run the built game and server together, use `npm run build` followed by `npm run party` and open [Racing](http://127.0.0.1:5345/).
 
-```sh
-npm run party
-```
-
-Select **Party → Create party** and share the link or the six-character code. The host can start the race once at least two drivers are in the lobby and everyone, including the host, has selected **Ready up**. A `localhost` link only works on the same device. To play on other devices on the same Wi-Fi network, run `npm run lan` and use the network address it displays.
+Select **Party → Create party** and share the invitation. All drivers must be ready before the host starts. For a password-protected test, run `npm run party:closed` after building and open [the private game](http://127.0.0.1:5347/) or [the dashboard](http://127.0.0.1:5347/test). The password is in `.local/zugang.txt`. These links work on this computer only. See [PARTY.md](PARTY.md).
 
 ## Settings
 
@@ -60,23 +56,19 @@ All cars share the same engine power, transmission, braking force, and nitro. To
 
 You can also race with a standard gamepad. Steer with the left stick, accelerate with RT/R2, and brake with LT/L2. Press A/Cross for the handbrake and X/Square for nitro.
 
-## Hosting
+## Kern integration
 
-You can deploy the frontend and backend from the same repository.
+Both Node workers and browsers initialize the same SDK through `kern.js`. The client renders with Three.js, predicts local movement and reconciles with the authoritative 120 Hz server. Each race runs in its own worker. The standalone HTML embeds the WASM binary and is for solo play.
 
-1. **Rust server on Render** – Create a web service with `backend` as the root directory, the Docker runtime, and one instance. The container reads `PORT`. The health check endpoint is `/health`.
-2. **Frontend on Vercel** – Use the project root, set the build command to `npm run build`, and set the output directory to `dist`.
-3. **Connection** – Before building, set `VITE_PARTY_URL` in Vercel to your server’s public WebSocket URL, such as `wss://your-service.onrender.com/party-ws`. Rebuild the frontend whenever you change this variable.
-
-The server stores parties in memory. Restarting it ends all active parties. See [PARTY.md](PARTY.md) for more on LAN play, link previews, and public hosting.
+To upgrade Kern, replace the versioned SDK archive, update the local npm dependency and version/ABI check in `kern.js`, then rerun the builds and tests. The browser build and server must use the same release. The previous Rust party protocol is incompatible.
 
 ## Development
 
 | Command | Purpose |
 | --- | --- |
-| `npm run tracks` | Regenerate track lengths for the server and track outlines for the maps |
-| `npm test` | Test driving physics and tracks |
-| `cargo test --manifest-path backend/Cargo.toml` | Test party logic |
-| `npm run build` | Generate the web build in `dist/` and the standalone solo version in `Apex-Rush.html` |
-
-After changing track lengths, commit the updated `backend/tracks.json` and rebuild the server. The frontend build embeds the GT engine sounds from `samples/gt/`.
+| `npm run tracks` | Refresh track and action test fixtures and map outlines |
+| `npm test` | Test driving, items, records and tracks |
+| `npm run test:forma` | Test the Forma workflow |
+| `npm run build` | Generate dist, Apex-Rush.html and previews |
+| `npm run test:party` | Test the built site and multiplayer, including local TLS with OpenSSL |
+| `npm run test:browser` | Test the standalone game, built multiplayer and complete solo laps in Edge. Set KERN_BROWSER for another Chromium executable |

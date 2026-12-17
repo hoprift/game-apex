@@ -7,11 +7,7 @@ import {t as partyText} from './language.js'
 import './party-live.css'
 const $=id=>document.getElementById(id)
 const dialog=$('party')
-const endpoint=()=>import.meta.env.VITE_PARTY_URL||(
- ['localhost','127.0.0.1'].includes(location.hostname)
- ?'ws://127.0.0.1:8788/party-ws'
- :(location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws')
-
+const endpoint=()=> (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
 export function initParty(game){
  let editing=false,preparing
  let socket,me,room,code,activeRace,delay=0,ping,timeout
@@ -52,12 +48,11 @@ export function initParty(game){
   const total=room.players.length
   const course=courses.find(c=>c.id===room.track)
   $('nextCourse').textContent=partyText('Rennen')+' '+(room.completed+1)+' / '+room.series.length+' · '+course.name+' · '+room.laps+' '+partyText(room.laps===1?'Runde':'Runden')
-  const supportsReady=mine()?.lobbyReady!=null
-  $('nextReady').hidden=!supportsReady||total<2
+  $('nextReady').hidden=total<2
   showReady($('nextReady'))
-  $('readyCount').textContent=total<2?partyText('Zu wenige Fahrer. Bitte starte eine neue Party.'):supportsReady?partyText('Bereit')+' '+ready+' / '+total:''
+  $('readyCount').textContent=total<2?partyText('Zu wenige Fahrer. Bitte starte eine neue Party.'):partyText('Bereit')+' '+ready+' / '+total
   $('nextStart').hidden=!host()
-  $('nextStart').disabled=total<2||supportsReady&&ready<total
+  $('nextStart').disabled=total<2||ready<total
  }
  function dockEmotes(staged){
   const dock=$(staged?'partyTools':'actions')
@@ -79,6 +74,8 @@ export function initParty(game){
   const u=new URL(location.href)
   if(value)u.searchParams.set('party',value)
   else u.searchParams.delete('party')
+  if(invitation)u.hash='invite='+invitation
+  else if(u.hash.startsWith('#invite='))u.hash=''
   history.replaceState(null,'',u)
   return u.href
  }
@@ -104,6 +101,7 @@ export function initParty(game){
   cup.reset()
   exitGarage()
   clearInterval(ping);clearTimeout(timeout)
+  forget()
   const old=socket
   socket=room=code=me=activeRace=preparing=null
   dockEmotes(false)
@@ -144,9 +142,8 @@ export function initParty(game){
    el.append(detail);$('roster').append(el)
   }
   const waiting=!lobby&&activeRace==null
-  const supportsReady=mine()?.lobbyReady!=null
-  const allReady=!supportsReady||room.players.every(p=>p.lobbyReady)
-  readyButton.hidden=!lobby||!supportsReady
+  const allReady=room.players.every(p=>p.lobbyReady)
+  readyButton.hidden=!lobby
   showReady(readyButton)
   $('room').querySelector('.invitation').hidden=!lobby
   $('copyInvite').hidden=room.completed>0&&room.completed<room.series.length
@@ -162,7 +159,7 @@ export function initParty(game){
   const modeName=partyText(room.action?'Action':'Klassisch')
   $('partyAction').querySelector('b').textContent=modeName
   $('partyAction').ariaLabel=partyText('Spielmodus')+' · '+modeName
-  $('partyAction').disabled=$('partyCollisions').disabled||room.action==null
+  $('partyAction').disabled=$('partyCollisions').disabled
   $('partyResume').hidden=waiting||room.phase!=='racing'
   $('partyClose').hidden=busy
   $('partyClose').ariaLabel=partyText(room.phase==='racing'?'Zurück zum Rennen':'Schließen')
@@ -173,10 +170,8 @@ export function initParty(game){
    waiting?room.players.filter(p=>p.place).length+' '+partyText('von')+' '+room.players.length+' '+partyText('im Ziel. Warte auf die anderen Fahrer …'):
    !lobby?'Das Rennen läuft weiter.':
    !allReady&&room.players.length>1?'Alle Fahrer müssen bereit sein.':
-   !room.points?'Für Meisterschaften bitte den Party-Server aktualisieren. Einzelrennen sind verfügbar.':
-   !supportsReady?'Für den Bereit-Status bitte den Party-Server aktualisieren.':
    final?'Meisterschaft beendet. Der Host kann einen neuen Plan wählen oder die Serie wiederholen.':
-   room.players.length===1?'Teile deinen Link oder Code. Ab zwei Fahrern geht’s los.':
+   room.players.length===1&&invitation?'Bitte den vollständigen Einladungslink teilen.':room.players.length===1?'Teile deinen Link oder Code. Ab zwei Fahrern geht’s los.':
    total?(done?'Die Rangliste ist aktualisiert.':host()?'Über „Meisterschaft“ kannst du den Rennplan ändern.':'Der Host startet die Meisterschaft.'):
    host()?'Du bist Host. Strecke und Runden bestimmst du.':'Der Host startet das Rennen.')
   if(lobby)cup.lobby(room,me,host())
@@ -195,9 +190,6 @@ export function initParty(game){
   if(m.type==='error'){clearTimeout(timeout);status(m.message);return}
   if(m.type==='welcome'){me=m.id;code=m.code;clearTimeout(timeout);return}
   if(m.type==='room'){
-   // Older servers only support single races.
-   m.series??=[]
-   m.completed??=0
    if(!room||m.players.some(p=>!room.players.some(old=>old.id===p.id)))game.joined()
    else if(m.players.length<room.players.length)game.left()
    room=m
@@ -233,34 +225,97 @@ export function initParty(game){
    }
   }else if(activeRace!=null&&m.race===activeRace){
    if(m.type==='go'){dialog.close();game.go(m.delay-delay)}
-   if(m.type==='impact'&&room.collisions)game.impact(m)
-   if(m.type==='pickup'||m.type==='throw')game.item(m)
-   if(m.type==='pose')game.pose(m.id,m.pose,m.at)
+   if(m.type==='frame')game.frame(m)
   }
  }
  function saveName(){
   try{localStorage.setItem('apex-name',$('nickname').value.trim())}catch{}
  }
  $('nickname').oninput=saveName
+ // Keep the resume secret in this tab's memory only.
+ let invitation=new URLSearchParams(location.hash.slice(1)).get("invite")
+ let generation=0,secret,access,retry,started
+ function forget(){
+  generation++
+  clearTimeout(retry)
+  invitation=secret=started=null
+  send({type:'leave'})
+ }
+ async function dial(initial,attempt=0){
+  const current=++generation
+  clearTimeout(timeout)
+  clearInterval(ping)
+  const again=()=>{
+   if(current!==generation)return
+   clearTimeout(timeout)
+   clearInterval(ping)
+   if(!secret||attempt>=7)return leave('Verbindung zum Party-Server verloren. Bitte erneut verbinden.')
+   status('Verbindung wird wiederhergestellt …')
+   retry=setTimeout(()=>dial(null,attempt+1),Math.min(2000,300*2**attempt))
+  }
+  try{
+   const headers={'X-Kern':'45'}
+   if(access)headers.Authorization='Bearer '+access
+   const response=await fetch('/party-ticket',{method:'POST',headers,signal:AbortSignal.timeout(3000)})
+   if(current!==generation)return
+   if(response.status===401&&initial){
+    access=prompt('Zugangscode für diesen Server')
+    if(access)return dial(initial)
+    return status('Zugangscode erforderlich.')
+   }
+   if(!response.ok)throw Error('Ticket')
+   const ticket=await response.text()
+   if(current!==generation)return
+   const s=socket=new WebSocket(endpoint(),ticket)
+   timeout=setTimeout(()=>{if(socket===s)s.close()},4000)
+   let last=performance.now()
+   s.onopen=()=>{
+    if(socket!==s)return
+    send(initial??{type:'resume',code,token:secret})
+    pingServer()
+    ping=setInterval(()=>{
+     if(performance.now()-last<12000)return pingServer()
+     // Recover a half-open connection even if TCP has not timed out.
+     socket=null
+     s.close()
+     again()
+    },3000)
+   }
+   s.onmessage=e=>{
+    if(socket!==s)return
+    last=performance.now()
+    const m=JSON.parse(e.data)
+    if(m.type==='welcome'){
+     if(!initial)game.resume(m.seq)
+     invitation=m.invite;secret=m.token;attempt=0
+    }
+    if(m.type==='go')started=m.race
+    if(m.type==='clock'){
+     if(started!==m.race){started=m.race;receive({...m,type:'go'})}
+     return
+    }
+    receive(m)
+    if(!initial&&m.type==='room'&&m.phase==='loading'&&!preparing&&!mine()?.ready)
+     send({type:'ready',race:m.race})
+   }
+   s.onclose=e=>{
+    if(socket!==s)return
+    if(e.code===1008)secret=null
+    again()
+   }
+  }catch{again()}
+ }
+
  function connect(type){
   const name=$('nickname').value.trim(),key=$('joinCode').value.trim().toUpperCase()
   if(!name){$('nickname').focus();return status('Bitte gib einen Fahrernamen ein.')}
   if(type==='join'&&!/^[A-Z0-9]{6}$/.test(key))return status('Der Code hat sechs Zeichen.')
   saveName()
   game.audio()
-  clearInterval(ping);clearTimeout(timeout);socket?.close()
+  clearInterval(ping);clearTimeout(timeout);socket?.close();socket=null
   showPing(null);delay=0
   status('Verbindung wird aufgebaut …')
-  const s=socket=new WebSocket(endpoint())
-  timeout=setTimeout(()=>{if(socket===s)leave('Server antwortet nicht. Bitte versuche es erneut.')},10000)
-  s.onopen=()=>{
-   if(socket!==s)return
-   send({type,name,code:key,...game.config()})
-   pingServer()
-   ping=setInterval(pingServer,3000)
-  }
-  s.onmessage=e=>{if(socket===s)receive(JSON.parse(e.data))}
-  s.onclose=()=>{if(socket===s)leave('Verbindung zum Party-Server verloren. Bitte erneut verbinden.')}
+  dial({type,name,code:key,invite:invitation,...game.config()})
  }
  function setup(track=room.track,laps=room.laps,plan=room.series,action=room.action){
   if(host()&&room.phase==='lobby')send({type:'setup',action,collisions:$('partyCollisions').checked,track,laps,series:plan.length?plan:undefined})
@@ -356,7 +411,10 @@ export function initParty(game){
  return {
   leave,refresh,returnToLobby,podiumControls,finish(){dialog.close()},carChanged,returnFromGarage,
   get open(){return dialog.open},get room(){return room},get me(){return me},
-  item(event){send({...event,race:room.race})},
-  state(pose,at){send({type:'state',pose,at,race:room.race})}
+  input(data){
+   if(socket?.readyState!==WebSocket.OPEN||!room)return false
+   send({...data,type:'input',race:room.race})
+   return true
+  }
  }
 }

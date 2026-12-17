@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {newDriver,driveCar,updateDraft,advanceBots,partyImpact} from './driving.js'
+import {newDriver,resolveContacts,advanceBots,partyImpact} from './driving.js'
+import {driveCar} from './test-ticks.js'
 import {models} from './fleet.js'
 import {driveLimit} from './route.js'
 
@@ -66,7 +67,7 @@ test('steering off either wall releases a drift even with the handbrake held',()
  for(const side of [-1,1])for(const hz of [60,120,144]){
   const c=moving({x:side*(driveLimit-.65),lateral:side*7,yaw:side*.5,steer:side,slip:side*.9,driftDir:side})
   const keys=new Set(['w',' ',side>0?'a':'d'])
-  driveCar(c,keys,1/hz)
+  driveCar(c,keys,dt)
   assert.ok(c.contact&&c.hit>0&&c.driftDir===0)
   const speed=c.v
   for(let i=0;i<Math.round(hz*.22);i++)driveCar(c,keys,1/hz)
@@ -151,6 +152,7 @@ test('impacts rebound inward with progressive speed loss rather than a jump at 5
 
 test('slipstream depends on position, adds acceleration and never stacks',()=>{
  const driver=moving(),other=moving()
+ const updateDraft=(driver,field,time)=>resolveContacts(driver,field,new Float64Array(16*field.length),time)
  const lead={d:6,x:0,speed:47}
  updateDraft(driver,[lead,lead],dt)
  assert.equal(driver.tow,1)

@@ -6,7 +6,7 @@ export function simulate(brake,opponents=true){
  let hits=0,jumps=0,crestJumps=0,t=0
  // Allow longer, technical circuits to finish at the calmer race pace.
  const goal=3*length,timeout=Math.max(300,goal/30)
- for(;t<timeout&&car.distance<goal;t+=1/60){
+ for(;t<timeout&&car.distance<goal;t+=1/120){
   const c=drivingTurn(car.distance+car.v*.18,car.x)
   // Aim for the centre of the chosen lane instead of steering at the divider.
   const target=forked(car.distance)?(car.x>0?4.75:-4.75):dirt(car.distance)?(car.x< -1.6?-4.5:2.6):0
@@ -14,8 +14,8 @@ export function simulate(brake,opponents=true){
   const keys=new Set(brake&&car.v>brakeSpeed(car.distance+9,car.x)?'s':'w')
   if(Math.abs(correction)>1)keys.add(correction>0?'a':'d')
   const air=car.air,oldHit=car.hit
-  driveCar(car,keys,1/60)
-  if(opponents)advanceBots(bots,car,t,1/60)
+  driveCar(car,keys,1/120)
+  if(opponents)advanceBots(bots,car,t,1/120)
   if(!air&&car.air){
    if(car.crestAir)crestJumps++
    else jumps++

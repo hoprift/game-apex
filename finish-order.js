@@ -2,14 +2,14 @@ import {advanceBots} from './driving.js'
 
 // Keep the replay's decelerating models separate from the AI that is still racing.
 export function finishField(bots,elapsed,goal){
- const remaining=bots.map(bot=>({...bot}))
+ const remaining=bots.map(bot=>({...bot,power:null}))
  // The player has left the track and can no longer block a trailing car.
  const parked={distance:goal+150,x:100,lift:0,v:0}
- const step=1/60
+ const step=1/120
  let frame=0,done=false
  // Spread the extra simulation across the finish sequence and replay.
  return (budget=Infinity)=>{
-  const stop=Math.min(frame+budget,60*300)
+  const stop=Math.min(frame+budget,120*300)
   while(!done&&frame<stop){
    done=remaining.every(b=>b.finish)
    if(!done){

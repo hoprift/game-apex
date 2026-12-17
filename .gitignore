@@ -29,3 +29,8 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 /Strecken-Vorschau.html
+
+# Kern test sessions and local results
+/.local/
+/*.sqlite*
+/backend/target/

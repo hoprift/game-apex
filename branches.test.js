@@ -20,18 +20,18 @@ test('both lines stay drivable from the entry through the merge, with a finite c
    const car=Object.assign(newDriver(),{distance:a-15,x,v:31,gear:3})
    const bot={d:a-18,x,i:1,speed:32,gridD:a-200,style:(a===fork?side===layout.side:divider===9.5?side>0:side<0)?'risk':'blocker'}
    const ghost=newDriver()
-   for(let frame=0;frame<1800&&(car.distance<b+10||bot.d<b+10);frame++){
+   for(let frame=0;frame<3600&&(car.distance<b+10||bot.d<b+10);frame++){
     if(car.distance<b+10){
      const steer=drivingTurn(car.distance+car.v*.18,car.x)*car.v**2*.285+(car.x-x)*2.7+car.lateral*.35
      const keys=new Set(car.v>Math.min(49,brakeSpeed(car.distance+9,car.x))?'s':'w')
      if(Math.abs(steer)>1)keys.add(steer>0?'a':'d')
-     driveCar(car,keys,1/60)
-     chase(camera,car,1/60)
+     driveCar(car,keys,1/120)
+     chase(camera,car,1/120)
      assert.ok(Number.isFinite(camera.position.length()+camera.quaternion.length()),info)
     }
     if(bot.d<b+10){
      ghost.distance=bot.d-200
-     advanceBots([bot],ghost,frame/60,1/60)
+     advanceBots([bot],ghost,frame/120,1/120)
     }
     for(const [d,offset] of [[car.distance,car.x],[bot.d,bot.x]]){
      if(d>a+2&&d<b-2)assert.ok((offset-divider)*side>0,info+' at '+d+' x '+offset)

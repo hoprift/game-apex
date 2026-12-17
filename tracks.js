@@ -11,5 +11,5 @@ const tracks=Object.fromEntries(courses.map(c=>{
  rows[c.id]=actionRows()
  return [c.id,length]
 }))
-writeFileSync('backend/tracks.json',JSON.stringify(tracks,null,2))
-writeFileSync('backend/action.json',JSON.stringify(rows))
+writeFileSync('tracks.json',JSON.stringify(tracks,null,2))
+writeFileSync('action.json',JSON.stringify(rows))

@@ -1,7 +1,8 @@
 import {test} from 'node:test'
 import {layout,deckGates,roadPoint,limits,dirt,forked,narrowing,patchAt} from './route.js'
 import assert from 'node:assert/strict'
-import {newDriver,driveCar,advanceBots} from './driving.js'
+import {newDriver} from './driving.js'
+import {driveCar,advanceBots} from './test-ticks.js'
 import {length,point,biome,turn,driveLimit,jumps} from './route.js'
 import profiles from './motor-profiles.json' with {type:'json'}
 import {engineRev} from './motor-mix.js'
@@ -120,7 +121,7 @@ test('ramp launches and returns car to asphalt',()=>{
 test('glancing contact retains forward speed, steep impacts do not',()=>{
  const scrape={...newDriver(),distance:2650,x:driveLimit-.01,v:50,lateral:2}
  const crash={...scrape,lateral:18}
- for(const car of [scrape,crash])driveCar(car,new Set('w'),.016)
+ for(const car of [scrape,crash])driveCar(car,new Set('w'),1/120)
  assert.ok(scrape.v>49&&scrape.hit===0)
  assert.ok(crash.v<35&&crash.hit>0)
 })
@@ -128,11 +129,11 @@ test('glancing contact retains forward speed, steep impacts do not',()=>{
 test('pads activate once on crossing and leave a path around them',()=>{
  for(const [x,pad] of [[4,1],[0,-1],[-4,0]]){
   const car={...newDriver(),distance:94.9,v:40,x,gear:3}
-  driveCar(car,new Set('w'),.016)
+  driveCar(car,new Set('w'),1/120)
   assert.equal(car.pad,pad)
   const speed=car.v
   assert.ok(pad===1?Math.abs(speed-48)<.2:pad===-1?speed<30:Math.abs(speed-40)<1)
-  driveCar(car,new Set('w'),.016)
+  driveCar(car,new Set('w'),1/120)
   assert.ok(Math.abs(car.v-speed)<1)
  }
 })
@@ -219,13 +220,13 @@ test('linking two clean slides rewards combo and contact resets it',()=>{
 test('draft and a close clean pass award nitro only once',()=>{
  const c=Object.assign(newDriver(),{v:44,x:0})
  const b={d:12,i:1,speed:30,x:0}
- advanceBots([b],c,1,.016)
+ advanceBots([b],c,1,1/120)
  assert.ok(c.draft&&c.nitro>35)
  c.distance=b.d+.3;c.x=b.x+3
- advanceBots([b],c,2,.016)
+ advanceBots([b],c,2,1/120)
  const saved=c.nitro
  assert.ok(saved>47&&!c.draft)
- advanceBots([b],c,2.1,.016)
+ advanceBots([b],c,2.1,1/120)
  assert.equal(saved,c.nitro)
 })
 test('a level landing earns charge, a tilted one does not',()=>{
@@ -284,7 +285,7 @@ test('overtake boost requires a clean pass at close range',()=>{
  for(const dx of [2.1,3,4]){
   const c=Object.assign(newDriver(),{v:44,x:dx,distance:20})
   const bot={d:19.8,i:1,speed:30,x:0,previousGap:.1,lift:0}
-  advanceBots([bot],c,2,.016)
+  advanceBots([bot],c,2,1/120)
   assert.equal(c.turbo>0,dx===3)
  }
 })
@@ -343,12 +344,16 @@ test('each course supports three laps, racing opponents and full-speed jumps',()
  }finally{loadCourse(courses[0])}
 })
 
-import {finishTime} from './driving.js'
 import {gateLane} from './route.js'
 test('the finish separates two crossings inside a single physics step',()=>{
- const first=finishTime(40,.016,length+.75,length,length-.25)
- const second=finishTime(40,.016,length+.25,length,length-.75)
- assert.ok(first<second&&Math.abs(second-first-.008)<1e-8)
+ const cross=gap=>{
+  const c=Object.assign(newDriver(),{time:40,v:48,distance:length-gap,gear:4})
+  driveCar(c,new Set('w'),1/120)
+  const expected=40+gap/(c.distance-length+gap)/120
+  assert.ok(Math.abs(c.lastLap-expected)<1e-8)
+  return c.lastLap
+ }
+ assert.ok(cross(.1)<cross(.3))
 })
 test('landing compresses springs, then rebounds without diverging',()=>{
  const c=Object.assign(newDriver(),{distance:750,v:62,gear:5,air:true,lift:.01,vertical:-7})
@@ -366,10 +371,10 @@ test('moving gate slows a collision but the other lane remains clear',()=>{
 test('strategist saves nitro for the last straight',()=>{
  const c=newDriver()
  const bot={style:'strategist',d:35,x:3,i:1,speed:45}
- advanceBots([bot],c,1,.016,length)
+ advanceBots([bot],c,1,1/120,length)
  assert.ok(!bot.boost)
  bot.d=length-50
- advanceBots([bot],c,2,.016,length)
+ advanceBots([bot],c,2,1/120,length)
  assert.ok(bot.boost&&bot.reserve<2.8)
 })
 test('a controlled drift earns a longer burst than an uncontrolled one',()=>{
@@ -431,8 +436,8 @@ test('rivals only finish at the chosen lap and the driver gets separate splits',
   for(let i=1;i<=laps;i++){
    Object.assign(c,{distance:i*length-.2,time:50*i,v:42,gear:3})
    Object.assign(b,{d:i*length-.3,speed:42})
-   driveCar(c,new Set(['w']),.016)
-   advanceBots([b],c,c.time,.016,laps*length)
+   driveCar(c,new Set(['w']),1/120)
+   advanceBots([b],c,c.time,1/120,laps*length)
    assert.equal(c.lapTimes.length,i)
    assert.equal(Boolean(b.finish),i===laps)
    assert.ok(Math.abs(c.lapTimes.at(-1)-50)<.01)
@@ -505,7 +510,7 @@ test('each special section awards a three-ring burst once and swaps lanes each l
 
 import {readFileSync} from 'node:fs'
 test('the party server and the browser use the same finish distances',()=>{
- const tracks=JSON.parse(readFileSync(new URL('./backend/tracks.json',import.meta.url),'utf8'))
+ const tracks=JSON.parse(readFileSync(new URL('./tracks.json',import.meta.url),'utf8'))
  try{
   for(const c of courses){
    loadCourse(c)
@@ -682,7 +687,7 @@ test('a handbrake transfer preserves unbanked points through zero slip',()=>{
  const c=Object.assign(newDriver(),{v:37,gear:3,distance:60})
  run(c,['w','d',' '],31)
  const points=c.driftPoints
- run(c,['w','a',' '],30)
+ run(c,['w','a',' '],31)
  assert.ok(points>36&&c.slip<-.8&&c.score===0&&c.driftPoints>points)
  run(c,['d'],12);run(c,['w'],23)
  assert.ok(c.score>points&&c.combo===1)

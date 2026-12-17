@@ -1,6 +1,10 @@
+import {actionRows as partyRows} from './action-rows.js'
+import {offlineField} from './stunts.js'
+import {kern} from './kern.js'
+import {createPilot} from './race-controller.js'
 import {prepareCourse,formaAssets,prepareForma} from './forma-assets.js'
 import {bestLap,saveLap} from './records.js'
-import {lapRecorder,loadGhost,saveGhost,ghostPose} from './ghost.js'
+import {betterLap,lapRecorder,loadGhost,saveGhost,ghostPose} from './ghost.js'
 import {prefs,savePreferences,settings,action,binding,frameLimiter} from './settings.js'
 import {t} from './language.js'
 import {chooseTrack} from './course-picker.js'
@@ -11,7 +15,7 @@ import {finishField} from './finish-order.js'
 import {drawMarkers,placeFlag,perfectAction} from './race-feedback.js'
 import {blocks,citySplit} from './route.js'
 import {createLobby} from './lobby.js'
-import {actionRace} from './action.js'
+import {offlineAction} from './action.js'
 import {actionView} from './action-view.js'
 import {initParty} from './party.js'
 import {queuePose,moveRemote} from './remote-motion.js'
@@ -27,16 +31,17 @@ import {car} from './car.js'
 import {paint,nightfall,sunset} from './sky.js'
 import {world} from './track.js'
 import {breakables} from './breakables.js'
-import {drivingStunts} from './stunts.js'
 import {raceAtmosphere} from './effects.js'
 import {length,point,roadPoint,layout,routeHint,course,courses,wrap,inSector} from './route.js'
-import {updateDraft,partyImpact,signedSpeed,reverseLimit,styles,loadCourse,driveCar,newDriver,advanceBots,brakeSpeed,launch,launchWindow,driftLevel,driftGoals} from './driving.js'
+import {reverseLimit,styles,loadCourse,driveCar,newDriver,advanceBots,brakeSpeed,launch,launchWindow,driftLevel,driftGoals} from './driving.js'
 import {driftSparks} from './effects.js'
 import {smoke} from './smoke.js'
 import {createCues} from './cues.js'
 import {createAudio} from './audio.js'
 import {mixerControls} from './mixer.js'
 
+const pilot=createPilot()
+globalThis.kernPilot=Object.freeze({status:pilot.status})
 const $=id=>document.getElementById(id)
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
 
@@ -67,7 +72,7 @@ function ensureFleet(count){
   fleet.push({mesh,i,x:i%2?4.5:-4.5})
  }
 }
-let gridSlot=0,bots=[],online=false,solo,goAt,partyPlace,nextSend,party
+let bots=[],online=false,solo,goAt,party
 const keys=new Set(),bars=Array.from({length:22},()=>$('bar').appendChild(document.createElement('i')))
 const ctx=$('track').getContext('2d')
 let circuit,branch,mapXY,startFlag
@@ -186,6 +191,10 @@ try{
  const saved=localStorage.getItem('apex-opponents')
  if(opponentButtons.some(button=>button.dataset.level===saved))difficulty=saved
 }catch{}
+{
+ const level=new URLSearchParams(location.search).get('opponents')
+ if(['easy','medium','hard','none'].includes(level))difficulty=level
+}
 function setupOpponents(){
  for(const button of opponentButtons)button.setAttribute('aria-pressed',String(button.dataset.level===difficulty))
  const count=difficulty==='none'?0:5
@@ -211,7 +220,8 @@ function prepareItems(enabled){
  if(items)for(const {car} of items.cars)car.power=null
  items=itemView=null
  if(!enabled)return
- items=actionRace(driver,bots,online?event=>party.item(event):null)
+ driver.itemSeed=crypto.getRandomValues(new Uint32Array(1))[0]
+ items=online?network.inventory():offlineAction(driver,bots)
  itemView=actionView(scene,items,[player,...bots.map(b=>b.mesh)],$('throwItem'))
 }
 function itemInput(e){
@@ -233,7 +243,6 @@ function resize(){
  camera.aspect=innerWidth/innerHeight
  camera.fov=prefs.fov
  camera.updateProjectionMatrix()
-
 
 }
 let saved
@@ -318,7 +327,9 @@ function reset(randomize=true){
  film.reset()
  cargo?.reset()
  for(const b of bots)Object.assign(b,{counterUntil:0,reactionUntil:0,slip:0,bodyRoll:0,crestAir:false})
- const rotation=Math.floor(Math.random()*5)
+ const gridStyles=new Float64Array(6)
+ gridStyles[0]=crypto.getRandomValues(new Uint32Array(1))[0]
+ if(!kern.raceStage(13,gridStyles))throw Error('Ungültige Startaufstellung')
  if(randomize){
   const grid=randomGrid()
   bots.forEach((b,i)=>{b.mesh.userData.customize(grid[i]);b.type=grid[i].type})
@@ -329,7 +340,7 @@ function reset(randomize=true){
   perfectAction(event,value)
   if(sound)audio?.event(event,value)
  }
- bots.forEach(b=>{Object.assign(b,{style:styles[(b.i+rotation)%5],reserve:undefined,clearAt:0,orbit:false,gridD:undefined,gear:1,shift:0,launched:false,turbo:0,boost:false,d:9+b.i*7,speed:0,finish:0,previousGap:undefined,rewardAt:0,yaw:0,x:b.i%2?4.5:-4.5,air:false,lift:0,tilt:0,landing:0})})
+ bots.forEach(b=>{Object.assign(b,{style:styles[gridStyles[1+b.i]],reserve:undefined,clearAt:0,orbit:false,gridD:undefined,gear:1,shift:0,launched:false,turbo:0,boost:false,d:9+b.i*7,speed:0,finish:0,previousGap:undefined,rewardAt:0,yaw:0,x:b.i%2?4.5:-4.5,air:false,lift:0,tilt:0,landing:0})})
 }
 reset()
 setMode('menu')
@@ -454,6 +465,7 @@ function setMode(next){
 }
 function startRace(){
  reset(mode!=='solo')
+ pilot.reset(driver,{track:course.id,action:useAction,bots:bots.length,laps})
  if(!online){
   if(!useAction||!bots.length)recorder=lapRecorder(driver,length)
   if(!bots.length){
@@ -594,6 +606,8 @@ document.querySelectorAll('[data-key]').forEach(b=>{
 })
 function clock(t){const cs=Math.round(t*100);return Math.floor(cs/6000)+':'+(cs%6000/100).toFixed(2).padStart(5,'0')}
 let controls=keys
+const network=createNetworkRace()
+globalThis.kernParty=Object.freeze({status:network.status})
 function pollControls(){
  const pad=document.hasFocus()&&navigator.getGamepads?.().find(p=>p?.mapping==='standard')
  const previous=controls.gas
@@ -612,6 +626,8 @@ function pollControls(){
  }
 }
 function drive(dt){
+ pilot.begin(driver)
+ if(online)return network.step()
  elapsed+=dt
  const completed=driver.lapTimes.length
  const previousNotice=driver.notice
@@ -624,7 +640,7 @@ function drive(dt){
   const time=driver.lapTimes.at(-1)
   const result=saveLap(course.id,time,online,useAction)
   if(recorder){
-   if(result?.improved||(useAction&&!bots.length&&(!ghost||time<ghost.time))){
+   if(result?.improved||(useAction&&!bots.length&&betterLap(time,ghost?.time))){
     const lap=recorder.finish(time)
     saveGhost(course.id,useAction,lap)
     if(!bots.length&&driver.lapTimes.length<laps){
@@ -643,17 +659,13 @@ function drive(dt){
   }
  }
  const goal=laps*length
- if(online){networkStep(dt,goal);updateDraft(driver,bots,dt)}
- else advanceBots(bots,driver,elapsed,dt,goal)
- drivingStunts(driver,bots,goal,dt)
+ advanceBots(bots,driver,elapsed,dt,goal)
+ rank=offlineField(driver,bots,goal)
  items?.step(dt)
- rank=partyPlace||1+bots.filter(b=>!b.gone&&(b.finish||b.d>driver.distance||(online&&b.d===driver.distance&&b.slot<gridSlot))).length
  marks(driver)
  film.record(driver,bots,elapsed,driver.distance>=goal)
  if(driver.distance>=goal){
-  if(online)party.finish()
-  else finishSolo=finishField(bots,elapsed,goal)
-  if(!online)rank=1+bots.filter(b=>b.finish&&b.finish<driver.lastLap).length
+  finishSolo=finishField(bots,elapsed,goal)
   if(sound)cues?.finish()
   film.finish(driver)
   driver.boost=false
@@ -784,6 +796,7 @@ function frame(now){
  if(mode==='spectate'&&party.room.phase!=='racing')setMode('end')
  if(!online&&mode==='race'&&driver.slow>0)dt*=.58
  if(mode==='count'){
+  if(online)network.count()
   count=online?(goAt-performance.now())/1000:count-dt
   const held=controls.has('w')||controls.gas>0,open=count<=launchWindow
   // Split the wait between the two red lights. Green and its cue mark the boost window.
@@ -810,26 +823,14 @@ function frame(now){
    lights.dataset.tick='0'
    lights.lastElementChild.value=t('LOS!')
   }else if(!lights.hidden)lights.hidden=true
-  const steps=Math.ceil(dt*120)
-  for(let i=0;i<steps&&mode==='race';i++)drive(dt/steps)
+  pilot.frame(driver,dt,drive,()=>mode==='race')
  }
- if(adaptive.available)drawFrame(now,render,mode)
+ if(adaptive.available)drawFrame(now,mode==='race'?t=>pilot.render(driver,()=>network.render(()=>render(t))):render,mode)
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
 
-
-
-
 function smashSound(kind){audio?.event('smash',kind)}
-function networkStep(dt,goal){
- if(elapsed>=nextSend||driver.distance>=goal){
-  nextSend=elapsed+.045
-  const c=driver
-  party.state([c.distance,c.x,signedSpeed(c),c.yaw,c.lift,c.tilt,c.steer,c.bodyRoll,c.airRoll,+c.boost],Math.max(0,Math.round(performance.now()-goAt)))
- }
- interpolateField(dt,goal,elapsed)
-}
 function interpolateField(dt,goal,time){
  const now=performance.now()-goAt
  for(const b of bots)moveRemote(b,now,dt,goal,time)
@@ -884,11 +885,11 @@ party=initParty({
  },
  prepare(room,id){
   solo={course,laps}
-  online=true;partyPlace=0;nextSend=0;keys.clear()
+  online=true;keys.clear()
   trackForRace(courses.find(c=>c.id===room.track),room.laps)
   reset(false)
   const lanes=(i)=>(i-(room.players.length-1)/2)*3
-  gridSlot=room.players.findIndex(p=>p.id===id)
+  const gridSlot=room.players.findIndex(p=>p.id===id)
   driver.x=lanes(gridSlot)
   ensureFleet(room.players.length-1)
   for(const b of fleet)b.mesh.visible=false
@@ -899,26 +900,21 @@ party=initParty({
    tag.textContent=p.name;tag.hidden=true;$('racerNames').append(tag)
    return {mesh,tag,id:p.id,slot:room.players.indexOf(p),d:0,x:lanes(room.players.indexOf(p)),speed:0,yaw:0,lift:0,tilt:0,landing:0}
   })
-  driver.id=id
+  driver.id=id;network.reset()
+  pilot.reset(driver,{track:course.id,action:room.action,bots:bots.length,laps})
   prepareItems(room.action)
   rank=gridSlot+1;setMode('grid')
  },
  go(delay){
   goAt=performance.now()+delay;pressedAt=undefined;count=delay/1000;setMode('count')
  },
- item(message){items?.receive(message)},
- impact(message){
-  if(online&&mode==='race'&&!driver.power){partyImpact(driver,message);nextSend=0}
- },
- pose(id,pose,at){
-  const b=bots.find(b=>b.id===id)
-  if(b)queuePose(b,pose,at,performance.now()-goAt)
- },
+ resume(seq){network.resume(seq)},
+ frame(message){network.receive(message)},
  update(room,id){
   const me=room.players.find(p=>p.id===id)
   if(room.phase==='lobby'&&me?.place)partyResult??={room,me:id}
   if(mode==='end')party.podiumControls()
-  if(me?.place)rank=partyPlace=me.place
+  if(me?.place)rank=me.place
   for(const b of bots){
    const p=room.players.find(p=>p.id===b.id)
    b.gone=!p;b.finish=p?.place
@@ -928,7 +924,7 @@ party=initParty({
  },
  home(){
   if(!online)return
-  online=false;partyPlace=0;bots=[]
+  online=false;bots=[]
   for(const b of fleet)b.mesh.visible=false
   $('racerNames').replaceChildren()
   trackForRace(solo.course,solo.laps)
@@ -936,3 +932,123 @@ party=initParty({
  }
 })
 $('partyRace').onclick=()=>{keys.clear();party.refresh()}
+
+// Only control samples cross the client-to-server boundary.
+function createNetworkRace(){
+ let sequence=0,ack=0,lastTick=0,localTick=0,nextInput=0,fire=0
+ let history=[],latest=null,offsetD=0,offsetX=0,lastReceive=0,finished=false
+ const dt=1/120
+ function reset(){
+  sequence=ack=lastTick=localTick=nextInput=fire=offsetD=offsetX=0
+  history=[];latest=null;finished=false;lastReceive=performance.now()
+ }
+ // A held control must survive a slow render frame. Stop renewing on loss of focus.
+ const renewal=setInterval(()=>{
+  if(online&&!finished&&(mode==='race'||mode==='count')&&party.room?.phase==='racing'){
+   if(document.hidden||party.open)transmit({axis:0,gas:0,brake:0,hand:false,nitro:false})
+   else transmit(sample())
+  }
+ },50)
+ addEventListener('pagehide',()=>clearInterval(renewal),{once:true})
+ function sample(){
+  if(document.hidden||party.open)return {axis:0,gas:0,brake:0,hand:false,nitro:false}
+  const k=controls
+  let axis=k.axis||0
+  for(const key of k)if(key==='a'||key==='d')axis=key==='a'?-1:1
+  return {axis,gas:k.has('w')?1:k.gas||0,brake:k.has('s')?1:k.brake||0,
+   hand:k.has(' '),nitro:k.has('shift')}
+ }
+ function transmit(input){
+  const now=performance.now()
+  if(now<nextInput&&!fire)return
+  if(party.input({...input,seq:sequence+1,fire}))sequence++
+  nextInput=now+32
+  fire=0
+ }
+ function predict(input){
+  const k=Object.assign(new Set(),input)
+  if(input.hand)k.add(' ')
+  if(input.nitro)k.add('shift')
+  driveCar(driver,k,dt)
+  if(driver.distance>=laps*length){
+   driver.distance=laps*length-.001
+   driver.lapTimes.length=Math.min(laps-1,driver.lapTimes.length)
+  }
+ }
+ function receive(m){
+  if(!online||m.tick<=lastTick||m.seq<ack)return
+  lastTick=m.tick;ack=m.seq;lastReceive=performance.now()
+  for(const p of m.field){
+   if(p.id===driver.id)continue
+   const b=bots.find(b=>b.id===p.id)
+   if(!b)continue
+   b.power=p.power
+   queuePose(b,p.pose,m.tick*1000/120,performance.now()-goAt)
+  }
+  if(!finished)latest=m
+ }
+ function reconcile(m){
+  const d=driver.distance+offsetD,x=driver.x+offsetX
+  Object.assign(driver,m.self)
+  rank=driver.rank
+  elapsed=m.tick*dt
+  if(m.items&&items)items.sync(m)
+  if(driver.finish){
+   finished=true
+   film.record(driver,bots,elapsed,true)
+   party.finish()
+   if(sound)cues?.finish()
+   film.finish(driver);driver.boost=false
+   setMode('replay')
+   return
+  }
+  // Re-run the unconfirmed tail once, without replaying audio or item commands.
+  history=history.filter(h=>h.seq>m.seq&&h.tick>m.tick).slice(-24)
+  const cue=driver.onCue
+  driver.onCue=undefined
+  try{for(const h of history)predict(h.input)}finally{driver.onCue=cue}
+  localTick=m.tick+history.length
+  history.forEach((h,i)=>h.tick=m.tick+i+1)
+  offsetD=Math.abs(d-driver.distance)<6?d-driver.distance:0
+  offsetX=Math.abs(x-driver.x)<2?x-driver.x:0
+ }
+ function step(){
+  if(latest){const m=latest;latest=null;reconcile(m)}
+  if(finished)return
+  const input=sample()
+  transmit(input)
+  if(performance.now()-lastReceive>450&&localTick-lastTick>=48)return
+  if(localTick>=Math.ceil((performance.now()-goAt)*.12)+2)return
+  history.push({seq:sequence,tick:++localTick,input})
+  if(history.length>48)history.shift()
+  predict(input)
+  elapsed=localTick*dt
+  offsetD*=.86;offsetX*=.86
+  interpolateField(dt,laps*length,elapsed)
+  marks(driver);film.record(driver,bots,elapsed,false)
+ }
+ function render(draw){
+  if(!online)return draw()
+  const d=driver.distance,x=driver.x
+  try{driver.distance+=offsetD;driver.x+=offsetX;return draw()}
+  finally{driver.distance=d;driver.x=x}
+ }
+ function inventory(){
+  const boxes=partyRows().flatMap(d=>[-5,0,5].map(x=>({d,x,ready:0})))
+  const cars=[driver,...bots].map(car=>({car,kind:null})),shots=[]
+  let time=0
+  return {boxes,cars,shots,get time(){return time},
+   launch(_,back){if(cars[0].kind!=null)fire=back?-1:1},
+   sync(m){
+    time=m.items.time
+    boxes.forEach((b,i)=>b.ready=m.items.boxes[i])
+    for(const entry of cars)entry.kind=m.field.find(f=>f.id===entry.car.id)?.kind??null
+    const byId=new Map(shots.map(s=>[s.serial,s]))
+    shots.splice(0,shots.length,...m.items.shots.map(s=>Object.assign(byId.get(s.serial)??{},s)))
+   }
+  }
+ }
+ function resume(seq){sequence=seq;history=[];fire=0}
+ return {resume,reset,receive,step,render,inventory,count:()=>transmit(sample()),
+  status:()=>({sequence,ack,lastTick,localTick,finished,rank,mode,distance:driver.distance})}
+}

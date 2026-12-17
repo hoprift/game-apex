@@ -4,7 +4,8 @@ import {Group,PerspectiveCamera} from 'three'
 import {broadcast,photoAt} from './broadcast.js'
 import {courses,crests,banking,length,updateFlight,limits} from './route.js'
 import {newDriver,loadCourse} from './driving.js'
-import {drivingStunts,driftShow} from './stunts.js'
+import {createPilot} from './race-controller.js'
+import {offlineField} from './stunts.js'
 import {breakables} from './breakables.js'
 
 test('finish photo holds the interpolated crossing while the camera orbits',()=>{
@@ -61,7 +62,7 @@ test('all themes have breakable cargo, banked roads and speed-sensitive crest fl
 test('passes pay once, start a counterattack and stack into a photo finish',()=>{
  const c=Object.assign(newDriver(),{distance:length-4,time:5,v:60})
  const bots=[-3,3].map((x,i)=>({x,d:length-3+i,speed:30,style:'hunter'}))
- const step=()=>drivingStunts(c,bots,length,1/120)
+ const step=()=>offlineField(c,bots,length)
  step()
  assert.equal(c.stunt.name,'DRAUFGÄNGER')
  c.air=true;c.lift=2;c.distance+=1.2
@@ -82,14 +83,34 @@ test('passes pay once, start a counterattack and stack into a photo finish',()=>
 
 test('wall clearance requires sustained clean driving and contacts break flow',()=>{
  const c=Object.assign(newDriver(),{distance:45,time:2,v:52,x:limits(45,0)[1]-.25})
- const step=()=>drivingStunts(c,[],length,1/60)
- for(let i=0;i<15;i++)step()
+ const step=()=>offlineField(c,[],length)
+ for(let i=0;i<31;i++)step()
  assert.equal(c.score,0)
  step()
  assert.equal(c.stunt.name,'LACKKRATZER')
- driftShow(c)
- assert.equal(c.flow,2)
+ assert.ok(c.flowUntil>c.time)
  c.contact=true;step()
- c.contact=false;driftShow(c)
- assert.equal(c.flow,1)
+ assert.ok(c.flowUntil<=c.time)
+})
+
+test('Kern advances at 120 Hz across display rates and interpolation preserves simulation state',()=>{
+ for(const hz of [30,60,144]){
+  const pilot=createPilot(),car=newDriver()
+  pilot.reset(car,{track:'alpine'})
+  for(let i=0;i<hz;i++){
+   pilot.frame(car,1/hz,dt=>{
+    pilot.begin(car)
+    car.distance+=dt*12
+   },()=>true)
+  }
+  assert.equal(pilot.status().ticks,120)
+  const distance=car.distance
+  assert.ok(Math.abs(distance-12)<1e-8)
+  pilot.frame(car,1/240,()=>assert.fail('premature tick'),()=>true)
+  pilot.render(car,()=>assert.ok(Math.abs(car.distance-11.95)<1e-8))
+  assert.equal(car.distance,distance)
+  pilot.reset(car,{})
+  assert.equal(pilot.status().ticks,0)
+  pilot.render(car,()=>assert.equal(car.distance,distance))
+ }
 })

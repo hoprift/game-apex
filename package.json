@@ -1,1 +1,38 @@
-{"name":"apex-rush","private":true,"type":"module","scripts":{"lan":"npm run build && vite preview --host 0.0.0.0","test":"node --test records.test.js action.test.js driving.test.js specials.test.js scene-life.test.js branches.test.js handling.test.js finish-order.test.js performance.test.js racing-features.test.js rio-terrain.test.js rio-city.test.js forma-car.test.js forma-districts.test.js rio-forma.test.js coast2-forma.test.js coast-nature.test.js coast-city.test.js port-forma.test.js dubai-forma.test.js sakura-forma.test.js","tracks":"node tracks.js && node course-outlines.js","party":"cargo run --manifest-path backend/Cargo.toml","dev":"vite","build":"vite build && node standalone.js","forma:sync":"node forma-sync/sync.js","test:forma":"node --test forma-sync/sync.test.js"},"dependencies":{"@fontsource/barlow":"^5.3.1","@fontsource/orbitron":"^5.3.1","three":"^0.187.0","vite":"^8.4.2"}}
+{
+  "name": "apex-rush",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lan": "npm run build && vite preview --host 0.0.0.0",
+    "test": "node --test records.test.js action.test.js driving.test.js specials.test.js scene-life.test.js branches.test.js handling.test.js finish-order.test.js performance.test.js racing-features.test.js rio-terrain.test.js rio-city.test.js forma-car.test.js forma-districts.test.js rio-forma.test.js coast2-forma.test.js coast-nature.test.js coast-city.test.js port-forma.test.js dubai-forma.test.js sakura-forma.test.js",
+    "tracks": "node tracks.js && node course-outlines.js",
+    "party": "node server/online.mjs",
+    "dev": "vite",
+    "build": "vite build && node standalone.js",
+    "forma:sync": "node forma-sync/sync.js",
+    "test:forma": "node --test forma-sync/sync.test.js",
+    "test:browser": "node browser-test.mjs && node browser-laps.mjs",
+    "party:closed": "node server/closed.mjs",
+    "test:party": "node --test --test-concurrency=1 server/tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/orbitron": "^5.3.1",
+    "@kern/runtime": "file:vendor/kern-runtime-0.11.0.tgz",
+    "three": "^0.187.0",
+    "vite": "^8.4.2",
+    "ws": "8.23.3"
+  },
+  "imports": {
+    "#kern-source": {
+      "node": "./kern-node.js",
+      "default": "./kern-browser.js"
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.64.0"
+  }
+}

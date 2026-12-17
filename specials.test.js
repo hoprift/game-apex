@@ -8,7 +8,7 @@ import {routePace,specialHazard,eventLane,checkpoints,beach,submerged,ebb,cranes
 const select=id=>loadCourse(courses.find(c=>c.id===id))
 function step(distance,x,time=0){
  const car=Object.assign(newDriver(),{distance,x,v:52,time})
- driveCar(car,new Set('w'),1/60)
+ driveCar(car,new Set('w'),1/120)
  return car
 }
 
@@ -18,7 +18,7 @@ test('Red Mesa freight train crosses only the lower route',()=>{
  assert.equal(blocked.v,0)
  assert.ok(blocked.distance<=trainD-4.49)
  blocked.time=7
- for(let i=0;i<60;i++)driveCar(blocked,new Set('w'),1/60)
+ for(let i=0;i<120;i++)driveCar(blocked,new Set('w'),1/120)
  assert.ok(blocked.v>0)
  assert.equal(step(trainD-.4,4,2).hit,0)
  assert.equal(step(trainD-.4,-4,7).hit,0)
@@ -45,7 +45,7 @@ test('Sakura downhill rewards two controlled drifts',()=>{
  const car=Object.assign(newDriver(),{v:43,distance:3150})
  for(let i=0;i<2;i++){
   car.driftPoints=45
-  driveCar(car,new Set(),1/60)
+  driveCar(car,new Set(),1/120)
  }
  assert.equal(car.turboLabel,'BERGDRIFT ×2')
  assert.ok(car.score>=500)
@@ -63,7 +63,7 @@ test('Safari gates fit the open road and trigger the bonus once',()=>{
  for(const [mark,x] of checkpoints){
   assert.ok(limits(mark,x)[1]>=x+4.5)
   Object.assign(car,{distance:mark-.3,v:41,x})
-  driveCar(car,new Set(),1/60)
+  driveCar(car,new Set(),1/120)
  }
  assert.equal(car.safari,3)
  assert.equal(car.turboLabel,'SAFARI-TURBO')
@@ -110,7 +110,7 @@ test('Vegas pays the jackpot after the third ring',()=>{
  for(let i=0;i<3;i++){
   const {d,x}=pickup(i,0)
   Object.assign(car,{distance:d-.2,x,v:40})
-  driveCar(car,new Set('w'),1/60)
+  driveCar(car,new Set('w'),1/120)
   assert.equal(car.score,i===2?777:0)
  }
  assert.ok(car.turbo>2)
