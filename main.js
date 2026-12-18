@@ -1,3 +1,4 @@
+import './hoprift-session.js'
 import {correctionWeight} from '@kern/runtime'
 import {actionRows as partyRows} from './action-rows.js'
 import {offlineField} from './stunts.js'
