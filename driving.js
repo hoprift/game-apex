@@ -201,6 +201,15 @@ function syncMotion(c,p){
 }
 const powerRow=new Float64Array(12)
 const grids=new WeakMap()
+const slices=new WeakMap()
+function rowsOf(buffer,width,start=0){
+    let rows=slices.get(buffer)
+    if(!rows){
+        rows=Array.from({length:(buffer.length-start)/width},(_,i)=>buffer.subarray(start+i*width,start+(i+1)*width))
+        slices.set(buffer,rows)
+    }
+    return rows
+}
 function gridStep(bots,car,elapsed,goal){
     if(grids.get(bots)?.contacts.length!==bots.length*16)grids.set(bots,{grid:new Float64Array(10+bots.length*32),contacts:new Float64Array(bots.length*16),
         routes:new Float64Array(bots.length*24),motion:new Float64Array(bots.length*12),pace:new Float64Array(bots.length*6),power:new Float64Array(bots.length*12)})
@@ -208,8 +217,8 @@ function gridStep(bots,car,elapsed,goal){
     grid.set([length,goal,elapsed,car.distance,car.x,car.v,handling.top,handling.nitroTop,handling.accel,handling.brake])
     for(const [i,b] of bots.entries()){
         const old=b.d,a=wrap(old),style=b.style??styles[b.i]
-        const row=grid.subarray(10+32*i,42+32*i)
-        const link=contacts.subarray(16*i,16*i+16)
+        const row=rowsOf(grid,32,10)[i]
+        const link=rowsOf(contacts,16)[i]
         // Keep contact history attached to the rival even when the field is reordered.
         link[10]=+(b.previousGap!=null&&!!b.touching)
         link[11]=b.previousGap??0
@@ -217,7 +226,7 @@ function gridStep(bots,car,elapsed,goal){
         link[4]=b.x;link[9]=old;link[8]=0
         row.fill(0)
         ;[row[10],row[11]]=limits(old,b.x)
-        row.set([old,b.x,b.speed??0])
+        row[0]=old;row[1]=b.x;row[2]=b.speed??0
         if(b.finish||b.power){row[31]=1;continue}
         b.gridD??=old
         b.reserve??=style==='strategist'?2.8:1.75
@@ -248,7 +257,7 @@ export function resolveContacts(car,bots,contacts,elapsed){
     p.set(limits(car.distance,car.x),33)
     p[38]=+!!car.boost;p[45]=+!!car.contact
     for(const [i,b] of bots.entries()){
-        const row=contacts.subarray(i*16,i*16+16)
+        const row=rowsOf(contacts,16)[i]
         if(car.power||b.power||b.finish||b.gone){
             row.fill(0);b.previousGap=undefined;b.touching=false;b.rewardAt=0
             continue
@@ -269,7 +278,7 @@ export function resolveContacts(car,bots,contacts,elapsed){
     }
     if(p[47]){car.contact=true;breakChain(car)}
     for(const [i,b] of bots.entries()){
-        const row=contacts.subarray(i*16,i*16+16)
+        const row=rowsOf(contacts,16)[i]
         if(!row[8])continue
         b.d=row[14];b.x=row[15];b.speed=row[2]
         b.touching=!!row[10];b.previousGap=row[11];b.rewardAt=elapsed+row[12]
@@ -364,11 +373,11 @@ function advanceField(bots,car,elapsed,goal){
     const {p,rows}=courseBatch(bots.length)
     let powered=0
     for(const [i,b] of bots.entries()){
-        const old=b.d,row=grid.subarray(10+32*i,42+32*i)
+        const old=b.d,row=rowsOf(grid,32,10)[i]
         b.time=elapsed
         if(!b.finish&&!b.power){
             b.x=row[1];b.speed=row[2]
-            ;[b.reserve,b.turbo,b.shift,b.slip,b.bodyRoll,b.yaw]=row.subarray(15,21)
+            b.reserve=row[15];b.turbo=row[16];b.shift=row[17];b.slip=row[18];b.bodyRoll=row[19];b.yaw=row[20]
             b.boost=!!row[29]
             if(row[30]){b.reaction='?!';b.reactionUntil=elapsed+.6}
         }
@@ -393,7 +402,7 @@ function advanceField(bots,car,elapsed,goal){
     }
     let j=0
     for(const [i,b] of bots.entries()){
-        const m=motion.subarray(12*i,12*i+12),r=rows[i]
+        const m=rowsOf(motion,12)[i],r=rows[i]
         if(b.finish){b.d=m[0];b.speed=m[2];r[7]=3;continue}
         b.gear=m[8];b.shift=m[9]
         if(b.power){

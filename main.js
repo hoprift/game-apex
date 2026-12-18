@@ -9,7 +9,7 @@ import {betterLap,lapRecorder,loadGhost,saveGhost,ghostPose} from './ghost.js'
 import {prefs,savePreferences,settings,action,binding,frameLimiter} from './settings.js'
 import {t} from './language.js'
 import {chooseTrack} from './course-picker.js'
-import {graphicsProfile} from '@kern/runtime'
+import {graphicsProfile,presentationClock} from '@kern/runtime'
 import {raceGraphics} from './graphics.js'
 import {roadFinish} from './road-fx.js'
 import {adaptiveResolution} from './adaptive.js'
@@ -52,6 +52,7 @@ const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
 $('sky').before(renderer.domElement)
 renderer.domElement.style.zIndex='-1'
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.08,440)
+scene.matrixAutoUpdate=false
 scene.fog=new T.FogExp2(0x86daff,.0046)
 const ambient=new T.HemisphereLight(0xffffff,0x98bbee,1.65)
 scene.add(ambient)
@@ -84,6 +85,9 @@ let mapXY,startFlag,litBars=0
 const mapBase=document.createElement('canvas')
 mapBase.width=ctx.canvas.width
 mapBase.height=ctx.canvas.height
+function hudHidden(node,value){
+ if(node.hidden!==!!value)node.hidden=!!value
+}
 function hudText(node,text){
  if(node.textContent!==text)node.textContent=text
 }
@@ -106,6 +110,7 @@ function buildWorld(){
   resources.forEach(r=>r.dispose())
  }
  landscape=new T.Group()
+ landscape.matrixAutoUpdate=false
  scene.add(landscape)
  const night=course.zone===4||course.zone===13
  camera.far=course.id==='savanna'?1250:course.id==='rio'?950:440
@@ -171,7 +176,26 @@ function showCourse(){
  $('courseName').textContent=$('mapName').textContent=course.name.toUpperCase()
  $('courseInfo').textContent=t('STRECKE')+' '+String(courses.indexOf(course)+1).padStart(2,'0')+' / '+String(courses.length).padStart(2,'0')+'   ·   '+(length/1000).toFixed(2).replace('.',prefs.lang==='en'?'.':',')+' KM'
 }
-function drawMap(){
+const mapDue=presentationClock(),mapPositions=[]
+let lastMap,lastMode
+function drawMap(dt){
+ const cut=lastMap!==mapXY||lastMode!==mode
+ if(!mapDue(dt,prefs.graphics==='low'||adaptive.effectScale<.8?30:60,cut))return
+ lastMap=mapXY
+ lastMode=mode
+ let changed=cut||mapPositions[0]!==player.position.x||mapPositions[1]!==player.position.z
+ mapPositions[0]=player.position.x
+ mapPositions[1]=player.position.z
+ let n=2
+ for(const b of bots){
+  if(b.gone)continue
+  const p=b.mesh.position
+  if(mapPositions[n]!==p.x||mapPositions[n+1]!==p.z)changed=true
+  mapPositions[n++]=p.x
+  mapPositions[n++]=p.z
+ }
+ if(!changed&&mapPositions.length===n)return
+ mapPositions.length=n
  ctx.clearRect(0,0,400,230)
  ctx.drawImage(mapBase,0,0)
  drawMarkers(ctx,mapXY,bots,player,startFlag)
@@ -420,7 +444,7 @@ function setMode(next){
  cancelSelection()
  if(next!=='race')$('perfectAction').hidden=true
  mode=next
- $('stunt').hidden=true
+ hudHidden($('stunt'),true)
  $('gameModes').hidden=mode!=='solo'
  $('itemGuide').hidden=mode!=='solo'
  $('actions').hidden=mode==='solo'
@@ -447,7 +471,7 @@ function setMode(next){
  if(mode==='solo'||mode==='count')document.title='Apex Rush • '+course.name
  $('speed').hidden=!running
  $('map').hidden=!running
- $('effect').hidden=true
+ hudHidden($('effect'),true)
  document.body.classList.toggle('editing',editing)
  $('menu').hidden=!paused&&!end&&mode!=='menu'&&mode!=='solo'
  $('menu').classList.toggle('overlay',paused)
@@ -725,7 +749,7 @@ function render(dt){
   preview(renderer,dt);return
  }
  const turbo=driver.turbo>0&&driver.boost&&driver.padTime<=0
- $('effect').hidden=mode!=='race'||(!turbo&&driver.padTime<=0)
+ hudHidden($('effect'),mode!=='race'||(!turbo&&driver.padTime<=0))
  hudText($('effect'),turbo?t(driver.turboLabel):driver.pad>0?'BOOST':'TEMPO −')
  $('effect').style.color=turbo||driver.pad>0?'#29ffbb':'#ff6243'
 
@@ -740,12 +764,12 @@ function render(dt){
  atmosphere(mode==='race',player,driver,bots,elapsed,online)
  cargo.draw(elapsed,distance,mode==='race'?[driver,...bots]:[],sound?smashSound:null)
  const stunt=driver.stunt
- $('stunt').hidden=!stunt||mode!=='race'||driver.time>=stunt.until
+ hudHidden($('stunt'),!stunt||mode!=='race'||driver.time>=stunt.until)
  if(!$('stunt').hidden)hudText($('stunt'),t(stunt.name)+'  +'+stunt.earned+' PTS'+(stunt.flow>1?'  ·  FLOW ×'+stunt.flow:''))
  if(mode==='race'||mode==='count')itemView?.draw()
  chase(camera,driver,mode==='race'?dt:0,prefs)
  if(view!=='chase'&&(mode==='race'||mode==='paused'))mountedCamera(camera,player,driver,view,prefs.shake)
- $('draftMeter').hidden=!driver.draft
+ hudHidden($('draftMeter'),!driver.draft)
  if(driver.draft)$('draftMeter').style.setProperty('--tow',Math.round(driver.tow*100)+'%')
  if(mode==='solo'||mode==='count')showcase(camera,driver,mode,mode==='count'?3-count:phase)
  let replay
@@ -769,9 +793,9 @@ function render(dt){
  animate(mode==='paused'||freeze?0:dt,mode==='solo'?phase:elapsed,distance,camera,driver,laps)
  puffs(driver,mode==='race'?dt:0,mode==='replay',adaptive.effectScale,camera)
  hudText($('gear'),driver.gear===-1?'R':'G'+driver.gear)
- $('gear').hidden=mode!=='race'
+ hudHidden($('gear'),mode!=='race')
  $('gear').style.color=driver.shift>0?'#29ffe9':'white'
- $('brake').hidden=mode!=='race'||!!driver.power||driver.air||v<brakeSpeed(distance+v*.6,x)+1
+ hudHidden($('brake'),mode!=='race'||!!driver.power||driver.air||v<brakeSpeed(distance+v*.6,x)+1)
  hudText($('km'),String(Math.round(v*3.6)).padStart(3,'0'))
  const lit=T.MathUtils.clamp(Math.ceil(2+v*20/(driver.gear===-1?reverseLimit:driver.spec.top)),0,bars.length)
  while(litBars<lit){
@@ -786,9 +810,9 @@ function render(dt){
  hudText($('charge'),Math.floor(driver.nitro)+'%')
  $('nitro').classList.toggle('burning',driver.boost)
  if(driver.lastLap)hudText($('split'),t('RUNDE')+' '+driver.lapTimes.length+'  ·  '+clock(driver.lapTimes.at(-1)))
- $('split').hidden=!driver.lastLap||elapsed-driver.lastLap>3
+ hudHidden($('split'),!driver.lastLap||elapsed-driver.lastLap>3)
  const drifting=driver.driftPoints>0
- $('stages').hidden=!drifting
+ hudHidden($('stages'),!drifting)
 
  if(drifting){
   $('stages').style.color=color
@@ -805,7 +829,7 @@ function render(dt){
  const feedback=driver.notice>0&&/^(PERFEKTE LANDUNG|TOR VERFEHLT|HÖHENROUTE|GEHEIMWEG|GÜTERZUG|CONTAINER|VERKEHR|SAVANNE|TOR VERPASST)/.test(driver.message)
  hudText($('reward'),t((feedback?driver.message:activityHint(driver)||routeHint(distance,x))||warning|| (driver.wheelspin>.55?'BURNOUT':drifting?driver.angle+'°  ·  '+(driver.precision>.46&&stage>=2?'PERFEKT ×':'DRIFT ×')+Math.min(5,driver.combo+1)+'   '+Math.round(driver.driftPoints*Math.min(5,driver.combo+1))+' PTS':
   course.express&&wrap(distance)>86&&wrap(distance)<179?'EXPRESS  ↗  RECHTS':driver.notice>0?driver.message:hint?hint:driver.air?'FLUG · '+binding('w')+' / '+binding('s')+'  NEIGEN':driver.boost?'NITRO':driver.chain>0?'KOMBO ×'+driver.combo+' · '+driver.chain.toFixed(1)+' s':'')))
- drawMap()
+ drawMap(dt)
  audio?.update(driver,bots,driver.gear===-1?(controls.has('s')||controls.brake)&&!controls.has('w'):driver.prevGas>0,mode,sound,rank,replay)
  visuals.update(dt,driver,bots,roadFinish(driver)==='wet',mode==='race'&&(keys.has('s')||controls.brake>0))
  if(mode==='race')drawSpeed(scene,camera,driver,graphicsProfile(prefs.graphics).bloom,prefs.graphics!=='low')

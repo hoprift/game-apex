@@ -258,9 +258,16 @@ export function point(d,x=0){
  p.addScaledVector(right,x)
  return {p,angle,pitch,q,right,up}
 }
+// Same tangent as point(), without elevation, banking or orientation objects.
+const front=new Vector3(),back=new Vector3()
+function heading(d){
+ path.getPointAt(wrap(d+1)/baseLength,front)
+ path.getPointAt(wrap(d-1)/baseLength,back)
+ if(course.mirror){front.x=850-front.x;back.x=850-back.x}
+ return Math.atan2(-(front.x-back.x),-(front.z-back.z))
+}
 export function turn(d){
-
- return Math.sin(point(d+9).angle-point(d-9).angle)/18
+ return Math.sin(heading(d+9)-heading(d-9))/18
 }
 
 // Distances refer to the lip of each ramp. The deck rises quadratically.
