@@ -458,6 +458,7 @@ function setMode(next){
  viewer.show(mode==='spectate',!!party?.room?.series.length)
  phase=0
  document.body.dataset.mode=mode
+ document.body.dataset.gameState=mode==='paused'?'paused':['race','count','replay','spectate'].includes(mode)?'playing':'menu'
  const editing=mode==='garage',end=mode==='end',paused=mode==='paused',running=['race','count'].includes(mode)
  for(const b of bots)b.mesh.visible=!end&&!b.gone
  $('garage').hidden=!editing
