@@ -103,3 +103,14 @@ export function createRace({players,track,laps,action,collisions,seed,race}){
     return {input,suspend,step,snapshot,cars,items,get tick(){return tick},get done(){return cars.every(inactive)},
         leave(id){const c=cars.find(c=>c.id===id);if(c)c.gone=true}}
 }
+
+// Encode the shared public fields once on the race thread. Each private
+// state and sequence is still paired only with its owner's socket.
+export function encodeFrame({race,tick,drivers,items},finish){
+    const field=drivers.map(({id,pose,kind,state})=>({id,pose,kind,power:state.power,finish:state.finish}))
+    const common=JSON.stringify({type:'frame',race,tick,field,items}).slice(0,-1)
+    return {race,tick,finish,drivers:drivers.map(({id,state,seq})=>({
+        id,rank:state.rank,finish:state.finish,earned:state.earned,
+        payload:common+','+JSON.stringify({seq,self:state}).slice(1)
+    }))}
+}

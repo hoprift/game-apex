@@ -27,10 +27,14 @@ export function validInput(m,seq){
         Number.isFinite(m.axis)&&Math.abs(m.axis)<=1&&[m.brake,m.gas].every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&
         typeof m.hand==='boolean'&&typeof m.nitro==='boolean'&&[-1,0,1].includes(m.fire)
 }
-function send(ws,data){
+export function send(ws,data,replaceable=false){
     if(ws.readyState!==WebSocket.OPEN)return
     if(ws.bufferedAmount>1048576){ws.terminate();return}
-    ws.send(JSON.stringify(data))
+    // Dropping an intermediate snapshot is safe: every frame is complete.
+    // Admission, results, recovery and finish frames always take priority.
+    if(replaceable&&ws.bufferedAmount>65536)return false
+    ws.send(typeof data==='string'?data:JSON.stringify(data))
+    return true
 }
 const points=[10,8,6,4,2,1]
 const now=()=>performance.timeOrigin+performance.now()
@@ -38,7 +42,11 @@ export function installParty(http,options={}){
     const sockets=new WebSocketServer({noServer:true,perMessageDeflate:false,maxPayload:4096})
     const rooms=new Map()
     let lastId=0,disconnects=0
-    function broadcast(r,m){for(const p of r.players)send(p.ws,m)}
+    let skipped=0
+    function broadcast(r,m){
+        const text=JSON.stringify(m)
+        for(const p of r.players)send(p.ws,text)
+    }
     const connected=p=>p.ws.readyState===WebSocket.OPEN
     function sync(r){
         // Keep seat secrets and recovery snapshots strictly per-connection.
@@ -55,7 +63,7 @@ export function installParty(http,options={}){
         r.worker=null
         worker?.terminate()
         r.phase='lobby'
-        for(const p of r.players){p.ready=false;p.lobbyReady=false}
+        for(const p of r.players){p.ready=false;p.lobbyReady=false;p.lastFrame=null}
     }
     function cancel(r,reason){
         stop(r)
@@ -113,13 +121,14 @@ export function installParty(http,options={}){
                 r.sampleAt=stamp;r.rateTick=frame.tick
             }
             let changed=false
-            const others=frame.drivers.map(({id,pose,kind,state})=>({id,pose,kind,power:state.power,finish:state.finish}))
+            if(!frame.finish)worker.postMessage({type:'ack'})
             for(const p of r.players){
                 const own=frame.drivers.find(c=>c.id===p.id)
-                if(own.state.finish&&!p.place){
-                    p.place=own.state.rank;p.time=own.state.finish;p.earned=own.state.earned;changed=true
+                if(own.finish&&!p.place){
+                    p.place=own.rank;p.time=own.finish;p.earned=own.earned;changed=true
                 }
-                send(p.ws,p.lastFrame={type:'frame',race,tick:frame.tick,seq:own.seq,self:own.state,field:others,items:frame.items})
+                p.lastFrame=own.payload
+                if(send(p.ws,own.payload,!frame.finish)===false)skipped++
             }
             if(r.players.every(p=>p.place))complete(r)
             else if(changed)sync(r)
@@ -289,7 +298,7 @@ export function installParty(http,options={}){
     }
     dispose.stats=()=>{
         const active=[...rooms.values()].filter(r=>r.phase!=='lobby')
-        return {clients:sockets.clients.size,rooms:rooms.size,active:active.length,disconnects,
+        return {clients:sockets.clients.size,rooms:rooms.size,active:active.length,disconnects,skipped,
             ping:mean([...sockets.clients].map(ws=>ws.rtt)),hz:mean(active.map(r=>r.rate))}
     }
     return dispose
