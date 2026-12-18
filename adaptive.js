@@ -1,6 +1,10 @@
 import {frameBudget} from '@kern/runtime'
 // Sample animation callbacks before frame limiting. In particular, a 30 FPS
 // cap on a 60 Hz monitor must not look like GPU overload.
+export function bufferScale(scale,base){
+ // Shed distant detail and effects first. Keep Low's full scaling range.
+ return base<1?base*scale:Math.max(.9,scale)
+}
 export function adaptiveResolution(renderer,pause,budget=()=>1,goal=()=>60){
  let lost=false,scale=1,previousMode,previousCap
  const notice=document.createElement('div')
@@ -11,7 +15,7 @@ export function adaptiveResolution(renderer,pause,budget=()=>1,goal=()=>60){
  const {sample,reset}=frameBudget()
  function resize(){
   const maximum=Math.min(devicePixelRatio,1.65)
-  renderer.setDrawingBufferSize(innerWidth,innerHeight,maximum*scale*budget())
+  renderer.setDrawingBufferSize(innerWidth,innerHeight,maximum*bufferScale(scale,budget()))
  }
  renderer.domElement.addEventListener('webglcontextlost',event=>{
   event.preventDefault()
@@ -44,8 +48,10 @@ export function adaptiveResolution(renderer,pause,budget=()=>1,goal=()=>60){
    }
    const next=sample(now,Math.min(goal(),cap||Infinity))
    if(Math.abs(next-scale)>.01){
+    const base=budget()
+    const changed=bufferScale(scale,base)!==bufferScale(next,base)
     scale=next
-    resize()
+    if(changed)resize()
    }
   }
  }

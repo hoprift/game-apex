@@ -150,7 +150,7 @@ export function speedPass(renderer){
   void main(){
    vec2 r=v-vec2(.5,.58);
    float edge=smoothstep(.26,.64,length(r));
-   vec2 stepUV=r*(.003*power+.005*boost)*edge;
+   vec2 stepUV=r*(.001*power+.003*boost)*edge;
    vec3 col=texture2D(frame,v).rgb;
    if(power+boost>.001){
     for(int i=1;i<5;i++)col+=texture2D(frame,v-stepUV*float(i)).rgb;
@@ -175,8 +175,9 @@ export function speedPass(renderer){
  const size=new T.Vector2()
  return (scene,cam,car,bloom=0,enabled=true)=>{
   uniforms.bloom.value=bloom
-  const power=smoothstep(car.v,39,80)*(1-.28*smoothstep(Math.abs(car.slip||0),.12,.55))
-  if(!enabled||(!bloom&&power<.01&&car.cam.kick<.01)){renderer.render(scene,cam);return}
+  const power=car.cam.kick<.01?0:smoothstep(car.v,39,80)*car.cam.kick*(1-.28*smoothstep(Math.abs(car.slip||0),.12,.55))
+  // Without bloom, keep native canvas antialiasing until an actual boost.
+  if(!enabled||(!bloom&&car.cam.kick<.01)){renderer.render(scene,cam);return}
   renderer.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)
   renderer.setRenderTarget(target);renderer.render(scene,cam);renderer.setRenderTarget(null)

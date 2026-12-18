@@ -32,3 +32,20 @@ test('static scenery reuses visibility only while both view and projection match
  refresh(camera)
  assert.equal(count(),0)
 })
+
+test('static props respond to a detail change without camera motion',async()=>{
+ await prepareForma('alpine',async url=>new Response(await readFile(url)))
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.1,500)
+ const name=Object.keys(formaAssets('alpine'))[0]
+ const props=formaScenery('alpine',scene)
+ props.place(name,0,0,-1)
+ const refresh=props.finish()
+ const {center,radius}=scene.children[0].geometry.boundingSphere
+ camera.position.copy(center)
+ camera.position.z+=radius+.9*T.MathUtils.clamp(radius*5,32,90)-1
+ refresh(camera)
+ assert.equal(scene.children[0].count,1)
+ camera.userData.detail=.83
+ refresh(camera)
+ assert.equal(scene.children[1].count,1)
+})

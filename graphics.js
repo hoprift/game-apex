@@ -63,7 +63,7 @@ export function raceGraphics(renderer,scene,camera,sun,player){
   profile=q
   scene.fog.density=baseFog*q.haze
   camera.userData.detail=q.detail
-  const size=Math.min(q.shadow,renderer.capabilities.maxTextureSize)
+  const size=Math.min(q.shadow,3072,renderer.capabilities.maxTextureSize)
   if(size!==shadow.mapSize.x){
    shadow.dispose();shadow.map=null
    shadow.mapSize.setScalar(size||512)
@@ -120,7 +120,8 @@ export function raceGraphics(renderer,scene,camera,sun,player){
    else vehicle(mesh)
   }
   const delta=lastFocus.distanceToSquared(focus)
-  if(sun.castShadow&&refresh(dt,delta>.0001||bots.length>0||driver.air,delta>.04)){
+  // Only jumps over four metres bypass the clock. Normal travel can exceed 20 cm per frame.
+  if(sun.castShadow&&refresh(dt,delta>.0001||bots.length>0||driver.air,delta>16)){
    shadow.needsUpdate=true
    lastFocus.copy(focus)
   }

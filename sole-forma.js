@@ -129,8 +129,7 @@ export function formaScenery(id,scene){
    // instance moves into it through culling or a detail-level change.
    const cutoff=['Cairo Sandstone Stack','Cairo Bunting','Cairo Giza Pyramid'].includes(name)?Infinity:western||['Cairo Nubian House','Cairo Dovecote','Cairo Desert Standard','Cairo Fishing Jetty','Cairo Nile Angler','Cairo Great Sphinx','Cairo Taxi','Cairo Lotus Gate','Cairo Desert Pavilion'].includes(name)?140:near
    for(const item of items){
-    item.close=(cutoff+item.sphere.radius)**2
-    item.middle=(cutoff*2.6+item.sphere.radius)**2
+    item.cutoff=cutoff
    }
    const levels=meshes.map(mesh=>({mesh,slots:[],dirty:false}))
    batches.push({tiles:[...tiles.values()],levels})
@@ -138,11 +137,14 @@ export function formaScenery(id,scene){
   // Static placements depend only on the camera. Keep the previous packed
   // instances for repeated frames, including pauses and capped simulation.
   const view=new T.Matrix4(),lens=new T.Matrix4(),eye=new T.Vector3()
-  let valid=false
+  let valid=false,lastDetail
   return camera=>{
    if(!camera)return
    camera.updateMatrixWorld()
-   if(valid&&eye.equals(camera.position)&&view.equals(camera.matrixWorldInverse)&&lens.equals(camera.projectionMatrix))return
+   // Preserve the original range for landmarks and for full quality.
+   const detail=T.MathUtils.clamp(camera.userData?.detail??1,.65,1)
+   if(valid&&detail===lastDetail&&eye.equals(camera.position)&&view.equals(camera.matrixWorldInverse)&&lens.equals(camera.projectionMatrix))return
+   lastDetail=detail
    eye.copy(camera.position)
    view.copy(camera.matrixWorldInverse)
    lens.copy(camera.projectionMatrix)
@@ -152,9 +154,11 @@ export function formaScenery(id,scene){
     for(const level of levels){level.mesh.count=0;level.dirty=false}
     for(const tile of tiles){
      if(!frustum.intersectsSphere(tile.bounds))continue
-     for(const {matrix,sphere,tint,close,middle} of tile.items){
+     for(const {matrix,sphere,tint,cutoff} of tile.items){
       if(!frustum.intersectsSphere(sphere))continue
       const d=camera.position.distanceToSquared(sphere.center)
+      const range=cutoff>90?cutoff:cutoff*detail
+      const close=(range+sphere.radius)**2,middle=(range*2.6+sphere.radius)**2
       const level=levels[Math.min(levels.length-1,d<close?0:d<middle?1:2)]
       const mesh=level.mesh
       if(level.slots[mesh.count]===matrix){mesh.count++;continue}
