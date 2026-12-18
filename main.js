@@ -998,16 +998,18 @@ party=initParty({
 })
 $('partyRace').onclick=()=>{keys.clear();party.refresh()}
 
-import {predictionWindow} from './network-prediction.js'
+import {predictionWindow,controlCadence} from './network-prediction.js'
 
 // Only control samples cross the client-to-server boundary.
 function createNetworkRace(){
+ const cadence=controlCadence()
  const prediction=predictionWindow()
- let sequence=0,ack=0,lastTick=0,nextInput=0,fire=0
+ let sequence=0,ack=0,lastTick=0,fire=0
  let latest=null,offsetD=0,offsetX=0,finished=false
  const dt=1/120
  function reset(){
-  sequence=ack=lastTick=nextInput=fire=offsetD=offsetX=0
+  sequence=ack=lastTick=fire=offsetD=offsetX=0
+  cadence.reset()
   prediction.reset();latest=null;finished=false
  }
  // A held control must survive a slow render frame. Stop renewing on loss of focus.
@@ -1028,10 +1030,10 @@ function createNetworkRace(){
  }
  function transmit(input){
   const now=performance.now()
-  if(now<nextInput&&!fire)return
+  if(!cadence.due(input,now,fire))return
   if(!party.input({...input,seq:sequence+1,fire}))return
   sequence++
-  nextInput=now+32
+  cadence.sent(input,now)
   fire=0
  }
  function predict(input){
@@ -1118,7 +1120,8 @@ function createNetworkRace(){
   latest=null
   for(const b of bots){b.samples=[];b.playback?.reset()}
   prediction.reset(lastTick)
-  offsetD=offsetX=nextInput=fire=0
+  offsetD=offsetX=fire=0
+  cadence.reset()
  }
  return {resume,reset,receive,step,render,inventory,count:()=>transmit(sample()),
   status:()=>({net:party.stats(),sequence,ack,lastTick,localTick:prediction.tick,finished,rank,mode,distance:driver.distance})}

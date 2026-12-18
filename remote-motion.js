@@ -19,7 +19,7 @@ export function queuePose(car,pose,at,received){
 export function moveRemote(car,now,dt,goal,time){
  const samples=car.samples
  if(!samples?.length||car.gone)return
- // One send interval of playback delay absorbs bursts. Beyond the latest
+ // Adaptive playback absorbs bursts. Beyond the latest
  // sample predict longitudinal travel only, stopping after a short outage.
  const playback=car.playback?.sample(now)??now-50
  while(samples.length>1&&samples[1].stamp<=playback)samples.shift()
@@ -28,7 +28,10 @@ export function moveRemote(car,now,dt,goal,time){
  const value=car.interpolated??=new Float64Array(10)
  for(let i=0;i<10;i++)value[i]=b?a.pose[i]+(b.pose[i]-a.pose[i])*fraction:a.pose[i]
  const age=b?0:Math.min(.13,Math.max(0,playback-a.stamp)/1000)
- const k=1-Math.exp(-dt*38)
+ // Keep a full network frame for interpolation. Ease out the additional
+ // smoothing lag only on steady playback, never during a prolonged outage.
+ const stable=Math.max(0,Math.min(1,1-(now-playback-50)/20))
+ const k=1-Math.exp(-dt*(38+18*stable*Math.max(0,1-age/.05)))
  car.speed=value[2]
  car.d+=(Math.min(goal,value[0]+car.speed*age)-car.d)*k
  car.x+=(value[1]-car.x)*k
