@@ -144,7 +144,7 @@ export function foley(ac,out,ambient){
    }else if(zone===7)pulse(95,32,.08,1.25,0,lr,ambient)
   }
  }
- function update(c,edge,lr,pan=0,volume=1){
+ function update(c,edge,lr,pan=0,volume=1,texture=1200){
   const {v,slip,angle,air:flying,draft,boost,distance}=c
   const t=ac.currentTime,speed=Math.min(v/85,1)*volume
   const ground=flying?0:speed
@@ -152,7 +152,7 @@ export function foley(ac,out,ambient){
   const flow=Math.max(0,v-16)*.00185*(draft?.45:1)*(flying?1.55:1)*volume
   wind.forEach((w,i)=>w(flow,730+v*11+i*170,i?.73:-.73))
   road(ground*(.16+.027*Math.sin(distance*.64)),125+v*3,pan)
-  grit(ground*(.028+edge*(.09+.085*Math.sin(distance*3.1))),1200+v*6,lr*.7)
+  grit(ground*((texture===1200?.028:.069)+edge*(.09+.085*Math.sin(distance*3.1))),texture+v*6,lr*.7)
   const rubbing=c.time<c.rubUntil
   scrape?.(c.scrape||rubbing?ground*.75:0,.83+.32*speed,(rubbing?c.rubSide:lr)*.7)
   tires(slide*(rubber?.07:.23),1350+slide*480+Math.sin(t*39)*120,pan)

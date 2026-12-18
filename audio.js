@@ -1,3 +1,5 @@
+import {soundPath,roomResponse,surfaceEffect} from '@kern/runtime'
+import {roadFinish} from './road-fx.js'
 import {engineBank} from './engines.js'
 import {engineRev} from './motor-mix.js'
 import {biome,course,length,tunnel,limits,dirt,wrap} from './route.js'
@@ -62,7 +64,7 @@ export function createAudio(ac,mix,cues){
    rush(285,285,.12,.065,0,.061)
   }
   if(c.landing>p.landing){
-   pulse(142,42,.33,.2)
+   pulse(142,42,.33,.15+.09*Math.min(1,Math.abs(c.v)/55))
    sample('Soft_heavy',.52,.83)
    sample('Tin_medium',.11,1.2,0,.076)
    rush(960,410,.18,.23)
@@ -100,7 +102,7 @@ export function createAudio(ac,mix,cues){
   // Both engine banks feed road, including the tunnel echoes.
   smooth(road.gain,live||preview?.86:0,film?.005:.05)
   smooth(drive.gain,live?.9:film?.73:0)
-  smooth(wet.gain,inside&&live?1:0,film?.005:.11)
+  smooth(wet.gain,live?roomResponse(inside,c.v):0,film?.005:.11)
   mix.musicUpdate(on?mode:'',car.time<car.flowUntil?car.flow:0)
   const city=live&&course.id==='leipzig'&&mode!=='count'
   sound.ambience(on?mode:'',biome(c.distance),Math.min(1,c.v/85),t,inside,city?wrap(c.distance):null,c.time)
@@ -121,10 +123,12 @@ export function createAudio(ac,mix,cues){
     if(!b||b.gone){voice();return}
     const dz=((b.d-distance)%length+length*1.5)%length-length*.5
     const dx=b.x-car.x
-    const vol=.125*Math.max(0,1-Math.hypot(dx,dz)/45)**2
-    const doppler=1+Math.tanh(dz/5)*(v-b.speed)/340
+    const range=Math.hypot(dx,dz)
+    const closing=((v-b.speed)*dz+((car.lateral||0)-(b.lateral||0))*dx)/Math.max(1,range)
+    const path=soundPath(range,dx,closing,45)
+    const vol=.125*path.gain
     const rev=mode==='count'?.19+.12*Math.sin(t*(3+i)+i):engineRev(b.speed,b.gear)
-    voice(b.mesh.userData.type,rev,b.shift>.075?0:b.boost?1:.8,vol*.55,Math.tanh(dx/5),doppler)
+    voice(b.mesh.userData.type,rev,b.shift>.075?0:b.boost?1:.8,vol*.55,path.pan,path.pitch)
     const last=gaps.get(b)
     if(mode==='race'&&priorMode==='race'&&last*dz<=0&&last!==dz&&Math.abs(dz)<4&&Math.abs(dx)<6&&v>19&&t>nextPass){
      const side=Math.sign(dx)*.84
@@ -147,7 +151,7 @@ export function createAudio(ac,mix,cues){
    const lr=c.x-left<right-c.x?-1:1
    const edge=Math.max(0,1-Math.min(c.x-left,right-c.x)/.72)
    const gravel=dirt(c.distance)&&c.x< -1.6
-   sound.update(c,gravel?.7:Math.min(edge,1),lr,replay?.pan,replay?.volume)
+   sound.update(c,gravel?.7:Math.min(edge,1),lr,replay?.pan,replay?.volume,surfaceEffect(roadFinish(c)).pitch)
    if(film&&mode!==priorMode)rush(380,1800,.21,.62,replay.pan,0,.15)
    if(film)for(const {car:b,local} of replay.field){
     const last=gaps.get(b)

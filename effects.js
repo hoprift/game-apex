@@ -157,7 +157,7 @@ export function speedPass(renderer){
  }))
  const size=new T.Vector2()
  return (scene,cam,car)=>{
-  const power=smoothstep(car.v,39,80)
+  const power=smoothstep(car.v,39,80)*(1-.28*smoothstep(Math.abs(car.slip||0),.12,.55))
   if(power<.01&&car.cam.kick<.01){renderer.render(scene,cam);return}
   renderer.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)
@@ -177,12 +177,12 @@ export function driftSparks(player){
  const mesh=new T.Mesh(geo,mat)
  mesh.frustumCulled=false
  player.add(mesh)
- return (level,color,time,active,wall=0)=>{
+ return (level,color,time,active,wall=0,scale=1)=>{
   if(wall){level=2;color='#ffb04a'}
   mesh.visible=active&&level>0
   if(!mesh.visible)return
   mat.color.set(color)
-  const count=12*level
+  const count=(scale<.75?5:scale<.95?8:12)*level
   geo.setDrawRange(0,count*3)
   for(let i=0;i<count;i++){
    const side=wall||(i%2?1:-1)

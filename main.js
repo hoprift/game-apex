@@ -706,7 +706,7 @@ function render(dt){
  }
  const stage=driftLevel(driver.driftPoints)
  const color=['#ffffff','#49efff','#ffca38','#ff508e'][stage]
- sparks(stage,color,driver.time,mode==='race'&&!driver.air,driver.scrape?driver.wallSide:elapsed<driver.rubUntil?driver.rubSide:0)
+ sparks(stage,color,driver.time,mode==='race'&&!driver.air,driver.scrape?driver.wallSide:elapsed<driver.rubUntil?driver.rubSide:0,adaptive.effectScale)
  if(mode==='menu'){
   audio?.update(driver,bots,false,mode,sound)
   lobby.render(renderer,dt,showroomMove?phase:1);return
@@ -758,7 +758,7 @@ function render(dt){
   ambient.color.setHex(0xffffff).lerp(new T.Color(0xbab5ff),night)
  }
  animate(mode==='paused'||freeze?0:dt,mode==='solo'?phase:elapsed,distance,camera,driver,laps)
- puffs(driver,mode==='race'?dt:0,mode==='replay')
+ puffs(driver,mode==='race'?dt:0,mode==='replay',adaptive.effectScale)
  hudText($('gear'),driver.gear===-1?'R':'G'+driver.gear)
  $('gear').hidden=mode!=='race'
  $('gear').style.color=driver.shift>0?'#29ffe9':'white'

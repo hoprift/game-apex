@@ -35,6 +35,7 @@ export function adaptiveResolution(renderer,pause){
   reset()
  })
  return {
+  get effectScale(){return scale},
   get available(){return !lost&&!document.hidden},
   resize,
   update(now,cap,mode){
