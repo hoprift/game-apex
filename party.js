@@ -436,6 +436,7 @@ export function initParty(game){
  const key=new URLSearchParams(location.search).get('party')
  if(key)open(key.slice(0,6).toUpperCase())
  globalThis.hopriftGame?.mount({
+   socialReady(){ $('partyOpen')?.remove() },
    enter(match){
     if(room||socket||hopriftMatch)leave()
     hopriftMatch=match

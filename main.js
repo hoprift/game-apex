@@ -461,7 +461,8 @@ function setMode(next){
  const editing=mode==='garage',end=mode==='end',paused=mode==='paused',running=['race','count'].includes(mode)
  for(const b of bots)b.mesh.visible=!end&&!b.gone
  $('garage').hidden=!editing
- $('partyOpen').hidden=mode!=='menu'||location.protocol==='file:'
+ const partyButton=$('partyOpen')
+ if(partyButton)partyButton.hidden=mode!=='menu'||location.protocol==='file:'
  $('partyRace').hidden=!online||!running
  $('racerNames').hidden=!online||!running
  $('raceSetup').hidden=mode!=='solo'
