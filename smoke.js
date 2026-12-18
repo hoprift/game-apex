@@ -10,13 +10,22 @@ export function smoke(scene){
  g.addColorStop(0,'#e7faff');g.addColorStop(1,'#e7faff00')
  c.fillStyle=g;c.fillRect(0,0,64,64)
  const map=new T.CanvasTexture(canvas)
- const pool=Array.from({length:76},()=>{
-  const sprite=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}))
-  sprite.visible=false;scene.add(sprite);return sprite
- })
- const fx=effectPool(pool.length,35)
+ const fx=effectPool(76,35)
+ const geometry=new T.PlaneGeometry()
+ const alpha=new T.InstancedBufferAttribute(new Float32Array(76),1)
+ geometry.setAttribute('fade',alpha)
+ const material=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false})
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader='attribute float fade; varying float opacityScale;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nopacityScale=fade;')
+  shader.fragmentShader='varying float opacityScale;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=opacityScale;')
+ }
+ const batch=new T.InstancedMesh(geometry,material,76)
+ batch.count=0;batch.frustumCulled=false
+ batch.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ scene.add(batch)
+ const card=new T.Object3D(),color=new T.Color(),live=[]
  let wait=0,landing=0,boost=false
- return (car,dt,reset,scale=1)=>{
+ return (car,dt,reset,scale=1,camera)=>{
   fx.quality(scale)
   if(reset){fx.reset();wait=landing=0;boost=false}
   fx.advance(dt)
@@ -43,18 +52,28 @@ export function smoke(scene){
        part['v'+axis]=right[axis]*spread+up[axis]*rise
       }
       part.size=jet?.35:landed?.42:loose?.32:Math.min(.8,spin*.91)
-      pool[part.id].material.color.setHex(jet?0x42caff:material.color)
+      part.color=jet?0x42caff:material.color
      }
     }
    }
   }
-  for(const part of fx.slots){
-   const sprite=pool[part.id]
-   sprite.visible=part.life>0
-   if(!sprite.visible)continue
-   sprite.position.set(part.x,part.y,part.z)
-   sprite.material.opacity=part.size*part.life/part.duration
-   sprite.scale.setScalar(.68+(part.duration-part.life)*4)
+  live.length=0
+  for(const part of fx.slots)if(part.life>0)live.push(part)
+  if(camera){
+   card.quaternion.copy(camera.quaternion)
+   live.sort((a,b)=>camera.position.distanceToSquared(b)-camera.position.distanceToSquared(a))
   }
+  batch.count=live.length
+  batch.visible=!!live.length
+  for(let i=0;i<live.length;i++){
+   const part=live[i]
+   card.position.set(part.x,part.y,part.z)
+   card.scale.setScalar(.68+(part.duration-part.life)*4)
+   card.updateMatrix()
+   batch.setMatrixAt(i,card.matrix)
+   batch.setColorAt(i,color.setHex(part.color))
+   alpha.setX(i,part.size*part.life/part.duration)
+  }
+  if(batch.count)alpha.needsUpdate=batch.instanceMatrix.needsUpdate=batch.instanceColor.needsUpdate=true
  }
 }

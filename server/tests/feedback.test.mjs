@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Scene} from 'three'
+import {Scene,Color} from 'three'
 import {courses,selectCourse} from '../../route.js'
 import {roadFinish} from '../../road-fx.js'
 import {smoke} from '../../smoke.js'
@@ -21,21 +21,27 @@ test('boost, landing and drift reuse the sprite budget and clear on reset',()=>{
  globalThis.document={createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})}
  let update
  try{update=smoke(scene)}finally{delete globalThis.document}
- const visible=()=>scene.children.filter(p=>p.visible)
+ const [batch]=scene.children
+ const visible=()=>batch.count
  const car={v:55,distance:10,x:0,time:1,slip:0,wheelspin:0,yaw:0,boost:false,landing:0}
  update(car,1/60,false)
- assert.equal(visible().length,0)
+ assert.equal(visible(),0)
  car.boost=true
  update(car,1/60,false)
- assert.equal(visible().length,6)
- assert.ok(visible().every(p=>p.material.color.getHex()===0x42caff))
+ assert.equal(visible(),6)
+ for(let i=0;i<batch.count;i++){
+  const color=new Color()
+  batch.getColorAt(i,color)
+  assert.equal(color.getHex(),0x42caff)
+ }
  car.landing=.2
  update(car,1/60,false)
- assert.equal(visible().length,16)
+ assert.equal(visible(),16)
  car.slip=.9
  for(let i=0;i<180;i++)update(car,1/60,false,.6)
- assert.ok(visible().length>0&&visible().length<=30)
+ assert.ok(visible()>0&&visible()<=30)
  update(car,0,true)
- assert.equal(visible().length,0)
- assert.equal(scene.children.length,76)
+ assert.equal(visible(),0)
+ assert.equal(scene.children.length,1)
+ assert.equal(batch.instanceMatrix.count,76)
 })

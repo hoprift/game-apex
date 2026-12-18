@@ -134,7 +134,7 @@ export function tyreMarks(scene){
 
 // A short radial blur leaves the car and horizon sharp. HUD is drawn separately.
 export function speedPass(renderer){
- const target=new T.WebGLRenderTarget(1,1,{samples:2})
+ const target=new T.WebGLRenderTarget(1,1,{samples:2,resolveDepthBuffer:false})
  const camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
  const uniforms={frame:{value:target.texture},bloom:{value:0},power:{value:0},boost:{value:0},time:{value:0}}
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -146,21 +146,26 @@ export function speedPass(renderer){
    float edge=smoothstep(.26,.64,length(r));
    vec2 stepUV=r*(.003*power+.005*boost)*edge;
    vec3 col=texture2D(frame,v).rgb;
-   for(int i=1;i<5;i++)col+=texture2D(frame,v-stepUV*float(i)).rgb;
-   col*=.2;
+   if(power+boost>.001){
+    for(int i=1;i<5;i++)col+=texture2D(frame,v-stepUV*float(i)).rgb;
+    col*=.2;
+   }
    if(bloom>0.){
     vec2 px=2.5/vec2(textureSize(frame,0));
     vec3 glow=texture2D(frame,v+px).rgb+texture2D(frame,v-px).rgb+
       texture2D(frame,v+vec2(px.x,-px.y)).rgb+texture2D(frame,v+vec2(-px.x,px.y)).rgb;
     col+=bloom*max(glow*.25-.58,vec3(0.));
    }
+   if(power+boost>.001){
    float rays=pow(max(0.,sin(atan(r.y,r.x)*164.+sin(atan(r.y,r.x)*69.))),22.);
    float streak=pow(max(0.,sin(length(r)*21.-time*23.+rays*5.)),4.);
    col+=vec3(.25,.68,1.)*edge*edge*(rays*streak*(.16*power+.79*boost)+.04*boost);
+   }
    gl_FragColor=vec4(col,1.);
    #include <colorspace_fragment>
   }`
  }))
+ renderer.compileAsync(quad,camera).catch(error=>console.warn('Speed warmup',error))
  const size=new T.Vector2()
  return (scene,cam,car,bloom=0,enabled=true)=>{
   uniforms.bloom.value=bloom

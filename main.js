@@ -122,6 +122,8 @@ function buildWorld(){
  cargo=breakables(landscape)
  sky=paint(landscape)
  visuals.configure(prefs.graphics,landscape)
+ // Start compilation during course selection, before the countdown.
+ renderer.compileAsync(scene,camera).catch(error=>console.warn('Course warmup',error))
  builtCourse=course;builtAssets=assets;builtSpecials=specials
  const samples=Array.from({length:601},(_,i)=>point(i*length/600).p)
  const bounds=new T.Box3().setFromPoints(samples),center=bounds.getCenter(new T.Vector3())
@@ -253,7 +255,7 @@ window.addEventListener('pointerdown',e=>{
 const adaptive=adaptiveResolution(renderer,()=>{
  keys.clear()
  if(!online&&(mode==='race'||mode==='count'))setMode('paused')
-},()=>graphicsProfile(prefs.graphics).scale)
+},()=>graphicsProfile(prefs.graphics).scale,()=>prefs.targetFps)
 function resize(){
  adaptive.resize()
  camera.aspect=innerWidth/innerHeight
@@ -764,7 +766,7 @@ function render(dt){
   ambient.color.setHex(0xffffff).lerp(new T.Color(0xbab5ff),night)
  }
  animate(mode==='paused'||freeze?0:dt,mode==='solo'?phase:elapsed,distance,camera,driver,laps)
- puffs(driver,mode==='race'?dt:0,mode==='replay',adaptive.effectScale)
+ puffs(driver,mode==='race'?dt:0,mode==='replay',adaptive.effectScale,camera)
  hudText($('gear'),driver.gear===-1?'R':'G'+driver.gear)
  $('gear').hidden=mode!=='race'
  $('gear').style.color=driver.shift>0?'#29ffe9':'white'
@@ -804,7 +806,7 @@ function render(dt){
   course.express&&wrap(distance)>86&&wrap(distance)<179?'EXPRESS  ↗  RECHTS':driver.notice>0?driver.message:hint?hint:driver.air?'FLUG · '+binding('w')+' / '+binding('s')+'  NEIGEN':driver.boost?'NITRO':driver.chain>0?'KOMBO ×'+driver.combo+' · '+driver.chain.toFixed(1)+' s':'')))
  drawMap()
  audio?.update(driver,bots,driver.gear===-1?(controls.has('s')||controls.brake)&&!controls.has('w'):driver.prevGas>0,mode,sound,rank,replay)
- visuals.update(driver,bots,roadFinish(driver)==='wet',mode==='race'&&(keys.has('s')||controls.brake>0))
+ visuals.update(dt,driver,bots,roadFinish(driver)==='wet',mode==='race'&&(keys.has('s')||controls.brake>0))
  if(mode==='race')drawSpeed(scene,camera,driver,graphicsProfile(prefs.graphics).bloom,prefs.graphics!=='low')
  else renderer.render(scene,camera)
  if(online&&(mode==='race'||mode==='count'))drawNames()
@@ -876,7 +878,7 @@ function renderSpectator(dt){
  audio?.update(view,[],false,'spectate',sound,rank,{pose:view,field:[],pan:0,volume:1})
  const visible=player.visible
  player.visible=false
- visuals.update(view,bots,roadFinish(view)==='wet',false,camera.position)
+ visuals.update(dt,view,bots,roadFinish(view)==='wet',false,camera.position)
  renderer.render(scene,camera)
  player.visible=visible
 }

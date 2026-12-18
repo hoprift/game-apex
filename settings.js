@@ -8,10 +8,11 @@ const defaults={
 }
 const labels={w:'Gas',s:'Bremsen / Rückwärts',a:'Links',d:'Rechts',' ':'Drift',shift:'Nitro',p:'Pause',chase:'Verfolgerkamera',hood:'Motorhaube',bumper:'Stoßstange'}
 const storage='apex-preferences-v1'
-export const prefs={graphics:'medium',sound:true,view:"chase",cap:0,showFps:false,shake:true,hud:100,fov:innerWidth<innerHeight?72:60,lang:'de',keys:structuredClone(defaults)}
+export const prefs={targetFps:60,graphics:'medium',sound:true,view:"chase",cap:0,showFps:false,shake:true,hud:100,fov:innerWidth<innerHeight?72:60,lang:'de',keys:structuredClone(defaults)}
 try{
  const saved=JSON.parse(localStorage.getItem(storage))
  if(saved){
+  if([30,60,90,120,144,240].includes(saved.targetFps))prefs.targetFps=saved.targetFps
   if(['low','medium','high','ultra'].includes(saved.graphics))prefs.graphics=saved.graphics
   if(['chase','hood','bumper'].includes(saved.view))prefs.view=saved.view
   for(const id of ['sound','showFps','shake'])if(typeof saved[id]==='boolean')prefs[id]=saved[id]

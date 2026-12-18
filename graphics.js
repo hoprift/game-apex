@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {graphicsProfile} from '@kern/runtime'
+import {graphicsProfile,shadowClock} from '@kern/runtime'
 
 // Glossy surfaces reflect the course sky and a bright horizon, without six scene renders.
 function skyProbe(){
@@ -7,6 +7,7 @@ function skyProbe(){
  canvas.width=256;canvas.height=128
  const ctx=canvas.getContext('2d')
  const map=new T.CanvasTexture(canvas)
+ map.generateMipmaps=false;map.minFilter=T.LinearFilter
  map.mapping=T.EquirectangularReflectionMapping
  map.colorSpace=T.SRGBColorSpace
  return {map,paint(color){
@@ -27,7 +28,10 @@ export function raceGraphics(renderer,scene,camera,sun,player){
  const rim=new T.PointLight(0xff7540,0,7)
  scene.add(rim,sun.target)
  renderer.shadowMap.type=T.PCFShadowMap
+ const refresh=shadowClock()
  const shadow=sun.shadow
+ shadow.autoUpdate=false
+ const lastFocus=new T.Vector3()
  Object.assign(shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:.1,far:100})
  shadow.camera.updateProjectionMatrix()
  shadow.normalBias=.035
@@ -68,6 +72,7 @@ export function raceGraphics(renderer,scene,camera,sun,player){
  }
  function applyShadows(enabled){
   renderer.shadowMap.enabled=sun.castShadow=enabled
+  shadow.needsUpdate=enabled
   for(const {m,base,lit} of asphalt)m.material=enabled?lit:base
  }
  function adapt(scale){
@@ -92,10 +97,15 @@ export function raceGraphics(renderer,scene,camera,sun,player){
    mat.needsUpdate=true
   })
  }
- function update(driver,bots,wet,braking=false,focus=player.position){
+ function update(dt,driver,bots,wet,braking=false,focus=player.position){
   if(!profile)return
   vehicle(player)
   for(const b of bots)vehicle(b.mesh)
+  const delta=lastFocus.distanceToSquared(focus)
+  if(sun.castShadow&&refresh(dt,delta>.0001||bots.length>0||driver.air,delta>4)){
+   shadow.needsUpdate=true
+   lastFocus.copy(focus)
+  }
   sun.target.position.copy(focus)
   sun.position.copy(focus).add(offset)
   rim.position.set(0,.82,-2.5).applyQuaternion(player.quaternion).add(focus)
