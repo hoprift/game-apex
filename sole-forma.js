@@ -123,21 +123,35 @@ export function formaScenery(id,scene){
    const western=id==='mesa'&&frontierModels.has(name)
    // The transforms are immutable. Repack a slot only when a different
    // instance moves into it through culling or a detail-level change.
+   const cutoff=western?140:near
+   for(const item of items){
+    item.close=(cutoff+item.sphere.radius)**2
+    item.middle=(cutoff*2.6+item.sphere.radius)**2
+   }
    const levels=meshes.map(mesh=>({mesh,slots:[],dirty:false}))
-   batches.push({tiles:[...tiles.values()],levels,near:western?140:near})
+   batches.push({tiles:[...tiles.values()],levels})
   }
+  // Static placements depend only on the camera. Keep the previous packed
+  // instances for repeated frames, including pauses and capped simulation.
+  const view=new T.Matrix4(),lens=new T.Matrix4(),eye=new T.Vector3()
+  let valid=false
   return camera=>{
    if(!camera)return
    camera.updateMatrixWorld()
+   if(valid&&eye.equals(camera.position)&&view.equals(camera.matrixWorldInverse)&&lens.equals(camera.projectionMatrix))return
+   eye.copy(camera.position)
+   view.copy(camera.matrixWorldInverse)
+   lens.copy(camera.projectionMatrix)
+   valid=true
    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-   for(const {tiles,levels,near} of batches){
+   for(const {tiles,levels} of batches){
     for(const level of levels){level.mesh.count=0;level.dirty=false}
     for(const tile of tiles){
      if(!frustum.intersectsSphere(tile.bounds))continue
-     for(const {matrix,sphere,tint} of tile.items){
+     for(const {matrix,sphere,tint,close,middle} of tile.items){
       if(!frustum.intersectsSphere(sphere))continue
-      const d=camera.position.distanceTo(sphere.center)-sphere.radius
-      const level=levels[Math.min(levels.length-1,d<near?0:d<near*2.6?1:2)]
+      const d=camera.position.distanceToSquared(sphere.center)
+      const level=levels[Math.min(levels.length-1,d<close?0:d<middle?1:2)]
       const mesh=level.mesh
       if(level.slots[mesh.count]===matrix){mesh.count++;continue}
       level.slots[mesh.count]=matrix

@@ -42,7 +42,16 @@ export function wheelBatches(suspension,wheels){
     path[j].updateMatrix()
     offset.multiply(path[j].matrix)
    }
-   return {node,rolling,offset}
+   // Source geometry remains available for workshop and matrix comparisons.
+   // Local transforms below the moving joints are constant until disposal.
+   const frozen=[]
+   node.traverse(part=>{
+    if(!part.matrixAutoUpdate)return
+    part.updateMatrix()
+    part.matrixAutoUpdate=false
+    frozen.push(part)
+   })
+   return {node,rolling,offset,frozen}
   })
   suspension.add(lod)
   chains.push({paths,meshes,lod})
@@ -76,7 +85,10 @@ export function wheelBatches(suspension,wheels){
  }
  function dispose(){
   for(const {paths,meshes,lod} of chains){
-   for(const path of paths)path.node.visible=true
+   for(const path of paths){
+    path.node.visible=true
+    for(const part of path.frozen)part.matrixAutoUpdate=true
+   }
    lod.removeFromParent()
    for(const mesh of meshes)mesh.dispose()
   }

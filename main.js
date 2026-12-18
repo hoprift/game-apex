@@ -442,6 +442,8 @@ function updateLabels(){
  if(mode==='end')$('placement').textContent=t(['','ERSTER','ZWEITER','DRITTER','VIERTER','FÜNFTER','SECHSTER'][rank])
 }
 function setMode(next){
+ // At countdown the final grid, effects and ghost have joined the scene.
+ if(next==='count')renderer.compileAsync(scene,camera).catch(error=>console.warn('Grid warmup',error))
  cancelSelection()
  if(next!=='race')$('perfectAction').hidden=true
  mode=next
@@ -717,6 +719,9 @@ function drive(dt){
   setMode('replay')
  }
 }
+const driftColors=['#ffffff','#49efff','#ffca38','#ff508e']
+const nightFog=new T.Color(0x30265d),nightAmbient=new T.Color(0xbab5ff)
+const breakableCars=[]
 function place(mesh,d,lateral,vehicle,yaw=0){
  const {p,q,up}=roadPoint(d,lateral)
  mesh.position.copy(p).addScaledVector(up,vehicle.lift);mesh.quaternion.copy(q);mesh.rotateX(vehicle.tilt)
@@ -739,7 +744,7 @@ function render(dt){
   return
  }
  const stage=driftLevel(driver.driftPoints)
- const color=['#ffffff','#49efff','#ffca38','#ff508e'][stage]
+ const color=driftColors[stage]
  sparks(stage,color,driver.time,mode==='race'&&!driver.air,driver.scrape?driver.wallSide:elapsed<driver.rubUntil?driver.rubSide:0,adaptive.effectScale)
  if(mode==='menu'){
   audio?.update(driver,bots,false,mode,sound)
@@ -761,9 +766,14 @@ function render(dt){
   ghostCar.visible=!!pose
   if(pose)place(ghostCar,pose.distance,pose.x,pose,pose.yaw)
  }
- bots.forEach(b=>place(b.mesh,b.d,b.x,b,b.yaw))
+ for(const b of bots)place(b.mesh,b.d,b.x,b,b.yaw)
  atmosphere(mode==='race',player,driver,bots,elapsed,online)
- cargo.draw(elapsed,distance,mode==='race'?[driver,...bots]:[],sound?smashSound:null)
+ breakableCars.length=0
+ if(mode==='race'){
+  breakableCars.push(driver)
+  for(const b of bots)breakableCars.push(b)
+ }
+ cargo.draw(elapsed,distance,breakableCars,sound?smashSound:null)
  const stunt=driver.stunt
  hudHidden($('stunt'),!stunt||mode!=='race'||driver.time>=stunt.until)
  if(!$('stunt').hidden)hudText($('stunt'),t(stunt.name)+'  +'+stunt.earned+' PTS'+(stunt.flow>1?'  ·  FLOW ×'+stunt.flow:''))
@@ -787,9 +797,9 @@ function render(dt){
  sky(camera,driver.time)
  if(course.zone===0){
   const night=nightfall(driver.time)
-  scene.fog.color.setHex(course.fog).lerp(new T.Color(0x30265d),night)
+  scene.fog.color.setHex(course.fog).lerp(nightFog,night)
   sun.intensity=2.1-1.6*night
-  ambient.color.setHex(0xffffff).lerp(new T.Color(0xbab5ff),night)
+  ambient.color.setHex(0xffffff).lerp(nightAmbient,night)
  }
  animate(mode==='paused'||freeze?0:dt,mode==='solo'?phase:elapsed,distance,camera,driver,laps)
  puffs(driver,mode==='race'?dt:0,mode==='replay',adaptive.effectScale,camera)
