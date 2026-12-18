@@ -435,11 +435,7 @@ export function initParty(game){
  $('partyOpen').onclick=()=>open()
  const key=new URLSearchParams(location.search).get('party')
  if(key)open(key.slice(0,6).toUpperCase())
- if(['http://127.0.0.1:5192','https://racing.ahsmus.com'].includes(location.origin)){
-  const origin=location.hostname==='127.0.0.1'?'http://127.0.0.1:5189':'https://hoprift.ahsmus.com'
-  const script=document.createElement('script')
-  script.src=origin+'/hoprift-social.js'
-  script.onload=()=>window.HopriftSocial.mount('apex',{
+ globalThis.hopriftGame?.mount({
    enter(match){
     if(room||socket||hopriftMatch)leave()
     hopriftMatch=match
@@ -451,8 +447,7 @@ export function initParty(game){
    },
    leave(){if(hopriftMatch)leave()}
   })
-  document.head.append(script)
- }
+
  return {
   leave,refresh,returnToLobby,podiumControls,finish(){dialog.close()},carChanged,returnFromGarage,
   get open(){return dialog.open},get room(){return room},get me(){return me},
