@@ -1,3 +1,4 @@
+import * as cairo from './cairo.js'
 import * as coast2 from './coast-city.js'
 import * as alpine from './alpine.js'
 import * as mesa from './mesa.js'
@@ -18,4 +19,4 @@ import * as jungle from './jungle.js'
 import * as factory from './factory.js'
 import * as leipzig from './leipzig.js'
 import * as rio from './rio.js'
-export const districts={rio,leipzig,factory,pirate,medieval,jungle,santorini,vegas,atlantis,coast2,alpine,mesa,port,dubai,sakura,lava,hawaii,savanna,moon,sole}
+export const districts={cairo,rio,leipzig,factory,pirate,medieval,jungle,santorini,vegas,atlantis,coast2,alpine,mesa,port,dubai,sakura,lava,hawaii,savanna,moon,sole}

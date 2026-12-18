@@ -7,6 +7,7 @@ import {pads} from './pads.js'
 
 // Local cargo, accent and contents. All pieces are cosmetic, including online.
 const themes={
+ cairo:['jar',0xb95635,0x2fbfb4],
  rio:['fruit',0x995d35,0xffb01f],
  coast2:['cooler',0xff4185,0x33ffff],alpine:['ice',0x66cbff,0xdfffff],
  mesa:['barrel',0x8c4122,0xe29b50],port:['cargo',0x206ba0,0xffbc22],
@@ -50,7 +51,7 @@ function model(kind,base,accent){
 
 export function breakables(parent){
  const [kind,base,accent]=themes[course.id]
- const parts=model(kind,base,accent),objects=[],rows=actionRows()
+ const parts=course.id==='cairo'?[]:model(kind,base,accent),objects=[],rows=actionRows()
  for(let d=155;d<length-65;d+=13){
   if([d-9,d,d+9].some(u=>gap(u)||citySplit(u)||forked(u)||divided(u)||dirt(u)))continue
   if(rows.some(r=>Math.abs(r-d)<13)||jumps.some(j=>d>j-35&&d<j+145)||
@@ -85,7 +86,7 @@ export function breakables(parent){
   parent.add(mesh)
   batches[shape]=mesh
  }
- const prop={sole:'Sole Fruit Crate',rio:'Rio Fruit Crate',leipzig:'Leipzig Traffic Cone',santorini:'Santorini Jar',coast2:'Neon Coast Cooler',alpine:'Alpine Ice Blocks',mesa:'Mesa Barrel',port:'Port Cargo Box',dubai:'Dubai Case',sakura:'Sakura Fruit Crate',lava:'Lava Ore Crate',hawaii:'Hawaii Fruit Crate',savanna:'Safari Cargo Box',moon:'Moon Case',vegas:'Vegas Chip Stack',jungle:'Jungle Fruit Crate',atlantis:'Atlantis Jar',pirate:'Pirate Barrel',factory:'Factory Paint Tin',medieval:'Medieval Barrel'}[course.id]
+ const prop={cairo:'Cairo Clay Jars',sole:'Sole Fruit Crate',rio:'Rio Fruit Crate',leipzig:'Leipzig Traffic Cone',santorini:'Santorini Jar',coast2:'Neon Coast Cooler',alpine:'Alpine Ice Blocks',mesa:'Mesa Barrel',port:'Port Cargo Box',dubai:'Dubai Case',sakura:'Sakura Fruit Crate',lava:'Lava Ore Crate',hawaii:'Hawaii Fruit Crate',savanna:'Safari Cargo Box',moon:'Moon Case',vegas:'Vegas Chip Stack',jungle:'Jungle Fruit Crate',atlantis:'Atlantis Jar',pirate:'Pirate Barrel',factory:'Factory Paint Tin',medieval:'Medieval Barrel'}[course.id]
  const crates=prop&&formaInstances(course.id,parent,prop,objects.length)
  if(crates)for(const o of objects)if(!o.ribbon)o.matrix=new T.Matrix4().compose(o.p,o.q,new T.Vector3(1,1,1))
  const temp=new T.Object3D(),color=new T.Color(),meshes=Object.values(batches)

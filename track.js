@@ -105,10 +105,16 @@ export function world(scene){
     verts.push(p.x+a*Math.cos(angle),y,p.z-a*Math.sin(angle))
     const color=new T.Color(theme?theme.ground:sole?(p.x<265?0xd4ad80:0x9ca34c):[0x63c653,0xdce9f7,0xd88c55,0x419755,0x45495b,0xf7ca88,0x649e50,0x39263a,0xffdb91,0xdfa341,0x9396a4][zone])
     if(course.id==='coast2')color.setHex(coastVerge(d,s,j,water))
+    if(course.id==='cairo'&&p.x>520){
+     const paving=p.x<650?0xecd4b0:p.z< -105?0xe2a47a:0xc2bbb5
+     color.setHex(j===0?0x6a6362:j===1||j===4?0xffe6bc:paving)
+     if(i%5===0)color.multiplyScalar(.79)
+    }
     color.multiplyScalar(.84+.19*hill+(j%2)*.12)
     colors.push(...color.toArray())
     const k=i*N+j
     const paved=course.id==='leipzig'||sole&&p.x<235&&Math.abs(p.z)<412||
+     course.riverBridges?.some(([start,end])=>d>=start&&d<=end)||
      course.riverBridge&&d>=course.riverBridge[0]&&d<=course.riverBridge[1]
     if(i&&j&&!paved&&!gap(d)&&!(zone===5&&crossingBank(d))&&!inSector(d)&&!inSector(d-length/n))faces.push(k-N-1,k-N,k,k-N-1,k,k-1)
    })

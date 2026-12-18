@@ -22,6 +22,7 @@ const packages=new Map(import.meta.solePreview ? [
  ['coast2',()=>new URL('./forma-sync/coast2.json',import.meta.url)],
  ['alpine',()=>new URL('./forma-sync/alpine.json',import.meta.url)],
  ['mesa',()=>new URL('./forma-sync/mesa.json',import.meta.url)],
+ ['cairo',()=>new URL('./forma-sync/cairo.json',import.meta.url)],
  ['rio',()=>new URL('./forma-sync/rio.json',import.meta.url)],
  ['leipzig',()=>new URL('./forma-sync/leipzig.json',import.meta.url)],
  ['santorini',()=>new URL('./forma-sync/santorini.json',import.meta.url)],

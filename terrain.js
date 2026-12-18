@@ -6,6 +6,7 @@ import {rioGround,rioTint,rioGrove} from './rio-terrain.js'
 import {riverBed} from './rio-river.js'
 import {coastGround,coastTint} from './coast-terrain.js'
 import {safariHeight,safariTint,waterLevel} from './safari-terrain.js'
+import {cairoHeight,cairoTint,cairoPaving,waterLevel as nileLevel} from './cairo-terrain.js'
 import * as T from 'three'
 import {staticBatch} from './scenery-lod.js'
 import {widening,islandWidth,crossingBank,deckOffset,gap,interior,inSector,waterfront,stations,course,length,point,biome,extraWidth} from './route.js'
@@ -35,11 +36,12 @@ export function terrainField(){
    const r=Math.sqrt(x*x+z*z)-(inside?extra:0)
    // Project the nearest section onto its road plane. Taking the minimum
    // over the entire 21 m radius cuts a trench on the long Rio climbs.
-   if(course.id==='rio'||course.id==='savanna'){
+   if(course.id==='rio'||course.id==='savanna'||course.id==='cairo'){
     if(r>=dist[i])continue
     dist[i]=r
     datum[i]=p.y-(x*up.x+z*up.z)/up.y
-    deck[i]=r<clearance?datum[i]-.7:Infinity
+    const setback=course.id==='cairo'&&X(i)>520 ? .43 : .7
+    deck[i]=r<clearance?datum[i]-setback:Infinity
     continue
    }
    if(pier&&r<60)deck[i]=Math.min(deck[i],-6)
@@ -65,6 +67,11 @@ export function terrainField(){
  for(let i=0;i<size;i++){
   const x=X(i),z=Z(i),r=dist[i],b=zone[i]
   if(course.id==='leipzig'){heights[i]=-.6;continue}
+  if(course.id==='cairo'){
+   heights[i]=cairoHeight(x,z,r,datum[i])
+   sea[i]=heights[i]<nileLevel
+   continue
+  }
   if(course.id==='savanna'){
    heights[i]=safariHeight(x,z,r,datum[i])
    sea[i]=heights[i]<waterLevel
@@ -157,6 +164,7 @@ export function landscape(scene,placeModel){
   if(b===8&&slope>6)tint=0x336353
   if(b===10&&slope>3)tint=0x65677a
   if(b===9)tint=safariTint(X(i),Z(i),y,slope)
+  if(course.id==='cairo')tint=cairoTint(X(i),Z(i),y,slope)
   if(dist[i]>25){
    if(b===1&&slope>5&&y<66)tint=0x7890a1
    if(b===3&&slope>5)tint=0x7c8971
@@ -168,6 +176,7 @@ export function landscape(scene,placeModel){
   color.toArray(colors,3*i)
  }
  const ground=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
+ if(course.id==='cairo')cairoPaving(ground)
  for(let z=0;z<nz-1;z+=40)for(let x=0;x<nx-1;x+=40){
   const pos=[],rgb=[],idx=[]
   for(let j=0;j<=40;j++)for(let k=0;k<=40;k++){
@@ -184,16 +193,16 @@ export function landscape(scene,placeModel){
  }
  // Continue the perimeter beyond the aerial camera footprint. The two
  // island maps instead meet an open sea outside the coastal shelf.
- if([9,13,14,15,17,18].includes(course.zone)||course.id==='rio'){
+ if([9,13,14,15,17,18].includes(course.zone)||course.id==='rio'||course.id==='cairo'){
   const verts=[],rgb=[],idx=[]
   const edge=(start,count,stride,dx,dz)=>{
    for(let j=0;j<count;j++){
     const i=start+j*stride,k=verts.length/3
     for(let r=0;r<=6;r++){
      const rio=course.id==='rio'
-     const radial=rio||course.id==='savanna'
+     const radial=rio||course.id==='savanna'||course.id==='cairo'
      const x=X(i)+r*(radial?(X(i)-480)*.1:dx),z=Z(i)+r*(radial?Z(i)*.1:dz)
-     const y=r===0?heights[i]:rio?rioGround(x,z,500):course.id==='savanna'?safariHeight(x,z,500,0):course.zone===15?-24+14*Math.sin(x*.021+z*.014):
+     const y=r===0?heights[i]:course.id==='cairo'?cairoHeight(x,z,500,0):rio?rioGround(x,z,500):course.id==='savanna'?safariHeight(x,z,500,0):course.zone===15?-24+14*Math.sin(x*.021+z*.014):
       6+Math.min(r,3)*(16+9*Math.sin(x*.026+z*.024)+6*Math.cos(z*.051-x*.022))
      verts.push(x,y,z);rgb.push(colors[3*i],colors[3*i+1],colors[3*i+2])
      if(j&&r){const v=k+r;idx.push(v-8,v-1,v,v-8,v,v-7)}

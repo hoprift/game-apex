@@ -8,6 +8,7 @@ import {paint,nightfall,sunset} from './sky.js'
 import {districts} from './districts/registry.js'
 const el=id=>document.getElementById(id)
 const spots={
+ cairo:[[30,'Sphinx'],[125,'Pyramiden'],[185,'Säulenallee'],[225,'Wüstencamp'],[480,'Nilbrücke'],[645,'Fischersteg'],[830,'Gewürzmarkt'],[1450,'Zitadelle'],[1600,'Teppichgasse'],[1725,'Fischerboot begleiten'],[1770,'Fischerboote'],[1850,'Hausboot'],[1920,'Schilfbucht'],[1950,'Cairo Tower'],[2030,'Hochbahn'],[2180,'Marktplatz'],[2690,'Straßencafés'],[2980,'Westufer'],[3110,'Anleger'],[3280,'Dünendorf'],[3400,'Karawane'],[3490,'Sandsteinpass'],[3890,'Dünenkamm'],[4180,'Palmenoase'],[4610,'Wüstenrundfahrt']],
  // Rio's high pass crosses the river between the uphill and downhill bends.
  rio:[[60,'Copacabana'],[680,'Anstieg zur Favela'],[960,'Hangviertel'],[1410,'Cristo Redentor'],[2440,'Stadion'],[3080,'Lianenwald'],[3280,'Serra'],[3406,'Wasserfall'],[3570,'Flusstal'],[4030,'Karneval'],[4650,'Strandpromenade']],
  leipzig:[[0,'Altes Rathaus'],[307,'MDR-Tower'],[450,'Augustusplatz'],[585,'Regionalzug'],[815,'Messe'],[937,'Panoramabrücke'],[1330,'Völkerschlachtdenkmal'],[1618,'Blick zum Uniriesen'],[1950,'Mädler-Passage'],[2170,'Elstersprung'],[2245,'Clara-Zetkin-Park'],[2390,'Elsterbrücke'],[2800,'Riesenrad'],[3140,'Sommerfest'],[3400,'Bootshaus'],[3695,'Red Bull Arena'],[3810,'RB Leipzig · Heimkurve'],[4030,'Tramring']],
@@ -55,21 +56,23 @@ function resize(){
 }
 resize();addEventListener('resize',resize)
 const night=course.zone===4||course.zone===13
-scene.fog=new T.FogExp2(course.fog,course.id==='savanna'?.00158:course.id==='rio'?.00185:['sole','leipzig'].includes(course.id)?.00235:course.zone===10?.0031:.0046)
+scene.fog=new T.FogExp2(course.fog,['savanna','cairo'].includes(course.id)?.00158:course.id==='rio'?.00185:['sole','leipzig'].includes(course.id)?.00235:course.zone===10?.0031:.0046)
 const sun=new T.DirectionalLight(({10:0xf5f8ff,13:0xff96c2,4:0xff96c2,7:0xff7458,5:0xffdfae,1:0xfffaff})[course.zone]??0xffcab1,night?1.35:2.1)
 const ambient=new T.HemisphereLight(night?0xa9b8ff:0xffffff,0x98bbee,1.65)
 sun.position.set(-5,9,-6);scene.add(sun,ambient)
 if(course.id==='rio')sunset(sun,ambient)
 await prepareCourse(course.id)
 const animate=world(scene),sky=paint(scene),driver=newDriver()
+let fishingBoat
+if(course.id==='cairo')scene.traverse(o=>{if(o.userData.fishingRun)fishingBoat=o})
 const jetSki=scene.getObjectByName('Coast Jet Ski Racer')
 let d=wrap(Number(query.get('m'))||0),time=d/52,last=performance.now(),playing=!query.has('pause')
 slider.max=Math.floor(length)
 if(query.get('lane')==='right')lane.value='1'
-if(['rio','savanna','coast2','mesa'].includes(course.id)){
+if(['cairo','rio','savanna','coast2','mesa'].includes(course.id)){
  view.add(new Option('Ortsansicht','4'))
  if(query.has('view'))view.value=query.get('view')
- camera.far=course.id==='savanna'?1250:950
+ camera.far=['savanna','cairo'].includes(course.id)?1250:950
  camera.updateProjectionMatrix()
 }
 let yaw=0,tilt=0,drag
@@ -155,6 +158,35 @@ renderer.setAnimationLoop(now=>{
    d<2550?[[703,6,113],[733,6,101]]:
    d<2900?[[428,17,321],[389,16,351]]:
    [[-65,39,204],[11,4,162]]
+  camera.position.set(...eye);target.set(...aim)
+ }else if(mode===4&&course.id==='cairo'){
+  camera.up.set(0,1,0)
+  const boat=scene.getObjectByName('Cairo Nile Houseboat')?.position
+  const skiff=fishingBoat?.position
+  const [eye,aim]=d<100?[[-9,15,-89],[-82,18,-164]]:
+   d<165?[[68,79,67],[-161,32,-145]]:
+   d<210?[[-53,6,-195],[-53,6,-261]]:
+   d<270?[[-19,8,-220],[-25,3,-258]]:
+   d<410?[[68,79,67],[-161,32,-145]]:
+   d<620?[[320,82,-239],[485,0,-385]]:
+   d<760?[[366,3,-304],[352,-1,-315]]:
+   d<1300?[[589,10,-387],[681,8,-440]]:
+   d<1700?[[635,42,-120],[723,25,-237]]:
+   d<1760&&skiff?[[skiff.x+12,4,skiff.z+11],[skiff.x,-1,skiff.z]]:
+   d<1810?[[460,6,-82],[488,-1,-105]]:
+   d>=1900&&d<1940?[[482,5,21],[509,-1,40]]:
+   d<1940&&boat?[[boat.x+32,9,boat.z+25],[boat.x,1,boat.z]]:
+   d<2000?[[462,52,48],[625,46,-60]]:
+   d<2130?[[622,24,36],[680,13,16]]:
+   d<2400?[[740,18,24],[795,5,45]]:
+   d<2750?[[462,52,48],[625,46,-60]]:
+   d<3070?[[485,76,237],[334,8,355]]:
+   d<3200?[[407,12,308],[376,0,280]]:
+   d<3350?[[274,31,379],[211,8,277]]:
+   d<3450?[[47,6,-93],[22,2,-140]]:
+   d<3690?[[210,26,205],[160,7,130]]:
+   d<4000?[[57,53,425],[-120,6,320]]:
+   d<4500?[[-148,12,375],[-87,1,285]]:[[-33,12,-44],[-115,4,-83]]
   camera.position.set(...eye);target.set(...aim)
  }else if(mode===4&&course.id==='savanna'){
   camera.up.set(0,1,0)

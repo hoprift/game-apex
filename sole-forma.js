@@ -14,6 +14,7 @@ function model(id,name,part){
  const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
  // Forma mirrors the boardwalk details with a negative scale, reversing their winding.
  if(id==='mesa'&&frontierModels.has(name))material.side=T.DoubleSide
+ if(id==='cairo'&&['Cairo Desert Falcon','Cairo Oasis Spring','Cairo Fishing Skiff','Cairo Sunrise Balloon','Cairo Date Palm','Cairo Papyrus','Cairo Lotus','Cairo Desert Grass','Cairo Felucca','Cairo Bunting','Cairo Palm Planter','Cairo Rug'].includes(name))material.side=T.DoubleSide
  const geometries=levels.slice(0,3).map(({position,color,index})=>{
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(position,3))
@@ -37,7 +38,9 @@ function actor(parent,name,asset,x,y,z,yaw=0,sx=1,sy=1,sz=1){
  const lod=new T.LOD()
  lod.name=name
  lod.position.set(x,y,z);lod.rotation.y=yaw;lod.scale.set(sx,sy,sz)
- asset.geometries.forEach((g,i)=>lod.addLevel(new T.Mesh(g,asset.material),[0,55,155][i],.08))
+ // Keep train windows and sails intact when looking across the Nile.
+ const distances=name==='Cairo Oasis Spring'?[0,1500,2000]:['Cairo Desert Falcon','Cairo Fishing Skiff','Cairo Metro','Cairo Felucca','Cairo Sunrise Balloon'].includes(name)?[0,240,500]:[0,55,155]
+ asset.geometries.forEach((g,i)=>lod.addLevel(new T.Mesh(g,asset.material),distances[i],.08))
  parent.add(lod)
  return lod
 }
@@ -123,7 +126,7 @@ export function formaScenery(id,scene){
    const western=id==='mesa'&&frontierModels.has(name)
    // The transforms are immutable. Repack a slot only when a different
    // instance moves into it through culling or a detail-level change.
-   const cutoff=western?140:near
+   const cutoff=['Cairo Sandstone Stack','Cairo Bunting','Cairo Giza Pyramid'].includes(name)?Infinity:western||['Cairo Nubian House','Cairo Dovecote','Cairo Desert Standard','Cairo Fishing Jetty','Cairo Nile Angler','Cairo Great Sphinx','Cairo Taxi','Cairo Lotus Gate','Cairo Desert Pavilion'].includes(name)?140:near
    for(const item of items){
     item.close=(cutoff+item.sphere.radius)**2
     item.middle=(cutoff*2.6+item.sphere.radius)**2

@@ -1,3 +1,4 @@
+import {cairoPlaces} from './cairo-map.js'
 import {rioPlaces} from './rio-map.js'
 
 // Race metres to the centre, half-length, lateral shift, half-length of plateau.
@@ -9,7 +10,7 @@ export const places = [["santorini","Santorini Blue",[1320,95,11,27,"Glockenturm
  ["factory","Mega Factory",[2610,95,11,29,"Presswerk","Stanzhalle","Außenlager"],[3150,120,15,42,"Versand","Zugrampe","Prüfstand"]],
  ["leipzig","Leipzig Stadtring",[1850,90,11,26,"Markt","Laubengang","Obststände"],[3200,116,14,34,"Musikpavillon","Teich","Lindenallee"]],
  ["medieval","Medieval Madness",[2870,128,15,42,"Wassermühle","Mühlgraben","Sägewerk"],[3560,98,12,32,"Rathausplatz","Laubengang","Turnierplatz"]]]
-places.push(rioPlaces)
+places.push(rioPlaces,cairoPlaces)
 export const plazas={}
 for(const [id,,...blocks] of places){
  plazas[id]=[]

@@ -2,6 +2,7 @@ import {course,layout,stations,wrap,forked,dirt} from './route.js'
 
 // Guide distance, centre lane, half width, lateral travel in metres.
 const layouts={
+ cairo:[[245,5,2],[451,-5,2],[875,5,2],[1640,-5,2],[2410,5,2],[2790,-5,2],[3460,5,2],[4170,-5,2]],
  rio:[[260,5,2],[720,-5,2],[1330,5,2],[1840,-5,2],[2790,5,2],[3440,-5,2],[4410,5,2]],
  leipzig:[[240,5,2],[390,-5,2],[1180,5,2],[2780,-5,2],[3640,4,2]],
  santorini:[[265,5,2],[378,-5,2.1],[3020,4,2.4],[3660,-5,2]],

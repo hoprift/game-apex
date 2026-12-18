@@ -71,6 +71,7 @@ c.save();c.translate(0,1000);c.scale(1,course.zone===1?.53:course.zone===4?.18:.
 c.globalAlpha=.72
 for(let layer=0;layer<3;layer++){
  const colors=course.zone===15?['#08516a','#07385b','#106c7b']:course.zone===13?['#391f49','#271337','#512650']:course.zone===10?['#72768f','#34384f','#9da0b4']:course.zone===9?['#be6645','#8c4751','#e79552']:course.zone===8?['#1a9581','#096f72','#4fbea0']:course.zone===7?['#512338','#32192b','#c24633']:course.zone===5?['#d19367','#b07c64','#f0b879']:course.zone===2?['#c57661','#ab6157','#edaa74']:course.zone===4?['#423759','#342d52','#695379']:[['#6eb8ee','#4289d7','#9edff7'],['#287ecb','#2757af','#45b4e1'],['#099e99','#056489','#27c494']][layer]
+ if(course.id==='cairo')colors.splice(0,3,'#da9e6d','#c47c52','#efbd84')
  if(course.id==='rio')colors.splice(0,3,...[['#90528b','#a84b79','#ed8880'],['#645681','#85446d','#da7168'],['#594c77','#674262','#ca6d70']][layer])
  for(let i=0;i<40;i++){
   const x=i*W/40+rand()*96,h=(230+rand()*188)*(1-layer*.30),w=h*(1.15+rand()*.65)

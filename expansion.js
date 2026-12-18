@@ -1,3 +1,4 @@
+import {cairo} from './cairo-map.js'
 import {rio} from './rio-map.js'
 
 export const tide=t=>.5-.5*Math.cos(t*Math.PI/9)
@@ -55,4 +56,4 @@ expansion.push({
         [3450,100,8],[3675,122,16],[4030,116,13]],
  line:[[0,0],[0,-290],[240,-435],[490,-390],[698,-480],[960,-350],[940,-85],[701,-60],[490,-185],[295,-88],[424,105],[746,110],[937,320],[686,495],[385,345],[197,500],[0,295]]
 })
-expansion.push(rio)
+expansion.push(rio,cairo)

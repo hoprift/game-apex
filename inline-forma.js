@@ -16,6 +16,9 @@ export function inlineModule(script,read=path=>readFileSync('dist/'+path)){
 }
 
 export function previewScript(output){
- const js=output.find(file=>file.isEntry).code
- return inlineModule(js,path=>output.find(file=>file.fileName===path).source)
+ const read=path=>output.find(file=>file.fileName===path).source
+ // Track previews initialise the driving engine even when the camera is paused.
+ const js=output.find(file=>file.isEntry).code.replace(/\/(assets\/[\w.-]+\.wasm)/g,
+  (_,path)=>'data:application/wasm;base64,'+Buffer.from(read(path)).toString('base64'))
+ return inlineModule(js,read)
 }
