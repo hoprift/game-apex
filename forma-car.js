@@ -1,3 +1,4 @@
+import {batchParts} from './body.js'
 import {finishMaterial} from './finishes.js'
 import * as T from 'three'
 import {formaAssets} from './forma-assets.js'
@@ -214,6 +215,8 @@ export function formaCar(type,color,player,box,halo,glow){
    if(roof)box(patterns.sprint,accent,s*(.17+i*.117),roof[0]+.006,roof[1]-roof[2]/2,.064,.01,roof[2]-.04)
   }
  }
+ // These parts share a rigid transform within each independently toggled group.
+ for(const group of [spoiler,fins,...Object.values(patterns)])batchParts(group)
  const finish=finishMaterial(paint,asset.joints.paint.offset,nose,hood,roof)
  const accessory=(parent,key,material=base)=>{
   const group=new T.Group()
