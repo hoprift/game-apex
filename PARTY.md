@@ -26,7 +26,7 @@ Nach dem letzten Rennen gewinnt die höchste Gesamtpunktzahl. Punktgleiche Spitz
 
 ## Betrieb
 
-Für den geschlossenen Docker-Test auf Render gilt die [Anleitung im Backend-Ordner](backend/README.md). Die folgenden Angaben beziehen sich auf den direkten Serverbetrieb.
+Für den nativen Rust-Dienst auf Render gilt die [Anleitung im Backend-Ordner](backend/README.md). Die folgenden Angaben beziehen sich auf den direkten Serverbetrieb.
 
 Kern berechnet die Rennen mit 120 Hz. Der Browser schickt Eingaben. Der Server bestätigt sie mit Zuständen bei regulär 20 Hz. Nach einem Verbindungsabbruch kann derselbe Tab seinen Platz 20 Sekunden lang wieder übernehmen. Gewertete Ergebnisse stehen in `.local/racing.sqlite`, im geschlossenen Test in `.local/results.sqlite`.
 

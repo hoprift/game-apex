@@ -1,5 +1,8 @@
-// Smoke-test the actual image with an ephemeral loopback port and two separate sessions.
-import {execFileSync} from 'node:child_process'
+import {listen} from '../server/online.mjs'
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {randomBytes} from 'node:crypto'
 import {request} from 'node:http'
 import {once} from 'node:events'
@@ -9,20 +12,13 @@ import {WebSocket} from 'ws'
 
 const host='racing.example.invalid',origin='https://'+host
 const secret=randomBytes(24).toString('hex')
-const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',timeout:30000,
- env:{...process.env,KERN_CLOSED_ACCESS:secret}}).trim()
-const native=process.argv.includes('--native')
-const {listen}=await import('../server/online.mjs')
-const {mkdtempSync,rmSync}=await import('node:fs')
-const {tmpdir}=await import('node:os')
-const {join}=await import('node:path')
-const dir=native?mkdtempSync(join(tmpdir(),'apex-smoke-')):null
-const server=native?await listen({render:true,origin,port:10888,closed:secret,file:join(dir,'results.sqlite')}):null
-const id=native?null:docker('run','--rm','-d','-p','127.0.0.1::10888','-e','PORT=10888','-e','RENDER=true',
- '-e','RENDER_EXTERNAL_URL='+origin,'-e','KERN_CLOSED_ACCESS',process.env.APEX_TEST_IMAGE||'racing-kern:phase53')
+const dir=mkdtempSync(join(tmpdir(),'apex-smoke-'))
 const clients=[]
+let server
 try{
- const base=native?'http://127.0.0.1:10888':'http://'+docker('port',id,'10888/tcp')
+ process.env.APEX_BINARY=fileURLToPath(new URL('./target/release/apex-party'+(process.platform==='win32'?'.exe':''),import.meta.url))
+ server=await listen({render:true,origin,port:10888,closed:secret,file:join(dir,'results.sqlite')})
+ const base='http://127.0.0.1:10888'
  function call(path,headers={},method='GET'){
   return new Promise((resolve,reject)=>{
    const req=request(base+path,{method,headers:{host,origin,...headers},signal:AbortSignal.timeout(5000)},res=>{
@@ -81,8 +77,9 @@ try{
  await until(()=>b.room.phase==='loading')
  for(const c of clients)c.send({type:'ready',race:1})
  await until(()=>a.go&&b.go)
- console.log(native?'Rust':'Docker','Healthcheck, Login, WASM, WebSocket und Rennstart mit zwei Fahrern OK')
+ console.log('Rust','Healthcheck, Login, WASM, WebSocket und Rennstart mit zwei Fahrern OK')
 }finally{
  for(const c of clients)c.ws.terminate()
- if(native){await server.close();rmSync(dir,{recursive:true,force:true})}else docker('stop','-t','2',id)
+ await server?.close()
+ rmSync(dir,{recursive:true,force:true})
 }
