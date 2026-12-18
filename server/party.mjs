@@ -163,7 +163,7 @@ export function installParty(http,options={}){
         }else return
         sync(r)
     }
-    sockets.on('connection',(ws,ip)=>{
+    sockets.on('connection',(ws,ip,account)=>{
         let r,p,budget=120,lobbyBudget=20,stamp=now(),activity=stamp
         const deadline=setTimeout(()=>ws.close(1008),10000)
         function welcome(){
@@ -205,7 +205,7 @@ export function installParty(http,options={}){
             if(m.type==='resume'&&options.grace){
                 const room=rooms.get(m.code)
                 const driver=room?.players.find(q=>q.token&&q.token===m.token)
-                if(!driver)return ws.close(1008)
+                if(!driver||driver.account!==account)return ws.close(1008)
                 r=room;p=driver
                 // A client watchdog can replace a half-open socket before its close event.
                 if(!p.expiry&&r.phase==='racing')r.worker.postMessage({type:'suspend',id:p.id})
@@ -231,11 +231,11 @@ export function installParty(http,options={}){
                 rooms.set(code,r)
             }else{
                 const target=rooms.get(m.code)
-                if(!target||options.privateRooms&&m.invite!==target.invite||target.phase!=='lobby'||target.players.length>=6||
+                if(!target||account&&target.players.some(q=>q.account===account)||options.privateRooms&&m.invite!==target.invite||target.phase!=='lobby'||target.players.length>=6||
                     target.completed&&target.completed<target.series.length)return error('Raum nicht verfügbar.')
                 r=target
             }
-            p={ws,id:++lastId,name,car:car(m.car),points:0,seq:0,lobbyReady:false,ready:false,place:null}
+            p={ws,account,id:++lastId,name,car:car(m.car),points:0,seq:0,lobbyReady:false,ready:false,place:null}
             r.players.push(p)
             welcome()
         })
@@ -266,7 +266,7 @@ export function installParty(http,options={}){
     })
     function upgrade(req,socket,head){
         if(req.url!=='/party-ws'||sockets.clients.size>=128||!options.admit(req))return socket.destroy()
-        sockets.handleUpgrade(req,socket,head,ws=>sockets.emit('connection',ws,options.client?.(req)??req.socket.remoteAddress))
+        sockets.handleUpgrade(req,socket,head,ws=>sockets.emit('connection',ws,options.client?.(req)??req.socket.remoteAddress,options.account?.(req)))
     }
     http.on('upgrade',upgrade)
     function probe(ws){

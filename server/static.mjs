@@ -5,7 +5,7 @@ import {pipeline} from 'node:stream'
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css',
  '.flac':'audio/flac','.wav':'audio/wav','.ogg':'audio/ogg','.wasm':'application/wasm','.json':'application/json',
  '.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.woff':'font/woff','.woff2':'font/woff2',
- '.webp':'image/webp','.glb':'model/gltf-binary'}
+ '.webm':'video/webm','.webp':'image/webp','.glb':'model/gltf-binary'}
 
 function choose(variants,header){
  const weights=new Map()

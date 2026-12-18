@@ -17,7 +17,7 @@ export function garage(player,canvas,close,onChange){
  const defaults={rimSize:'standard',ride:'normal',camber:'zero',wingHeight:'normal',frontKit:'auto',rearKit:'auto',hood:'paint',intake:'off',seat:'#242831',steering:'#151526',steeringSize:'normal',cage:'off'}
  const options={...defaults,kit:'sport',detail:'body',lamps:'#fffbc7',brake:'#ff3926',pattern:'twin',wheel:'star',finish:'gloss',tint:'#161f34',neon:'off',plate:'APEX',type:"coupe",paint:'#f30935',rim:'#c2d7ee',wing:'on',stripe:'off'}
  const key='apex-rush-garage'
- try{Object.assign(options,JSON.parse(localStorage.getItem(key)))}catch{}
+ try{Object.assign(options,JSON.parse((globalThis.hopriftStorage??localStorage).getItem(key)))}catch{}
  const types=Object.keys(models)
  if(!types.includes(options.type))options.type='coupe'
  const selector=document.getElementById('model')
@@ -38,7 +38,7 @@ export function garage(player,canvas,close,onChange){
   player.userData.customize(options)
   onChange?.()
   for(const [button,field,value] of buttons)button.setAttribute('aria-pressed',options[field]===value)
-  try{localStorage.setItem(key,JSON.stringify(options))}catch{}
+  try{(globalThis.hopriftStorage??localStorage).setItem(key,JSON.stringify(options))}catch{}
  }
  const groups=[]
  let page=0,inspect=false

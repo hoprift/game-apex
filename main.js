@@ -203,7 +203,7 @@ function drawMap(dt){
 }
 let laps=1
 try{
- const saved=Number(localStorage.getItem('apex-laps'))
+ const saved=Number((globalThis.hopriftStorage??localStorage).getItem('apex-laps'))
  if(Number.isInteger(saved)&&saved>=1)laps=Math.min(saved,3)
 }catch{}
 function showLaps(){
@@ -217,7 +217,7 @@ for(const [id,delta] of [['fewer',-1],['more',1]]){
   if(mode!=='solo')return
   laps=T.MathUtils.clamp(laps+delta,1,3)
   showLaps()
-  try{localStorage.setItem('apex-laps',String(laps))}catch{}
+  try{(globalThis.hopriftStorage??localStorage).setItem('apex-laps',String(laps))}catch{}
  }
 }
 const film=broadcast()
@@ -232,7 +232,7 @@ const modeButtons=[...$('gameModes').children]
 const opponentButtons=[...$('opponents').querySelectorAll('button')]
 let difficulty='medium'
 try{
- const saved=localStorage.getItem('apex-opponents')
+ const saved=(globalThis.hopriftStorage??localStorage).getItem('apex-opponents')
  if(opponentButtons.some(button=>button.dataset.level===saved))difficulty=saved
 }catch{}
 {
@@ -252,7 +252,7 @@ for(const button of opponentButtons)button.onclick=()=>{
  if(mode!=='solo'||difficulty===button.dataset.level)return
  difficulty=button.dataset.level
  setupOpponents()
- try{localStorage.setItem('apex-opponents',difficulty)}catch{}
+ try{(globalThis.hopriftStorage??localStorage).setItem('apex-opponents',difficulty)}catch{}
 }
 modeButtons.forEach(button=>button.onclick=()=>{
  if(mode!=='solo'||loading)return
@@ -290,7 +290,7 @@ function resize(){
 
 }
 let saved
-try{saved=localStorage.getItem('apex-course')}catch{}
+try{saved=(globalThis.hopriftStorage??localStorage).getItem('apex-course')}catch{}
 const initial=courses.find(c=>c.id===(new URLSearchParams(location.search).get('track')||saved))
 if(initial&&initial!==course)loadCourse(initial)
 // Leave the current world and its route intact while a selection is pending.
@@ -324,7 +324,7 @@ async function selectSolo(next){
   modeButtons[Number(useAction)].focus({preventScroll:true})
  }else{
   reset(false)
-  try{localStorage.setItem('apex-course',course.id)}catch{}
+  try{(globalThis.hopriftStorage??localStorage).setItem('apex-course',course.id)}catch{}
  }
 }
 $('chooseCourse').onclick=()=>{

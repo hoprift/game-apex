@@ -11,7 +11,7 @@ const labels={w:'Gas',s:'Bremsen / Rückwärts',a:'Links',d:'Rechts',' ':'Drift'
 const storage='apex-preferences-v1'
 export const prefs={targetFps:60,graphics:'medium',sound:true,view:"chase",cap:0,showFps:false,shake:true,hud:100,fov:innerWidth<innerHeight?72:60,lang:'de',keys:structuredClone(defaults)}
 try{
- const saved=JSON.parse(localStorage.getItem(storage))
+ const saved=JSON.parse((globalThis.hopriftStorage??localStorage).getItem(storage))
  if(saved){
   if([30,60,90,120,144,240].includes(saved.targetFps))prefs.targetFps=saved.targetFps
   if(['low','medium','high','ultra'].includes(saved.graphics))prefs.graphics=saved.graphics
@@ -26,7 +26,7 @@ try{
  }
 }catch{}
 export function savePreferences(){
- try{localStorage.setItem(storage,JSON.stringify(prefs))}catch{}
+ try{(globalThis.hopriftStorage??localStorage).setItem(storage,JSON.stringify(prefs))}catch{}
 }
 export const action=e=>Object.keys(defaults).find(k=>prefs.keys[k].includes(e.code))
 function keyName(code){

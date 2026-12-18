@@ -232,7 +232,7 @@ export function initParty(game){
   }
  }
  function saveName(){
-  try{localStorage.setItem('apex-name',$('nickname').value.trim())}catch{}
+  try{(globalThis.hopriftStorage??localStorage).setItem('apex-name',$('nickname').value.trim())}catch{}
  }
  $('nickname').oninput=saveName
  // Keep the resume secret in this tab's memory only.
@@ -422,7 +422,7 @@ export function initParty(game){
   $('createParty').hidden=!!key
   $('entry').classList.toggle('invited',!!key)
   try{
-   const saved=localStorage.getItem('apex-name')
+   const saved=(globalThis.hopriftStorage??localStorage).getItem('apex-name')
    $('nickname').value=saved??sessionStorage.getItem('apex-name')??''
    if(saved===null&&$('nickname').value)saveName()
   }catch{}

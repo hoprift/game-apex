@@ -4,7 +4,7 @@ const channels={motor:'Motor',rivals:'Gegner',fx:'Effekte',world:'Umgebung',musi
 const levels={motor:100,rivals:100,fx:85,world:80,music:48}
 let musicOn=true
 try{
- const saved=JSON.parse(localStorage.getItem('apex-mix'))
+ const saved=JSON.parse((globalThis.hopriftStorage??localStorage).getItem('apex-mix'))
  musicOn=saved?.musicOn!==false
  for(const id in levels)if(Number.isFinite(saved?.[id]))levels[id]=Math.max(0,Math.min(100,saved[id]))
 }catch{}
@@ -16,7 +16,7 @@ export function mixerControls(panel){
  const gain=id=>id==='music'&&!musicOn?0:levels[id]/100
  function update(id){
   if(buses)buses[id].gain.setTargetAtTime(gain(id),buses[id].context.currentTime,.015)
-  try{localStorage.setItem('apex-mix',JSON.stringify({...levels,musicOn}))}catch{}
+  try{(globalThis.hopriftStorage??localStorage).setItem('apex-mix',JSON.stringify({...levels,musicOn}))}catch{}
  }
  toggle.onchange=()=>{musicOn=toggle.checked;update('music')}
  for(const [id,title] of Object.entries(channels)){

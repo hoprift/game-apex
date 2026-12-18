@@ -4,7 +4,7 @@ const key=course=>'apex-solo-classic-lap-v1-'+course
 
 export function bestLap(course){
  try{
-  const time=Number(localStorage.getItem(key(course)))
+  const time=Number((globalThis.hopriftStorage??localStorage).getItem(key(course)))
   if(Number.isFinite(time)&&time>0)return time
  }catch{}
 }
@@ -14,7 +14,7 @@ export function saveLap(course,time,online,action){
  const previous=bestLap(course)
  if(!betterLap(time,previous))return {previous,improved:false}
  try{
-  localStorage.setItem(key(course),String(time))
+  (globalThis.hopriftStorage??localStorage).setItem(key(course),String(time))
   return {previous,improved:true}
  }catch{}
 }

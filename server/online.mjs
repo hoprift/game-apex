@@ -52,15 +52,16 @@ export function config(env){
     const tls=secure?{key:readFileSync(env.KERN_KEY),cert:readFileSync(env.KERN_CERT),minVersion:'TLSv1.2'}:null
     return {host,port,origin,tls,file:resolve(env.KERN_DB||join(root,'.local/racing.sqlite')),password:env.KERN_ACCESS}
 }
-export async function listen({host='127.0.0.1',port=0,origin,tls,render=false,file=':memory:',password,closed,grace=20000,log=data=>console.log(JSON.stringify(data))}={}){
+export async function listen({bridge,report,host='127.0.0.1',port=0,origin,tls,render=false,file=':memory:',password,closed,grace=20000,log=data=>console.log(JSON.stringify(data))}={}){
     if(render&&(!closed||tls||new URL(origin).origin!==origin))throw Error('Render benötigt geschlossenen HTTPS-Zugang')
     if(!['127.0.0.1','localhost'].includes(host)&&(!tls&&!render||!origin?.startsWith('https://')||file===':memory:'))
         throw Error('Öffentliche Bindung erfordert TLS, Origin und Datenbank')
     if(file!==':memory:'&&!relative(web,file).startsWith('..'))throw Error('Datenbank im Webverzeichnis')
     const sendFile=gameFiles(web,closed!==undefined)
+    const account=req=>bridge&&req.headers['x-hoprift-bridge']===bridge?req.headers['x-hoprift-player']:undefined
     const gate=closed===undefined?null:closedTest(closed,permit,!!tls||render)
     // Tickets and upgrades may travel through different proxy instances.
-    const client=req=>render?gate.session(req):req.socket.remoteAddress
+    const client=req=>bridge?account(req):render?gate.session(req):req.socket.remoteAddress
     const metrics=telemetry()
     if(file!==':memory:')mkdirSync(dirname(file),{recursive:true})
     const db=results(file)
@@ -106,7 +107,7 @@ export async function listen({host='127.0.0.1',port=0,origin,tls,render=false,fi
         const ip=client(req)
         const key=req.headers['sec-websocket-protocol']
         const t=tickets.get(key)
-        if(gate&&!gate.authorized(req)||!permit(ip,1)||!trusted(req)||!t||t.ip!==ip||t.until<=Date.now()){
+        if(bridge&&!ip||gate&&!gate.authorized(req)||!permit(ip,1)||!trusted(req)||!t||t.ip!==ip||t.until<=Date.now()){
             rejected++;return false
         }
         tickets.delete(key)
@@ -117,6 +118,7 @@ export async function listen({host='127.0.0.1',port=0,origin,tls,render=false,fi
         res.setHeader('Referrer-Policy','no-referrer')
         res.setHeader('Cache-Control','no-store')
         res.setHeader('X-Frame-Options','DENY')
+        if(bridge&&(!account(req)||req.url!=='/party-ticket'))return res.writeHead(403).end()
         if(render&&req.url==='/healthz'&&['GET','HEAD'].includes(req.method)&&!gate.authorized(req)){
             try{db.check()}catch{failed=true}
             return res.writeHead(draining||failed?503:200,{'Content-Type':'application/json'})
@@ -133,11 +135,11 @@ export async function listen({host='127.0.0.1',port=0,origin,tls,render=false,fi
         return sendFile(req,res)
     })
     server.maxConnections=512
-    const party=installParty(server,{privateRooms:!!gate,admit,grace,permit,client,draining:()=>draining||failed,
+    const party=installParty(server,{privateRooms:!!gate,account,admit,grace,permit,client,draining:()=>draining||failed,
         invalid(){invalidInputs++},
         event(type){if(type==='resume')resumed++;log({type})},
         save(room){
-            try{saved+=db.save(room);log({type:'result',race:room.run,drivers:room.players.length})}
+            try{const inserted=db.save(room);saved+=inserted;if(inserted)report?.(room);log({type:'result',race:room.run,drivers:room.players.length})}
             catch(err){failed=true;log({type:'storage-error',code:err.code});throw err}
         }})
     try{

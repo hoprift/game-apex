@@ -13,7 +13,7 @@ export function designLibrary(options,load){
  const input=group.querySelector('input'),status=group.querySelector('[role=status]'),list=group.lastElementChild
  let designs=[]
  function commit(next){
-  try{localStorage.setItem(key,JSON.stringify(next))}
+  try{(globalThis.hopriftStorage??localStorage).setItem(key,JSON.stringify(next))}
   catch{status.textContent=t('Speichern fehlgeschlagen');return false}
   designs=next;render();return true
  }
@@ -52,7 +52,7 @@ export function designLibrary(options,load){
  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save.click()}}
  function open(){
   try{
-   designs=JSON.parse(localStorage.getItem(key)||'[]').filter(d=>typeof d?.name==='string'&&Object.hasOwn(models,d.car?.type))
+   designs=JSON.parse((globalThis.hopriftStorage??localStorage).getItem(key)||'[]').filter(d=>typeof d?.name==='string'&&Object.hasOwn(models,d.car?.type))
    save.disabled=false
    render()
   }catch{
