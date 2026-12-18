@@ -20,6 +20,21 @@ export function showcase(cam,driver,mode,t){
  cam.updateProjectionMatrix()
 }
 
+// Each shot uses a fixed road tangent so bends don't whip the camera around.
+const shots=[[.14,78,55],[.48,-58,42],[.79,44,68]]
+export function flyover(camera,length,time){
+ const [fraction,side,height]=shots[Math.floor(time/6)%shots.length]
+ const d=length*fraction,u=time%6/6
+ const {p,right,angle}=point(d)
+ const forward=new T.Vector3(-Math.sin(angle),0,-Math.cos(angle))
+ camera.position.copy(p).addScaledVector(right,side*(1-.28*u)).addScaledVector(forward,-64+66*u)
+ camera.position.y=p.y+height-13*u
+ camera.lookAt(p.addScaledVector(forward,24*u))
+ camera.fov=camera.aspect<1?68:54
+ camera.updateProjectionMatrix()
+ return d
+}
+
 export const photoAt=1.15,photoEnd=photoAt+1.5
 
 export function broadcast(){

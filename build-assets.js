@@ -2,14 +2,14 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {brotliCompressSync,constants,gzipSync} from 'node:zlib'
 
-// Start the two fetches that otherwise wait for JS initialization and then for WASM.
+// Fetch the engine, cars and lobby together before JS initialization.
 export function racingAssets(){
  return {
   name:'racing-assets',
   apply:'build',
   transformIndexHtml(_,ctx){
    const names=Object.keys(ctx.bundle)
-   return [/^assets\/engine_wasm_bg-.*\.wasm$/, /^assets\/fleet-.*\.bin$/].map(pattern=>{
+   return [/^assets\/engine_wasm_bg-.*\.wasm$/, /^assets\/fleet-.*\.bin$/, /^assets\/lobby-.*\.bin$/].map(pattern=>{
     const file=names.find(name=>pattern.test(name))
     if(!file)throw Error('Missing start asset '+pattern)
     return {tag:'link',attrs:{rel:'preload',as:'fetch',href:'/'+file,crossorigin:'anonymous'},injectTo:'head-prepend'}

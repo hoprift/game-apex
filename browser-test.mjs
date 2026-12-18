@@ -47,7 +47,6 @@ try{
     await solo.waitForFunction(()=>!!globalThis.kernPilot)
     assert.equal(await solo.locator('#partyOpen').count(),0)
     await solo.locator('#start').click()
-    await solo.locator('button[data-mode="classic"]').click()
     await solo.keyboard.down('w')
     await solo.waitForFunction(()=>kernPilot.status().ticks>60)
     assert.equal(await solo.evaluate(()=>kernPilot.status().authority),'kern')
@@ -97,7 +96,19 @@ try{
     await a.locator('#partyAction').click()
     await a.locator('#partyReady').click()
     await b.locator('#partyReady').click()
+    // Hold the second driver's ready packet until the host sees the waiting view.
+    await b.evaluate(()=>{
+        const socket=window.partySocket
+        const send=socket.send.bind(socket)
+        socket.send=data=>{
+            if(JSON.parse(data).type!=='ready')return send(data)
+            window.finishLoading=()=>{socket.send=send;send(data)}
+        }
+    })
     await a.locator('#partyStart').click()
+    await b.waitForFunction(()=>!!window.finishLoading)
+    await a.locator('body[data-mode="grid"] #partyTitle').filter({hasText:'1 / 2'}).waitFor()
+    await b.evaluate(()=>window.finishLoading())
     await Promise.all([a,b].map(async p=>{
         await p.waitForFunction(()=>kernParty.status().mode==='race')
         await p.keyboard.down('w')

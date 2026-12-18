@@ -26,7 +26,7 @@ import {initParty} from './party.js'
 import {queuePose,moveRemote} from './remote-motion.js'
 import {spectator} from './spectator.js'
 import {approach,obstacles} from './obstacles.js'
-import {showcase,broadcast,confetti,photoAt,photoEnd} from './broadcast.js'
+import {flyover,showcase,broadcast,confetti,photoAt,photoEnd} from './broadcast.js'
 import {mountedCamera,chase,tyreMarks,speedPass} from './effects.js'
 import {randomGrid,models} from './fleet.js'
 import {garage} from './garage.js'
@@ -63,7 +63,7 @@ let animate,landscape,cargo
 const atmosphere=raceAtmosphere(scene)
 const puffs=smoke(scene)
 const marks=tyreMarks(scene),drawSpeed=speedPass(renderer)
-await prepareForma("fleet")
+await Promise.all([prepareForma('fleet'),prepareForma('lobby')])
 const player=car(0xf30935,true)
 const lobby=createLobby(player,(move,start)=>sound?cues?.emote(move,start):undefined)
 scene.add(player)
@@ -218,9 +218,10 @@ function showLaps(){
 showLaps()
 for(const [id,delta] of [['fewer',-1],['more',1]]){
  $(id).onclick=()=>{
-  if(mode!=='solo')return
+  if(!$('raceDialog').open)return
   laps=T.MathUtils.clamp(laps+delta,1,3)
   showLaps()
+  showOptions()
   try{(globalThis.hopriftStorage??localStorage).setItem('apex-laps',String(laps))}catch{}
  }
 }
@@ -231,7 +232,7 @@ const createMixer=mixerControls($('levels'))
 let context,limiter,cues,mix
 let mode='menu',driver,elapsed,count,rank,prior,audio,sky,sound=prefs.sound
 let useAction=false,items,itemView
-$('actions').before($('raceSetup'),$('gameModes'),$('itemGuide'))
+try{useAction=(globalThis.hopriftStorage??localStorage).getItem('apex-mode')==='action'}catch{}
 const modeButtons=[...$('gameModes').children]
 const opponentButtons=[...$('opponents').querySelectorAll('button')]
 let difficulty='medium'
@@ -243,26 +244,37 @@ try{
  const level=new URLSearchParams(location.search).get('opponents')
  if(['easy','medium','hard','none'].includes(level))difficulty=level
 }
-function setupOpponents(){
+function showOptions(){
+ const level=opponentButtons.find(button=>button.dataset.level===difficulty)
+ $('raceSummary').textContent=[course.name,t(useAction?'Action':'Klassisch'),laps+' '+t(laps===1?'Runde':'Runden'),t('GEGNER')+' '+level.textContent].join(' · ')
+ for(const button of modeButtons)button.setAttribute('aria-pressed',String((button.dataset.mode==='action')===useAction))
+
  for(const button of opponentButtons)button.setAttribute('aria-pressed',String(button.dataset.level===difficulty))
+}
+function setupOpponents(){
  const count=difficulty==='none'?0:5
  ensureFleet(count)
  bots=fleet.slice(0,count)
  for(const b of fleet)b.mesh.visible=b.i<count
  for(const b of bots)b.difficulty=difficulty
- reset()
 }
 for(const button of opponentButtons)button.onclick=()=>{
- if(mode!=='solo'||difficulty===button.dataset.level)return
+ if(!$('raceDialog').open||difficulty===button.dataset.level)return
  difficulty=button.dataset.level
- setupOpponents()
+ showOptions()
  try{(globalThis.hopriftStorage??localStorage).setItem('apex-opponents',difficulty)}catch{}
 }
 modeButtons.forEach(button=>button.onclick=()=>{
- if(mode!=='solo'||loading)return
  useAction=button.dataset.mode==='action'
- startRace()
+ showOptions()
+ try{(globalThis.hopriftStorage??localStorage).setItem('apex-mode',button.dataset.mode)}catch{}
 })
+$('raceOptions').onclick=()=>{
+ showCourse()
+ $('raceDialog').showModal()
+ modeButtons[Number(useAction)].focus({preventScroll:true})
+}
+$('raceDone').onclick=$('raceApply').onclick=()=>$('raceDialog').close()
 function prepareItems(enabled){
  itemView?.clear()
  if(items)for(const {car} of items.cars)car.power=null
@@ -297,45 +309,34 @@ let saved
 try{saved=(globalThis.hopriftStorage??localStorage).getItem('apex-course')}catch{}
 const initial=courses.find(c=>c.id===(new URLSearchParams(location.search).get('track')||saved))
 if(initial&&initial!==course)loadCourse(initial)
-// Leave the current world and its route intact while a selection is pending.
 let loading
 function cancelSelection(){
  if(!loading)return
  loading=null
- $('start').disabled=false
- for(const button of modeButtons)button.disabled=false
+ $('start').disabled=$('raceOptions').disabled=false
  updateLabels()
- if(mode==='solo')showCourse()
 }
-async function selectSolo(next){
- const opening=mode==='menu'
- const pending=prepareCourse(next.id)
+async function startSolo(){
+ const pending=prepareCourse(course.id)
  if(pending){
-  const selection=loading={next}
-  $('start').disabled=true
-  for(const button of modeButtons)button.disabled=true
-  $(opening?'label':'courseName').textContent=next.name+' …'
+  loading=pending
+  $('start').disabled=$('raceOptions').disabled=true
+  $('label').textContent=course.name+' …'
   await pending
-  if(loading!==selection)return
+  if(loading!==pending)return
   cancelSelection()
   if(online||party?.open)return
  }
- if(course!==next)loadCourse(next)
  buildWorld()
- if(opening){
-  setupOpponents()
-  setMode('solo')
-  modeButtons[Number(useAction)].focus({preventScroll:true})
- }else{
-  reset(false)
-  try{(globalThis.hopriftStorage??localStorage).setItem('apex-course',course.id)}catch{}
- }
+ setupOpponents()
+ startRace()
 }
-$('chooseCourse').onclick=()=>{
- if(mode!=='solo')return
- cancelSelection()
- chooseTrack($('chooseCourse'),course.id,selectSolo)
-}
+$('chooseCourse').onclick=()=>chooseTrack($('chooseCourse'),course.id,next=>{
+ loadCourse(next)
+ showCourse()
+ showOptions()
+ try{(globalThis.hopriftStorage??localStorage).setItem('apex-course',course.id)}catch{}
+})
 resize();window.addEventListener('resize',resize)
 let podium,finishSolo,partyResult,recordLabel,previousBest
 let recorder,ghost,ghostCar
@@ -442,7 +443,8 @@ function finishReport(){
 function updateLabels(){
  $('home').textContent=t(online?'Weiter zur Lobby':'Zurück zur Lobby')
  $('label').textContent=t(mode==='paused'?'WEITER':mode==='end'?'NOCHMAL':'SPIELEN')
- $('headline').textContent=mode==='paused'?'PAUSE':mode==='solo'?t('Spielmodus'):''
+ $('headline').textContent=mode==='paused'?'PAUSE':''
+ if(mode==='menu')showOptions()
  if(mode==='end')$('placement').textContent=t(['','ERSTER','ZWEITER','DRITTER','VIERTER','FÜNFTER','SECHSTER'][rank])
 }
 function setMode(next){
@@ -452,9 +454,7 @@ function setMode(next){
  if(next!=='race')$('perfectAction').hidden=true
  mode=next
  hudHidden($('stunt'),true)
- $('gameModes').hidden=mode!=='solo'
- $('itemGuide').hidden=mode!=='solo'
- $('actions').hidden=mode==='solo'
+ $('raceOptions').hidden=mode!=='menu'
  if(mode==='count'&&!online&&!items)prepareItems(useAction)
  if(mode==='replay')prepareItems(false)
  if(mode!=='race')$('throwItem').hidden=true
@@ -467,7 +467,6 @@ function setMode(next){
  $('garage').hidden=!editing
  $('partyRace').hidden=!online||!running
  $('racerNames').hidden=!online||!running
- $('raceSetup').hidden=mode!=='solo'
  $('custom').hidden=mode!=='menu'
  $('emote').hidden=mode!=='menu'
  if(mode!=='menu'){
@@ -475,12 +474,12 @@ function setMode(next){
   lobby.resetEmotes()
  }
  if(mode==='menu')document.title='Apex Rush'
- if(mode==='solo'||mode==='count')document.title='Apex Rush • '+course.name
+ if(mode==='count')document.title='Apex Rush • '+course.name
  $('speed').hidden=!running
  $('map').hidden=!running
  hudHidden($('effect'),true)
  document.body.classList.toggle('editing',editing)
- $('menu').hidden=!paused&&!end&&mode!=='menu'&&mode!=='solo'
+ $('menu').hidden=!paused&&!end&&mode!=='menu'
  $('menu').classList.toggle('overlay',paused)
  $('racing').hidden=mode!=='race'
  $('stats').hidden=!running
@@ -490,7 +489,7 @@ function setMode(next){
 
  $('start').hidden=online&&end
  updateLabels()
- $('home').hidden=!paused&&!end&&mode!=='solo'
+ $('home').hidden=!paused&&!end
  $('nextRace').hidden=true
  if(end&&online)party.podiumControls()
  $('result').textContent=end?finishReport():''
@@ -514,7 +513,7 @@ function setMode(next){
  if(!running)keys.clear()
 }
 function startRace(){
- reset(mode!=='solo')
+ reset()
  pilot.reset(driver,{track:course.id,action:useAction,bots:bots.length,laps})
  if(!online){
   if(!useAction||!bots.length)recorder=lapRecorder(driver,length)
@@ -533,7 +532,7 @@ function startRace(){
 function start(){
  if(online||party?.open||loading)return
  if(sound)enableAudio()
- if(mode==='menu')return selectSolo(course)
+ if(mode==='menu')return startSolo()
  if(mode==='paused')setMode(count>0?'count':'race')
  else if(mode==='end')startRace()
 }
@@ -585,7 +584,6 @@ settings(()=>{
   if(party?.open&&party.room)party.refresh()
   if(mode==='end'){showResults();$('result').textContent=finishReport()}
   if(mode==='garage')$('model').querySelector('strong').textContent=t(models[player.userData.type])
-  if(mode==='solo')showCourse()
   $('sound').ariaLabel=t(sound?'Ton ausschalten':'Ton einschalten')
  }
 })
@@ -602,18 +600,15 @@ window.addEventListener('keydown',e=>{
  if($('preferences').open||$('courseList').open)return
  if($('moves').matches(':popover-open')||e.target===$('emote')&&e.key===' ')return
  if(e.repeat||party?.open)return
- if(mode==='solo'&&e.target.tagName==='BUTTON'&&['Enter',' '].includes(e.key))return
- if(mode==='solo'&&['ArrowLeft','ArrowRight'].includes(e.key)){
-  e.preventDefault()
-  const index=opponentButtons.indexOf(e.target)
-  if(index!==-1){
-   const step=e.key==='ArrowRight'?1:-1
-   opponentButtons[(index+step+opponentButtons.length)%opponentButtons.length].focus()
-   return
+ if($('raceDialog').open){
+  const group=[opponentButtons,modeButtons].find(buttons=>buttons.includes(e.target))
+  if(group&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault()
+   group[(group.indexOf(e.target)+(e.key==='ArrowRight'?1:-1)+group.length)%group.length].focus()
   }
-  modeButtons[Number(e.key==='ArrowRight')].focus()
   return
  }
+ if(mode==='menu'&&e.target.tagName==='BUTTON'&&['Enter',' '].includes(e.key))return
  if(mode==='spectate'){viewer.key(e);return}
  if(online&&mode==='end'&&['Enter','Escape',' '].includes(e.key)){
   if($('cupDialog').open||e.target.tagName==='BUTTON'&&e.key!=='Escape')return
@@ -624,7 +619,6 @@ window.addEventListener('keydown',e=>{
   return
  }
  if(online&&(e.key==='Escape'||action(e)==='p')&&['race','count'].includes(mode)){keys.clear();party.refresh();return}
- if(mode==='solo'&&e.key==='Escape'){setMode('menu');return}
  if(mode==='garage'){
   if(e.key==='Escape'){e.preventDefault();closeGarage()}
   return
@@ -633,7 +627,7 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return
  const k=action(e)
  if(k||e.key===' ')e.preventDefault()
- if(['chase','hood','bumper'].includes(k)&&['race','paused','count','solo'].includes(mode)){
+ if(['chase','hood','bumper'].includes(k)&&['race','paused','count'].includes(mode)){
   prefs.view=view=k
   savePreferences()
   return
@@ -736,6 +730,7 @@ function place(mesh,d,lateral,vehicle,yaw=0){
  shade.rotation.x=-Math.PI/2-vehicle.tilt
  shade.material.opacity=1-vehicle.lift*.16
 }
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 function render(dt){
  if(!adaptive.available)return
  if(mode==='end'){
@@ -786,7 +781,8 @@ function render(dt){
  if(view!=='chase'&&(mode==='race'||mode==='paused'))mountedCamera(camera,player,driver,view,prefs.shake)
  hudHidden($('draftMeter'),!driver.draft)
  if(driver.draft)$('draftMeter').style.setProperty('--tow',Math.round(driver.tow*100)+'%')
- if(mode==='solo'||mode==='count')showcase(camera,driver,mode,mode==='count'?3-count:phase)
+ if(mode==='count')showcase(camera,driver,mode,3-count)
+ const flyDistance=mode==='grid'?flyover(camera,length,reducedMotion.matches?0:phase):distance
  let replay
  const freeze=mode==='replay'&&phase>=photoAt
  if(mode==='replay'){
@@ -805,7 +801,7 @@ function render(dt){
   sun.intensity=2.1-1.6*night
   ambient.color.setHex(0xffffff).lerp(nightAmbient,night)
  }
- animate(mode==='paused'||freeze?0:dt,mode==='solo'?phase:elapsed,distance,camera,driver,laps)
+ animate(mode==='paused'||freeze?0:dt,mode==='grid'?phase:elapsed,flyDistance,camera,driver,laps)
  puffs(driver,mode==='race'?dt:0,mode==='replay',adaptive.effectScale,camera)
  hudText($('gear'),driver.gear===-1?'R':'G'+driver.gear)
  hudHidden($('gear'),mode!=='race')

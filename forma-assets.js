@@ -6,6 +6,7 @@ const packages=new Map(import.meta.solePreview ? [
  ['sole',()=>new URL('./forma-sync/sole.json',import.meta.url)]
 ] : [
  ['fleet',()=>new URL('./forma-sync/fleet.json',import.meta.url)],
+ ['lobby',()=>new URL('./forma-sync/lobby.json',import.meta.url)],
  ['workshop',()=>new URL('./forma-sync/workshop.json',import.meta.url)],
  ['specials',()=>new URL('./forma-sync/specials.json',import.meta.url)],
  ['lava',()=>new URL('./forma-sync/lava.json',import.meta.url)],
@@ -75,7 +76,8 @@ export function prepareForma(id,request=fetch){
   const data=await readPackage(url(),request)
   const assets=Object.create(null)
   for(const [name,asset] of Object.entries(data)){
-   if(asset?.joints?validPart(asset)&&Object.values(asset.joints).every(validPart):validModel(asset))assets[name]=asset
+   if(id==='lobby'&&asset?.lods?.length===1&&validLevel(asset.lods[0]))assets[name]=asset
+   else if(asset?.joints?validPart(asset)&&Object.values(asset.joints).every(validPart):validModel(asset))assets[name]=asset
   }
   const first=Object.values(assets)[0]
   if(!first)throw Error('No valid models')
@@ -89,7 +91,7 @@ export function prepareForma(id,request=fetch){
   }
   return {value:assets,bytes}
  },{
-  keep:['fleet','specials','workshop'].includes(id),
+  keep:['fleet','lobby','specials','workshop'].includes(id),
   onError:error=>console.warn('[Forma] '+id+' package unavailable',error)
  })
 }

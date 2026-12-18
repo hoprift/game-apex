@@ -20,7 +20,6 @@ try{
  const counts=[]
  for(let run=1;run<=4;run++){
   await page.locator('#start').click()
-  await page.locator('button[data-mode="classic"]').click()
   await page.waitForFunction(()=>!document.querySelector('#pause').hidden)
   await page.keyboard.down('w')
   const stats=await page.evaluate(async()=>{

@@ -119,6 +119,7 @@ export function initParty(game){
   $('partyTitle').textContent=partyText(activeRace==null?'Deine Party':busy?'Strecke laden':'Im Rennen')
   $('partyKicker').textContent=partyText('PRIVAT')+'  /  '+room.players.length+' '+partyText('VON')+' 6'
   $('partyKicker').append(panelPing)
+  if(busy&&activeRace!=null)$('partyTitle').textContent=courses.find(c=>c.id===room.track).name+' · '+room.players.filter(p=>p.ready).length+' / '+room.players.length+' '+partyText('Bereit')
   $('roster').replaceChildren()
   const sorted=[...room.players].sort((a,b)=>(a.place||7)-(b.place||7))
   for(const p of sorted){
