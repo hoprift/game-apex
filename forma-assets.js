@@ -1,4 +1,4 @@
-import {AssetCache} from './game-cache.js'
+import {createGameRuntime} from './forma-game.js'
 import {decodeRacing} from './racing-codec.js'
 // Keep URL creation lazy, including in file:// builds with embedded JSON.
 // Add one literal URL per migrated course so Vite fingerprints each file separately.
@@ -32,9 +32,9 @@ const packages=new Map(import.meta.solePreview ? [
 ])
 const enabled=new URLSearchParams(globalThis.location?.search).get('forma')!=='0'
 // Core packages stay available while the player switches courses.
-const core=new Map(),loaded=new AssetCache(24*1024*1024),pending=new Map()
+export const formaRuntime=createGameRuntime({budget:24*1024*1024})
 const numeric=a=>Array.isArray(a)||ArrayBuffer.isView(a)
-export const formaAssets=id=>core.get(id)??loaded.get(id)
+export const formaAssets=formaRuntime.get
 
 function validLevel({position,color,index}={}){
  return numeric(position)&&position.length>0&&position.length%3===0&&position.every(Number.isFinite)&&
@@ -66,31 +66,23 @@ async function readPackage(url,request){
  return response.json()
 }
 
-async function download(id,url,request){
- try{
+// Track data uses an LRU budget. Failures are retried on the next selection.
+export function prepareForma(id,request=fetch){
+ const url=packages.get(id)
+ if(!enabled||!url)return
+ return formaRuntime.prepare(id,async()=>{
   const data=await readPackage(url(),request)
   const assets=Object.create(null)
   for(const [name,asset] of Object.entries(data)){
    if(asset?.joints?validPart(asset)&&Object.values(asset.joints).every(validPart):validModel(asset))assets[name]=asset
   }
-  if(!Object.keys(assets).length)throw Error('No valid models')
-  if(['fleet','specials','workshop'].includes(id))core.set(id,assets)
-  else {
-   const view=Object.values(assets)[0].lods[0].position
-   const bytes=view.buffer?.byteLength??JSON.stringify(assets).length*2
-   loaded.set(id,assets,bytes)
-  }
- }catch(error){
-  console.warn('[Forma] '+id+' – using procedural scenery',error)
- }
-}
-
-// Track data uses an LRU budget. Failures are retried on the next selection.
-export function prepareForma(id,request=fetch){
- const url=packages.get(id)
- if(!enabled||!url||formaAssets(id))return
- if(!pending.has(id))pending.set(id,download(id,url,request).finally(()=>pending.delete(id)))
- return pending.get(id)
+  const first=Object.values(assets)[0]
+  if(!first)throw Error('No valid models')
+  return {value:assets,bytes:first.lods[0].position.buffer?.byteLength??JSON.stringify(assets).length*2}
+ },{
+  keep:['fleet','specials','workshop'].includes(id),
+  onError:error=>console.warn('[Forma] '+id+' package unavailable',error)
+ })
 }
 
 // Only race entry points need the shared props. Keep the menu and isolated previews lazy.
