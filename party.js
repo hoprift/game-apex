@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id)
 const dialog=$('party')
 const endpoint=()=> (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
 export function initParty(game){
- let editing=false,preparing
+ let editing=false,preparing,hopriftMatch
  const link=networkLink()
  let socket,me,room,code,activeRace,delay=0,ping,timeout
  const readyButton=document.createElement('button')
@@ -100,6 +100,8 @@ export function initParty(game){
   game.exitGarage()
  }
  function leave(message){
+  hopriftMatch?.end()
+  hopriftMatch=null
   cup.reset()
   exitGarage()
   clearInterval(ping);clearTimeout(timeout)
@@ -190,7 +192,7 @@ export function initParty(game){
    showPing(rtt)
    return
   }
-  if(m.type==='error'){clearTimeout(timeout);status(m.message);return}
+  if(m.type==='error'){hopriftMatch?.end();hopriftMatch=null;clearTimeout(timeout);status(m.message);return}
   if(m.type==='welcome'){me=m.id;code=m.code;clearTimeout(timeout);return}
   if(m.type==='room'){
    if(!room||m.players.some(p=>!room.players.some(old=>old.id===p.id)))game.joined()
@@ -302,6 +304,7 @@ export function initParty(game){
      accepted=s
      if(!initial)game.resume(m.seq)
      invitation=m.invite;secret=m.token;attempt=0
+     if(initial?.type==='create'&&m.invite)hopriftMatch?.ready(m.code+':'+m.invite)
     }
     if(m.type==='go')started=m.race
     if(m.type==='clock'){
@@ -432,6 +435,24 @@ export function initParty(game){
  $('partyOpen').onclick=()=>open()
  const key=new URLSearchParams(location.search).get('party')
  if(key)open(key.slice(0,6).toUpperCase())
+ if(['http://127.0.0.1:5192','https://racing.ahsmus.com'].includes(location.origin)){
+  const origin=location.hostname==='127.0.0.1'?'http://127.0.0.1:5189':'https://hoprift.ahsmus.com'
+  const script=document.createElement('script')
+  script.src=origin+'/hoprift-social.js'
+  script.onload=()=>window.HopriftSocial.mount('apex',{
+   enter(match){
+    if(room||socket||hopriftMatch)leave()
+    hopriftMatch=match
+    const [key,token]=match.room?.split(':')??[]
+    invitation=token
+    open(key)
+    $('nickname').value=match.name
+    connect(key?'join':'create')
+   },
+   leave(){if(hopriftMatch)leave()}
+  })
+  document.head.append(script)
+ }
  return {
   leave,refresh,returnToLobby,podiumControls,finish(){dialog.close()},carChanged,returnFromGarage,
   get open(){return dialog.open},get room(){return room},get me(){return me},

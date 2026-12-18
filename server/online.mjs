@@ -135,7 +135,7 @@ export async function listen({bridge,report,host='127.0.0.1',port=0,origin,tls,r
         return sendFile(req,res)
     })
     server.maxConnections=512
-    const party=installParty(server,{privateRooms:!!gate,account,admit,grace,permit,client,draining:()=>draining||failed,
+    const party=installParty(server,{privateRooms:!!gate||!!bridge,account,admit,grace,permit,client,draining:()=>draining||failed,
         invalid(){invalidInputs++},
         event(type){if(type==='resume')resumed++;log({type})},
         save(room){
