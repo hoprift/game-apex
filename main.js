@@ -804,7 +804,7 @@ function render(dt){
   course.express&&wrap(distance)>86&&wrap(distance)<179?'EXPRESS  ↗  RECHTS':driver.notice>0?driver.message:hint?hint:driver.air?'FLUG · '+binding('w')+' / '+binding('s')+'  NEIGEN':driver.boost?'NITRO':driver.chain>0?'KOMBO ×'+driver.combo+' · '+driver.chain.toFixed(1)+' s':'')))
  drawMap()
  audio?.update(driver,bots,driver.gear===-1?(controls.has('s')||controls.brake)&&!controls.has('w'):driver.prevGas>0,mode,sound,rank,replay)
- visuals.update(driver,bots,roadFinish(driver)==='wet')
+ visuals.update(driver,bots,roadFinish(driver)==='wet',mode==='race'&&(keys.has('s')||controls.brake>0))
  if(mode==='race')drawSpeed(scene,camera,driver,graphicsProfile(prefs.graphics).bloom,prefs.graphics!=='low')
  else renderer.render(scene,camera)
  if(online&&(mode==='race'||mode==='count'))drawNames()
@@ -812,6 +812,7 @@ function render(dt){
 const drawFrame=frameLimiter()
 function frame(now){
  adaptive.update(now,prefs.cap,mode)
+ visuals.adapt(adaptive.effectScale)
  let dt=Math.min(.1,(now-(prior||now))/1000);prior=now
  if(mode==='race'||mode==='count')pollControls()
  phase+=dt
@@ -875,6 +876,7 @@ function renderSpectator(dt){
  audio?.update(view,[],false,'spectate',sound,rank,{pose:view,field:[],pan:0,volume:1})
  const visible=player.visible
  player.visible=false
+ visuals.update(view,bots,roadFinish(view)==='wet',false,camera.position)
  renderer.render(scene,camera)
  player.visible=visible
 }

@@ -410,6 +410,7 @@ function controls({tune,m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,bas
   lampColor.copy(led.color)
   neonColor.copy(glowMat.color)
   paint.userData.bodyPaint=true
+  if(paint.envMap)paint.reflectivity=paint.userData.gloss*(options.finish==='matte'?.05:.28)
   const matte=options.finish==='matte'
   const metallic=options.finish==='metallic',pearl=options.finish==='pearl'
   paint.specular.setHex(matte?0x080808:metallic?0xe1ecff:pearl?0xffdbf8:0x947b85)

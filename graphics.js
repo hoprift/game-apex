@@ -17,6 +17,11 @@ function skyProbe(){
  }}
 }
 
+// Separate thresholds prevent shader churn around a single scale boundary.
+export function shadowBudget(enabled,scale){
+ return enabled?scale>=.75:scale>=.95
+}
+
 export function raceGraphics(renderer,scene,camera,sun,player){
  const probe=skyProbe(),seen=new WeakMap()
  const rim=new T.PointLight(0xff7540,0,7)
@@ -32,6 +37,10 @@ export function raceGraphics(renderer,scene,camera,sun,player){
  function configure(name,landscape){
   const q=graphicsProfile(name)
   if(terrain!==landscape){
+   for(const {lit,base} of asphalt){
+    lit.dispose()
+    base.dispose()
+   }
    terrain=landscape
    baseFog=scene.fog.density
    probe.paint(scene.fog.color)
@@ -46,16 +55,25 @@ export function raceGraphics(renderer,scene,camera,sun,player){
     if(m.userData.detail)m.castShadow=true
    })
   }
+  delete terrain.userData.wet
   profile=q
   scene.fog.density=baseFog*q.haze
   camera.userData.detail=q.detail
   const size=Math.min(q.shadow,renderer.capabilities.maxTextureSize)
-  renderer.shadowMap.enabled=sun.castShadow=!!size
   if(size!==shadow.mapSize.x){
    shadow.dispose();shadow.map=null
    shadow.mapSize.setScalar(size||512)
   }
-  for(const {m,base,lit} of asphalt)m.material=q.shadow?lit:base
+  applyShadows(!!size)
+ }
+ function applyShadows(enabled){
+  renderer.shadowMap.enabled=sun.castShadow=enabled
+  for(const {m,base,lit} of asphalt)m.material=enabled?lit:base
+ }
+ function adapt(scale){
+  if(profile!==graphicsProfile('medium'))return
+  const next=shadowBudget(sun.castShadow,scale)
+  if(next!==sun.castShadow)applyShadows(next)
  }
  function vehicle(root){
   if(!root.visible)return
@@ -68,22 +86,23 @@ export function raceGraphics(renderer,scene,camera,sun,player){
    const mat=o.material
    if(!mat?.userData?.bodyPaint)return
    mat.envMap=profile.reflection?probe.map:null
+   mat.userData.gloss=profile.reflection
    mat.combine=T.MixOperation
-   mat.reflectivity=profile.reflection*(root.userData.options?.finish==='matte'?.08:.46)
+   mat.reflectivity=profile.reflection*(root.userData.options?.finish==='matte'?.05:.28)
    mat.needsUpdate=true
   })
  }
- function update(driver,bots,wet){
+ function update(driver,bots,wet,braking=false,focus=player.position){
   if(!profile)return
   vehicle(player)
   for(const b of bots)vehicle(b.mesh)
-  sun.target.position.copy(player.position)
-  sun.position.copy(player.position).add(offset)
-  rim.position.copy(player.position)
-  rim.position.y+=1.2
-  rim.position.z-=1
-  rim.intensity=profile.flash*(driver.boost?7:driver.brake?2:0)
+  sun.target.position.copy(focus)
+  sun.position.copy(focus).add(offset)
+  rim.position.set(0,.82,-2.5).applyQuaternion(player.quaternion).add(focus)
+  rim.intensity=profile.flash*(driver.boost?7:braking?2:0)
   rim.color.setHex(driver.boost?0x43baff:0xff4123)
+  if(terrain.userData.wet===wet)return
+  terrain.userData.wet=wet
   for(const {lit} of asphalt){
    lit.specular.setHex(wet?0x606978:0x11131b)
    lit.shininess=wet?75:15
@@ -95,5 +114,5 @@ export function raceGraphics(renderer,scene,camera,sun,player){
    }
   }
  }
- return {configure,update}
+ return {configure,adapt,update}
 }
