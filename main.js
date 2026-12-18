@@ -123,7 +123,8 @@ function buildWorld(){
  sky=paint(landscape)
  visuals.configure(prefs.graphics,landscape)
  // Start compilation during course selection, before the countdown.
- renderer.compileAsync(scene,camera).catch(error=>console.warn('Course warmup',error))
+ const selection=graphicsProfile(prefs.graphics).bloom?scene:player
+ renderer.compileAsync(selection,camera,scene).catch(error=>console.warn('Course warmup',error))
  builtCourse=course;builtAssets=assets;builtSpecials=specials
  const samples=Array.from({length:601},(_,i)=>point(i*length/600).p)
  const bounds=new T.Box3().setFromPoints(samples),center=bounds.getCenter(new T.Vector3())

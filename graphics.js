@@ -102,7 +102,7 @@ export function raceGraphics(renderer,scene,camera,sun,player){
   vehicle(player)
   for(const b of bots)vehicle(b.mesh)
   const delta=lastFocus.distanceToSquared(focus)
-  if(sun.castShadow&&refresh(dt,delta>.0001||bots.length>0||driver.air,delta>4)){
+  if(sun.castShadow&&refresh(dt,delta>.0001||bots.length>0||driver.air,delta>.04)){
    shadow.needsUpdate=true
    lastFocus.copy(focus)
   }

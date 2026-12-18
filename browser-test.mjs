@@ -36,7 +36,7 @@ let browser
 try{
     browser=await chromium.launch({
         executablePath:process.env.KERN_BROWSER||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-        headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--disable-background-timer-throttling','--disable-renderer-backgrounding']
+        headless:true,args:[...(process.env.KERN_GPU==='1'?['--enable-gpu','--use-angle=d3d11','--disable-software-rasterizer']:['--enable-unsafe-swiftshader','--use-angle=swiftshader']),'--disable-background-timer-throttling','--disable-renderer-backgrounding']
     })
     // The exported HTML must work without HTTP, including the actual WASM simulation.
     const solo=await browser.newPage({viewport:{width:960,height:600}})
