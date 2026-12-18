@@ -1,5 +1,5 @@
 import {createGameRuntime} from './forma-game.js'
-import {decodeRacing} from './racing-codec.js'
+import {decodeRacing,encodeRacing} from './racing-codec.js'
 // Keep URL creation lazy, including in file:// builds with embedded JSON.
 // Add one literal URL per migrated course so Vite fingerprints each file separately.
 const packages=new Map(import.meta.solePreview ? [
@@ -32,7 +32,8 @@ const packages=new Map(import.meta.solePreview ? [
 ])
 const enabled=new URLSearchParams(globalThis.location?.search).get('forma')!=='0'
 // Core packages stay available while the player switches courses.
-export const formaRuntime=createGameRuntime({budget:24*1024*1024})
+const packageBudget=24*1024*1024
+export const formaRuntime=createGameRuntime({budget:packageBudget})
 const numeric=a=>Array.isArray(a)||ArrayBuffer.isView(a)
 export const formaAssets=formaRuntime.get
 
@@ -78,7 +79,15 @@ export function prepareForma(id,request=fetch){
   }
   const first=Object.values(assets)[0]
   if(!first)throw Error('No valid models')
-  return {value:assets,bytes:first.lods[0].position.buffer?.byteLength??JSON.stringify(assets).length*2}
+  const buffer=first.lods[0].position.buffer
+  if(buffer)return {value:assets,bytes:buffer.byteLength}
+  const bytes=JSON.stringify(assets).length*2
+  // Large development JSON packs use the same compact storage as release builds.
+  if(bytes>packageBudget){
+   const packed=encodeRacing(assets)
+   return {value:decodeRacing(packed.buffer),bytes:packed.byteLength}
+  }
+  return {value:assets,bytes}
  },{
   keep:['fleet','specials','workshop'].includes(id),
   onError:error=>console.warn('[Forma] '+id+' package unavailable',error)
