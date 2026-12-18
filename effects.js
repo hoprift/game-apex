@@ -107,18 +107,24 @@ export function tyreMarks(scene){
  geometry.setAttribute('position',attribute)
  const mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({color:0x080916,transparent:true,opacity:.66,side:T.DoubleSide,depthWrite:false}))
  mesh.frustumCulled=false;scene.add(mesh)
+ const left=Array.from({length:4},()=>new T.Vector3())
+ const rightEdges=left.map(()=>new T.Vector3())
  let last=null,cursor=0
  return car=>{
   if(!car){last=null;cursor=0;geometry.setDrawRange(0,0);return}
   if(car.air||Math.abs(car.slip)<.2){last=null;return}
-  const edges=[]
+  const edges=last===left?rightEdges:left
+  const cos=Math.cos(car.yaw),sin=Math.sin(car.yaw),width=.065+.11*Math.abs(car.slip)
   for(const s of [-1,1]){
-   const d=car.distance-1.45*Math.cos(car.yaw)+s*Math.sin(car.yaw)
-   const {p,up,right}=point(d,car.x+s*Math.cos(car.yaw)-1.45*Math.sin(car.yaw))
+   const d=car.distance-1.45*cos+s*sin
+   const {p,up,right}=point(d,car.x+s*cos-1.45*sin)
    p.addScaledVector(up,.031+1.6*ramp(d)**2)
-   edges.push(p.clone().addScaledVector(right,-(.065+.11*Math.abs(car.slip))),p.clone().addScaledVector(right,.065+.11*Math.abs(car.slip)))
+   edges[s+1].copy(p).addScaledVector(right,-width)
+   edges[s+2].copy(p).addScaledVector(right,width)
   }
   if(last&&last[0].distanceTo(edges[0])<6){
+   // Keep all writes until the next render, including multiple physics ticks.
+   attribute.addUpdateRange((cursor%capacity)*18,36)
    for(const i of [0,2]){
     let at=(cursor++%capacity)*18
     for(const v of [last[i],last[i+1],edges[i],edges[i],last[i+1],edges[i+1]]){

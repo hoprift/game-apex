@@ -3,6 +3,10 @@ import * as T from 'three'
 // Only group identical Forma parts within one car. Leave the showroom rig intact.
 export function wheelBatches(suspension,wheels){
  const groups=new Map(),chains=[]
+ // Only the steering carriers and the wheels move between customizations.
+ const frames=wheels.map(({carrier,wheel})=>({
+  carrier,wheel,yaw:NaN,spin:NaN,rolling:new T.Matrix4(),turned:false,rotated:false
+ }))
  for(const {carrier} of wheels){
   carrier.traverse(node=>{
    if(!node.isLOD||!node.levels.length)return
@@ -28,29 +32,51 @@ export function wheelBatches(suspension,wheels){
   })
   // Each LOD uses the same four transforms, including the independent brake pivots.
   for(const mesh of meshes)mesh.instanceMatrix=meshes[0].instanceMatrix
-  const paths=nodes.map(node=>{
+  const paths=nodes.map((node,i)=>{
    node.visible=false
    const path=[]
    for(let p=node;p!==suspension;p=p.parent)path.unshift(p)
-   return path
+   const rolling=path[1]===frames[i].wheel
+   const offset=new T.Matrix4()
+   for(let j=rolling?2:1;j<path.length;j++){
+    path[j].updateMatrix()
+    offset.multiply(path[j].matrix)
+   }
+   return {node,rolling,offset}
   })
   suspension.add(lod)
   chains.push({paths,meshes,lod})
  }
  const matrix=new T.Matrix4()
  function sync(){
-  for(const {paths,meshes} of chains){
-   for(let i=0;i<paths.length;i++){
-    matrix.identity()
-    for(const node of paths[i]){node.updateMatrix();matrix.multiply(node.matrix)}
-    meshes[0].setMatrixAt(i,matrix)
+  for(const f of frames){
+   f.turned=f.yaw!==f.carrier.rotation.y
+   f.rotated=f.turned||f.spin!==f.wheel.rotation.z
+   if(f.turned){
+    f.carrier.updateMatrix()
+    f.yaw=f.carrier.rotation.y
    }
-   meshes[0].instanceMatrix.needsUpdate=true
+   if(f.rotated){
+    f.wheel.updateMatrix()
+    f.spin=f.wheel.rotation.z
+    f.rolling.multiplyMatrices(f.carrier.matrix,f.wheel.matrix)
+   }
+  }
+  for(const {paths,meshes} of chains){
+   let changed=false
+   for(let i=0;i<paths.length;i++){
+    const f=frames[i],part=paths[i]
+    if(!(part.rolling?f.rotated:f.turned))continue
+    matrix.multiplyMatrices(part.rolling?f.rolling:f.carrier.matrix,part.offset)
+    meshes[0].setMatrixAt(i,matrix)
+    changed=true
+   }
+   if(changed)meshes[0].instanceMatrix.needsUpdate=true
   }
  }
  function dispose(){
   for(const {paths,meshes,lod} of chains){
-   for(const path of paths)path.at(-1).visible=true
+   for(const path of paths)path.node.visible=true
    lod.removeFromParent()
    for(const mesh of meshes)mesh.dispose()
   }

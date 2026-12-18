@@ -1,4 +1,4 @@
-import {formaInstances} from './sole-forma.js'
+import {formaInstances,updatePrefix} from './sole-forma.js'
 import * as T from 'three'
 import {course,length,wrap,limits,roadPoint,citySplit,divided,dirt,forked,gap,jumps,turn} from './route.js'
 import {actionRows} from './action-rows.js'
@@ -130,11 +130,11 @@ export function breakables(parent){
     mesh.setColorAt(id,color.setHex(p.color))
    }
   }
-  if(crates)for(const mesh of crates)mesh.instanceMatrix.needsUpdate=true
+  if(crates)for(const mesh of crates)updatePrefix(mesh.instanceMatrix,mesh.count)
   if(smash)onSmash?.(smash)
   for(const mesh of meshes){
-   mesh.instanceMatrix.needsUpdate=true
-   if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+   updatePrefix(mesh.instanceMatrix,mesh.count)
+   if(mesh.instanceColor)updatePrefix(mesh.instanceColor,mesh.count)
   }
  }
  return {draw,objects,kind,reset(){for(const o of objects)o.hit=null}}

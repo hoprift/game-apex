@@ -1,4 +1,4 @@
-import {formaRig,soleActor,formaActor,formaInstances} from './sole-forma.js'
+import {updatePrefix,formaRig,soleActor,formaActor,formaInstances} from './sole-forma.js'
 import * as T from 'three'
 import {widening,course,point,extraWidth,length,wrap} from './route.js'
 import {group,place,roadSkin} from './road-geometry.js'
@@ -43,7 +43,10 @@ function batches(scene,roots){
    for(const [o,c] of list)if(o.userData.root.visible&&o.visible){
     mesh.setMatrixAt(i,o.matrixWorld);mesh.setColorAt(i++,c)
    }
-   mesh.count=i;mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true
+   mesh.count=i
+   mesh.visible=i>0
+   updatePrefix(mesh.instanceMatrix,i)
+   updatePrefix(mesh.instanceColor,i)
   }
  })
  for(const root of roots)root.traverse(o=>{o.userData.root=root})

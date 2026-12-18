@@ -1,3 +1,4 @@
+import {updatePrefix} from './sole-forma.js'
 import * as T from 'three'
 import {effectPool,surfaceEffect} from '@kern/runtime'
 import {roadFinish} from './road-fx.js'
@@ -58,8 +59,8 @@ export function smoke(scene){
    }
   }
   live.length=0
-  for(const part of fx.slots)if(part.life>0)live.push(part)
-  if(camera){
+  for(let i=0;i<fx.end;i++)if(fx.slots[i].life>0)live.push(fx.slots[i])
+  if(camera&&live.length){
    card.quaternion.copy(camera.quaternion)
    live.sort((a,b)=>camera.position.distanceToSquared(b)-camera.position.distanceToSquared(a))
   }
@@ -74,6 +75,8 @@ export function smoke(scene){
    batch.setColorAt(i,color.setHex(part.color))
    alpha.setX(i,part.size*part.life/part.duration)
   }
-  if(batch.count)alpha.needsUpdate=batch.instanceMatrix.needsUpdate=batch.instanceColor.needsUpdate=true
+  updatePrefix(alpha,batch.count)
+  updatePrefix(batch.instanceMatrix,batch.count)
+  updatePrefix(batch.instanceColor,batch.count)
  }
 }

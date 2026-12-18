@@ -455,10 +455,10 @@ function controls({batch,tune,m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fi
   m.position.y=lift*m.scale.y-compress
   suspension.position.y=(c.showroom?-c.travel:compress)-lift
   suspension.quaternion.copy(m.quaternion).invert()
+  const turn=(c.steer||0)*.14-(c.showroom?0:T.MathUtils.clamp(c.slip||0,-.6,.6)*.055)
+  const sin=Math.sin(turn),cos=Math.cos(turn)
   for(const {wheel,carrier,s,z,pivot} of wheels){
-   // Inside wheel turns tighter. Unwind the front axle slightly in a slide.
-   const turn=(c.steer||0)*.14-(c.showroom?0:T.MathUtils.clamp(c.slip||0,-.6,.6)*.055)
-   const steering=z<0?Math.atan2(Math.sin(turn),Math.cos(turn)-s*.38*Math.sin(turn)):0
+   const steering=z<0?Math.atan2(sin,cos-s*.38*sin):0
    if(pivot)pivot.rotation.y=-steering
    else carrier.rotation.y=s*Math.PI/2-steering
    const distance=z>0&&c.rearDistance!=null?c.rearDistance:(c.distance??c.d)

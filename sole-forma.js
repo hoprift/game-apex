@@ -71,7 +71,8 @@ export function formaInstances(id,parent,name,count){
  })
 }
 
-function updatePrefix(attribute,count){
+export function updatePrefix(attribute,count){
+ if(!count)return
  attribute.clearUpdateRanges()
  attribute.addUpdateRange(0,count*attribute.itemSize)
  attribute.needsUpdate=true

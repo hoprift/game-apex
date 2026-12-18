@@ -48,6 +48,9 @@ test('Forma showroom and race share configurable bodies with independent wheel c
    assert.ok(Math.abs(new T.Box3().setFromObject(frontWheel,true).min.y)<.015)
    animate({steer:.6,boost:true,distance:11,time:1,landing:0,bodyRoll:.12})
    player.updateMatrixWorld(true)
+   const versions=batches.map(b=>b.instanceMatrix.version)
+   animate({steer:.6,boost:true,distance:11,time:1,landing:0,bodyRoll:.12})
+   assert.deepEqual(batches.map(b=>b.instanceMatrix.version),versions)
    const source=frontWheel.children.find(o=>o.isLOD).levels[0].object
    const batch=batches.find(o=>o.geometry===source.geometry)
    const matrix=new T.Matrix4()
