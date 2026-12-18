@@ -28,7 +28,8 @@ export function vehicle(asset){
   mounts={span:Math.abs(x),radius:y,rear:-z,front:-z-tires[0].step[2],plate:plate.at,profile:parts[0].profile.slice(15)}
   omit.add(plate)
   // Remove fixed preview accessories replaced by independently synced parts.
-  if(name===bodies.roadster)for(const p of parts.slice(30))omit.add(p)
+  // Only the five fixed cockpit pieces, keep the separately authored trim.
+  if(name===bodies.roadster)for(const p of parts.slice(30,35))omit.add(p)
   if(name===bodies.muscle)for(const p of parts){
    if(p.at[0]===0&&p.at[1]>.95&&p.at[2]>1)omit.add(p)
   }

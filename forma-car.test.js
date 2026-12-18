@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises'
 import * as T from 'three'
 import {prepareForma,formaAssets} from './forma-assets.js'
 import {bodies,wheels} from './fleet-models.js'
+import {wings} from './fleet.js'
 import {workshop} from './workshop.js'
 const request=async url=>new Response(await readFile(url))
 
@@ -115,6 +116,67 @@ test('Forma showroom and race share configurable bodies with independent wheel c
   assert.equal(player.children[0].position.y,0)
  }
  assert.equal(material(other,bodies.coupe+'/paint').color.getHex(),0xff0000)
+
+ await t.test('time trial ghost shares body buffers but cannot fade the player car',()=>{
+  const ghost=car(0x66eeff,false,false,true)
+  for(const [type,body] of Object.entries(bodies)){
+   player.userData.customize({type,paint:0xff0000,rim:0xffffff})
+   ghost.userData.customize({type,paint:0x66eeff,rim:0xc2faff,tint:0x227999,plate:'GHOST'})
+   ghost.userData.animate({d:4,landing:0,steer:.3})
+   for(const name of [body,...Object.keys(formaAssets('fleet')[body].joints).map(k=>body+'/'+k)]){
+    const source=player.getObjectByName(name).levels
+    for(const [i,{object}] of ghost.getObjectByName(name).levels.entries()){
+     assert.equal(object.geometry,source[i].object.geometry,name)
+     assert.notEqual(object.material,source[i].object.material,name)
+    }
+   }
+  }
+ })
+
+ await t.test('garage keeps tuning across LODs and resets cached cars when switching designs',()=>{
+  const garage=car(0xffffff,true,true,true)
+  const get=name=>garage.getObjectByName(name)
+  // Cycle through the entire fleet before reusing a cached body.
+  for(const [i,wing] of Object.values(wings).entries()){
+   const frontKit=['auto','sport','race','rally','stock'][i]
+   const rearKit=['auto','race','stock','sport','auto'][i]
+   const finish=['gloss','chrome','pearl','metallic','matte'][i]
+   const kit=['stock','wide','sport','wide','stock'][i]
+   for(const [type,body] of Object.entries(bodies)){
+    garage.userData.customize({type,wing,frontKit,rearKit,finish,kit,paint:'#0982ff',
+     detail:'#ffb33a',tint:'#467d9a',lamps:'#ff76bf',rim:'#616376',cage:i===1?'hoops':'off',
+     ride:'high',camber:'sport',rimSize:'small'})
+    assert.equal(garage.children.length,1)
+    assert.equal(get('wing').visible,wing==='on'||wing==='gt',body)
+    assert.equal(get('GT Twin Plane Wing').visible,wing==='twin',body)
+    assert.equal(get('Rally Quad Light Bar').visible,frontKit==='rally',body)
+    assert.equal(get('Seven Fin Diffuser').visible,rearKit==='race',body)
+    assert.equal(get('Roadster Roll Hoops').visible,i===1,body)
+    assert.equal(get('wheel arch').parent.visible,kit==='wide',body)
+    for(const [slot,style] of [['frontBumper',frontKit],['rearBumper',rearKit]]){
+     const bumper=get(body+'/'+slot)
+     assert.equal(bumper.scale.x,style==='race'?1.08:1,body)
+     for(const {object} of bumper.levels)
+      assert.equal(object.material.color.getHex(),style==='sport'?0xffb33a:0x151526,body)
+    }
+    const pose={showroom:true,travel:0,distance:0}
+    garage.userData.animate({...pose,brightness:0,disco:.3})
+    assert.equal(material(garage,body+'/led').color.getHex(),0)
+    garage.userData.animate(pose)
+    for(const [slot,color] of Object.entries({paint:0x0982ff,edge:0xffb33a,glass:0x467d9a,led:0xff76bf})){
+     const {levels}=get(body+'/'+slot)
+     assert.equal(levels.length,3,body)
+     for(const {object} of levels){
+      assert.ok(object.geometry.index.count>0,body+'/'+slot)
+      assert.equal(object.material.color.getHex(),color,body+'/'+slot)
+     }
+    }
+    garage.updateMatrixWorld(true)
+    const ground=new T.Box3().setFromObject(garage.userData.frontWheel,true).min.y
+    assert.ok(Math.abs(ground)<.015,body+' ground '+ground)
+   }
+  }
+ })
 })
 
 test('workshop draws all fourteen approved props in instance batches',async()=>{

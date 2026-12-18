@@ -73,7 +73,8 @@ function fitIntakes(type,body,name,vents){
  body.updateMatrixWorld(true)
  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0))
  function surface(z){
-  ray.ray.origin.set(0,3,-z)
+  // Start below the van's overhanging sun visor.
+  ray.ray.origin.set(0,type==='surf'?1.5:3,-z)
   return ray.intersectObjects(panels,false)[0].point.y
  }
  const start=surface(back),rise=surface(front)-start,run=front-back
@@ -131,7 +132,8 @@ export function formaCar(type,color,player,box,halo,glow){
  }
  const tail=profile[1][1],hood=profile[4][1],end=-profile[0][0],nose=profile[6][0]
  const {roof,tailLamp}=asset.mounts
- const baseWing=high&&roof?roof[0]:tail
+ // The pickup's tailgate rises above the bed floor.
+ const baseWing=high&&roof?roof[0]:type==='pickup'?tail+.211:tail
  const wingZ=high&&roof?roof[1]-.12:end-.23
  const width=span+.094,flare=wheelArch(width,radius)
  spoiler.name='wing'
@@ -229,7 +231,8 @@ export function formaCar(type,color,player,box,halo,glow){
  const rearBar=body.getObjectByName(name+'/rearBumper')
  const lamps=accessory(m,'Rally Quad Light Bar')
  lamps.rotation.y=Math.PI
- lamps.position.set(0,profile[5][1]-.12,-nose-.09)
+ // Stack the optional bar above the hatch's factory spotlights.
+ lamps.position.set(0,profile[5][1]+(type==='rally'?.07:-.12),-nose-.09)
  const diffuser=accessory(m,'Seven Fin Diffuser')
  diffuser.position.set(0,radius*.25,end+.14)
  diffuser.scale.x=width/1.125

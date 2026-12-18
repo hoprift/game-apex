@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {length} from './route.js'
 import {finishField,finishTimeLabel,partyOrder} from './finish-order.js'
-import {drawMarkers,placeFlag} from './race-feedback.js'
+import {mapRoute,drawMarkers,placeFlag} from './race-feedback.js'
 
 test('solo difficulty affects race pace and keeps the original pace on medium',()=>{
  const time=difficulty=>finishField([{i:2,d:23,x:-4.5,speed:0,difficulty}],0,650)()[0].finish
@@ -52,14 +52,28 @@ test('start flag stays inside the minimap and points at distance zero',()=>{
  }
 })
 
-test('minimap separates a packed grid and skips disconnected racers',()=>{
+test('minimap keeps packed racers on the route and skips disconnected racers',()=>{
  const positions=[]
  const ctx={beginPath(){},arc(x,y){positions.push([x,y])},moveTo(){},lineTo(){},closePath(){},fill(){},stroke(){}}
- const pack=Array.from({length:6},(_,i)=>({mesh:{},gone:i===0}))
- drawMarkers(ctx,()=>[200,112],pack,{})
- assert.equal(positions.length,5)
- positions.push([200,112])
- for(const [i,[x,y]] of positions.entries()){
-  for(const [u,v] of positions.slice(i+1))assert.ok(Math.hypot(u-x,v-y)>=24)
- }
+ const route=mapRoute(p=>p)
+ const path=route.trace(ctx)
+ path.moveTo(100,112)
+ path.lineTo(300,112)
+ path.lineTo(300,180)
+ const pack=[200,200,201,202,203,204].map((x,i)=>({mesh:{position:[x,114]},gone:i===0}))
+ drawMarkers(ctx,route.marker,pack,{position:[200,112]})
+ assert.deepEqual(positions,[[200,112],[201,112],[202,112],[203,112],[204,112]])
+ assert.deepEqual(route.marker([298,155]),[300,155])
+})
+
+test('minimap follows diagonal branches without connecting separate paths',()=>{
+ const route=mapRoute(p=>p)
+ const path=route.trace({moveTo(){},lineTo(){}})
+ path.moveTo(0,0)
+ path.lineTo(100,0)
+ path.moveTo(100,100)
+ path.lineTo(100,100)
+ path.lineTo(200,200)
+ assert.deepEqual(route.marker([149,151]),[150,150])
+ assert.deepEqual(route.marker([100,30]),[100,0])
 })

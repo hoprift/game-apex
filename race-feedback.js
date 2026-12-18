@@ -28,31 +28,52 @@ function drawFlag(ctx,{x,y,cx,cy}){
  }
 }
 
-// The minimap texture is reduced to 95–280 CSS pixels on screen. Offset
-// overlapping markers as a group, keeping the player's true location fixed.
+// Record exactly the segments painted on the map, including separate branches.
+export function mapRoute(project){
+ const segments=[]
+ function trace(path){
+  let last
+  return {
+   moveTo(x,y){
+    path.moveTo(x,y)
+    last=[x,y]
+   },
+   lineTo(x,y){
+    path.lineTo(x,y)
+    if(last){
+     const [a,b]=last,dx=x-a,dy=y-b
+     const squared=dx*dx+dy*dy
+     if(squared)segments.push({a,b,dx,dy,squared})
+    }
+    last=[x,y]
+   }
+  }
+ }
+ function marker(position){
+  const [x,y]=project(position)
+  let best=Infinity,mx=x,my=y
+  for(const {a,b,dx,dy,squared} of segments){
+   const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/squared))
+   const u=a+t*dx,v=b+t*dy
+   const distance=(x-u)**2+(y-v)**2
+   if(distance<best){
+    best=distance
+    mx=u;my=v
+   }
+  }
+  return [mx,my]
+ }
+ return {trace,marker}
+}
+
+// Let close racers overlap. Draw the local player last so it stays visible.
 export function drawMarkers(ctx,mapXY,bots,player,flag){
  const [px,py]=mapXY(player.position)
- const used=[[px,py]]
- if(flag){
-  drawFlag(ctx,flag)
-  used.push([flag.cx-10,flag.cy],[flag.cx+10,flag.cy])
- }
- const field=bots.filter(b=>!b.gone)
- for(const b of field){
+ if(flag)drawFlag(ctx,flag)
+ for(const b of bots){
+  if(b.gone)continue
   const [x,y]=mapXY(b.mesh.position)
-  let dx=x,dy=y
-  for(let i=0;i<16&&used.some(([a,c])=>(a-dx)**2+(c-dy)**2<24**2);i++){
-   const angle=i*Math.PI/4
-   const radius=i<8?29:44
-   dx=Math.max(13,Math.min(387,x+radius*Math.cos(angle)))
-   dy=Math.max(13,Math.min(217,y+radius*Math.sin(angle)))
-  }
-  used.push([dx,dy])
-  if(dx!==x||dy!==y){
-   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(dx,dy)
-   ctx.lineWidth=3;ctx.strokeStyle='#07162c';ctx.stroke()
-  }
-  ctx.beginPath();ctx.arc(dx,dy,10,0,Math.PI*2)
+  ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2)
   ctx.fillStyle='#ffda47';ctx.fill()
   ctx.lineWidth=4;ctx.strokeStyle='#07162c';ctx.stroke()
  }

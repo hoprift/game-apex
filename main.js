@@ -17,7 +17,7 @@ import {adaptiveResolution} from './adaptive.js'
 import {activityHint} from './specials.js'
 import {createPodium} from './podium.js'
 import {finishField} from './finish-order.js'
-import {drawMarkers,placeFlag,perfectAction} from './race-feedback.js'
+import {mapRoute,drawMarkers,placeFlag,perfectAction} from './race-feedback.js'
 import {blocks,citySplit} from './route.js'
 import {createLobby} from './lobby.js'
 import {offlineAction} from './action.js'
@@ -136,38 +136,41 @@ function buildWorld(){
  const samples=Array.from({length:601},(_,i)=>point(i*length/600).p)
  const bounds=new T.Box3().setFromPoints(samples),center=bounds.getCenter(new T.Vector3())
  const scale=Math.min(360/(bounds.max.x-bounds.min.x),192/(bounds.max.z-bounds.min.z))
- mapXY=p=>[200+(p.x-center.x)*scale,115+(p.z-center.z)*scale]
- startFlag=placeFlag(samples.map(mapXY))
- const circuit=new Path2D()
+ const project=p=>[200+(p.x-center.x)*scale,115+(p.z-center.z)*scale]
+ startFlag=placeFlag(samples.map(project))
+ const route=mapRoute(project)
+ mapXY=route.marker
+ const circuitPath=new Path2D(),branchPath=new Path2D()
+ const circuit=route.trace(circuitPath),branch=route.trace(branchPath)
  samples.forEach((p,i)=>{
   const d=i*length/600
-  if(citySplit(d))circuit.moveTo(...mapXY(p))
-  else circuit.lineTo(...mapXY(p))
+  if(citySplit(d))circuit.moveTo(...project(p))
+  else circuit.lineTo(...project(p))
  })
- const branch=new Path2D()
+
  for(const {center,span} of blocks())for(const s of [-1,1]){
-  branch.moveTo(...mapXY(point(center-span).p))
-  for(let t=-span;t<=span;t+=2)branch.lineTo(...mapXY(roadPoint(center+t,s*4.75).p))
+  branch.moveTo(...project(point(center-span).p))
+  for(let t=-span;t<=span;t+=2)branch.lineTo(...project(roadPoint(center+t,s*4.75).p))
  }
  // Mark the actual side lanes, including the express entrance and secret cut.
  for(const [start,end,offset] of [[layout.cut,layout.cut+160,-5.1],...(course.express?[[110,336,15]]:[])]){
-  branch.moveTo(...mapXY(point(start).p))
+  branch.moveTo(...project(point(start).p))
   for(let d=start;d<=end;d+=2){
    const f=T.MathUtils.smoothstep(d,start,start+36)*(1-T.MathUtils.smoothstep(d,end-36,end))
-   branch.lineTo(...mapXY(point(d,offset*f).p))
+   branch.lineTo(...project(point(d,offset*f).p))
   }
  }
- branch.moveTo(...mapXY(point(layout.fork).p))
+ branch.moveTo(...project(point(layout.fork).p))
  for(let t=0;t<=layout.span;t+=2){
   const x=layout.side*4.75*Math.min(1,t/18,(layout.span-t)/18)
-  branch.lineTo(...mapXY(roadPoint(layout.fork+t,x).p))
+  branch.lineTo(...project(roadPoint(layout.fork+t,x).p))
  }
  // The course path is static. Only the markers change during a race.
  const base=mapBase.getContext('2d')
  base.clearRect(0,0,mapBase.width,mapBase.height)
- base.strokeStyle='#07162c';base.lineWidth=13;base.stroke(circuit)
- base.strokeStyle='#f6fbff';base.lineWidth=7;base.stroke(circuit)
- base.strokeStyle='#14ffc7';base.lineWidth=4;base.stroke(branch)
+ base.strokeStyle='#07162c';base.lineWidth=13;base.stroke(circuitPath)
+ base.strokeStyle='#f6fbff';base.lineWidth=7;base.stroke(circuitPath)
+ base.strokeStyle='#14ffc7';base.lineWidth=4;base.stroke(branchPath)
  document.title='Apex Rush • '+course.name
  showCourse()
 }
