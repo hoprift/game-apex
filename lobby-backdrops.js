@@ -47,12 +47,38 @@ const flanks={
 }
 const edges=[[.014,.86,.31],[.986,.71,-.53]]
 
+// Project the footprint, not the bounding box of an overhanging canopy or jib.
+function footing(geometry,height,yaw){
+ const p=geometry.attributes.position,c=Math.cos(yaw),s=Math.sin(yaw)
+ let left=Infinity,right=-Infinity,back=Infinity,front=-Infinity
+ for(let i=0;i<p.count;i++){
+  if(p.getY(i)>height*.045)continue
+  const x=p.getX(i)*c+p.getZ(i)*s,z=p.getZ(i)*c-p.getX(i)*s
+  left=Math.min(left,x);right=Math.max(right,x)
+  back=Math.min(back,z);front=Math.max(front,z)
+ }
+ return {x:(left+right)/2,z:(front+back)/2,width:Math.max(right-left,height*.065)}
+}
+
+// Keep the original Forma palette above the skirt. The last few centimetres
+// receive less skylight, continuing into the contact shadows on the ground.
+function groundShading(shader,height){
+ shader.uniforms.modelHeight={value:height}
+ shader.vertexShader='uniform float modelHeight; varying float terrainHeight;\n'+shader.vertexShader.replace(
+  '#include <begin_vertex>', '#include <begin_vertex>\n terrainHeight=position.y/modelHeight;')
+ shader.fragmentShader='varying float terrainHeight;\n'+shader.fragmentShader.replace(
+  '#include <opaque_fragment>',`
+   outgoingLight *= .56 + .44*smoothstep(0.,.115,terrainHeight);
+   #include <opaque_fragment>
+  `)
+}
+
 export function createBackdrops(scene){
  const group=new T.Group()
  group.name='Lobby scenery'
  scene.add(group)
  const rows=[]
- let active,source
+ let active,source,contacts=[]
  function select(id,assets=formaAssets('lobby')){
   if(active===id&&source===assets)return
   active=id;source=assets
@@ -62,6 +88,7 @@ export function createBackdrops(scene){
    mesh.material.dispose()
   }
   rows.length=0
+  contacts=[]
   group.clear()
   if(!assets||!views[id])return
   // The production pack embeds the middle LOD. In development the synced
@@ -89,10 +116,12 @@ export function createBackdrops(scene){
    const size=geometry.boundingBox.getSize(new T.Vector3())
    const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})
    material.color.setScalar([.26,.64,.64,.46,.39][i])
+   material.onBeforeCompile=shader=>groundShading(shader,size.y)
    const mesh=new T.InstancedMesh(geometry,material,layers[i].length)
    mesh.name=name
    group.add(mesh)
-   rows.push({mesh,size,places:layers[i],layer:i})
+   const places=layers[i].map(([x,height,yaw])=>({x,height,yaw,foot:footing(geometry,size.y,yaw)}))
+   rows.push({mesh,size,places,layer:i})
   })
   width=0
  }
@@ -100,21 +129,26 @@ export function createBackdrops(scene){
  let width=0,top,horizon,tint
  const pose=new T.Object3D()
  function layout(camera,horizonFraction,hazeColor){
-  if(!rows.length)return
-  if(width===camera.right-camera.left&&top===camera.top&&horizon===horizonFraction&&tint===hazeColor)return
+  if(!rows.length)return contacts
+  if(width===camera.right-camera.left&&top===camera.top&&horizon===horizonFraction&&tint===hazeColor)return contacts
+  contacts=[]
   width=camera.right-camera.left;top=camera.top;horizon=horizonFraction;tint=hazeColor
   const sky=(camera.top-camera.bottom)*horizonFraction
   // Orthographic projection: world Y and depth both shift the screen baseline.
   const up=new T.Vector3(0,1,0).applyQuaternion(camera.quaternion)
   for(const {mesh,size,places,layer} of rows){
    const depth=[-68,-51,-51,-41,-32][layer]
-   const baseline=top-sky*[1.04,1.035,1.035,1.055,1.1][layer]
+   // Keep the footprints within the apron material's soft horizon blend.
+   const baseline=top-sky*[1.02,1.04,1.04,1.05,1.07][layer]
    mesh.material.emissive.set(hazeColor).multiplyScalar([.27,.064,.064,.031,.009][layer])
-   places.forEach(([x,height,yaw],i)=>{
+   places.forEach(({x,height,yaw,foot},i)=>{
     const span=Math.abs(Math.cos(yaw))*size.x+Math.abs(Math.sin(yaw))*size.z
     const scale=Math.min(sky*height/size.y,width*[.24,.41,.41,.23,.26][layer]/span)
     const z=depth+(i%3)*1.6
-    pose.position.set((x-.5)*width,(baseline-up.z*z)/up.y,z)
+    // Stagger repeated elements in depth, including their projected contact.
+    const contact=baseline-sky*(i%3)*.01
+    pose.position.set((x-.5)*width,(contact-up.z*(z+foot.z*scale))/up.y,z)
+    contacts.push([x+foot.x*scale/width,(top-contact)/(camera.top-camera.bottom),foot.width*scale/width])
     pose.rotation.y=yaw
     pose.scale.setScalar(scale)
     pose.updateMatrix()
@@ -123,6 +157,7 @@ export function createBackdrops(scene){
    mesh.instanceMatrix.needsUpdate=true
    mesh.computeBoundingSphere()
   }
+  return contacts
  }
  return {select,layout}
 }

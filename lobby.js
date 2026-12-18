@@ -2,26 +2,56 @@ import {animateMove,podiumEffects} from './emotes.js'
 import * as T from 'three'
 import {car,halo} from './car.js'
 import {axles} from './body.js'
+import {bodies} from './fleet-models.js'
+import {formaAssets} from './forma-assets.js'
 
 import {course} from './route.js'
 import {lobbySky,paintPanorama} from './panorama.js'
 import {createBackdrops} from './lobby-backdrops.js'
-import {lobbyStage,lobbyFloor} from './lobby-stage.js'
+import {lobbyFloor,frameStage} from './lobby-stage.js'
 import {t as partyText} from './language.js'
+
+// Reuse the car's shadow plane. The dark patches follow its actual axles,
+// so the tyres stay grounded even on pale surfaces like sand or snow.
+const footprints=new WeakMap()
+function footprint(model){
+ const mounts=formaAssets('fleet')?.[bodies[model.userData.type]]?.mounts
+ if(!mounts)return model.userData.shade.material.map
+ if(!footprints.has(mounts)){
+  const {span,front,rear}=mounts
+  const canvas=document.createElement('canvas')
+  canvas.width=230;canvas.height=400
+  const ctx=canvas.getContext('2d')
+  ctx.translate(115,200)
+  ctx.filter='blur(10px)'
+  ctx.fillStyle='#0009'
+  ctx.fillRect(-span*50,(front-.55)*50,span*100,(rear-front+1.1)*50)
+  ctx.filter='blur(3px)'
+  ctx.fillStyle='#000d'
+  for(const x of [-span,span])for(const z of [front,rear]){
+   ctx.fillRect(x*50-11,z*50-8,22,16)
+  }
+  footprints.set(mounts,new T.CanvasTexture(canvas))
+ }
+ return footprints.get(mounts)
+}
 
 export function createLobby(player,play=()=>{}){
  let backdrop,roomTrack,sky
- const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,150)
- const floor=lobbyFloor(scene),scenery=createBackdrops(scene)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera()
+ const vista=new T.Scene(),skyCamera=new T.OrthographicCamera(-1,1,1,-1,.1,180)
+ const ground=new T.Scene(),floor=lobbyFloor(ground),scenery=createBackdrops(vista)
  const canvas=document.createElement('canvas'),background=new T.CanvasTexture(canvas)
- background.colorSpace=T.SRGBColorSpace;scene.background=background
- camera.position.set(0,10,40);camera.lookAt(0,0,0)
+ background.colorSpace=T.SRGBColorSpace;ground.background=background
+ skyCamera.position.set(0,10,40);skyCamera.lookAt(0,0,0)
  const ambient=new T.HemisphereLight(0xfffaff,0x939aff,1.8)
  const key=new T.DirectionalLight(0xffeee6,2.05)
  const fill=new T.DirectionalLight(0x85d7ff,1.55)
  const rimLight=new T.DirectionalLight(0xffffff,1.8)
  key.position.set(4,7,5);fill.position.set(-6,3,-4);rimLight.position.set(4,2,-6)
  scene.add(ambient,key,fill,rimLight)
+ const skyAmbient=ambient.clone(),skyRim=rimLight.clone()
+ vista.add(skyAmbient,key.clone(),fill.clone(),skyRim)
  const slots=[],labels=document.getElementById('lineupLabels')
  let members=[],me,time=0,lastLook,lastSky
  const moves=new Map()
@@ -92,12 +122,13 @@ export function createLobby(player,play=()=>{}){
   shadow.rotation.y=pose.yaw
   shadow.position.set(pose.x,0,pose.z)
   shadow.scale.setScalar(scale)
+  shadow.children[0].material.map=footprint(model)
   shadow.children[0].material.opacity=Math.max(0,1-lift*.85)
  }
  function makeSlot(){
   const group=new T.Group(),model=car(0xf30935,true,true)
   group.add(model);scene.add(group)
-  const rim=lobbyStage(group)
+  const rim=floor.pedestal(group)
   for(const s of [-1,1])halo(model,0xfff9cd,s*.75,.65,-2.24,1.03,.47,.59)
   const label=document.createElement('div')
   labels.append(label)
@@ -144,6 +175,8 @@ export function createLobby(player,play=()=>{}){
    sky=lobbySky(next)
    rimLight.color.set(sky.accent)
    ambient.groundColor.set(0x838cc0).lerp(rimLight.color,.24)
+   skyAmbient.groundColor.copy(ambient.groundColor)
+   skyRim.color.copy(rimLight.color)
    scenery.select(next)
   }
   const scale=Math.min(2,2400/w,1600/h)
@@ -152,11 +185,10 @@ export function createLobby(player,play=()=>{}){
   const cols=n>3&&w<available*2.5?Math.ceil(n/2):n
   const rows=Math.ceil(n/cols)
   const tallest=members.some(p=>['surf','safari'].includes(p.car.type))
-  const unit=Math.max(1,Math.min(w/(cols*6.4),available/(members.length?rows*(tallest?5.8:4.7):5.7)))
+  const unit=Math.max(1,Math.min(w/(cols*6.65),available/(members.length?rows*(tallest?5.8:4.7):6)))
   const span=h/unit
   const rowY=row=>members.length?available*(rows===1?.665:.405+row*.43):h*.587
-  // The rear parapet projects just under one metre above the first row.
-  const horizon=Math.max(1,rowY(0)-.89*unit)/h
+  const horizon=Math.max(1,rowY(0)-1.12*unit)/h
   const skyHeight=Math.max(1,Math.round(H*horizon))
   if(canvas.width!==W||canvas.height!==H||lastSky!==skyHeight){
    // Reallocate GPU storage when returning from the garage at a new size.
@@ -169,12 +201,12 @@ export function createLobby(player,play=()=>{}){
    slots[0].model.userData.customize(lastLook)
   }
 
-  const depth=Math.max(40,span*4)
-  camera.position.set(0,depth/4,depth);camera.far=depth*1.1+100
-  camera.left=-w/(2*unit);camera.right=-camera.left;camera.top=span/2;camera.bottom=-camera.top
-  camera.updateProjectionMatrix()
-  scenery.layout(camera,horizon,sky.haze)
-  floor(w/unit,span,(h*.5-rowY(rows-1))/unit,sky.accent,rows>1?.43*available/unit:0,cols,n)
+  skyCamera.left=-w/(2*unit);skyCamera.right=-skyCamera.left
+  skyCamera.top=span/2;skyCamera.bottom=-skyCamera.top
+  skyCamera.updateProjectionMatrix()
+  const contacts=scenery.layout(skyCamera,horizon,sky.haze)
+  const {backZ,backScale,extent}=frameStage(camera,w,h,unit,rowY(0),rowY(rows-1),cols)
+  floor.layout(next,sky,horizon,contacts,cols,n,backZ,extent)
   const now=performance.now()
   for(let i=0;i<n;i++){
    const {model,group,label,arrived}=slots[i]
@@ -183,16 +215,26 @@ export function createLobby(player,play=()=>{}){
    const y=rowY(row)
    slots[i].rim.color.set(sky.accent).multiplyScalar(!members.length||slots[i].id===me?1:.42)
    const rise=members.length?1-T.MathUtils.smoothstep(time-arrived,0,.52):0
-   group.position.set(x,(h*.5-y)/unit*Math.sqrt(17/16)+rise*.4+row*.275,row*1.1)
+   group.position.set(x,rise*.4,row===0?backZ:0)
    animate(slots[i],Math.PI-.32*sweep+(x<0?1:-1)*((n===1?.61:.38)+.055*Math.sin(time*.6)),now)
    if(members.length){
-    label.style.left=(w/2+x*unit)+'px'
+    const projectedUnit=unit*(row===0?backScale:1)
+    label.style.left=(w/2+x*projectedUnit)+'px'
     const tall=['surf','safari'].includes(model.userData.type)
-    label.style.top=Math.max(58,y-(tall?2.99:2.08)*unit-14)+'px'
+    label.style.top=Math.max(58,y-(tall?2.99:2.08)*projectedUnit-14)+'px'
     label.style.maxWidth=(w/count-8)+'px'
    }
   }
-  renderer.render(scene,camera)
+  // Keep the landmarks' established framing. Their feet cover their
+  // projected shadows, while the car and deck use one perspective lens.
+  renderer.render(ground,camera)
+  const clear=renderer.autoClear
+  renderer.autoClear=false
+  try{
+   renderer.render(vista,skyCamera)
+   renderer.clearDepth()
+   renderer.render(scene,camera)
+  }finally{renderer.autoClear=clear}
  }
  return {lineup,render,emote,resetEmotes}
 }

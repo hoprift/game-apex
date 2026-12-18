@@ -64,7 +64,9 @@ Für Pferd, Stapler und Kran ordnet rigs.js Teile des Forma-Modells den beweglic
 
 Das Hauptspiel lädt fleet.json und lobby.json parallel. Die acht Karosserien und acht Radsätze nutzen dieselben IDs wie die statischen Modelle in Forma. workshop.json enthält die 14 Werkstattmodelle und wird beim ersten Öffnen der Garage geladen.
 
-Die Lobby verwendet „Apex Launch Plinth“ und „Apex Grid Apron“ aus der Forma-Notiz Racing-Lobby-Stage. Die Farbe `#00ffee` kennzeichnet die Leuchtstreifen, deren Farbe das Spiel je nach Strecke und Fahrer setzt. Beide Modelle werden mit allen drei Detailstufen synchronisiert.
+Die Lobby verwendet „Apex Launch Plinth“ und „Apex Grid Apron“ aus der Forma-Notiz Racing-Lobby-Stage. Beide Modelle werden mit allen drei Detailstufen synchronisiert. Die Oberseite des Podests ist seit Revision 2 in Forma weiß. Sie übernimmt das Streckenmaterial des Bodens. Die Farbe `#00ffee` kennzeichnet die Leuchtstreifen, deren Farbe das Spiel je nach Strecke und Fahrer setzt.
+
+`lobby-ground.js` definiert für jede Strecke eine kachelbare Textur für sechs mal sechs Meter. `lobby-stage.js` bildet sie auf die XZ-Weltkoordinaten beider Modelle ab. Autos, Podeste und Boden teilen sich eine perspektivische Kamera. Die Kulissen behalten ihre orthografische Kamera und liefern die Positionen ihrer Standflächen für die Bodenschatten.
 
 Die Kulissen greifen auf die Modelle der jeweiligen Strecke zurück. `lobby-models.js` nennt pro Strecke die fünf Modellnamen in der Reihenfolge Skyline, zwei Wahrzeichen, mittlere Reihe und seitlicher Rahmen. Im Dev-Server lädt die Lobby das gewählte Streckenpaket. Beim Build kopiert `racing-build.js` nur LOD 1 der ausgewählten Modelle ins Lobby-Paket. So bleiben die vollständigen Streckenpakete bis zum Rennen oder zur Streckenvorschau ungeladen. Der Test `node --test lobby.test.js` prüft die gepackten Kulissen und den Aufbau der Bühne.
 
