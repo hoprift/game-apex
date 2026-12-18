@@ -1,3 +1,4 @@
+import {detailCount} from '@kern/runtime'
 import * as T from 'three'
 
 // Keep large silhouettes first so distant tiles can drop detail by changing
@@ -30,7 +31,7 @@ export function sceneryDetail(scene){
    const {center,radius}=mesh.boundingSphere
    const distance=camera.position.distanceTo(center)-radius
    const {far,mid,near}=mesh.userData.detail
-   mesh.count=distance>290?far:distance>165?mid:near
+   mesh.count=detailCount(distance,camera.far,camera.userData?.detail??1,near,mid,far)
    mesh.visible=mesh.count>0&&distance<camera.far
   }
  }

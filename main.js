@@ -9,6 +9,9 @@ import {betterLap,lapRecorder,loadGhost,saveGhost,ghostPose} from './ghost.js'
 import {prefs,savePreferences,settings,action,binding,frameLimiter} from './settings.js'
 import {t} from './language.js'
 import {chooseTrack} from './course-picker.js'
+import {graphicsProfile} from '@kern/runtime'
+import {raceGraphics} from './graphics.js'
+import {roadFinish} from './road-fx.js'
 import {adaptiveResolution} from './adaptive.js'
 import {activityHint} from './specials.js'
 import {createPodium} from './podium.js'
@@ -62,6 +65,7 @@ await prepareForma("fleet")
 const player=car(0xf30935,true)
 const lobby=createLobby(player,(move,start)=>sound?cues?.emote(move,start):undefined)
 scene.add(player)
+const visuals=raceGraphics(renderer,scene,camera,sun,player)
 const sparks=driftSparks(player)
 const fleet=[]
 function ensureFleet(count){
@@ -117,6 +121,7 @@ function buildWorld(){
  animate=world(landscape)
  cargo=breakables(landscape)
  sky=paint(landscape)
+ visuals.configure(prefs.graphics,landscape)
  builtCourse=course;builtAssets=assets;builtSpecials=specials
  const samples=Array.from({length:601},(_,i)=>point(i*length/600).p)
  const bounds=new T.Box3().setFromPoints(samples),center=bounds.getCenter(new T.Vector3())
@@ -248,7 +253,7 @@ window.addEventListener('pointerdown',e=>{
 const adaptive=adaptiveResolution(renderer,()=>{
  keys.clear()
  if(!online&&(mode==='race'||mode==='count'))setMode('paused')
-})
+},()=>graphicsProfile(prefs.graphics).scale)
 function resize(){
  adaptive.resize()
  camera.aspect=innerWidth/innerHeight
@@ -539,6 +544,7 @@ settings(()=>{
  keys.clear();heldCodes.clear()
  if(!online&&['race','count'].includes(mode))setMode('paused')
 },id=>{
+ if(id==='graphics'){if(landscape)visuals.configure(prefs.graphics,landscape);resize()}
  if(id==='lang'){
   updateLabels()
   if(mode==='end'&&online)party.podiumControls()
@@ -798,7 +804,8 @@ function render(dt){
   course.express&&wrap(distance)>86&&wrap(distance)<179?'EXPRESS  ↗  RECHTS':driver.notice>0?driver.message:hint?hint:driver.air?'FLUG · '+binding('w')+' / '+binding('s')+'  NEIGEN':driver.boost?'NITRO':driver.chain>0?'KOMBO ×'+driver.combo+' · '+driver.chain.toFixed(1)+' s':'')))
  drawMap()
  audio?.update(driver,bots,driver.gear===-1?(controls.has('s')||controls.brake)&&!controls.has('w'):driver.prevGas>0,mode,sound,rank,replay)
- if(mode==='race')drawSpeed(scene,camera,driver)
+ visuals.update(driver,bots,roadFinish(driver)==='wet')
+ if(mode==='race')drawSpeed(scene,camera,driver,graphicsProfile(prefs.graphics).bloom,prefs.graphics!=='low')
  else renderer.render(scene,camera)
  if(online&&(mode==='race'||mode==='count'))drawNames()
 }

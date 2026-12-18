@@ -1,6 +1,6 @@
 // Sample animation callbacks before frame limiting. In particular, a 30 FPS
 // cap on a 60 Hz monitor must not look like GPU overload.
-export function adaptiveResolution(renderer,pause){
+export function adaptiveResolution(renderer,pause,budget=()=>1){
  let lost=false,last=0,frames=0,span=0,headroom=0,scale=1,previousMode,previousCap
  const notice=document.createElement('div')
  notice.setAttribute('role','status')
@@ -12,7 +12,7 @@ export function adaptiveResolution(renderer,pause){
  }
  function resize(){
   const maximum=Math.min(devicePixelRatio,1.65)
-  renderer.setDrawingBufferSize(innerWidth,innerHeight,maximum*scale)
+  renderer.setDrawingBufferSize(innerWidth,innerHeight,maximum*scale*budget())
  }
  renderer.domElement.addEventListener('webglcontextlost',event=>{
   event.preventDefault()
@@ -35,7 +35,7 @@ export function adaptiveResolution(renderer,pause){
   reset()
  })
  return {
-  get effectScale(){return scale},
+  get effectScale(){return scale*budget()},
   get available(){return !lost&&!document.hidden},
   resize,
   update(now,cap,mode){

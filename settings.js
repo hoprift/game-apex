@@ -8,10 +8,11 @@ const defaults={
 }
 const labels={w:'Gas',s:'Bremsen / Rückwärts',a:'Links',d:'Rechts',' ':'Drift',shift:'Nitro',p:'Pause',chase:'Verfolgerkamera',hood:'Motorhaube',bumper:'Stoßstange'}
 const storage='apex-preferences-v1'
-export const prefs={sound:true,view:"chase",cap:0,showFps:false,shake:true,hud:100,fov:innerWidth<innerHeight?72:60,lang:'de',keys:structuredClone(defaults)}
+export const prefs={graphics:'medium',sound:true,view:"chase",cap:0,showFps:false,shake:true,hud:100,fov:innerWidth<innerHeight?72:60,lang:'de',keys:structuredClone(defaults)}
 try{
  const saved=JSON.parse(localStorage.getItem(storage))
  if(saved){
+  if(['low','medium','high','ultra'].includes(saved.graphics))prefs.graphics=saved.graphics
   if(['chase','hood','bumper'].includes(saved.view))prefs.view=saved.view
   for(const id of ['sound','showFps','shake'])if(typeof saved[id]==='boolean')prefs[id]=saved[id]
   if(saved.lang==='en')prefs.lang='en'
@@ -123,7 +124,7 @@ export function settings(onOpen,onChange){
   if(checked)field.checked=prefs[id]
   else field.value=prefs[id]
   field.oninput=()=>{
-   prefs[id]=checked?field.checked:id==='lang'?field.value:Number(field.value)
+   prefs[id]=checked?field.checked:(id==='lang'||id==='graphics')?field.value:Number(field.value)
    if(id==='lang'){setLanguage(prefs.lang);drawKeys()}
    savePreferences();apply();onChange(id)
   }

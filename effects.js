@@ -136,11 +136,11 @@ export function tyreMarks(scene){
 export function speedPass(renderer){
  const target=new T.WebGLRenderTarget(1,1,{samples:2})
  const camera=new T.OrthographicCamera(-1,1,1,-1,0,1)
- const uniforms={frame:{value:target.texture},power:{value:0},boost:{value:0},time:{value:0}}
+ const uniforms={frame:{value:target.texture},bloom:{value:0},power:{value:0},boost:{value:0},time:{value:0}}
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms,
   vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-  fragmentShader:`varying vec2 v;uniform sampler2D frame;uniform float power,boost,time;
+  fragmentShader:`varying vec2 v;uniform sampler2D frame;uniform float power,boost,time,bloom;
   void main(){
    vec2 r=v-vec2(.5,.58);
    float edge=smoothstep(.26,.64,length(r));
@@ -148,6 +148,12 @@ export function speedPass(renderer){
    vec3 col=texture2D(frame,v).rgb;
    for(int i=1;i<5;i++)col+=texture2D(frame,v-stepUV*float(i)).rgb;
    col*=.2;
+   if(bloom>0.){
+    vec2 px=2.5/vec2(textureSize(frame,0));
+    vec3 glow=texture2D(frame,v+px).rgb+texture2D(frame,v-px).rgb+
+      texture2D(frame,v+vec2(px.x,-px.y)).rgb+texture2D(frame,v+vec2(-px.x,px.y)).rgb;
+    col+=bloom*max(glow*.25-.58,vec3(0.));
+   }
    float rays=pow(max(0.,sin(atan(r.y,r.x)*164.+sin(atan(r.y,r.x)*69.))),22.);
    float streak=pow(max(0.,sin(length(r)*21.-time*23.+rays*5.)),4.);
    col+=vec3(.25,.68,1.)*edge*edge*(rays*streak*(.16*power+.79*boost)+.04*boost);
@@ -156,9 +162,10 @@ export function speedPass(renderer){
   }`
  }))
  const size=new T.Vector2()
- return (scene,cam,car)=>{
+ return (scene,cam,car,bloom=0,enabled=true)=>{
+  uniforms.bloom.value=bloom
   const power=smoothstep(car.v,39,80)*(1-.28*smoothstep(Math.abs(car.slip||0),.12,.55))
-  if(power<.01&&car.cam.kick<.01){renderer.render(scene,cam);return}
+  if(!enabled||(!bloom&&power<.01&&car.cam.kick<.01)){renderer.render(scene,cam);return}
   renderer.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)
   renderer.setRenderTarget(target);renderer.render(scene,cam);renderer.setRenderTarget(null)

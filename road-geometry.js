@@ -38,7 +38,13 @@ export function roadTiles(parent){
    geo.setAttribute(material.map?'uv':'color',new T.Float32BufferAttribute(data,material.map?2:3))
    geo.setIndex(indices)
    geo.computeBoundingSphere()
-   parent.add(new T.Mesh(geo,material))
+   const tile=new T.Mesh(geo,material)
+   if(material.map){
+    geo.computeVertexNormals()
+    tile.userData.asphalt=true
+    tile.receiveShadow=true
+   }
+   parent.add(tile)
   }
   tiles.clear()
  }
