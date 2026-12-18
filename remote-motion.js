@@ -1,10 +1,15 @@
+import {playbackClock} from '@kern/runtime'
 // Both clients count milliseconds from the ping-adjusted green light.
 // Old servers omit the timestamp. Bound clock skew and never trust a peer
 // to schedule poses far into the future or affect authoritative race time.
 export function queuePose(car,pose,at,received){
  const samples=car.samples??=[]
  const stamp=Number.isFinite(at)&&Math.abs(received-at)<500?Math.min(at,received):received
- if(samples.length&&stamp<=samples.at(-1).stamp)samples.length=0
+ const clock=car.playback??=playbackClock(50)
+ if(samples.length&&stamp<=samples.at(-1).stamp)return
+ if(samples.length&&stamp-samples.at(-1).stamp>300)samples.length=0
+ if(!samples.length)clock.reset()
+ clock.observe(stamp,received)
  samples.push({pose,stamp})
  if(samples.length>6)samples.shift()
 }
@@ -14,7 +19,7 @@ export function moveRemote(car,now,dt,goal,time){
  if(!samples?.length||car.gone)return
  // One send interval of playback delay absorbs bursts. Beyond the latest
  // sample predict longitudinal travel only, stopping after a short outage.
- const playback=now-50
+ const playback=car.playback?.sample(now)??now-50
  while(samples.length>1&&samples[1].stamp<=playback)samples.shift()
  const [a,b]=samples
  const fraction=b?Math.max(0,(playback-a.stamp)/(b.stamp-a.stamp)):0

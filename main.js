@@ -1,3 +1,4 @@
+import {correctionWeight} from '@kern/runtime'
 import {actionRows as partyRows} from './action-rows.js'
 import {offlineField} from './stunts.js'
 import {kern} from './kern.js'
@@ -980,7 +981,8 @@ function createNetworkRace(){
  function transmit(input){
   const now=performance.now()
   if(now<nextInput&&!fire)return
-  if(party.input({...input,seq:sequence+1,fire}))sequence++
+  if(!party.input({...input,seq:sequence+1,fire}))return
+  sequence++
   nextInput=now+32
   fire=0
  }
@@ -1038,7 +1040,7 @@ function createNetworkRace(){
   if(!prediction.advance(input))return
   predict(input)
   elapsed=prediction.tick*dt
-  offsetD*=.86;offsetX*=.86
+  offsetD*=correctionWeight(dt,offsetD,6);offsetX*=correctionWeight(dt,offsetX,2)
   interpolateField(dt,laps*length,elapsed)
   marks(driver);film.record(driver,bots,elapsed,false)
  }
@@ -1065,9 +1067,11 @@ function createNetworkRace(){
  }
  function resume(seq){
   sequence=seq
+  latest=null
+  for(const b of bots){b.samples=[];b.playback?.reset()}
   prediction.reset(lastTick)
   offsetD=offsetX=nextInput=fire=0
  }
  return {resume,reset,receive,step,render,inventory,count:()=>transmit(sample()),
-  status:()=>({sequence,ack,lastTick,localTick:prediction.tick,finished,rank,mode,distance:driver.distance})}
+  status:()=>({net:party.stats(),sequence,ack,lastTick,localTick:prediction.tick,finished,rank,mode,distance:driver.distance})}
 }

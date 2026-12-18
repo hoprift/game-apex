@@ -1,3 +1,4 @@
+import {networkLink,retryDelay} from '@kern/runtime'
 import {prepareCourse} from './forma-assets.js'
 import {chooseTrack} from './course-picker.js'
 import {courses} from './route.js'
@@ -10,6 +11,7 @@ const dialog=$('party')
 const endpoint=()=> (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
 export function initParty(game){
  let editing=false,preparing
+ const link=networkLink()
  let socket,me,room,code,activeRace,delay=0,ping,timeout
  const readyButton=document.createElement('button')
  readyButton.id='partyReady'
@@ -68,7 +70,7 @@ export function initParty(game){
   if(room?.phase==='lobby')send({type:'emote',move})
  }
  function send(data){
-  if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify(data))
+  if(socket?.readyState===WebSocket.OPEN)socket.send(link.encode(data))
  }
  function url(value){
   const u=new URL(location.href)
@@ -183,7 +185,7 @@ export function initParty(game){
    return
   }
   if(m.type==='pong'){
-   const rtt=performance.now()-m.at
+   const rtt=link.pong(performance.now()-m.at,m.controls)
    delay=Math.min(300,rtt/2)
    showPing(rtt)
    return
@@ -244,6 +246,7 @@ export function initParty(game){
  }
  async function dial(initial,attempt=0){
   const current=++generation
+  link.reset()
   accepted=null
   clearTimeout(timeout)
   clearInterval(ping)
@@ -254,7 +257,7 @@ export function initParty(game){
    if(!secret||attempt>=7)return leave('Verbindung zum Party-Server verloren. Bitte erneut verbinden.')
    showPing(null)
    status('Verbindung wird aufgebaut …')
-   retry=setTimeout(()=>dial(null,attempt+1),Math.min(2000,300*2**attempt))
+   retry=setTimeout(()=>dial(null,attempt+1),retryDelay(attempt))
   }
   try{
    const headers={'X-Kern':'45'}
@@ -293,6 +296,7 @@ export function initParty(game){
    s.onmessage=e=>{
     if(socket!==s)return
     last=performance.now()
+    link.receive(e.data)
     const m=JSON.parse(e.data)
     if(m.type==='welcome'){
      accepted=s
@@ -431,8 +435,10 @@ export function initParty(game){
  return {
   leave,refresh,returnToLobby,podiumControls,finish(){dialog.close()},carChanged,returnFromGarage,
   get open(){return dialog.open},get room(){return room},get me(){return me},
+  stats:link.stats,
   input(data){
    if(socket!==accepted||socket?.readyState!==WebSocket.OPEN||room?.phase!=='racing')return false
+   if(socket.bufferedAmount>2048)return false
    send({...data,type:'input',race:room.race})
    return true
   }

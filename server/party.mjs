@@ -15,6 +15,13 @@ function course(m){
     if(tracks.has(m?.track)&&[1,2,3].includes(m.laps))return {track:m.track,laps:m.laps}
 }
 const keys=new Set(['type','race','seq','axis','gas','brake','hand','nitro','fire'])
+// Expand before applying the same sequence, range and race checks as legacy inputs.
+export function expandInput(m){
+    if(!Array.isArray(m))return m
+    if(m.length!==9||m[0]!=='i1')return null
+    const [,race,seq,axis,gas,brake,hand,nitro,fire]=m
+    return {type:'input',race,seq,axis,gas,brake,hand,nitro,fire}
+}
 export function validInput(m,seq){
     return m.type==='input'&&Object.keys(m).every(k=>keys.has(k))&&Number.isSafeInteger(m.seq)&&m.seq>seq&&m.seq<=seq+256&&
         Number.isFinite(m.axis)&&Math.abs(m.axis)<=1&&[m.brake,m.gas].every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&
@@ -175,9 +182,9 @@ export function installParty(http,options={}){
             if(ws.readyState!==WebSocket.OPEN)return
             if(binary||budget<0){ws.close(1008);return}
             let m
-            try{m=JSON.parse(bytes.toString())}catch{return}
+            try{m=expandInput(JSON.parse(bytes.toString()))}catch{return}
             if(!m||typeof m.type!=='string')return
-            if(m.type==='ping'&&Number.isSafeInteger(m.at)){send(ws,{type:'pong',at:m.at});return}
+            if(m.type==='ping'&&Number.isSafeInteger(m.at)){send(ws,{type:'pong',at:m.at,controls:1});return}
             if(p){
                 if(p.ws!==ws)return
                 if(m.type==='leave'){p.token=null;ws.close(1000);return}
