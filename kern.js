@@ -4,7 +4,7 @@ import {loadBytes} from '#kern-source'
 // Each server worker and browser tab owns its own initialized WASM module.
 async function start(){
  try{
-  if(KERN_VERSION!=='0.17.0'||KERN_ABI!==1)throw Error('Kern SDK inkompatibel')
+  if(KERN_VERSION!=='0.18.0'||KERN_ABI!==1)throw Error('Kern SDK inkompatibel')
   return await init(await loadBytes())
  }catch(error){
   if(typeof document!=='undefined'){
