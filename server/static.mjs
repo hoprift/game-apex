@@ -3,7 +3,7 @@ import {join,extname} from 'node:path'
 import {pipeline} from 'node:stream'
 
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css',
- '.flac':'audio/flac','.wav':'audio/wav','.ogg':'audio/ogg','.wasm':'application/wasm','.json':'application/json',
+ '.flac':'audio/flac','.wav':'audio/wav','.ogg':'audio/ogg','.bin':'application/octet-stream','.wasm':'application/wasm','.json':'application/json',
  '.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.woff':'font/woff','.woff2':'font/woff2',
  '.webm':'video/webm','.webp':'image/webp','.glb':'model/gltf-binary'}
 

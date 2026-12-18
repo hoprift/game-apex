@@ -136,7 +136,7 @@ function pit(stage,assets){
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(position,3))
   g.setAttribute('color',new T.Float32BufferAttribute(color,3))
-  g.setIndex(index);g.computeVertexNormals()
+  g.setIndex(ArrayBuffer.isView(index)?new T.BufferAttribute(index,1):index);g.computeVertexNormals()
   const lit=/Window|Light Post|Batten|Inspection|Box Sign/.test(name)
   const Material=lit?T.MeshBasicMaterial:T.MeshLambertMaterial
   const mesh=new T.InstancedMesh(g,new Material({...(lit?{}:{flatShading:true}),vertexColors:true,side:T.DoubleSide}),transforms.length)

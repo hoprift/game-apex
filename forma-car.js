@@ -16,7 +16,7 @@ function piece(parent,name,asset,material){
    geo=new T.BufferGeometry()
    geo.setAttribute('position',new T.Float32BufferAttribute(level.position,3))
    geo.setAttribute('color',new T.Float32BufferAttribute(level.color,3))
-   geo.setIndex(level.index)
+   geo.setIndex(ArrayBuffer.isView(level.index)?new T.BufferAttribute(level.index,1):level.index)
    geo.computeVertexNormals()
    geo.computeBoundingSphere()
    buffers.set(level,geo)

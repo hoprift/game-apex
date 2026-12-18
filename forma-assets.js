@@ -1,3 +1,5 @@
+import {AssetCache} from './game-cache.js'
+import {decodeRacing} from './racing-codec.js'
 // Keep URL creation lazy, including in file:// builds with embedded JSON.
 // Add one literal URL per migrated course so Vite fingerprints each file separately.
 const packages=new Map(import.meta.solePreview ? [
@@ -29,13 +31,15 @@ const packages=new Map(import.meta.solePreview ? [
  ['sole',()=>new URL('./forma-sync/sole.json',import.meta.url)]
 ])
 const enabled=new URLSearchParams(globalThis.location?.search).get('forma')!=='0'
-const loaded=new Map(),pending=new Map()
-export const formaAssets=id=>loaded.get(id)
+// Core packages stay available while the player switches courses.
+const core=new Map(),loaded=new AssetCache(24*1024*1024),pending=new Map()
+const numeric=a=>Array.isArray(a)||ArrayBuffer.isView(a)
+export const formaAssets=id=>core.get(id)??loaded.get(id)
 
 function validLevel({position,color,index}={}){
- return Array.isArray(position)&&position.length>0&&position.length%3===0&&position.every(Number.isFinite)&&
-  Array.isArray(color)&&color.length===position.length&&color.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&
-  Array.isArray(index)&&index.length%3===0&&(!index.length?position.length%9===0:
+ return numeric(position)&&position.length>0&&position.length%3===0&&position.every(Number.isFinite)&&
+  numeric(color)&&color.length===position.length&&color.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&
+  numeric(index)&&index.length%3===0&&(!index.length?position.length%9===0:
    index.every(i=>Number.isInteger(i)&&i>=0&&i<position.length/3))
 }
 
@@ -47,6 +51,15 @@ function validPart(asset){
 }
 
 async function readPackage(url,request){
+ if((url.hash||url.pathname).endsWith('.bin')){
+  if(url.hash.startsWith('#forma-')){
+   const raw=atob(document.getElementById(url.hash.slice(1)).textContent)
+   return decodeRacing(Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer)
+  }
+  const response=await request(url,{signal:AbortSignal.timeout(10000)})
+  if(!response.ok)throw Error('HTTP '+response.status)
+  return decodeRacing(await response.arrayBuffer())
+ }
  if(url.hash.startsWith('#forma-'))return JSON.parse(document.getElementById(url.hash.slice(1)).textContent)
  const response=await request(url,{signal:AbortSignal.timeout(10000)})
  if(!response.ok)throw Error('HTTP '+response.status)
@@ -61,16 +74,21 @@ async function download(id,url,request){
    if(asset?.joints?validPart(asset)&&Object.values(asset.joints).every(validPart):validModel(asset))assets[name]=asset
   }
   if(!Object.keys(assets).length)throw Error('No valid models')
-  loaded.set(id,assets)
+  if(['fleet','specials','workshop'].includes(id))core.set(id,assets)
+  else {
+   const view=Object.values(assets)[0].lods[0].position
+   const bytes=view.buffer?.byteLength??JSON.stringify(assets).length*2
+   loaded.set(id,assets,bytes)
+  }
  }catch(error){
   console.warn('[Forma] '+id+' – using procedural scenery',error)
  }
 }
 
-// Successes live for the page lifetime. Failures are retried on the next selection.
+// Track data uses an LRU budget. Failures are retried on the next selection.
 export function prepareForma(id,request=fetch){
  const url=packages.get(id)
- if(!enabled||!url||loaded.has(id))return
+ if(!enabled||!url||formaAssets(id))return
  if(!pending.has(id))pending.set(id,download(id,url,request).finally(()=>pending.delete(id)))
  return pending.get(id)
 }

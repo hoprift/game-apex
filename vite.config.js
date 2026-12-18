@@ -1,4 +1,5 @@
 import {defineConfig,loadEnv} from 'vite'
+import {racingBinary} from './racing-build.js'
 import {racingAssets} from './build-assets.js'
 import {formaSync} from './forma-sync/dev.js'
 export default defineConfig(({mode})=>{
@@ -8,7 +9,7 @@ export default defineConfig(({mode})=>{
  return {
  optimizeDeps:{exclude:['@kern/runtime']},
  build:{target:'esnext'},
- plugins:[racingAssets(),formaSync(),{
+ plugins:[racingBinary(),racingAssets(),formaSync(),{
   name:'social-image-url',
   transformIndexHtml(html){
    if(!site) return html

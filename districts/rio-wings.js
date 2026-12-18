@@ -94,7 +94,7 @@ function blueGold({position,color,index}){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(position,3))
  g.setAttribute('color',new T.Float32BufferAttribute(color,3))
- if(index.length)g.setIndex(index)
+ if(index.length)g.setIndex(ArrayBuffer.isView(index)?new T.BufferAttribute(index,1):index)
  g.translate(0,-.24,-.287).rotateY(Math.PI)
  return wingPoses(g,0,.24)
 }

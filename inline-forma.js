@@ -4,9 +4,13 @@ import {readFileSync} from 'node:fs'
 // as inert text until prepareForma resolves the corresponding fragment.
 export function inlineModule(script,read=path=>readFileSync('dist/'+path)){
  const blocks=new Map()
- const code=script.replace(/(["'`])\/(assets\/([\w.-]+\.json))\1/g,(_,quote,path,file)=>{
+ const code=script.replace(/(["'`])\/(assets\/([\w.-]+\.(?:json|bin)))\1/g,(_,quote,path,file)=>{
   const id='forma-'+file
   if(!blocks.has(id)){
+   if(file.endsWith(".bin")){
+    blocks.set(id,'<script type="application/octet-stream" id="'+id+'">'+Buffer.from(read(path)).toString("base64")+'</script>')
+    return quote+"#"+id+quote
+   }
    const json=Buffer.from(read(path)).toString('utf8').replaceAll('<','\\u003c')
    blocks.set(id,'<script type="application/json" id="'+id+'">'+json+'</script>')
   }

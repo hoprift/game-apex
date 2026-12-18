@@ -9,7 +9,7 @@ export function racingAssets(){
   apply:'build',
   transformIndexHtml(_,ctx){
    const names=Object.keys(ctx.bundle)
-   return [/^assets\/engine_wasm_bg-.*\.wasm$/, /^assets\/fleet-.*\.json$/].map(pattern=>{
+   return [/^assets\/engine_wasm_bg-.*\.wasm$/, /^assets\/fleet-.*\.bin$/].map(pattern=>{
     const file=names.find(name=>pattern.test(name))
     if(!file)throw Error('Missing start asset '+pattern)
     return {tag:'link',attrs:{rel:'preload',as:'fetch',href:'/'+file,crossorigin:'anonymous'},injectTo:'head-prepend'}
@@ -18,7 +18,7 @@ export function racingAssets(){
   writeBundle({dir},bundle){
    // Compress once at build time. Keep originals for previews, offline HTML and identity clients.
    for(const name of Object.keys(bundle)){
-    if(!/^assets\/.*\.(js|css|wasm|json)$/.test(name))continue
+    if(!/^assets\/.*\.(js|css|wasm|json|bin)$/.test(name))continue
     const path=join(dir,name)
     const raw=readFileSync(path)
     if(raw.length<1024)continue

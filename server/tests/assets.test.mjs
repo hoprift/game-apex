@@ -24,7 +24,7 @@ test('compressed startup assets decode to the exact original for both supported 
  const server=await listen()
  t.after(()=>server.close())
  const html=(await get(server.origin,'/','identity')).body.toString()
- for(const pattern of [/^index-.*\.js$/, /^index-.*\.css$/, /^fleet-.*\.json$/, /\.wasm$/]){
+ for(const pattern of [/^index-.*\.js$/, /^index-.*\.css$/, /^fleet-.*\.bin$/, /\.wasm$/]){
   const name=files.find(n=>pattern.test(n))
   assert.ok(name)
   assert.ok(html.includes('/assets/'+name))
