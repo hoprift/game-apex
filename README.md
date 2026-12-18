@@ -14,7 +14,7 @@ The [project rules for agents](AGENTS.md) explain the workflow and what to do if
 
 ## Running locally
 
-Use Node.js 24 or later and npm. The repository includes the pinned Kern SDK 0.11.0 in `vendor/`. Its archive integrity is locked in `package-lock.json`. No local Rust compiler, engine checkout or Forma studio is needed. Run these commands from the project root, then open the URL printed by Vite.
+Use Node.js 24 or later and npm. The repository includes the Kern SDK pinned in package.json in `vendor/`. Its archive integrity is locked in `package-lock.json`. No local Rust compiler, engine checkout or Forma studio is needed. Run these commands from the project root, then open the URL printed by Vite.
 
 ```sh
 npm ci
