@@ -6,6 +6,31 @@ import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 
 const server=await start({closed:randomBytes(20).toString('hex')})
+// Compare identical control values, excluding WebSocket headers and other traffic.
+const wire={count:0,compact:0,expanded:0,rtt:[]}
+function measure(socket){
+  if(!socket.url().includes('/party-ws'))return
+  const pings=new Map()
+  socket.on('framesent',({payload})=>{
+    const packet=JSON.parse(payload)
+    if(packet.type==='ping')pings.set(packet.at,performance.now())
+    if(packet[0]!=='i1')return
+    const expanded={type:'input'}
+    'race seq axis gas brake hand nitro fire'.split(' ').forEach((key,i)=>{
+      if(packet[i+1]!=null)expanded[key]=packet[i+1]
+    })
+    wire.count++
+    wire.compact+=Buffer.byteLength(payload)
+    wire.expanded+=Buffer.byteLength(JSON.stringify(expanded))
+  })
+  socket.on('framereceived',({payload})=>{
+    const packet=JSON.parse(payload)
+    if(packet.type==='pong'&&pings.has(packet.at)){
+      wire.rtt.push(Math.round((performance.now()-pings.get(packet.at))*100)/100)
+      pings.delete(packet.at)
+    }
+  })
+}
 const errors=[]
 let browser
 try{
@@ -39,11 +64,12 @@ try{
         })
         p.setDefaultTimeout(90000)
         p.on('pageerror',e=>{errors.push(e.message);console.error(name,e.message)})
+        p.on('websocket',measure)
         p.on('websocket',socket=>{
             socket.on('framesent',({payload})=>{
                 const m=JSON.parse(payload)
                 if(m.type==='state'||m.pose||m.type==='finish')errors.push('client state')
-                if(!['input','ping'].includes(m.type))console.log(name,m.type)
+                if(m[0]!=='i1'&&!['input','ping'].includes(m.type))console.log(name,m.type)
             })
             socket.on('framereceived',({payload})=>{
                 const m=JSON.parse(payload)
@@ -95,6 +121,8 @@ try{
         await a.waitForFunction(b=>kernParty.status().lastTick>b.lastTick+120&&kernParty.status().ack>b.ack,before)
         assert.equal((await server.health()).resumed,1)
     }
+    console.log('Phase60',JSON.stringify(wire))
+    assert.ok(wire.count>0&&wire.compact<wire.expanded&&wire.rtt.length)
     assert.deepEqual(errors,[])
 }finally{
     await browser?.close()
