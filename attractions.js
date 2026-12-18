@@ -205,7 +205,15 @@ export function attractions(scene,props,model){
   case 4:dock(ctx);break
   case 5:
    cityCars.forEach((v,i)=>{
-    const g=vehicle(scene,i)
+    // Match the existing traffic envelope. Forma sedans face local +Z.
+    const [name,width,height,length]=[
+     ['Cairo Taxi',2.2,1.8,4.6],['Leipzig Boulevard Compact',2.7,2,5.3],
+     ['Strip Taxi Sedan',2.5,2.3,5.4],['Rio Taxi',2.2,2.1,4.3]
+    ][i%4]
+    const frame=new T.Group()
+    const car=formaActor('dubai',frame,name,0,.03,0,Math.PI,2/width,1.75/height,4.5/length)
+    if(car)scene.add(frame)
+    const g=car?frame:vehicle(scene,i)
     move.push(t=>{
      const {d,x,visible}=traffic(v,t)
      g.visible=visible;place(g,d,x)

@@ -1,3 +1,12 @@
+import quay from './dubai-quay.js'
+import skyline from './dubai-skyline.js'
+import shopping from './dubai-shopping.js'
+import airport from './dubai-airport.js'
+import corniche from './dubai-corniche.js'
+import palm from './dubai-palm.js'
+import landmarks,{reserveLandmarks} from './dubai-landmarks.js'
+import street from './dubai-street.js'
+import waterfront from './dubai-life.js'
 import * as T from 'three'
 import {point} from '../route.js'
 import {formaActor} from '../sole-forma.js'
@@ -12,7 +21,7 @@ const blocks=[
  [553,909,-548,-454,1]
 ]
 export function reserve(x,z){
- return blocks.some(([a,b,c,d])=>x>a-22&&x<b+22&&z>c-22&&z<d+22)||
+ return reserveLandmarks(x,z)||blocks.some(([a,b,c,d])=>x>a-22&&x<b+22&&z>c-22&&z<d+22)||
    (x>455&&x<750&&z>92&&z<349)
 }
 
@@ -154,7 +163,11 @@ export default function dubai({scene,put,clear,heightAt,place=()=>false}){
   m(teal,-9.6,1.15,0,1.52,2.4,6)
   for(let j=-1;j<=1;j++)m([stone,gold,ivory][j+1],-9.16,2.65,j*1.6,1.07,.75,1.48,'tree')
  }
+ palm({place})
+ landmarks({place})
+ const animate=[street,waterfront,quay,skyline,shopping,airport,corniche].map(build=>build({scene,place}))
  return time=>{
+  for(const update of animate)update(time)
   const t=time*.031*2*Math.PI
   ferry.position.set(43*Math.cos(t),0,-34-9*Math.sin(t)).applyAxisAngle(axis,anchor.angle).add(anchor.p)
   ferry.position.y=-2.05+.14*Math.sin(time*2)

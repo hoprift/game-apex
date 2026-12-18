@@ -1,6 +1,25 @@
 # Dubai Sunset
 
-Die Zuordnung gilt für den District in `districts/dubai.js`. Die Streckenpunkte, Geländeabfragen, Reservierungen und Fahrbewegungen bleiben erhalten. Bei `forma=0` oder fehlendem Modell greifen die ursprünglichen Bauteile pro Modellgruppe.
+Die Zuordnung gilt für den District in `districts/dubai.js`. Bei `forma=0` oder fehlendem Modell greifen für den ursprünglichen Bestand die bisherigen Bauteile. Die folgenden Ergänzungen werden ausschließlich aus dem Dubai-Paket geladen und entfallen ohne das jeweilige Modell.
+
+| Ortsansicht | Forma-Modelle | Platzierung |
+| --- | --- | --- |
+| 55 m | Coast Party Yacht, Coast Twin Motorboat, Harbour Gull | Vier Boote im Startbecken und je fünf Möwen am Start und an der Hochstraße |
+| 145 und 2.830 m | Sole Scooter Courier, Cairo Carpet Shop, Coast Cafe Set | Zwei Roller fahren zwischen Geschäften und Publikum. Stände säumen die Zielkurve. |
+| 430 und 703 m | Coast Dancer Berry und Azure, Coast Festival Deck, Cairo Sunrise Balloon | Sechs Terrassen mit 36 Tänzern, drei Ballons und ein Propellerflugzeug |
+| 650 m | Dubai Palm Jumeirah | Insel mit 16 Wedeln, Villen und Hotel bei X 598, Z −246 |
+| 835 und 2.570 m | Cairo Visitors, Cairo Spectator, Cairo Vendor, Cairo Lantern, Cairo Clay Jars, Cairo Bunting | 46 feste Platzierungen und sieben animierte Zuschauer |
+| 948 und 1.290 m | Rio Juice Kiosk, Rio Ticket Queue, Rio Bus Passenger | 17 Terrassen vor dem Einkaufszentrum und 14 Fahrgäste auf den Rolltreppen |
+| 1.544 und 1.650 m | Dubai Passenger Jet, Dock Cargo Forklift, Dock Banded Freight | Drei Vorfelder mit einem geparkten Jet und zwei fahrenden Staplern |
+| 2.060 und 2.170 m | Cairo Cafe, Rio Promenade Blossom Tree, Rio Flower Bed | Cafés, Taxistände und Gärten vor dem Museum |
+| 2.220 m | Coast Day Sailer, Clara Regatta Buoy, Coast Water Jet | Vier Segler, fünf Bojen und 19 Fontänen in der Südbucht |
+| 2.350 m | Dubai Museum of the Future | Eigene Insel bei X 195, Z 318 |
+| 2.480 m | Cairo Dromedary, Cairo Rope Barrier | Neun Kamele zwischen Gewürzständen |
+| 2.710 m | Dubai Frame | Die Durchfahrt liegt bei 2.805 m, die Pfeiler stehen je 34 m von der Mittellinie entfernt |
+
+Die Ortsansicht öffnet sich über `strecken.html?track=dubai&m=650&view=4&pause&live`. Bei stehender Kamera laufen die Animationen weiter. „Weiter“ wechselt zur Fahrt auf Fahrerhöhe.
+
+## Bestand
 
 | Bereich | Forma-Modell | Anzahl | Einpassung |
 | --- | --- | ---: | --- |

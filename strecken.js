@@ -24,7 +24,7 @@ const spots={
  alpine:[[115,'Talstation'],[858,'Schneegalerie'],[1210,'Gipfel'],[1822,'Bergstation'],[2450,'Dorf']],
  mesa:[[365,'Westlicher Canyon'],[981,'Westernstadt'],[1022,'Copper Saloon'],[1160,'Silos'],[1270,'Bahnverladung'],[1720,'Rote Schlucht'],[2504,'Erzboxen'],[2820,'Förderturm']],
  port:[[417,'Werftbecken'],[890,'Kühlhaus'],[1730,'Bahnterminal'],[1850,'Kontrolle'],[2340,'Zufahrt']],
- dubai:[[413,'Inselstation'],[835,'Sonnendach'],[1544,'Terminal'],[1720,'Überflug'],[2570,'Dünenmarkt']],
+ dubai:[[55,'Yachthafen'],[145,'Marktgasse'],[413,'Inselstation'],[430,'Festival am Creek'],[650,'Palm Jumeirah'],[703,'Tanzterrassen'],[835,'Sonnendach'],[948,'Saftstände'],[1290,'Einkaufsgalerie'],[1544,'Terminal'],[1650,'Frachtvorfeld'],[1720,'Überflug'],[2060,'Straßencafés'],[2170,'Blütenpromenade'],[2220,'Regatta und Wasserspiele'],[2350,'Museum of the Future'],[2480,'Kamelgehege'],[2570,'Dünenmarkt'],[2710,'Dubai Frame'],[2830,'Zielpromenade']],
  sakura:[[210,'Unterstadt'],[970,'Tempel und Teich'],[1820,'Marktviertel'],[4090,'Rückkehr']],
  lava:[[790,'Kraftwerk'],[920,'Rohrgalerie'],[1010,'Turbinenhalle'],[2210,'Rücklauf'],[2600,'Wärmestation']],
  hawaii:[[990,'Bootshalle'],[2260,'Gezeitenstrand'],[3309,'Piermarkt'],[3448,'Kanus']],
@@ -56,7 +56,7 @@ function resize(){
 }
 resize();addEventListener('resize',resize)
 const night=course.zone===4||course.zone===13
-scene.fog=new T.FogExp2(course.fog,['savanna','cairo'].includes(course.id)?.00158:course.id==='rio'?.00185:['sole','leipzig'].includes(course.id)?.00235:course.zone===10?.0031:.0046)
+scene.fog=new T.FogExp2(course.fog,['savanna','cairo'].includes(course.id)?.00158:course.id==='rio'?.00185:['sole','leipzig','dubai'].includes(course.id)?.00235:course.zone===10?.0031:.0046)
 const sun=new T.DirectionalLight(({10:0xf5f8ff,13:0xff96c2,4:0xff96c2,7:0xff7458,5:0xffdfae,1:0xfffaff})[course.zone]??0xffcab1,night?1.35:2.1)
 const ambient=new T.HemisphereLight(night?0xa9b8ff:0xffffff,0x98bbee,1.65)
 sun.position.set(-5,9,-6);scene.add(sun,ambient)
@@ -69,7 +69,7 @@ const jetSki=scene.getObjectByName('Coast Jet Ski Racer')
 let d=wrap(Number(query.get('m'))||0),time=d/52,last=performance.now(),playing=!query.has('pause')
 slider.max=Math.floor(length)
 if(query.get('lane')==='right')lane.value='1'
-if(['cairo','rio','savanna','coast2','mesa'].includes(course.id)){
+if(['cairo','rio','savanna','coast2','mesa','dubai'].includes(course.id)){
  view.add(new Option('Ortsansicht','4'))
  if(query.has('view'))view.value=query.get('view')
  camera.far=['savanna','cairo'].includes(course.id)?1250:950
@@ -138,6 +138,19 @@ renderer.setAnimationLoop(now=>{
  if(mode===1){
   camera.up.set(0,1,0);camera.position.copy(point(d-65,38).p);camera.position.y+=108
   target.copy(point(d+25).p)
+ }else if(mode===4&&course.id==='dubai'){
+  camera.up.set(0,1,0)
+  // Keep the street-level framing for the close-up stops along the lap.
+  const shot=d<120?[[108,26,-32],[12,4,-128]]:
+   d>=360&&d<425?[[303,47,-267],[219,28,-324]]:
+   d>=500&&d<690?[[598,214,-390],[598,0,-259]]:
+   d>=810&&d<920?[[631,55,-383],[681,36,-367]]:
+   d>=1700&&d<1900?[[496,90,280],[607,53,191]]:
+   d>=2200&&d<2300?[[345,25,284],[412,3,382]]:
+   d>=2300&&d<2450?[[314,35,391],[195,22,318]]:
+   d>=2540&&d<2680?[[88,3,316],[62,2,266]]:
+   d>=2680&&d<2820?[[17,41,218],[0,38,95]]:null
+  if(shot){camera.position.set(...shot[0]);target.set(...shot[1])}
  }else if(mode===4&&course.id==='mesa'){
   camera.up.set(0,1,0)
   const [eye,aim]=d<800?[[-76,24,-357],[7,48,-404]]:

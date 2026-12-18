@@ -13,13 +13,14 @@ function model(id,name,part){
  if(!levels?.[0]?.position?.length)return null
  const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
  // Forma mirrors the boardwalk details with a negative scale, reversing their winding.
+ if(id==='dubai'&&['Cairo Bunting','Cairo Date Palm','Cairo Palm Planter','Cairo Sunrise Balloon'].includes(name))material.side=T.DoubleSide
  if(id==='mesa'&&frontierModels.has(name))material.side=T.DoubleSide
  if(id==='cairo'&&['Cairo Desert Falcon','Cairo Oasis Spring','Cairo Fishing Skiff','Cairo Sunrise Balloon','Cairo Date Palm','Cairo Papyrus','Cairo Lotus','Cairo Desert Grass','Cairo Felucca','Cairo Bunting','Cairo Palm Planter','Cairo Rug'].includes(name))material.side=T.DoubleSide
  const geometries=levels.slice(0,3).map(({position,color,index})=>{
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(position,3))
   g.setAttribute('color',new T.Float32BufferAttribute(color,3))
-  if(index?.length)g.setIndex(index)
+  if(index?.length)g.setIndex(ArrayBuffer.isView(index)?new T.BufferAttribute(index,1):index)
   g.computeVertexNormals()
   g.computeBoundingBox()
   g.computeBoundingSphere()
@@ -122,7 +123,7 @@ export function formaScenery(id,scene){
     tile.items.push(item)
    }
    // The simplified strokes of the entrance sign break up from the grid.
-   const near=['Mercato Entrance Lettering','Quay Two Platform Marker','Dock 07 Lift Header','Coast Ocean Drive Sign','Coast Gas Pylon','Coast Skytrain Pier'].includes(name)?135:T.MathUtils.clamp(bounds.radius*5,32,90)
+   const near=name==='Dubai Palm Jumeirah'?400:['Mercato Entrance Lettering','Quay Two Platform Marker','Dock 07 Lift Header','Coast Ocean Drive Sign','Coast Gas Pylon','Coast Skytrain Pier'].includes(name)?135:T.MathUtils.clamp(bounds.radius*5,32,90)
    const western=id==='mesa'&&frontierModels.has(name)
    // The transforms are immutable. Repack a slot only when a different
    // instance moves into it through culling or a detail-level change.

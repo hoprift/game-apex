@@ -114,10 +114,10 @@ function buildWorld(){
  landscape.matrixAutoUpdate=false
  scene.add(landscape)
  const night=course.zone===4||course.zone===13
- camera.far=['savanna','cairo'].includes(course.id)?1250:course.id==='rio'?950:440
+ camera.far=['savanna','cairo'].includes(course.id)?1250:['rio','dubai'].includes(course.id)?950:440
  camera.updateProjectionMatrix()
  scene.fog.color.setHex(course.fog)
- scene.fog.density=['savanna','cairo'].includes(course.id)?.00158:course.id==='rio'?.00185:['sole','leipzig'].includes(course.id)?.00235:course.zone===10?.0031:.0046
+ scene.fog.density=['savanna','cairo'].includes(course.id)?.00158:course.id==='rio'?.00185:['sole','leipzig','dubai'].includes(course.id)?.00235:course.zone===10?.0031:.0046
  ambient.color.setHex(night?0xa9b8ff:0xffffff)
  sun.color.setHex(course.zone===10?0xf5f8ff:night?0xff96c2:course.zone===7?0xff7458:course.zone===5?0xffdfae:course.zone===1?0xfffaff:0xffcab1)
  sun.intensity=night?1.35:2.1

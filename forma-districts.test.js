@@ -124,6 +124,10 @@ for(const [id,prop] of Object.entries({rio:'Rio Fruit Crate',leipzig:'Leipzig Tr
   }
   t.diagnostic(id+' named model types '+used.size+', visible instance types '+visible.size+', animated or individual LOD types '+actors.size)
   assert.ok(visible.has(prop))
+  if(id==='dubai'){
+   for(const name of ['Dubai Frame','Dubai Palm Jumeirah','Dubai Museum of the Future','Cairo Visitors','Cairo Bunting'])
+    assert.ok(visible.has(name),name)
+  }
   if(id==='mesa'){
    for(const name of ['Copper Saloon','Sunset Hotel','Post House','General Store','Frontier Bank',
     'Sheriff Office','Hitching Rail','Prairie Water Tower','Painted Escarpment','Split Rock']){
