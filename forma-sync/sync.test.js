@@ -143,3 +143,20 @@ test('animated sections retain their recipe coordinates and three levels',()=>{
   for(const lod of part.lods)assert.ok(lod.position.length&&lod.position.every(Number.isFinite))
  }
 })
+
+test('a shared prop can change on Sole while Dubai keeps its default revision', async t => {
+  const library = mkdtempSync(join(tmpdir(), 'racing-shared-'))
+  t.after(() => rmSync(library, {recursive: true, force: true}))
+  mkdirSync(join(library, 'meta'))
+  const name = 'Sole Produce Cart'
+  const {id} = data[name]
+  writeFileSync(join(library, 'Racing-test.md'), '| ' + name + ' | sole-streets.js | ' + id + ' |')
+  const model = read(join(studioPaths.library, id + '.1.json'))
+  for (const revision of [1, 2]) write(join(library, id + '.' + revision + '.json'), {...model, revision})
+  write(join(library, 'meta', id + '.json'), {id, approvedRevision: 1, courseApprovals: {sole: 2}})
+  for (const course of ['sole', 'dubai']) {
+    const target = join(library, course + '.json')
+    await sync(library, target, course)
+    assert.equal(read(target)[name].revision, course === 'sole' ? 2 : 1)
+  }
+})

@@ -10,7 +10,8 @@ const paths=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').
 // An update must pack the selected SDK before the new archive is staged in Git.
 const sdk=JSON.parse(readFileSync('package.json')).dependencies['@kern/runtime'].slice(5)
 if(!/^vendor\/kern-runtime-\d+\.\d+\.\d+\.tgz$/.test(sdk))throw Error('Ungültiger SDK-Pfad')
-const selected=paths.filter(name=>!name.startsWith('vendor/')).concat(sdk).sort()
+if(!paths.includes('server/native-party.mjs'))paths.push('server/native-party.mjs')
+const selected=paths.filter(name=>!name.startsWith('vendor/')).concat(sdk,'vendor/hoprift-sdk/game.js','vendor/hoprift-sdk/storage.js').sort()
 const hash=createHash('sha256')
 for(const name of selected){
  if(!lstatSync(name).isFile())throw Error(name)

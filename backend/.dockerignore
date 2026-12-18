@@ -1,3 +1,11 @@
 *
 !racing.tar.gz
 !Dockerfile
+!Cargo.toml
+!Cargo.lock
+!src/
+!src/**
+!vendor/
+!vendor/**
+!*.mjs
+!build.rs

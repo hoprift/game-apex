@@ -44,8 +44,9 @@ function plan(library, assetMeta, course) {
     const meta = raw === undefined ? {id} : assetMeta.parse(JSON.parse(raw))
     if (meta.id !== id) throw Error('Wrong metadata for ' + name)
     const baseline = legacy[name]?.id === id ? legacy[name].revision : undefined
-    const revision = meta.approvedRevision ?? baseline
-    if (revision) selected.set(name, {id, revision, baseline, approved: !!meta.approvedRevision})
+    const approved = Object.hasOwn(meta.courseApprovals ?? {}, course) ? meta.courseApprovals[course] : meta.approvedRevision
+    const revision = approved ?? baseline
+    if (revision) selected.set(name, {id, revision, baseline, approved: !!approved})
   }
   return selected
 }

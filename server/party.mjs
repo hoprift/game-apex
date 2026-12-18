@@ -1,6 +1,4 @@
-import {Worker} from 'node:worker_threads'
-import {randomBytes,randomInt} from 'node:crypto'
-import {WebSocketServer,WebSocket} from 'ws'
+import {Worker,WebSocketServer,WebSocket,randomBytes,randomInt} from '../backend/transport.mjs'
 import {courses} from '../route.js'
 import {models} from '../fleet.js'
 
@@ -38,8 +36,8 @@ export function send(ws,data,replaceable=false){
 }
 const points=[10,8,6,4,2,1]
 const now=()=>performance.timeOrigin+performance.now()
-export function installParty(http,options={}){
-    const sockets=new WebSocketServer({noServer:true,perMessageDeflate:false,maxPayload:4096})
+export function installParty(options){
+    const sockets=new WebSocketServer()
     const rooms=new Map()
     let lastId=0,disconnects=0
     let skipped=0
@@ -106,8 +104,8 @@ export function installParty(http,options={}){
         for(const p of r.players)Object.assign(p,{ready:false,lobbyReady:false,place:null,time:null,earned:0,seq:0,lastFrame:null})
         const {track,laps,action,collisions,race}=r
         const players=r.players.map(({id,car})=>({id,car}))
-        const worker=r.worker=new Worker(new URL('./worker.mjs',import.meta.url),{
-            execArgv:[],workerData:{players,track,laps,action,collisions,race,seed:randomInt(4294967296)}
+        const worker=r.worker=new Worker({
+            workerData:{players,track,laps,action,collisions,race,seed:randomInt(4294967296)}
         })
         worker.on('error',e=>{console.error(e);if(r.worker===worker)cancel(r,'Kern konnte das Rennen nicht ausführen.')})
         worker.on('exit',()=>{if(r.worker===worker)cancel(r,'Simulation beendet.')})
@@ -201,7 +199,7 @@ export function installParty(http,options={}){
                 activity=t
                 update(r,p,m);return
             }
-            if(options.permit&&!options.permit(ip,2))return ws.close(1008)
+            if(!options.permit(ws,2))return ws.close(1008)
             if(m.type==='resume'&&options.grace){
                 const room=rooms.get(m.code)
                 const driver=room?.players.find(q=>q.token&&q.token===m.token)
@@ -264,11 +262,7 @@ export function installParty(http,options={}){
             sync(r)
         }
     })
-    function upgrade(req,socket,head){
-        if(req.url!=='/party-ws'||sockets.clients.size>=128||!options.admit(req))return socket.destroy()
-        sockets.handleUpgrade(req,socket,head,ws=>sockets.emit('connection',ws,options.client?.(req)??req.socket.remoteAddress,options.account?.(req)))
-    }
-    http.on('upgrade',upgrade)
+    // HTTP admission happens at the gateway before Axum upgrades the socket.
     function probe(ws){
         ws.probe=randomBytes(6).toString('hex')
         ws.sentAt=performance.now()
@@ -282,24 +276,14 @@ export function installParty(http,options={}){
         }
     },12000)
     heartbeat.unref()
-    function dispose(){
-        clearInterval(heartbeat);http.off('upgrade',upgrade)
-        for(const room of rooms.values()){
-            for(const p of room.players)clearTimeout(p.expiry)
-            stop(room)
-        }
-        rooms.clear()
-        for(const ws of sockets.clients)ws.terminate()
-        sockets.close()
-    }
     function mean(values){
         const samples=values.filter(Number.isFinite)
         return samples.length?Math.round(samples.reduce((a,b)=>a+b)/samples.length):null
     }
-    dispose.stats=()=>{
+    return ()=>{
         const active=[...rooms.values()].filter(r=>r.phase!=='lobby')
         return {clients:sockets.clients.size,rooms:rooms.size,active:active.length,disconnects,skipped,
             ping:mean([...sockets.clients].map(ws=>ws.rtt)),hz:mean(active.map(r=>r.rate))}
     }
-    return dispose
+
 }

@@ -8,6 +8,10 @@
     "tracks": "node tracks.js && node course-outlines.js",
     "render:pack": "node backend/pack.mjs",
     "render:check": "node backend/pack.mjs --check",
+    "build:party": "cargo build --locked --manifest-path backend/Cargo.toml",
+    "preparty": "npm run build:party",
+    "preparty:closed": "npm run build:party",
+    "pretest:party": "npm run build:party",
     "party": "node server/online.mjs",
     "dev": "vite",
     "build": "vite build && node standalone.js",
@@ -22,6 +26,7 @@
     "@fontsource/orbitron": "^5.3.1",
     "@kern/runtime": "file:vendor/kern-runtime-0.21.0.tgz",
     "@vercel/functions": "^4.0.4",
+    "rolldown": "1.4.0",
     "three": "^0.187.0",
     "vite": "^8.4.2",
     "ws": "8.23.3"

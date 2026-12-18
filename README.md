@@ -14,7 +14,7 @@ The [project rules for agents](AGENTS.md) explain the workflow and what to do if
 
 ## Running locally
 
-Use Node.js 24 or later and npm. The repository includes the Kern SDK pinned in package.json in `vendor/`. Its archive integrity is locked in `package-lock.json`. No local Rust compiler, engine checkout or Forma studio is needed. Run these commands from the project root, then open the URL printed by Vite.
+Use Node.js 24 or later and npm. The repository includes the Kern SDK pinned in package.json in `vendor/`. Its archive integrity is locked in `package-lock.json`. Solo play needs no Rust compiler. Multiplayer also requires stable Rust (edition 2024), Cargo and a C toolchain for QuickJS. Run these commands from the project root, then open the URL printed by Vite.
 
 ```sh
 npm ci
@@ -58,9 +58,9 @@ You can also race with a standard gamepad. Steer with the left stick, accelerate
 
 ## Kern integration
 
-Both Node workers and browsers initialize the same SDK through `kern.js`. The client renders with Three.js, predicts local movement and reconciles with the authoritative 120 Hz server. Each race runs in its own worker. The standalone HTML embeds the WASM binary and is for solo play.
+The browser uses Kern WebAssembly. The Rust server uses native engine-core with the same driving rules embedded via QuickJS. The Node gateway handles HTTP, tickets and storage. The client renders with Three.js, predicts local movement and reconciles with the authoritative 120 Hz server. Each race runs on its own Rust thread. The standalone HTML embeds the WASM binary and is for solo play.
 
-To upgrade Kern, replace the versioned SDK archive, update the local npm dependency and version/ABI check in `kern.js`, then rerun the builds and tests. The browser build and server must use the same release. The previous Rust party protocol is incompatible.
+To upgrade Kern, refresh the matching native engine source in `backend/vendor/engine-core`, replace the versioned SDK archive, update the local npm dependency and version/ABI check in `kern.js`, then rerun the builds and tests. The browser build and server must use the same release. The previous Rust party protocol is incompatible.
 
 ## Development
 

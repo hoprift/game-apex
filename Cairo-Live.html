@@ -1,0 +1,40 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Cairo Live • Apex Rush</title>
+<style>
+*{box-sizing:border-box}body{margin:4vw auto;width:min(1180px,92vw);background:#101d22;color:#fff4dc;font:16px/1.5 system-ui}header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}strong,b,time{font:bold 13px monospace;letter-spacing:.08em;text-transform:uppercase;color:#ffbe69}strong{margin-left:auto;color:#58e5ca}h1{font:italic 950 clamp(50px,7vw,98px)/1 Arial;letter-spacing:-.07em;margin:22px 0}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px}article{padding:20px;background:#1a3037;border-radius:12px;border-top:2px solid #337880}time{float:right;color:#9ec1be}p{margin:10px 0 0;overflow-wrap:anywhere}details{font-size:14px;color:#b1ccce;margin-top:12px}a{color:#58e5ca;font-weight:600;text-decoration:none}summary,button{cursor:pointer}video,img{width:100%;max-height:62vh;object-fit:contain}button{background:#28434a;border:0;color:white;padding:10px;border-radius:6px}nav{margin-bottom:14px}button:hover,.on{background:#ffbe69;color:#12272d}
+</style><header><b>APEX RUSH / ÄGYPTEN</b><strong>Verbinde …</strong></header><header><h1>CAIRO</h1><a href="http://127.0.0.1:5280/?track=cairo">Rennen starten ↗</a><a href="http://127.0.0.1:5280/strecken.html?track=cairo">Streckenfahrt ↗</a><a href="http://127.0.0.1:5280/strecken.html?track=cairo&m=820">Basarfahrt ↗</a><a href="http://127.0.0.1:5280/strecken.html?track=cairo&m=30&pause&live&view=4">Sphinx ↗</a><a href="http://127.0.0.1:5280/strecken.html?track=cairo&m=4610&pause&live&view=4">Wüstenrundfahrt ↗</a><a href="http://127.0.0.1:5280/strecken.html?track=cairo&m=2030&pause&live&view=4">Hochbahn ↗</a><a href="http://127.0.0.1:5280/strecken.html?track=cairo&m=1850&pause&live&view=4">Hausboot begleiten ↗</a><a href="http://127.0.0.1:5280/strecken.html?track=cairo&m=645&pause&live&view=4">Fischersteg ↗</a><a href="http://127.0.0.1:5280/strecken.html?track=cairo&m=1725&pause&live&view=4">Fischerboot ↗</a><a href="http://127.0.0.1:5280/strecken.html?track=cairo&m=3130">Wüstenfahrt ↗</a><a href="http://127.0.0.1:5280/strecken.html?track=cairo&m=3890&pause&live&view=4">Palmenoase ↗</a></header><nav></nav><section></section><main></main>
+<script>
+const names={terrain:'Strecke & Nil',buildings:'Stadt & Monumente',animals:'Tiere',flora:'Vegetation & Details',studio:'Integration'}
+const stream=new EventSource('/events'),statusEl=document.querySelector('strong'),stage=document.querySelector('section')
+stream.onopen=()=>statusEl.textContent='● Live'
+stream.onerror=()=>statusEl.textContent='Verbindung unterbrochen'
+let selected,media=''
+stream.onmessage=e=>{
+ const files=JSON.parse(e.data),images=files.filter(f=>f.body===undefined)
+ if(JSON.stringify(images)!==media){
+ media=JSON.stringify(images)
+ const nav=document.querySelector('nav')
+ nav.replaceChildren()
+ for(const f of images){
+ const btn=document.createElement('button')
+ btn.textContent=f.name.split('.')[0]
+ btn.onclick=()=>{selected=f.name;for(const b of nav.children)b.className='';btn.className='on';const el=document.createElement(f.name.endsWith('webm')?'video':'img');el.src=f.name+'?'+f.time;el.controls=true;stage.replaceChildren(el)}
+ nav.append(btn)
+ if(selected===f.name||!selected)btn.click()
+ }}
+ const main=document.querySelector('main')
+ for(const f of files.filter(f=>f.body)){
+ const id=f.name.split('.')[0],card=document.getElementById(id)||document.createElement('article')
+ if(card.dataset.time==f.time)continue
+ card.id=id;card.dataset.time=f.time
+ card.innerHTML='<time></time><b></b><p></p><details><summary>Verlauf</summary></details>'
+ card.children[0].textContent=new Date(f.time).toLocaleTimeString('de-DE')
+ card.children[1].textContent=names[id]||id
+ const lines=f.body.split(/\r?\n/).reverse()
+ card.children[2].textContent=lines.shift()
+ card.lastChild.hidden=!lines.length
+ for(const line of lines){const p=document.createElement('p');p.textContent=line;card.lastChild.append(p)}
+ main.append(card)
+ }
+ for(const f of files.filter(f=>f.body))main.append(document.getElementById(f.name.split('.')[0]))
+}
+</script></html>

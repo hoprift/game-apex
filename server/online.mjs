@@ -8,7 +8,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {once} from 'node:events'
 import {closedTest,telemetry} from './access.mjs'
 import {gameFiles} from './static.mjs'
-import {installParty} from './party.mjs'
+import {nativeParty} from './native-party.mjs'
 
 const root=dirname(fileURLToPath(new URL('../package.json',import.meta.url)))
 const web=join(root,'dist')
@@ -135,19 +135,21 @@ export async function listen({bridge,report,host='127.0.0.1',port=0,origin,tls,r
         return sendFile(req,res)
     })
     server.maxConnections=512
-    const party=installParty(server,{privateRooms:!!gate||!!bridge,account,admit,grace,permit,client,draining:()=>draining||failed,
+    let party
+    try{
+        party=await nativeParty(server,{
+        failed(){failed=true},privateRooms:!!gate||!!bridge,account,admit,grace,permit,client,
         invalid(){invalidInputs++},
         event(type){if(type==='resume')resumed++;log({type})},
         save(room){
             try{const inserted=db.save(room);saved+=inserted;if(inserted)report?.(room);log({type:'result',race:room.run,drivers:room.players.length})}
             catch(err){failed=true;log({type:'storage-error',code:err.code});throw err}
         }})
-    try{
         server.listen(port,host)
         await once(server,'listening')
     }catch(error){
         clearInterval(sweep)
-        party()
+        party?.()
         db.close()
         throw error
     }
@@ -156,6 +158,7 @@ export async function listen({bridge,report,host='127.0.0.1',port=0,origin,tls,r
     let closing
     async function shutdown(ms){
         draining=true
+        party.drain()
         log({type:'drain',...party.stats()})
         const end=Date.now()+ms
         while(party.stats().active&&Date.now()<end)await new Promise(r=>setTimeout(r,100))

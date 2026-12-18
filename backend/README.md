@@ -2,6 +2,14 @@
 
 Der Docker-Service verwendet weiterhin Root Directory `backend`, Dockerfile Path `Dockerfile` und Docker Build Context Directory `.` (jeweils nach dem angezeigten Präfix). Docker Command leer lassen, damit der Container `node server/online.mjs` startet. Der Health Check Path ist `/healthz`.
 
+## Rust-Spielserver
+
+`npm run build:party` im Racing-Ordner bündelt die Spielregeln und baut `apex-party`. Die Befehle `npm run party`, `npm run party:closed` und `npm run test:party` führen diesen Schritt automatisch aus. Voraussetzung sind Node.js 24+, ein aktuelles Rust und ein C-Compiler für QuickJS.
+
+Das Gateway in `server/online.mjs` behält HTTP, TLS, Tickets, SQLite und die Hoprift-Ergebnismeldung. Es leitet gültige WebSocket-Upgrades mit einem zufälligen Prozessschlüssel über Loopback an Axum weiter. Der Rust-Prozess besitzt die WebSockets und die 120-Hz-Simulation. Die Räume verwenden getrennte Simulationsthreads. QuickJS führt die gemeinsamen JavaScript-Spielregeln aus und ruft die native Kern-Bibliothek auf. Das Ende der Gateway-Pipe stoppt den Kindprozess.
+
+Nach dem Build vergleicht `cargo test --locked --manifest-path backend/Cargo.toml` zwei Fahrzeuge über 240 Ticks mit der WASM-Referenz. Bei Änderungen an den Spielregeln das Bundle vor dem Vergleich neu bauen. Docker bezieht die Rust-Quellen und die Adapter direkt aus diesem Ordner und die gemeinsamen Spielquellen aus dem Archiv.
+
 ## Vor dem ersten Start
 
 - Unter **Environment** das Secret `KERN_CLOSED_ACCESS` mit einem zufällig generierten Passwort von mindestens 16 Zeichen setzen. Kein Passwort ins Git schreiben. Ohne Secret bricht der Render-Start ab.

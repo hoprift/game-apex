@@ -2,7 +2,7 @@
 
 ## Lokal spielen
 
-Mit Node.js ab Version 24 im Projektordner `npm ci`, `npm run build` und `npm run party` ausführen. [Spiel und Server](http://127.0.0.1:5345/) laufen im selben Prozess. Für die Entwicklung funktioniert zusätzlich `npm run dev` auf Port 5173 mit einem Proxy für Tickets und WebSockets.
+Mit Node.js ab Version 24, aktuellem Rust, Cargo und C-Compiler im Projektordner `npm ci`, `npm run build` und `npm run party` ausführen. [Spiel und Server](http://127.0.0.1:5345/) sind über denselben Port erreichbar. Das HTTP-Gateway startet den Rust-Prozess `apex-party` auf einem privaten Loopback-Port. Für die Entwicklung funktioniert zusätzlich `npm run dev` auf Port 5173 mit einem Proxy für Tickets und WebSockets.
 
 Für den geschlossenen Test nach dem Build `npm run party:closed` starten. [Geschlossenes Spiel](http://127.0.0.1:5347/) und [Dashboard](http://127.0.0.1:5347/test) nutzen das Passwort aus `.local/zugang.txt`. Hier ist der vollständige Einladungslink erforderlich. Den Link in einem weiteren Browserprofil auf demselben Rechner öffnen. Räume und Sitzungen enden beim Serverneustart.
 
