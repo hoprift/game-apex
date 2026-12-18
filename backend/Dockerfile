@@ -6,18 +6,17 @@ RUN npm ci --omit=dev --no-audit --no-fund && node backend/bundle.mjs && ./node_
 
 FROM rust:1-bookworm AS native
 WORKDIR /backend
-COPY Cargo.toml Cargo.lock build.rs ./
+COPY Cargo.toml Cargo.lock build.rs dashboard.html ./
 COPY src ./src
 COPY vendor ./vendor
 COPY --from=build /app/backend/target/ ./target/
 RUN cargo build --locked --release
 
-FROM node:24-bookworm-slim
+FROM debian:bookworm-slim
 WORKDIR /app
-COPY --from=build /app/ ./
+COPY --from=build /app/dist ./dist
 COPY --from=native /backend/target/release/apex-party /usr/local/bin/apex-party
-RUN mkdir -p .local && chown node:node .local
-USER node
-ENV NODE_ENV=production APEX_BINARY=/usr/local/bin/apex-party
+RUN mkdir .local && chown 1000:1000 .local
+USER 1000:1000
 EXPOSE 10000
-CMD ["node", "server/online.mjs"]
+CMD ["apex-party"]

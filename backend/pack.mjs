@@ -6,11 +6,11 @@ import {fileURLToPath} from 'node:url'
 
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const paths=execFileSync('git',['ls-files','-z'],{encoding:'utf8'}).split('\0').filter(name=>
- /^(?:index\.html|vite\.config\.js|[\w-]+\.(?:js|css|json)|server\/[\w-]+\.(?:mjs|html)|districts\/[\w-]+\.js|forma-sync\/[\w-]+\.(?:js|json)|vendor\/kern-runtime-[\d.]+\.tgz|(?:public|samples|thumbnails)\/[\w./-]+\.(?:jpg|svg|wav|ogg|flac))$/.test(name))
+ /^(?:index\.html|vite\.config\.js|[\w-]+\.(?:js|css|json)|server\/(?:party|race)\.mjs|districts\/[\w-]+\.js|forma-sync\/[\w-]+\.(?:js|json)|vendor\/kern-runtime-[\d.]+\.tgz|(?:public|samples|thumbnails)\/[\w./-]+\.(?:jpg|svg|wav|ogg|flac))$/.test(name))
 // An update must pack the selected SDK before the new archive is staged in Git.
 const sdk=JSON.parse(readFileSync('package.json')).dependencies['@kern/runtime'].slice(5)
 if(!/^vendor\/kern-runtime-\d+\.\d+\.\d+\.tgz$/.test(sdk))throw Error('Ungültiger SDK-Pfad')
-if(!paths.includes('server/native-party.mjs'))paths.push('server/native-party.mjs')
+
 const selected=paths.filter(name=>!name.startsWith('vendor/')).concat(sdk,'vendor/hoprift-sdk/game.js','vendor/hoprift-sdk/storage.js').sort()
 const hash=createHash('sha256')
 for(const name of selected){

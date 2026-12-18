@@ -2,11 +2,11 @@
 
 ## Lokal spielen
 
-Mit Node.js ab Version 24, aktuellem Rust, Cargo und C-Compiler im Projektordner `npm ci`, `npm run build` und `npm run party` ausführen. [Spiel und Server](http://127.0.0.1:5345/) sind über denselben Port erreichbar. Das HTTP-Gateway startet den Rust-Prozess `apex-party` auf einem privaten Loopback-Port. Für die Entwicklung funktioniert zusätzlich `npm run dev` auf Port 5173 mit einem Proxy für Tickets und WebSockets.
+Mit Node.js ab Version 24, aktuellem Rust, Cargo und C-Compiler im Projektordner `npm ci`, `npm run build` und `npm run party` ausführen. [Spiel und Server](http://127.0.0.1:5345/) sind über denselben Port erreichbar. Der Rust-Prozess `apex-party` bedient HTTP und WebSockets direkt auf diesem Port. Für die Entwicklung funktioniert zusätzlich `npm run dev` auf Port 5173 mit einem Proxy für Tickets und WebSockets.
 
-Für den geschlossenen Test nach dem Build `npm run party:closed` starten. [Geschlossenes Spiel](http://127.0.0.1:5347/) und [Dashboard](http://127.0.0.1:5347/test) nutzen das Passwort aus `.local/zugang.txt`. Hier ist der vollständige Einladungslink erforderlich. Den Link in einem weiteren Browserprofil auf demselben Rechner öffnen. Räume und Sitzungen enden beim Serverneustart.
+Für den geschlossenen Test nach dem Build `npm run party:closed` starten. [Geschlossenes Spiel](http://127.0.0.1:5347/) und [Dashboard](http://127.0.0.1:5347/test) nutzen das Passwort aus `.local/zugang.txt`. Räume und Sitzungen enden beim Serverneustart.
 
-Wähle in der Garage dein Auto und im Hauptmenü **Party**. Gib einen Namen ein und erstelle eine Party. Im normalen Modus können andere Fahrer den Link öffnen oder den sechsstelligen Code eingeben. Der Host wählt Strecke und Runden. Der Stern markiert den Host. Wer zuerst beigetreten ist, übernimmt bei einem Ausstieg des Hosts.
+Starte die Gruppe über Hoprift Social. Lade die Fahrer ein, wähle Apex Rush und klicke auf **Play together**. Hoprift übermittelt die Namen und verbindet die Gruppe automatisch. Der Host wählt Strecke und Runden. Der Stern markiert den Host. Wer zuerst beigetreten ist, übernimmt bei einem Ausstieg des Hosts.
 
 Alle Fahrer einschließlich Host klicken auf **Bereit melden**. Ein erneuter Klick nimmt die Zusage zurück. Über den Autos siehst du, wer bereit ist. Sobald mindestens zwei Fahrer in der Party und alle bereit sind, kann der Host starten. Änderungen am Rennplan, der Strecke, der Rundenzahl oder den Kollisionen setzen alle Zusagen zurück. Ein Garagenbesuch setzt deine eigene Zusage zurück. Für jedes neue Rennen bestätigen alle erneut.
 

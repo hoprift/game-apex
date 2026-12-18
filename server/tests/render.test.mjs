@@ -1,18 +1,39 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {config,listen} from '../online.mjs'
+import {listen} from '../online.mjs'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+import {randomUUID} from 'node:crypto'
 
-test('Render requires an exact HTTPS origin, a valid port and a closed session secret',async()=>{
- const env={RENDER:'true',RENDER_EXTERNAL_URL:'https://demo.onrender.com',PORT:'10555',KERN_CLOSED_ACCESS:'test-password-only'}
- const options=config(env)
- assert.equal(options.host,'0.0.0.0')
- assert.equal(options.port,10555)
- assert.equal(options.origin,env.RENDER_EXTERNAL_URL)
- assert.equal(config({...env,KERN_ORIGIN:'https://test.example.org'}).origin,'https://test.example.org')
- for(const patch of [{PORT:'0'},{PORT:'99999'},{KERN_CLOSED_ACCESS:''},{KERN_ORIGIN:'https://demo.invalid/path'},{KERN_ORIGIN:'http://demo.invalid'}]){
-  assert.throws(()=>config({...env,...patch}))
+test('Rust rejects unsafe Render settings before accepting clients',async()=>{
+ const options={render:true,origin:'https://demo.onrender.com',port:10555,closed:'test-password-only',file:join(tmpdir(),randomUUID())}
+ for(const patch of [{port:0},{port:99999},{closed:''},{origin:'https://demo.invalid/path'},{origin:'http://demo.invalid'},{file:':memory:'}]){
+  await assert.rejects(listen({...options,...patch}))
  }
- await assert.rejects(listen({...options,closed:undefined}),/geschlossenen/)
- await assert.rejects(listen({...options,render:false}),/TLS/)
- assert.equal(config({PORT:'10555'}).host,'127.0.0.1')
+ await assert.rejects(listen({host:'0.0.0.0',port:10555,origin:options.origin,file:options.file}),/TLS/)
+})
+
+test('Hoprift bridge binds each ticket to the authenticated player',async t=>{
+ const bridge=randomUUID()
+ const server=await listen({bridge})
+ t.after(()=>server.close())
+ const {origin}=server
+ const headers={origin,'x-kern':'45','x-hoprift-player':'alice'}
+ const ticket=()=>fetch(origin+'/party-ticket',{method:'POST',headers})
+ assert.equal((await ticket()).status,403)
+ headers['x-hoprift-bridge']=bridge
+ assert.equal((await fetch(origin+'/healthz',{headers})).status,403)
+ const result=await ticket()
+ assert.equal(result.status,200)
+ const protocol=await result.text()
+ const {WebSocket}=await import('ws')
+ const {once}=await import('node:events')
+ const open=player=>new WebSocket(origin.replace('http:','ws:')+'/party-ws',protocol,{
+   origin,headers:{...headers,'x-hoprift-player':player}
+ })
+ await assert.rejects(once(open('bob'),'open'),/403/)
+ const owner=open('alice')
+ await once(owner,'open')
+ owner.terminate()
+ await assert.rejects(once(open('alice'),'open'),/403/)
 })

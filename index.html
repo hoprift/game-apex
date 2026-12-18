@@ -82,7 +82,7 @@
 <div id="awards" hidden><svg id="cup" viewBox="0 0 100 100"><path d="M25 14H7Q6 48 36 50M75 14H93Q94 48 64 50" fill="none" stroke-width="7"/><path fill="currentColor" d="M22 6H78Q77 57 56 60V75L74 82V90H26V82L44 75V60Q23 57 22 6"/><path fill="#985420" stroke="none" d="M50 14L55 25L67 26L58 35L60 46L50 40L40 46L42 35L33 26L45 25Z"/></svg><div id="placement"></div></div>
 <div id="podiumView" aria-hidden="true"></div>
 <div id="confetti"></div>
-<main id="menu"><h1 id="headline"></h1><table id="finishTable"></table><p id="result"></p><div id="topSpeed"></div><div id="actions"><button id="start"><span id="label">SPIELEN</span> <b>❯❯</b></button><button id="partyOpen"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M15 5a3 3 0 0 1 0 6m2 3q5 1 5 6"/></svg>PARTY</button><button id="custom"><svg viewBox="0 0 24 24"><path d="M3 16v-4l3-7h12l3 7v4H3zm0-5h18M6 16v3m12-3v3M6 13h3m6 0h3"/></svg>GARAGE</button>
+<main id="menu"><h1 id="headline"></h1><table id="finishTable"></table><p id="result"></p><div id="topSpeed"></div><div id="actions"><button id="start"><span id="label">SPIELEN</span> <b>❯❯</b></button><button id="custom"><svg viewBox="0 0 24 24"><path d="M3 16v-4l3-7h12l3 7v4H3zm0-5h18M6 16v3m12-3v3M6 13h3m6 0h3"/></svg>GARAGE</button>
 <button id="emote" popovertarget="moves" aria-label="Emotes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 6 8 0M9 8v3m6-3v3"/></svg><span>EMOTES</span></button>
 <div id="moves" popover role="group" aria-label="Auto-Emotes">
  <button data-move="wheelie"><svg viewBox="0 0 64 40"><g transform="rotate(-25 14 29)"><path d="M5 29V19h8l6-8h14l10 8 11 3v7h-5m-10 0H19"/><circle cx="14" cy="29" r="5"/><circle cx="44" cy="29" r="5"/></g><path d="M4 36h27"/></svg>Wheelie</button>
@@ -115,18 +115,7 @@
  <button id="partySettings" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"></button>
  <button id="partyClose" aria-label="Party verlassen">×</button>
  <small id="partyKicker">ONLINE  /  PRIVAT</small><h2 id="partyTitle">Party-Modus</h2>
- <div id="entry">
-  <label>Fahrername<span class="field"><input id="nickname" maxlength="16" autocomplete="nickname" placeholder="Dein Name"></span></label>
-  <button class="hot" id="createParty">Party erstellen</button>
-  <div class="separator">ODER MIT CODE BEITRETEN</div>
-  <div class="row"><span class="field"><input aria-label="Partycode" id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false"></span><button id="joinParty">Beitreten</button></div>
- </div>
  <div id="room" hidden>
-  <div class="invitation">
-  <div class="row share"><div><small>PARTYCODE</small><b id="roomCode"></b></div><button id="copyInvite">Link kopieren</button></div>
-  <span class="field"><input id="invite" readonly aria-label="Einladungslink"></span>
-  <p id="localHint" hidden>Dieser lokale Link funktioniert nur auf diesem Gerät.</p>
-  </div>
   <div id="roster"></div>
   <div class="row" id="settings">
    <div id="seriesPreview" hidden><small></small><b></b></div>

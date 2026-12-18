@@ -35,7 +35,7 @@ try{
   assert.ok(stats.ticks>0)
   await page.keyboard.press('Escape')
   await page.locator('#home').click()
-  await page.locator('#partyOpen').waitFor()
+  await page.locator('#custom').waitFor()
   await session.send('HeapProfiler.collectGarbage')
   const heap=await session.send('Runtime.getHeapUsage')
   const canvases=await page.locator('canvas').count()

@@ -12,6 +12,7 @@ serde_json = "1"
 tokio = { version = "1", features = ["full"] }
 axum = { version = "0.8", features = ["ws"] }
 rand = "0.9"
+hyper-util = { version = "0.1", features = ["tokio"] }
 
 [lints.rust]
 unsafe_code = "forbid"
@@ -23,3 +24,28 @@ debug = false
 
 [profile.dev.package.engine-core]
 opt-level = 2
+
+[dependencies.rusqlite]
+version = "0.37"
+features = ["bundled"]
+
+[dependencies.axum-server]
+version = "0.8"
+features = ["tls-rustls-no-provider"]
+
+[dependencies.rustls]
+version = "0.23"
+default-features = false
+features = ["ring", "std", "tls12"]
+
+[dependencies.tokio-util]
+version = "0.7"
+features = ["io"]
+
+[dependencies.subtle]
+version = "2"
+
+[dependencies.sysinfo]
+version = "0.37"
+default-features = false
+features = ["system"]

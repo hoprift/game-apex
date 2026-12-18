@@ -47,13 +47,7 @@ body:has(#partyRace:not([hidden])) #racePing,body[data-mode=spectate] #racePing{
 }
 #party #partySettings{position:absolute;top:16px;right:60px;width:36px;height:36px;padding:0}
 #party:not(.lineup) #partyTitle{margin-right:80px}
-#party.lineup #room .share{grid-template-columns:1fr auto auto;gap:8px}
-#party.lineup .share #partySettings{position:static}
-#party.lineup #room .invitation{width:min(390px,92vw)}
-@media(max-width:380px){
- #party.lineup #copyInvite{font-size:10px;padding-inline:4px}
- #party.lineup #roomCode{letter-spacing:1px}
-}
+#party.lineup #partySettings{position:fixed;top:3dvh;right:3.2vw}
 #nextRace{display:grid;gap:7px;white-space:normal;padding:10px 0;border-top:1px solid var(--edge)}
 #readyCount{color:#56f4c2}
 #nextRace>div{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}

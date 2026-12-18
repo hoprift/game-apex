@@ -218,31 +218,22 @@ body[data-mode=end] #result{margin:0 0 12px;color:white;text-shadow:0 1px 5px #0
 #options .field::before{background:#edf5ff;border:2px solid white}
 #options input{color:#101933;text-align:center;letter-spacing:.14em;font:900 19px Orbitron}
 @media(max-width:759px){#options>div:nth-last-child(-n+3){width:100%}#garageTabs{margin:6px 0}}
-#actions #partyOpen{display:flex;align-items:center;justify-content:center;gap:9px;height:clamp(56px,8vh,84px);padding:0 24px;width:auto;font:900 clamp(13px,1.15vw,19px) Orbitron;border-radius:6px}
-#actions #partyOpen:hover{background:var(--hover);color:white}
 #party{width:min(440px,93vw);max-height:92dvh;overflow:auto;touch-action:pan-y;background:var(--panel);color:white;border:1px solid var(--edge);border-radius:8px;padding:clamp(16px,5vw,26px);box-shadow:0 24px 90px #0007;font-family:Barlow}
 #party *{touch-action:pan-y}
 #party::backdrop{background:#0009;backdrop-filter:blur(7px)}
 #party h2{margin:4px 36px 18px 0;transform:var(--action-angle);font:900 clamp(18px,5vw,26px) Orbitron;text-transform:uppercase}
-#party small,#party label,.separator{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:1.75px}
+#party small,#party label{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:1.75px}
 #party button{width:100%;height:44px;padding:0 10px;background:var(--secondary);border-color:white;text-transform:uppercase;font:900 13px Orbitron}
 #party button:not(.hot):enabled:hover{background:var(--hover)}
 #party input::placeholder{color:var(--muted)}
 #party button:disabled{opacity:.55;cursor:default}
-#party label>.field,.invitation>.field{margin-top:6px}
+#party label>.field{margin-top:6px}
 #party button.hot{background:var(--primary);border:none;margin-top:16px;height:50px;font-size:clamp(14px,4vw,17px)}
 #party button.hot:enabled:hover{filter:brightness(1.16)}
 #party #partyClose{position:absolute;right:16px;top:16px;font-size:24px;width:36px;height:36px;padding:0}
 #party .row{display:flex;align-items:center;gap:12px}
 #party .row>*{flex:1;min-width:0}
-#party .separator{text-align:center;margin:20px 0 12px;color:var(--muted)}
-#party .invited .separator{display:none}
-#party .invited .row{margin-top:16px}
 #party .row input{margin:0;letter-spacing:3px;text-transform:uppercase}
-#party #joinParty{background:#292c32;color:white}
-#party #joinParty:hover{background:var(--hover);color:white}
-#party #roomCode{display:block;font:900 23px Orbitron;letter-spacing:3px}
-#party #invite{font-size:13px;color:var(--muted);height:32px}
 #party #settings{display:grid;grid-template-columns:minmax(0,1fr) 98px}
 :is(#party,#cupDialog) .picker{display:grid;grid-template-columns:32px 1fr 32px;align-items:center;text-align:center;margin-top:5px;padding:3px;font:700 16px Barlow}
 :is(#party,#cupDialog) .picker button{padding:0;height:36px;border:0;background:#ffffff0d;color:white;font-size:15px}
@@ -267,10 +258,8 @@ body[data-mode=end] #result{margin:0 0 12px;color:white;text-shadow:0 1px 5px #0
 #roster span{color:white;font-size:14px}
 #racerNames{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #racerNames span{position:absolute;top:0;left:0;white-space:nowrap;padding:4px 9px;background:var(--secondary);border-radius:5px;border-bottom:2px solid white;font:italic 900 14px Barlow}
-@media(max-width:760px){#actions #partyOpen,#actions #custom{padding:0 10px;font-size:11px}#actions svg{display:none}body[data-mode=menu] #start{width:39vw;font-size:16px;gap:8px}}
-@media(max-height:550px){#actions #partyOpen{height:40px}}
+@media(max-width:760px){#actions #custom{padding:0 10px;font-size:11px}#actions svg{display:none}body[data-mode=menu] #start{width:39vw;font-size:16px;gap:8px}}
 
-#localHint{color:#ffd49c;margin:7px 0;font-size:13px}
 
 #party #contactOption{display:flex;align-items:center;gap:10px;margin:16px 0 6px;padding:12px;cursor:pointer;color:white;text-transform:none;letter-spacing:0;font:700 16px Barlow}
 #party #partyCollisions{transform:var(--action-angle);flex:none;accent-color:var(--primary);width:20px;height:20px;margin:0;cursor:pointer}
@@ -281,8 +270,6 @@ body[data-mode=end] #result{margin:0 0 12px;color:white;text-shadow:0 1px 5px #0
 #party,#garage{scrollbar-width:thin}
 #party h2,#garage h2{padding-left:12px;border-left:5px solid var(--primary)}
 #party #partyLeave:enabled:hover{background:#872346;color:white}
-#party .separator{display:flex;align-items:center;gap:12px}
-#party .separator::before,#party .separator::after{content:'';flex:1;height:1px;background:var(--edge)}
 #roster div{gap:10px;border-left:3px solid var(--edge);padding-inline:9px;background:#ffffff08}
 #roster span{text-align:right;flex:none}
 #home,#reset{font:900 13px Orbitron;text-transform:uppercase}
@@ -296,13 +283,11 @@ body[data-mode=end] #result{margin:0 0 12px;color:white;text-shadow:0 1px 5px #0
 footer button{padding:0;font-size:clamp(10px,2.8vw,14px)}
 footer button:active{background:var(--primary)}
 @media(max-width:420px){
- #party .share{flex-direction:column;align-items:stretch;text-align:center}
- #party .share>*{flex:auto}
  #party #settings{display:grid;grid-template-columns:minmax(0,1fr) 82px}
  #party button:not(.hot){font-size:11px;padding-inline:5px}
  #party #partyClose{font-size:24px}
  #actions{gap:6px;padding-inline:6px}
- #actions #partyOpen,#actions #custom{padding-inline:7px}
+ #actions #custom{padding-inline:7px}
 }
 
 /* The party controls dock below the shared showroom. */
@@ -324,7 +309,7 @@ body.inParty .brand{font-size:clamp(16px,1.8vw,28px)}
  position:relative;isolation:isolate;flex:1;min-width:0;padding:16px 32px;
  display:grid;align-items:center;gap:10px 20px;grid-template-columns:auto 1fr minmax(210px,32%)
 }
-#party.lineup .partyPanel::before,#party.lineup .invitation::before{
+#party.lineup .partyPanel::before{
  content:'';position:absolute;inset:0;z-index:-1;transform:var(--action-angle);
  background:var(--panel);border:1px solid var(--edge);
  border-radius:6px;box-shadow:0 10px 28px #0004
@@ -369,24 +354,15 @@ body.inParty .brand{font-size:clamp(16px,1.8vw,28px)}
  #actions #emote svg{display:none}
 }
 @media(max-width:520px){
- body[data-mode=menu] #actions{display:grid;grid-template-columns:repeat(3,1fr);width:95vw;gap:7px}
+ body[data-mode=menu] #actions{display:grid;grid-template-columns:1fr 1fr;width:95vw;gap:7px}
  body[data-mode=menu] #actions #start{grid-column:1/-1;width:100%;height:44px}
  body[data-mode=menu] #actions>button:not(#start){width:100%;height:40px;padding:0 5px}
  body[data-mode=menu] #menu{bottom:3vh}
- body[data-mode=menu] #actions:has(#partyOpen[hidden]){grid-template-columns:1fr 1fr}
 }
 @media(max-height:550px){#actions #emote{height:40px}}
-#party.lineup :is(#partyTitle,#partyClose),#party.lineup #room:not(.copyFallback) .invitation>.field{display:none}
+#party.lineup :is(#partyTitle,#partyClose){display:none}
 #party.lineup #roster{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
 #party.lineup #room{display:contents}
-#party.lineup .invitation{
- position:fixed;top:3dvh;right:3.2vw;isolation:isolate;padding:10px 22px;
- width:min(340px,92vw);text-align:left
-}
-#party.lineup .share{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;text-align:left}
-#party.lineup #roomCode{font-size:19px;letter-spacing:2px}
-#party.lineup #copyInvite{height:38px;font-size:11px;padding-inline:14px;color:white}
-#party.lineup #localHint{margin:5px 0 0;font-size:12px}
 #party.lineup #settings{grid-column:1/3;grid-row:1;gap:16px;grid-template-columns:minmax(0,1fr) 112px}
 #party.lineup #contactOption{grid-column:1/3;grid-row:2;margin:0;padding:8px 12px;font-size:14px}
 #party.lineup #partyStart{grid-column:3;grid-row:1;margin:0;align-self:end;height:42px;font-size:clamp(13px,1.25vw,17px)}
@@ -412,11 +388,8 @@ body.inParty .brand{font-size:clamp(16px,1.8vw,28px)}
 }
 @media(max-width:550px){
  body.inParty .brand{display:none}
- #party.lineup .invitation{top:2dvh;right:4vw;padding:8px 16px}
- #party.lineup #roomCode{font-size:16px}
- #party.lineup #copyInvite{padding-inline:8px}
  #party.lineup .partyPanel{grid-template-columns:2fr 3fr;padding:12px 14px}
- #party.lineup .partyPanel::before,#party.lineup .invitation::before{transform:none}
+ #party.lineup .partyPanel::before{transform:none}
  #party.lineup #partyLeave{grid-column:1;grid-row:3}
  #party.lineup #partyStart{grid-column:2;grid-row:3;height:38px;font-size:11px;padding:0 4px}
  #party.lineup .partyPanel:has(#partyStart[hidden]) #partyLeave{grid-column:1/-1;grid-row:3}
@@ -425,7 +398,6 @@ body.inParty .brand{font-size:clamp(16px,1.8vw,28px)}
 }
 @media(max-height:500px){
  #party.lineup[open]{bottom:2dvh}
- #party.lineup .invitation{top:2dvh;padding-block:5px}
  #party.lineup .partyPanel{padding-block:7px;row-gap:5px}
  #party.lineup #contactOption{padding-block:5px}
  #party.lineup #partyLeave{height:32px}

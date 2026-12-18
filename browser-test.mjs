@@ -44,8 +44,8 @@ try{
     solo.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
     solo.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())})
     await solo.goto(pathToFileURL(resolve('Apex-Rush.html')).href+'?track=alpine&opponents=none')
-    await solo.waitForFunction(()=>!!globalThis.kernPilot&&!!document.querySelector('#partyOpen')?.onclick)
-    assert.ok(await solo.locator('#partyOpen').isHidden())
+    await solo.waitForFunction(()=>!!globalThis.kernPilot)
+    assert.equal(await solo.locator('#partyOpen').count(),0)
     await solo.locator('#start').click()
     await solo.locator('button[data-mode="classic"]').click()
     await solo.keyboard.down('w')
@@ -57,6 +57,7 @@ try{
         const profile=await browser.newContext({viewport:{width:1024,height:690}})
         const p=await profile.newPage()
         await p.addInitScript(()=>{
+            window.hopriftGame={mount(adapter){window.matchAdapter=adapter}}
             const WS=window.WebSocket
             window.WebSocket=class extends WS{
                 constructor(...args){super(...args);window.partySocket=this}
@@ -76,24 +77,23 @@ try{
                 if(m.type==='error')errors.push(m.message)
             })
         })
-        await p.goto(code||server.origin+'/?track=alpine',{waitUntil:'domcontentloaded'})
+        await p.goto(server.origin+'/?track=alpine',{waitUntil:'domcontentloaded'})
         {
             await p.locator('input[type=password]').fill(server.closed)
             await p.locator('form button').click()
         }
         await p.waitForFunction(()=>!!globalThis.kernPilot)
-        if(!code)await p.locator('#partyOpen').click()
-        await p.locator('#nickname').fill(name)
-        await p.locator(code?'#joinParty':'#createParty').click()
-        await p.locator('#roomCode').waitFor()
+        await p.waitForFunction(()=>!!window.matchAdapter)
+        await p.evaluate(({name,code})=>window.matchAdapter.enter({
+            name,room:code,host:!code,size:2,ready(room){window.roomKey=room},end(){}
+        }),{name,code})
+        await p.locator('#party.lineup').waitFor()
         return p
     }
     const a=await enter('Ada')
-    {
-        assert.match(await a.locator('#partyStatus').innerText(),/Einladungslink/)
-        assert.match(await a.locator('#invite').inputValue(),/#invite=[0-9a-f]{48}$/)
-    }
-    const b=await enter('Ben',await a.locator('#invite').inputValue())
+    const room=await a.evaluate(()=>window.roomKey)
+    assert.match(room,/^[A-Z0-9]{6}:[0-9a-f]{48}$/)
+    const b=await enter('Ben',room)
     await a.locator('#partyAction').click()
     await a.locator('#partyReady').click()
     await b.locator('#partyReady').click()

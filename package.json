@@ -9,17 +9,15 @@
     "render:pack": "node backend/pack.mjs",
     "render:check": "node backend/pack.mjs --check",
     "build:party": "cargo build --locked --manifest-path backend/Cargo.toml",
-    "preparty": "npm run build:party",
-    "preparty:closed": "npm run build:party",
     "pretest:party": "npm run build:party",
-    "party": "node server/online.mjs",
+    "party": "cargo run --locked --manifest-path backend/Cargo.toml",
     "dev": "vite",
     "build": "vite build && node standalone.js",
     "forma:sync": "node forma-sync/sync.js",
     "test:forma": "node --test forma-sync/sync.test.js",
     "test:browser": "node browser-test.mjs && node browser-laps.mjs",
-    "party:closed": "node server/closed.mjs",
-    "test:party": "node --test --test-concurrency=1 server/tests/*.test.mjs"
+    "party:closed": "cargo run --locked --manifest-path backend/Cargo.toml -- --closed",
+    "test:party": "cargo test --locked --manifest-path backend/Cargo.toml && node --test --test-concurrency=1 server/tests/*.test.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

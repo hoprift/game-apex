@@ -1,27 +1,21 @@
+mod assets;
+mod gateway;
+mod results;
 mod simulation;
-use axum::{
-    Router,
-    extract::{
-        State,
-        ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade},
-    },
-    http::{HeaderMap, StatusCode},
-    response::IntoResponse,
-    routing::get,
-};
+use axum::extract::ws::{CloseFrame, Message, WebSocket};
 use rquickjs::{CatchResultExt, Context, Function, Runtime};
 use std::{
     cell::RefCell,
     collections::HashMap,
     rc::Rc,
     sync::{
-        Arc, OnceLock,
+        OnceLock,
         atomic::{AtomicU32, Ordering},
         mpsc,
     },
-    time::{Duration, Instant},
+    time::Instant,
 };
-use tokio::sync::{Semaphore, mpsc as channel};
+use tokio::sync::mpsc as channel;
 
 type Out = channel::Sender<Message>;
 type Bus = channel::Sender<Event>;
@@ -53,7 +47,7 @@ async fn session(mut ws: WebSocket, bus: Bus, account: String) {
     let mut budget = kern_multiplayer::Budget::new(120, 90);
     loop {
         let msg = tokio::select! {
-            m=rx.recv()=>match m{Some(m)=>m,None=>break},
+            m=rx.recv()=>match m{Some(m)=>m,None=>close(1008)},
             m=ws.recv()=>{
                 match m{
                     Some(Ok(Message::Close(frame)))=>{code=frame.map_or(1005,|f|f.code);break}
@@ -77,7 +71,19 @@ async fn session(mut ws: WebSocket, bus: Bus, account: String) {
         } else {
             false
         };
-        if !kern_multiplayer::send(&mut ws, msg).await || end {
+        if !kern_multiplayer::send(&mut ws, msg).await {
+            break;
+        }
+        if end {
+            // Let the peer receive the close frame even with queued inbound data.
+            let _ = tokio::time::timeout(std::time::Duration::from_millis(500), async {
+                while let Some(Ok(frame)) = ws.recv().await {
+                    if matches!(frame, Message::Close(_)) {
+                        break;
+                    }
+                }
+            })
+            .await;
             break;
         }
     }
@@ -85,41 +91,14 @@ async fn session(mut ws: WebSocket, bus: Bus, account: String) {
         .send(Event::Message(id, "close", code.to_string()))
         .await;
 }
-#[derive(Clone)]
-struct Gateway {
-    key: String,
+fn lobby(
     bus: Bus,
-    slots: Arc<Semaphore>,
-}
-async fn upgrade(
-    State(state): State<Gateway>,
-    headers: HeaderMap,
-    ws: WebSocketUpgrade,
-) -> impl IntoResponse {
-    if headers.get("x-gateway").and_then(|v| v.to_str().ok()) != Some(state.key.as_str()) {
-        return StatusCode::FORBIDDEN.into_response();
-    }
-    let Ok(slot) = state.slots.try_acquire_owned() else {
-        return StatusCode::SERVICE_UNAVAILABLE.into_response();
-    };
-    let account = headers
-        .get("x-player")
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or_default()
-        .to_owned();
-    let protocol = headers
-        .get("sec-websocket-protocol")
-        .and_then(|v| v.to_str().ok())
-        .unwrap_or_default()
-        .to_owned();
-    kern_multiplayer::upgrade(ws)
-        .protocols([protocol])
-        .on_upgrade(move |s| async move {
-            let _slot = slot;
-            session(s, state.bus, account).await
-        })
-}
-fn lobby(bus: Bus, mut rx: channel::Receiver<Event>, private: bool, grace: u32, port: u16) {
+    mut rx: channel::Receiver<Event>,
+    private: bool,
+    grace: u32,
+    monitor: gateway::Shared,
+    started: tokio::sync::oneshot::Sender<()>,
+) {
     let rt = Runtime::new().unwrap();
     rt.set_memory_limit(128 << 20);
     rt.set_max_stack_size(1024 * 1024);
@@ -168,7 +147,10 @@ fn lobby(bus: Bus, mut rx: channel::Receiver<Event>, private: bool, grace: u32, 
             )?;
             g.set(
                 "report",
-                Function::new(ctx.clone(), |s: String| println!("event {s}"))?,
+                Function::new(ctx.clone(), {
+                    let m = monitor.clone();
+                    move |s: String| m.lock().unwrap().event(&s)
+                })?,
             )?;
             let map = workers.clone();
             g.set(
@@ -207,7 +189,9 @@ fn lobby(bus: Bus, mut rx: channel::Receiver<Event>, private: bool, grace: u32, 
             let dispatch: Function = g.get("dispatch")?;
             let poll: Function = g.get("poll")?;
             let stats: Function = g.get("stats")?;
-            println!("ready {port}");
+            let initial: String = stats.call(())?;
+            monitor.lock().unwrap().stats(&initial);
+            let _ = started.send(());
             let mut last = String::new();
             while let Some(event) = rx.blocking_recv() {
                 match event {
@@ -227,7 +211,7 @@ fn lobby(bus: Bus, mut rx: channel::Receiver<Event>, private: bool, grace: u32, 
                 }
                 let current: String = stats.call(())?;
                 if current != last {
-                    println!("stats {current}");
+                    monitor.lock().unwrap().stats(&current);
                     last = current
                 }
             }
@@ -240,41 +224,6 @@ fn lobby(bus: Bus, mut rx: channel::Receiver<Event>, private: bool, grace: u32, 
     });
 }
 #[tokio::main(worker_threads = 2)]
-async fn main() {
-    let key = std::env::var("APEX_GATEWAY").expect("missing gateway");
-    assert!(key.len() >= 32);
-    let private = std::env::var("APEX_PRIVATE").as_deref() == Ok("1");
-    let grace = std::env::var("APEX_GRACE").unwrap().parse().unwrap();
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let port = listener.local_addr().unwrap().port();
-    let (bus, rx) = channel::channel(512);
-    let events = bus.clone();
-    std::thread::spawn(move || lobby(events, rx, private, grace, port));
-    let events = bus.clone();
-    std::thread::spawn(move || {
-        for line in std::io::stdin().lines() {
-            if line.as_deref().is_ok_and(|s| s == "drain") {
-                let _ = events.blocking_send(Event::Drain);
-            }
-        }
-        std::process::exit(0)
-    });
-    let events = bus.clone();
-    tokio::spawn(async move {
-        let mut timer = kern_multiplayer::interval(Duration::from_millis(20));
-        loop {
-            timer.tick().await;
-            if events.send(Event::Poll).await.is_err() {
-                break;
-            }
-        }
-    });
-    let app = Router::new()
-        .route("/party-ws", get(upgrade))
-        .with_state(Gateway {
-            key,
-            bus,
-            slots: Arc::new(Semaphore::new(128)),
-        });
-    axum::serve(listener, app).await.unwrap()
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    gateway::run().await
 }

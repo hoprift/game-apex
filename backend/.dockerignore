@@ -9,3 +9,4 @@
 !vendor/**
 !*.mjs
 !build.rs
+!dashboard.html

@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {execFileSync} from 'node:child_process'
 import {mkdtempSync,readFileSync,rmSync,existsSync} from 'node:fs'
 import {request} from 'node:https'
-import {DatabaseSync} from 'node:sqlite'
+
 import {WebSocket} from 'ws'
 import * as runtime from '../online.mjs'
 import {start} from './probe.mjs'
@@ -19,8 +19,7 @@ async function tlsTest(){
     execFileSync(existsSync(git)?git:'openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1',
         '-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1','-keyout',key,'-out',cert],{stdio:'pipe'})
     const ca=readFileSync(cert)
-    const config=runtime.config({KERN_KEY:key,KERN_CERT:cert,KERN_ORIGIN:'https://127.0.0.1:5345'})
-    const s=await runtime.listen({...config,port:0,origin:null,file:':memory:',password:'test'})
+    const s=await runtime.listen({key,cert,password:'test'})
     try{
         const origin=s.origin
         const ticket=(auth,source=origin)=>new Promise((resolve,reject)=>{
@@ -82,19 +81,7 @@ async function recovery(){
     }finally{clients.forEach(c=>c.terminate());await s.close()}
 }
 try{
-    assert.throws(()=>runtime.config({KERN_HOST:'0.0.0.0'}))
-    const path=join(tmp,'results.sqlite')
-    const r={run:'a',track:'alpine',laps:1,action:false,players:[{id:1,place:1,time:60,earned:10,points:8,name:'Test'}]}
-    const db=runtime.results(path)
-    assert.equal(db.save(r),1)
-    db.close()
-    const again=runtime.results(path)
-    assert.equal(again.save(r),0)
-    again.close()
-    const read=new DatabaseSync(path,{readOnly:true})
-    assert.deepEqual(JSON.parse(read.prepare('SELECT results FROM races').get().results),[{id:1,place:1,time:60,earned:10,points:18}])
-    read.close()
     await tlsTest()
     await recovery()
-    console.log('TLS, tickets, limits, resume and durable results OK')
+    console.log('TLS, tickets, limits and resume OK')
 }finally{rmSync(tmp,{recursive:true,force:true})}

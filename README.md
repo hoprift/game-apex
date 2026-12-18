@@ -23,7 +23,7 @@ npm run dev
 
 For multiplayer, run `npm run party` in another terminal. Vite forwards the ticket request and WebSocket on port 5173. To run the built game and server together, use `npm run build` followed by `npm run party` and open [Racing](http://127.0.0.1:5345/).
 
-Select **Party → Create party** and share the invitation. All drivers must be ready before the host starts. For a password-protected test, run `npm run party:closed` after building and open [the private game](http://127.0.0.1:5347/) or [the dashboard](http://127.0.0.1:5347/test). The password is in `.local/zugang.txt`. These links work on this computer only. See [PARTY.md](PARTY.md).
+Create a party in Hoprift Social, invite the other drivers, select Apex Rush and choose **Play together**. All drivers must be ready before the host starts. See [PARTY.md](PARTY.md).
 
 ## Settings
 
@@ -58,7 +58,7 @@ You can also race with a standard gamepad. Steer with the left stick, accelerate
 
 ## Kern integration
 
-The browser uses Kern WebAssembly. The Rust server uses native engine-core with the same driving rules embedded via QuickJS. The Node gateway handles HTTP, tickets and storage. The client renders with Three.js, predicts local movement and reconciles with the authoritative 120 Hz server. Each race runs on its own Rust thread. The standalone HTML embeds the WASM binary and is for solo play.
+The browser uses Kern WebAssembly. The Rust server uses native engine-core with the same driving rules embedded via QuickJS. The same Rust process handles HTTP, login, tickets, WebSockets and SQLite storage. The client renders with Three.js, predicts local movement and reconciles with the authoritative 120 Hz server. Each race runs on its own Rust thread. The standalone HTML embeds the WASM binary and is for solo play.
 
 To upgrade Kern, refresh the matching native engine source in `backend/vendor/engine-core`, replace the versioned SDK archive, update the local npm dependency and version/ABI check in `kern.js`, then rerun the builds and tests. The browser build and server must use the same release. The previous Rust party protocol is incompatible.
 

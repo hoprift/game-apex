@@ -72,26 +72,14 @@ export function initParty(game){
  function send(data){
   if(socket?.readyState===WebSocket.OPEN)socket.send(link.encode(data))
  }
- function url(value){
-  const u=new URL(location.href)
-  if(value)u.searchParams.set('party',value)
-  else u.searchParams.delete('party')
-  if(invitation)u.hash='invite='+invitation
-  else if(u.hash.startsWith('#invite='))u.hash=''
-  history.replaceState(null,'',u)
-  return u.href
- }
  function show(){
   const staged=!!room&&activeRace==null
-  const settingsDock=dialog.querySelector(staged?'.share':'.partyPanel')
-  if($('partySettings').parentElement!==settingsDock)settingsDock.append($('partySettings'))
   dockEmotes(staged)
   dialog.classList.toggle('lineup',staged)
   document.body.classList.toggle('inParty',staged)
   game.lineup(staged?room:null,me)
   if(!dialog.open)dialog.showModal()
   if(!room)$('partyClose').ariaLabel=partyText('Schließen')
-  $('entry').hidden=!!room
   $('room').hidden=!room
  }
  function exitGarage(){
@@ -114,9 +102,8 @@ export function initParty(game){
   dialog.classList.remove('lineup')
   game.lineup(null)
   dialog.close()
-  url(null)
   game.home()
-  if(message){open($('joinCode').value);status(message)}
+  if(message){open();status(message)}
  }
  function returnToLobby(){
   game.home()
@@ -132,10 +119,6 @@ export function initParty(game){
   $('partyTitle').textContent=partyText(activeRace==null?'Deine Party':busy?'Strecke laden':'Im Rennen')
   $('partyKicker').textContent=partyText('PRIVAT')+'  /  '+room.players.length+' '+partyText('VON')+' 6'
   $('partyKicker').append(panelPing)
-  $('roomCode').textContent=code
-  $('room').classList.remove('copyFallback')
-  $('invite').value=url(code)
-  $('localHint').hidden=!['localhost','127.0.0.1'].includes(location.hostname)
   $('roster').replaceChildren()
   const sorted=[...room.players].sort((a,b)=>(a.place||7)-(b.place||7))
   for(const p of sorted){
@@ -150,8 +133,6 @@ export function initParty(game){
   const allReady=room.players.every(p=>p.lobbyReady)
   readyButton.hidden=!lobby
   showReady(readyButton)
-  $('room').querySelector('.invitation').hidden=!lobby
-  $('copyInvite').hidden=room.completed>0&&room.completed<room.series.length
   $('settings').hidden=!lobby
   $('partyOptions').hidden=!lobby
   $('partyGarage').hidden=!lobby
@@ -176,7 +157,7 @@ export function initParty(game){
    !lobby?'Das Rennen läuft weiter.':
    !allReady&&room.players.length>1?'Alle Fahrer müssen bereit sein.':
    final?'Meisterschaft beendet. Der Host kann einen neuen Plan wählen oder die Serie wiederholen.':
-   room.players.length===1&&invitation?'Bitte den vollständigen Einladungslink teilen.':room.players.length===1?'Teile deinen Link oder Code. Ab zwei Fahrern geht’s los.':
+   room.players.length===1?'Warte auf weitere Fahrer …':
    total?(done?'Die Rangliste ist aktualisiert.':host()?'Über „Meisterschaft“ kannst du den Rennplan ändern.':'Der Host startet die Meisterschaft.'):
    host()?'Du bist Host. Strecke und Runden bestimmst du.':'Der Host startet das Rennen.')
   if(lobby)cup.lobby(room,me,host())
@@ -233,17 +214,12 @@ export function initParty(game){
    if(m.type==='frame')game.frame(m)
   }
  }
- function saveName(){
-  try{(globalThis.hopriftStorage??localStorage).setItem('apex-name',$('nickname').value.trim())}catch{}
- }
- $('nickname').oninput=saveName
  // Keep the resume secret in this tab's memory only.
- let invitation=new URLSearchParams(location.hash.slice(1)).get("invite")
  let generation=0,secret,access,retry,started,accepted
  function forget(){
   generation++
   clearTimeout(retry)
-  invitation=secret=started=accepted=null
+  secret=started=accepted=null
   send({type:'leave'})
  }
  async function dial(initial,attempt=0){
@@ -303,7 +279,7 @@ export function initParty(game){
     if(m.type==='welcome'){
      accepted=s
      if(!initial)game.resume(m.seq)
-     invitation=m.invite;secret=m.token;attempt=0
+     secret=m.token;attempt=0
      if(initial?.type==='create'&&m.invite)hopriftMatch?.ready(m.code+':'+m.invite)
     }
     if(m.type==='go')started=m.race
@@ -324,16 +300,13 @@ export function initParty(game){
   }catch{again()}
  }
 
- function connect(type){
-  const name=$('nickname').value.trim(),key=$('joinCode').value.trim().toUpperCase()
-  if(!name){$('nickname').focus();return status('Bitte gib einen Fahrernamen ein.')}
-  if(type==='join'&&!/^[A-Z0-9]{6}$/.test(key))return status('Der Code hat sechs Zeichen.')
-  saveName()
+ function connect(match){
+  const [key,invite]=match.room?.split(':')??[]
   game.audio()
   clearInterval(ping);clearTimeout(timeout);socket?.close();socket=null
   showPing(null);delay=0
   status('Verbindung wird aufgebaut …')
-  dial({type,name,code:key,invite:invitation,...game.config()})
+  dial({type:key?'join':'create',name:match.name,code:key,invite,...game.config()})
  }
  function setup(track=room.track,laps=room.laps,plan=room.series,action=room.action){
   if(host()&&room.phase==='lobby')send({type:'setup',action,collisions:$('partyCollisions').checked,track,laps,series:plan.length?plan:undefined})
@@ -383,11 +356,6 @@ export function initParty(game){
   refresh()
   $('partyGarage').focus()
  }
- $('copyInvite').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('invite').value);status('Einladungslink kopiert.')}
-  catch{$('room').classList.add('copyFallback');$('invite').select();status('Link markiert. Jetzt kopieren.')}
- }
- $('invite').onclick=()=>$('invite').select()
  $('partyLeave').onclick=()=>leave()
  $('partyClose').onclick=()=>{
   if(!room)leave()
@@ -400,51 +368,18 @@ export function initParty(game){
   if(room.phase==='lobby')send({type:'start'})
   if(room.phase==='loading')send({type:'cancel',race:room.race})
  }
- $('createParty').onclick=()=>connect('create')
- $('joinParty').onclick=()=>connect('join')
- dialog.onkeydown=e=>{
-  if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!room){
-   e.preventDefault();connect($('joinCode').value?'join':'create')
-  }
- }
- function open(key=''){
+ function open(){
   game.cancelSelection()
   show()
-  $('partyTitle').textContent=partyText(key?'Party beitreten':'Party-Modus')
-  if(location.protocol==='file:'){
-   $('entry').hidden=true
-   $('partyKicker').textContent='OFFLINE'
-   $('partyStatus').textContent=document.documentElement.lang==='en'
-    ?'Open the game on the Racing server to play with friends. You can race solo in this file.'
-    :'Öffne das Spiel auf dem Racing-Server, um mit Freunden zu fahren. In dieser Datei kannst du solo spielen.'
-   $('partyClose').focus()
-   return
-  }
+  $('partyTitle').textContent=partyText('Party-Modus')
   $('partyKicker').textContent=partyText('ONLINE  /  PRIVAT')
-  $('joinCode').value=key
-  $('createParty').hidden=!!key
-  $('entry').classList.toggle('invited',!!key)
-  try{
-   const saved=(globalThis.hopriftStorage??localStorage).getItem('apex-name')
-   $('nickname').value=saved??sessionStorage.getItem('apex-name')??''
-   if(saved===null&&$('nickname').value)saveName()
-  }catch{}
-  $('nickname').focus()
-  status(key?'Einladung erhalten. Gib deinen Namen ein und tritt bei.':'Private Rennen mit 2 bis 6 Fahrern.')
  }
- $('partyOpen').onclick=()=>open()
- const key=new URLSearchParams(location.search).get('party')
- if(key)open(key.slice(0,6).toUpperCase())
  globalThis.hopriftGame?.mount({
-   socialReady(){ $('partyOpen')?.remove() },
    enter(match){
     if(room||socket||hopriftMatch)leave()
     hopriftMatch=match
-    const [key,token]=match.room?.split(':')??[]
-    invitation=token
-    open(key)
-    $('nickname').value=match.name
-    connect(key?'join':'create')
+    open()
+    connect(match)
    },
    leave(){if(hopriftMatch)leave()}
   })
