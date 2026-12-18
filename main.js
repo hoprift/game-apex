@@ -129,6 +129,7 @@ function buildWorld(){
  visuals.configure(prefs.graphics,landscape)
  // Start compilation during course selection, before the countdown.
  const selection=graphicsProfile(prefs.graphics).bloom?scene:player
+ if(selection===player)renderer.compileAsync(landscape,camera,scene).catch(error=>console.warn('Track warmup',error))
  renderer.compileAsync(selection,camera,scene).catch(error=>console.warn('Course warmup',error))
  builtCourse=course;builtAssets=assets;builtSpecials=specials
  const samples=Array.from({length:601},(_,i)=>point(i*length/600).p)
@@ -832,8 +833,10 @@ function render(dt){
  drawMap(dt)
  audio?.update(driver,bots,driver.gear===-1?(controls.has('s')||controls.brake)&&!controls.has('w'):driver.prevGas>0,mode,sound,rank,replay)
  visuals.update(dt,driver,bots,roadFinish(driver)==='wet',mode==='race'&&(keys.has('s')||controls.brake>0))
- if(mode==='race')drawSpeed(scene,camera,driver,graphicsProfile(prefs.graphics).bloom,prefs.graphics!=='low')
- else renderer.render(scene,camera)
+ try{
+  if(mode==='race')drawSpeed(scene,camera,driver,graphicsProfile(prefs.graphics).bloom,prefs.graphics!=='low')
+  else renderer.render(scene,camera)
+ }finally{visuals.restore()}
  if(online&&(mode==='race'||mode==='count'))drawNames()
 }
 const drawFrame=frameLimiter()
@@ -904,8 +907,7 @@ function renderSpectator(dt){
  const visible=player.visible
  player.visible=false
  visuals.update(dt,view,bots,roadFinish(view)==='wet',false,camera.position)
- renderer.render(scene,camera)
- player.visible=visible
+ try{renderer.render(scene,camera)}finally{visuals.restore();player.visible=visible}
 }
 const namePosition=new T.Vector3()
 function drawNames(){

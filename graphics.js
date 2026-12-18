@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {graphicsProfile,shadowClock} from '@kern/runtime'
+import {graphicsProfile,shadowClock,detailScale} from '@kern/runtime'
 
 // Glossy surfaces reflect the course sky and a bright horizon, without six scene renders.
 function skyProbe(){
@@ -76,9 +76,15 @@ export function raceGraphics(renderer,scene,camera,sun,player){
   for(const {m,base,lit} of asphalt)m.material=enabled?lit:base
  }
  function adapt(scale){
+  if(profile)camera.userData.detail=profile.detail*detailScale(scale)
   if(profile!==graphicsProfile('medium'))return
   const next=shadowBudget(sun.castShadow,scale)
   if(next!==sun.castShadow)applyShadows(next)
+ }
+ const clip=new T.Frustum(),projection=new T.Matrix4(),bounds=new T.Sphere(),hidden=[]
+ function restore(){
+  for(const mesh of hidden)mesh.visible=true
+  hidden.length=0
  }
  function vehicle(root){
   if(!root.visible)return
@@ -100,7 +106,19 @@ export function raceGraphics(renderer,scene,camera,sun,player){
  function update(dt,driver,bots,wet,braking=false,focus=player.position){
   if(!profile)return
   vehicle(player)
-  for(const b of bots)vehicle(b.mesh)
+  if(!sun.castShadow&&bots.length){
+   camera.updateMatrixWorld()
+   clip.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  }
+  for(const b of bots){
+   const mesh=b.mesh
+   if(!mesh.visible)continue
+   // Leave off-camera shadow casters and all simulation state alone.
+   bounds.center.copy(mesh.position)
+   bounds.radius=12
+   if(!sun.castShadow&&!clip.intersectsSphere(bounds)){hidden.push(mesh);mesh.visible=false}
+   else vehicle(mesh)
+  }
   const delta=lastFocus.distanceToSquared(focus)
   if(sun.castShadow&&refresh(dt,delta>.0001||bots.length>0||driver.air,delta>.04)){
    shadow.needsUpdate=true
@@ -124,5 +142,5 @@ export function raceGraphics(renderer,scene,camera,sun,player){
    }
   }
  }
- return {configure,adapt,update}
+ return {configure,adapt,update,restore}
 }

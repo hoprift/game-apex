@@ -1,5 +1,6 @@
 import {formaCar} from './forma-car.js'
 import {axles,bodyShell,batchParts} from './body.js'
+import {wheelBatches} from './wheel-batches.js'
 import {rimFace} from './rims.js'
 import {models,spokes} from './fleet.js'
 import * as T from 'three'
@@ -41,7 +42,7 @@ export function car(color,player,showroom=false,deferModel=false){
 }
 function buildCar(color,player,type,showroom){
  const rig=formaCar(type,color,player,box,halo,glow)
- if(rig)return controls(rig)
+ if(rig)return controls({...rig,batch:!showroom})
  const rally=type==='rally',muscle=type==='muscle',open=type==='roadster',truck=type==='pickup'
  const coupe=type==='coupe',hyper=type==='hyper',safari=type==='safari',surf=type==='surf'
  const m=new T.Group(),dark=0x100d20,black=0x060514
@@ -378,8 +379,8 @@ function buildCar(color,player,type,showroom){
  return controls({m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing,wheels,neon,glowMat,glass,letter,accent,patterns,flames,surf,hood,trim,suspension,radius})
 }
 
-function controls({tune,m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing,wheels,neon,glowMat,glass,letter,accent,patterns,flames,surf,hood,trim,suspension,radius}){
- let lift=0
+function controls({batch,tune,m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,baseWing,wheels,neon,glowMat,glass,letter,accent,patterns,flames,surf,hood,trim,suspension,radius}){
+ let lift=0,instances
  m.userData.customize=options=>{
   paint.color.set(options.paint);rim.color.set(options.rim)
   edge.color.set(options.detail==='body'||!options.detail?options.paint:options.detail)
@@ -404,7 +405,9 @@ function controls({tune,m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,bas
   }
   tune?.(options)
   const style=Object.values(spokes).includes(options.wheel)?options.wheel:'star'
+  instances?.dispose()
   for(const {face} of wheels)face.select(style,options.rimSize)
+  if(batch)instances=wheelBatches(suspension,wheels)
   neon.visible=glowMat.userData.enabled=!!options.neon&&options.neon!=='off'
   if(neon.visible)glowMat.color.set(options.neon)
   lampColor.copy(led.color)
@@ -461,6 +464,7 @@ function controls({tune,m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fins,bas
    const distance=z>0&&c.rearDistance!=null?c.rearDistance:(c.distance??c.d)
    wheel.rotation.z=-s*distance/(radius*m.scale.y)
   }
+  instances?.sync()
   flames.visible=!!c.boost
   if(c.boost)flames.children.forEach((f,i)=>f.scale.z=.87+.23*Math.sin(c.time*69+i))
  }

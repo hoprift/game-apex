@@ -1,3 +1,4 @@
+import {framePacer} from '@kern/runtime'
 import {setLanguage,t} from './language.js'
 import './settings.css'
 
@@ -136,13 +137,12 @@ export function settings(onOpen,onChange){
 
 // Keep input and simulation at the display cadence. Count only drawn frames.
 export function frameLimiter(){
- let next=0,last=0,frames=0,since=0,cap
+ const due=framePacer()
+ let last=0,frames=0,since=0,cap
  return (now,render,mode)=>{
   const limit=mode==='paused'?Math.min(15,prefs.cap||15):prefs.cap
-  if(cap!==limit){cap=limit;next=since=frames=0}
-  if(cap&&now+.5<next)return
-  const period=cap?1000/cap:0
-  next=(next&&now-next<period?next:now)+period
+  if(cap!==limit){cap=limit;since=frames=0}
+  if(!due(now,limit))return
   render(last?Math.min(.1,(now-last)/1000):0)
   last=now
   if(!since||now-since>1800){since=now;frames=0}

@@ -41,10 +41,19 @@ test('Forma showroom and race share configurable bodies with independent wheel c
     assert.ok(bounds.containsPoint(new T.Vector3(side*(span+.094),radius,z)),body)
     assert.ok(bounds.max.y>2*radius&&bounds.min.y>0,body)
    }
+   const batches=player.getObjectsByProperty('isInstancedMesh',true)
+   assert.ok(batches.length>=3&&batches.every(b=>b.count===4))
    const rest=frontWheel.parent.rotation.y
    assert.ok(frontWheel.getWorldPosition(new T.Vector3()).z<0)
    assert.ok(Math.abs(new T.Box3().setFromObject(frontWheel,true).min.y)<.015)
    animate({steer:.6,boost:true,distance:11,time:1,landing:0,bodyRoll:.12})
+   player.updateMatrixWorld(true)
+   const source=frontWheel.children.find(o=>o.isLOD).levels[0].object
+   const batch=batches.find(o=>o.geometry===source.geometry)
+   const matrix=new T.Matrix4()
+   batch.getMatrixAt(2,matrix)
+   matrix.premultiply(batch.matrixWorld)
+   assert.ok(matrix.elements.every((x,i)=>Math.abs(x-source.matrixWorld.elements[i])<1e-5))
    assert.notEqual(frontWheel.parent.rotation.y,rest)
    assert.notEqual(frontWheel.rotation.z,0)
    animate({showroom:true,travel:0,distance:0,bonnet:.35})
