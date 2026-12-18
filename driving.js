@@ -139,8 +139,12 @@ export function driveCar(car,keys,dt){
  car.boost=!!p[45]
  car.contact=car.releaseTime===.24
  if(car.contact&&oldSpeed>12)car.scrape=.12
- car.bodyRoll=damp(car.bodyRoll,car.air?0:curbSide*curbLoad*.048-p[44]*.034*spec.roll/spec.spring,spec.spring*.65,dt)
- car.pitch=damp(car.pitch,clamp((v-oldSpeed)/dt,-35,35)*.033/spec.spring,spec.spring*.56,dt)
+ // Keep body movement separate from tire grip and the contact footprint.
+ const rollLoad=p[44]*.034*spec.roll/spec.spring+slip*.022
+ const bank=car.air?0:curbSide*curbLoad*.048-clamp(rollLoad,-.15,.15)
+ car.bodyRoll=damp(car.bodyRoll,bank,spec.spring*.65,dt)
+ const dive=clamp((v-oldSpeed)/dt,-35,35)*.028/spec.spring-.008*car.transfer
+ car.pitch=damp(car.pitch,car.air?0:dive,spec.spring*(braking?.72:.56),dt)
  const wasFlying=car.air
  const events=playerCourse(car,oldDistance,distance,x,v,gas,braking,steer,lateral,false)
  distance=events[1];v=events[3]
@@ -148,8 +152,10 @@ export function driveCar(car,keys,dt){
  const spring=spec.spring*1.95
  if(wasFlying&&!car.air)car.springSpeed=-Math.min(5,1.2+Math.abs(car.vertical)*.28+car.unsettled)
  const ground=car.air?0:surface(distance)+(curbSide?curbLoad*(.045+.023*Math.sin(distance*1.6)):road.paint?.013:0)-(road.drag>=2?.022:0)
- car.springSpeed+=dt*((ground-car.travel)*spring*spring-.84*spring*car.springSpeed)
+ car.springSpeed+=dt*((ground-car.travel)*spring*spring-(car.springSpeed>0?1.18:.98)*spring*car.springSpeed)
  car.travel=clamp(car.travel+car.springSpeed*dt,-.14,.11)
+ // Drop stored energy at the bump stops instead of rebounding twice.
+ if((car.travel===-.14&&car.springSpeed<0)||(car.travel===.11&&car.springSpeed>0))car.springSpeed=0
  car.rearDistance=distance+car.spin
  Object.assign(car,{distance,x,v,steer,lateral,slip,yaw})
  skills(car,curve)

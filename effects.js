@@ -84,14 +84,18 @@ export function chase(camera,car,dt,prefs={}){
  // Keep the road frame immediate on steep climbs; only the chase offsets lag.
  const {p,q,up}=point(d,x*.52+cam.x*.45)
  const back=Math.max(7.05,3.8/camera.aspect)+speed*.56+cam.kick*.41+car.pitch*4-.12*cam.shift
- const bend=drivingTurn(d+Math.min(19,v*.31),x)
- cam.pan=damp(cam.pan,bend*Math.min(6,v*.15)-yaw*.13+slip*.23,6,dt)
+ const preview=Math.min(19,Math.max(0,v)*.31)
+ const bend=drivingTurn(d+preview,x)*.7+drivingTurn(d+preview*.4,x)*.3
+ const pan=T.MathUtils.clamp(bend*Math.min(6,v*.15)-yaw*.13+slip*.23,-.32,.32)
+ cam.pan=damp(cam.pan,pan,6,dt)
+ // Follow a jump promptly but ease the final return to the road.
+ cam.flight=damp(cam.flight??lift,lift,lift>(cam.flight??0)?24:15,dt)
  cam.tilt=damp(cam.tilt,car.bodyRoll*.45,6,dt)
  const shake=prefs.shake===false?0:Math.max(0,car.hit-.22)*.16+speed**4*.021+(car.scrape||0)*.16
  const bounce=prefs.shake===false?0:Math.sin(car.landing/.23*Math.PI)
  camera.quaternion.copy(q);camera.rotateY(cam.pan)
  camera.position.copy(p).add(new T.Vector3(0,0,back).applyQuaternion(camera.quaternion))
- camera.position.addScaledVector(up,lift*.8-.11*bounce+(prefs.shake===false?0:car.travel*.55)+.36*back+shake*Math.sin(car.time*92))
+ camera.position.addScaledVector(up,(lift*.5+cam.flight*.3)-.11*bounce+(prefs.shake===false?0:car.travel*.55)+.36*back+shake*Math.sin(car.time*92))
  camera.rotateX(-(camera.aspect<1?.19:.149)+speed*.032+car.pitch*.28)
  camera.rotateZ((prefs.shake===false?0:cam.tilt)+shake*.24*Math.cos(car.time*75))
 }
