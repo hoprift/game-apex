@@ -1,5 +1,4 @@
-import { Hoprift, standaloneSettings } from './vendor/hoprift-sdk/game.js'
+import { openGame } from './vendor/hoprift-sdk/game.js'
 
-const sdk=await Hoprift.init('racing')
-
-export const gameSettings=sdk?.settings??standaloneSettings('apex')
+export const game=await openGame('apex')
+export const gameSettings=game.settings

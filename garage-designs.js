@@ -1,7 +1,8 @@
+import {game as session} from './hoprift-session.js'
 import {models} from './fleet.js'
 import {t} from './language.js'
 
-const key='apex-rush-designs'
+const designsSlot=session.saveSlot({key:'apex-rush-designs',version:1,defaults:[],migrate:value=>value,validate:Array.isArray})
 export function designLibrary(options,load){
  const group=document.createElement('div')
  group.id='garageDesigns'
@@ -13,7 +14,7 @@ export function designLibrary(options,load){
  const input=group.querySelector('input'),status=group.querySelector('[role=status]'),list=group.lastElementChild
  let designs=[]
  function commit(next){
-  try{(globalThis.hopriftStorage??localStorage).setItem(key,JSON.stringify(next))}
+  try{designsSlot.write(next)}
   catch{status.textContent=t('Speichern fehlgeschlagen');return false}
   designs=next;render();return true
  }
@@ -52,7 +53,7 @@ export function designLibrary(options,load){
  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save.click()}}
  function open(){
   try{
-   designs=JSON.parse((globalThis.hopriftStorage??localStorage).getItem(key)||'[]').filter(d=>typeof d?.name==='string'&&Object.hasOwn(models,d.car?.type))
+   designs=designsSlot.read().filter(d=>typeof d?.name==='string'&&Object.hasOwn(models,d.car?.type))
    save.disabled=false
    render()
   }catch{

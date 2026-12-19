@@ -1,3 +1,4 @@
+import {game as session} from './hoprift-session.js'
 import {networkLink,retryDelay} from '@kern/runtime'
 import {prepareCourse} from './forma-assets.js'
 import {chooseTrack} from './course-picker.js'
@@ -10,7 +11,7 @@ const $=id=>document.getElementById(id)
 const dialog=$('party')
 const endpoint=()=> (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
 export function initParty(game){
- let editing=false,preparing,hopriftMatch
+ let editing=false,preparing
  const link=networkLink()
  let socket,me,room,code,activeRace,ping,timeout
  const readyButton=document.createElement('button')
@@ -88,9 +89,7 @@ export function initParty(game){
   game.exitGarage()
  }
  function leave(message){
-  if(message && hopriftMatch?.failed)hopriftMatch.failed()
-  else hopriftMatch?.end()
-  hopriftMatch=null
+  session.party.close(message)
   cup.reset()
   exitGarage()
   clearInterval(ping);clearTimeout(timeout)
@@ -176,7 +175,7 @@ export function initParty(game){
    status(m.message)
    return
   }
-  if(m.type==='welcome'){hopriftMatch?.joined?.(m.token);me=m.id;code=m.code;clearTimeout(timeout);return}
+  if(m.type==='welcome'){session.party.match?.joined?.(m.token);me=m.id;code=m.code;clearTimeout(timeout);return}
   if(m.type==='room'){
    if(!room||m.players.some(p=>!room.players.some(old=>old.id===p.id)))game.joined()
    else if(m.players.length<room.players.length)game.left()
@@ -285,7 +284,7 @@ export function initParty(game){
      accepted=s
      if(!initial)game.resume(m.seq)
      secret=m.token;attempt=0
-     if(initial?.type==='create'&&m.invite)hopriftMatch?.ready(m.code+':'+m.invite)
+     if(initial?.type==='create'&&m.invite)session.party.match?.ready(m.code+':'+m.invite)
     }
     if(m.type==='go')started=m.race
     if(m.type==='clock'){
@@ -384,15 +383,14 @@ export function initParty(game){
   $('partyTitle').textContent=partyText('Party-Modus')
   $('partyKicker').textContent=partyText('ONLINE  /  PRIVAT')
  }
- globalThis.hopriftGame?.mount({
-   enter(match){
-    if(room||socket||hopriftMatch)leave()
-    hopriftMatch=match
-    open()
-    connect(match)
-   },
-   leave(){if(hopriftMatch)leave()}
-  })
+ session.party.mount({
+  busy:()=>!!(room||socket),
+  leave,
+  enter(match){
+   open()
+   connect(match)
+  }
+ })
 
  return {
   leave,refresh,returnToLobby,podiumControls,finish(){dialog.close()},carChanged,returnFromGarage,

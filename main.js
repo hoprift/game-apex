@@ -1,4 +1,4 @@
-import './hoprift-session.js'
+import {game as session} from './hoprift-session.js'
 import {correctionWeight} from '@kern/runtime'
 import {actionRows as partyRows} from './action-rows.js'
 import {offlineField} from './stunts.js'
@@ -206,11 +206,8 @@ function drawMap(dt){
  ctx.drawImage(mapBase,0,0)
  drawMarkers(ctx,mapXY,bots,player,startFlag)
 }
-let laps=1
-try{
- const saved=Number((globalThis.hopriftStorage??localStorage).getItem('apex-laps'))
- if(Number.isInteger(saved)&&saved>=1)laps=Math.min(saved,3)
-}catch{}
+const savedLaps=Number(session.values.get('apex-laps'))
+let laps=Number.isInteger(savedLaps)?T.MathUtils.clamp(savedLaps,1,3):1
 function showLaps(){
  $('lapCount').textContent=laps
  $('fewer').disabled=laps===1
@@ -223,7 +220,7 @@ for(const [id,delta] of [['fewer',-1],['more',1]]){
   laps=T.MathUtils.clamp(laps+delta,1,3)
   showLaps()
   showOptions()
-  try{(globalThis.hopriftStorage??localStorage).setItem('apex-laps',String(laps))}catch{}
+  session.values.set('apex-laps',laps)
  }
 }
 const film=broadcast()
@@ -232,15 +229,11 @@ let phase=0
 const createMixer=mixerControls($('levels'))
 let context,limiter,cues,mix
 let mode='menu',driver,elapsed,count,rank,prior,audio,sky,sound=prefs.sound
-let useAction=false,items,itemView
-try{useAction=(globalThis.hopriftStorage??localStorage).getItem('apex-mode')==='action'}catch{}
+let useAction=session.values.get('apex-mode')==='action',items,itemView
 const modeButtons=[...$('gameModes').children]
 const opponentButtons=[...$('opponents').querySelectorAll('button')]
-let difficulty='medium'
-try{
- const saved=(globalThis.hopriftStorage??localStorage).getItem('apex-opponents')
- if(opponentButtons.some(button=>button.dataset.level===saved))difficulty=saved
-}catch{}
+const savedLevel=session.values.get('apex-opponents')
+let difficulty=opponentButtons.some(button=>button.dataset.level===savedLevel)?savedLevel:'medium'
 {
  const level=new URLSearchParams(location.search).get('opponents')
  if(['easy','medium','hard','none'].includes(level))difficulty=level
@@ -263,12 +256,12 @@ for(const button of opponentButtons)button.onclick=()=>{
  if(!$('raceDialog').open||difficulty===button.dataset.level)return
  difficulty=button.dataset.level
  showOptions()
- try{(globalThis.hopriftStorage??localStorage).setItem('apex-opponents',difficulty)}catch{}
+ session.values.set('apex-opponents',difficulty)
 }
 modeButtons.forEach(button=>button.onclick=()=>{
  useAction=button.dataset.mode==='action'
  showOptions()
- try{(globalThis.hopriftStorage??localStorage).setItem('apex-mode',button.dataset.mode)}catch{}
+ session.values.set('apex-mode',button.dataset.mode)
 })
 $('raceOptions').onclick=()=>{
  showCourse()
@@ -306,8 +299,7 @@ function resize(){
  camera.updateProjectionMatrix()
 
 }
-let saved
-try{saved=(globalThis.hopriftStorage??localStorage).getItem('apex-course')}catch{}
+const saved=session.values.get('apex-course')
 const initial=courses.find(c=>c.id===(new URLSearchParams(location.search).get('track')||saved))
 if(initial&&initial!==course)loadCourse(initial)
 let loading
@@ -336,7 +328,7 @@ $('chooseCourse').onclick=()=>chooseTrack($('chooseCourse'),course.id,next=>{
  loadCourse(next)
  showCourse()
  showOptions()
- try{(globalThis.hopriftStorage??localStorage).setItem('apex-course',course.id)}catch{}
+ session.values.set('apex-course',course.id)
 })
 resize();window.addEventListener('resize',resize)
 let podium,finishSolo,partyResult,recordLabel,previousBest
@@ -448,11 +440,19 @@ function updateLabels(){
  if(mode==='menu')showOptions()
  if(mode==='end')$('placement').textContent=t(['','ERSTER','ZWEITER','DRITTER','VIERTER','FÜNFTER','SECHSTER'][rank])
 }
+function raceScreen(next,previous){
+ if(next==='intro'&&previous==='paused')return 'restart'
+ if(['intro','race','count','replay','spectate'].includes(next))return 'start'
+ if(next==='grid')return 'load'
+ if(next==='paused')return 'pause'
+ return next==='end'?'end':'menu'
+}
 function setMode(next){
  // Compile the complete field while the track is on screen.
  if(next==='intro'||next==='grid')renderer.compileAsync(scene,camera).catch(error=>console.warn('Grid warmup',error))
  cancelSelection()
  if(next!=='race')$('perfectAction').hidden=true
+ const previous=mode
  mode=next
  hudHidden($('stunt'),true)
  $('raceOptions').hidden=mode!=='menu'
@@ -461,7 +461,7 @@ function setMode(next){
  viewer.show(mode==='spectate',!!party?.room?.series.length)
  phase=0
  document.body.dataset.mode=mode
- document.body.dataset.gameState=mode==='paused'?'paused':['intro','race','count','replay','spectate'].includes(mode)?'playing':'menu'
+ session.screen(raceScreen(mode,previous))
  const editing=mode==='garage',end=mode==='end',paused=mode==='paused',running=['race','count'].includes(mode)
  for(const b of bots)b.mesh.visible=!end&&!b.gone
  $('garage').hidden=!editing
@@ -621,7 +621,7 @@ window.addEventListener('keydown',e=>{
   }else party.returnToLobby()
   return
  }
- if(online&&(e.key==='Escape'||action(e)==='p')&&['race','count'].includes(mode)){keys.clear();party.refresh();return}
+ if(online&&(e.key==='Escape'||action(e)==='p')&&['race','count'].includes(mode)){e.preventDefault();keys.clear();party.refresh();return}
  if(mode==='garage'){
   if(e.key==='Escape'){e.preventDefault();closeGarage()}
   return
