@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/leipzig.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {withCityShadows} from './leipzig-light.js'
@@ -200,9 +201,7 @@ function tramLine(scene,put,place){
   put(slate,-24,3,z,.21,7,.21)
   put(slate,-20,5.8,z,9,.16,.16)
  }
- return t=>{
-  for(const {tram,x,s,start} of fleet)tram.position.set(x,0,T.MathUtils.euclideanModulo(start+s*t*13+600,1200)-600)
- }
+ return t=>{return formaMotion.tram(t,fleet,T)}
 }
 
 // Moving scenery shares one draw call. Recompute the transforms from
@@ -232,7 +231,7 @@ function cityLife(scene,put,sign,clear,random,place){
   put(random()<.7?0x533527:shirt,x,y+2.17,z,.62,.2,.6)
   if(cheer){
    const phase=random()*6
-   updates.push(t=>moving(shirt,x+.56,y+1.8,z,.23,1,.26,0,-.55+.53*Math.sin(5*t+phase)))
+   updates.push(t=>formaMotion.cheer(t,moving,shirt,x,y,z,phase))
   }
  }
  function cafe(x,z,color){
@@ -284,16 +283,7 @@ function cityLife(scene,put,sign,clear,random,place){
   put(0x29b6d2,x,.89,z,r*1.88,.15,r*1.88,0,'cylinder')
   put(copper,x,2.5,z,1.8,5,1.8,0,'cylinder')
   put(copper,x,5,z,r*.84,.55,r*.84,0,'cylinder')
-  updates.push(t=>{
-   for(let i=0;i<16;i++){
-    const a=i*Math.PI/8,h=3+2*Math.sin(t*2+a*3)
-    const u=x+Math.sin(a)*r*.69,v=z+Math.cos(a)*r*.69
-    moving(0x86eaff,u,1+h/2,v,.24,h,.24)
-    moving(ivory,u,1.2+h,v,.36,.38,.36)
-   }
-   const jet=6+3*Math.sin(t*2)
-   moving(0x95edff,x,5+jet/2,z,.62,jet,.62)
-  })
+  updates.push(t=>{return formaMotion.fountain(t,x,r,z,moving,ivory)})
  }
  fountain(82,-305,9)
  // Regional railway crosses above both lanes before the panorama bridge.
@@ -317,17 +307,7 @@ function cityLife(scene,put,sign,clear,random,place){
   sign('LEIPZIG  HBF',railX-5.6,11,-402,20,2.2,-Math.PI/2)
  }
  const coaches=Array.from({length:5},()=>formaActor('leipzig',scene,'Leipzig Regional Coach',0,0,0,0,1,1,.95))
- updates.push(t=>{
-  const mid=-411+118*Math.sin(t*.25)
-  for(let i=-2;i<=2;i++){
-   const z=mid+i*19
-   if(coaches[i+2]){coaches[i+2].position.set(railX,12,z);continue}
-   moving(0xe13f2e,railX,14,z,3.9,3.7,18.75)
-   moving(ivory,railX,15.95,z,4,.32,18.85)
-   moving(ivory,railX,12.9,z,4,.29,18.85)
-   for(let k=-3;k<=3;k++)moving(glass,railX,14.6,z+k*2.36,4,1.46,2.12)
-  }
- })
+ updates.push(t=>{return formaMotion.parade(t,coaches,railX,moving,ivory,glass)})
  // Exhibition concourse and the double M at the elevated branch.
  for(const s of sides){
   const z=s===1?-519:-361

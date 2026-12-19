@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/coast-party.js'
 import * as T from 'three'
 import {point} from '../route.js'
 import {formaRig} from '../sole-forma.js'
@@ -71,10 +72,5 @@ export default function festival({place,scene}){
    crowd[k%crowd.length]?.spots.push({frame:frame.premultiply(pad.matrix),k})
   }
  }
- return (time,d)=>{
-  stage.visible=Math.abs(d-2195)<330
-  if(!stage.visible)return
-  bodies.forEach((body,i)=>body.rotation.x=-.19*Math.max(0,Math.sin(time*4.2+i*2))**2)
-  for(const group of crowd)group?.update(time)
- }
+ return (time,d)=>{return formaMotion.animate(time,d,stage,bodies,crowd)}
 }

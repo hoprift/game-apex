@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/cairo-city.js'
 import {formaActor} from '../sole-forma.js'
 import {point,islandWidth,narrowing,halfWidth,inSector} from '../route.js'
 import {nileX,nileDistance,waterLevel} from '../cairo-terrain.js'
@@ -26,29 +27,14 @@ export function cityLife({scene,place,heightAt,clear},lots,rand){
   }
  }
  for(let train=0;train<4;train++)for(let coach=0;coach<5;coach++){
-  moving('Metro',(car,t)=>{
-   const z=(t*20+train*384+788-coach*16.5)%1536-768
-   car.position.set(metroX,21.69,z)
-  })
+  moving('Metro',(car,t)=>{return formaMotion.metro(car,t,train,coach,metroX)})
  }
  // Taxis follow rounded corners on the paved grid, clear of the race barriers.
  const blocks=[[571,-308],[727,-386],[805,-308],[1013,-464],[701,-100],
   [883,-48],[1039,-178],[571,108],[597,238],[753,212],[1039,186],[987,368]]
  const bend=5,straight=52-bend*2,quarter=straight+PI*bend/2
  for(const [i,[x,z]] of blocks.entries())for(let j=0;j<2;j++){
-  moving('Taxi',(car,t)=>{
-   const d=(t*(6+i%4)+i*29+2*j*quarter)%(4*quarter)
-   const side=Math.floor(d/quarter),u=d%quarter
-   const turn=Math.max(0,u-straight)/bend
-   const a=side*PI/2
-   const along=-26+bend+Math.min(straight,u)+bend*sin(turn)
-   const across=-26+bend*(1-cos(turn))
-   const X=x+26+along*cos(a)-across*sin(a),Z=z+26+along*sin(a)+across*cos(a)
-   const yaw=PI/2-a-turn
-   const front=heightAt(X+sin(yaw),Z+cos(yaw)),rear=heightAt(X-sin(yaw),Z-cos(yaw))
-   car.position.set(X,(front+rear)/2,Z)
-   car.rotation.set(Math.atan2(rear-front,2),yaw,0,'YXZ')
-  })
+  moving('Taxi',(car,t)=>{return formaMotion.taxi(car,t,{i,j,quarter,straight,bend,PI,sin,cos,x,z,heightAt})})
  }
  // A stall or cafe sits behind a strip of fans on each side of the barriers.
  // Keep the outside of the Corniche open for views across the water.
@@ -66,12 +52,7 @@ export function cityLife({scene,place,heightAt,clear},lots,rand){
     const facing=a-side*PI/2+rotation
     if(name==='Spectator'&&Math.floor(d)%6===0){
      const phase=d*.7
-     moving(name,(fan,t)=>{
-      const jump=Math.max(0,sin(phase+t*5.4))**2
-      fan.position.set(x,y+.24*jump,z)
-      fan.rotation.set(0,facing,.08*sin(t*4+phase),'YXZ')
-      fan.scale.setScalar(s)
-     })
+     moving(name,(fan,t)=>{return formaMotion.crowd(fan,t,{sin,phase,x,y,z,facing,s})})
     }else place('Cairo '+name,x,y-sink,z,facing,s,h,s,tint)
    }
    const {x,z}=point(d,side*(edge+6)).p
@@ -126,22 +107,12 @@ export function cityLife({scene,place,heightAt,clear},lots,rand){
  for(const [x,z,y] of [[818,-156,19],[595,32,12],[251,346,26],[-48,-190,36]]){
   for(let i=0;i<8;i++){
    const r=17+rand()*8,phase=i*.17+rand()*.09
-   moving('Pigeon',(bird,t)=>{
-    const a=t*.49+phase
-    bird.position.set(x+r*sin(a),y+i*.41+sin(a*2)*2,z+r*cos(a))
-    bird.rotation.set(-.16*cos(2*a),a+PI/2,.27+.13*sin(t*4+i),'YXZ')
-    bird.scale.setScalar(1.7)
-   })
+   moving('Pigeon',(bird,t)=>{return formaMotion.pigeon(bird,t,{phase,x,r,sin,y,i,z,cos,PI})})
   }
  }
  // Sail in the outer channels beyond the houseboat's turning circle.
  for(const side of [-1,1])for(let i=0;i<3;i++){
-  moving('Felucca',(boat,t)=>{
-   const a=t*.012+i*2*PI/3+side*.85,z=272*sin(a),dx=side*(50+4.5*cos(a))
-   const slope=.128*cos(z*.008)-.084*sin(z*.021)
-   boat.position.set(nileX(z)+dx,waterLevel-.55+.06*sin(t+i),z)
-   boat.rotation.set(0,Math.atan2(slope*272*cos(a)-side*4.5*sin(a),272*cos(a)),.055*sin(t+i),'YXZ')
-  })
+  moving('Felucca',(boat,t)=>{return formaMotion.felucca(boat,t,{i,PI,side,sin,cos,nileX,waterLevel})})
  }
  return t=>{for(const update of updates)update(t)}
 }

@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/dubai-shopping.js'
 import {Vector3} from 'three'
 import {point} from '../route.js'
 import {formaActor} from '../sole-forma.js'
@@ -86,17 +87,7 @@ export default function shopping({scene,place}){
    add('Rio Shrub Pot',11.83,6.5,-5.74,1.13)
   }
  }
- function update(time){
-  for(const {model,y,phase} of fans){
-   model.position.y=y+.22*Math.max(0,Math.sin(time*5+phase))**2
-   model.rotation.z=.085*Math.sin(time*3+phase)
-  }
-  for(const {model,from,to,offset} of riders){
-   const t=(time*.092+offset)%1
-   model.position.lerpVectors(from,to,t)
-   model.scale.setScalar(Math.min(1,t*14,(1-t)*14))
-  }
- }
+ function update(time){return formaMotion.animate(time,fans,riders)}
  update(0)
  return update
 }

@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/dubai-street.js'
 import {point} from '../route.js'
 import {formaActor} from '../sole-forma.js'
 
@@ -41,10 +42,5 @@ export default function dubaiStreet({scene,place}){
   const {p,angle}=point(d)
   place('Cairo Bunting',p.x,p.y-.16,p.z,angle,.86,1.21,1)
  }
- return time=>{
-  for(const {fan,y,phase} of fans){
-   fan.position.y=y+.21*Math.max(0,Math.sin(time*5+phase))**2
-   fan.rotation.z=.075*Math.sin(time*4+phase)
-  }
- }
+ return time=>{return formaMotion.animate(time,fans)}
 }

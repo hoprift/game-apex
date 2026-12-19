@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/sole-streets.js'
 import * as T from 'three'
 import {point,wrap} from './route.js'
 import {islands,islandWidth} from './sole-map.js'
@@ -165,44 +166,5 @@ export function streetLife(scene,put,leaf,spire,buildings,place){
  for(let i=0;i<flock.count;i++)flock.setColorAt(i,new T.Color(i%3?0xfff1de:0x78859b))
  scene.add(flock)
  let startled=-Infinity,near=false
- return (time,d)=>{
-  const distance=piazza.center-wrap(d)
-  if(distance<64&&distance>0&&!near)startled=time
-  near=distance<64&&distance>0
-  flock.visible=distance<175&&distance>-145
-  if(flock.visible)for(let i=0;i<14;i++){
-   const age=Math.max(0,time-startled-i*.035)
-   const flight=age<6?6*Math.sin(age*Math.PI/6)/Math.PI:0
-   const dir=i*2.4
-   const r=7.6+flight*4
-   const x=fx+r*Math.cos(dir),z=fz+r*Math.sin(dir)
-   const y=1.56+flight*(3.6+i%4)+.09*Math.sin(time*5+i)
-   const flap=flight ? .95*Math.sin(19*age+i) : -.36
-   for(const s of [-1,0,1]){
-    dummy.position.set(x,y,z)
-    dummy.rotation.set(0,-dir-Math.PI/2,s*flap,'YXZ')
-    dummy.translateX(s*(flight ? .43 : .17))
-    if(s)dummy.scale.set(flight ? .95 : .3,.11,.44)
-    else dummy.scale.set(.32,.33,.7)
-    dummy.updateMatrix();flock.setMatrixAt(i*3+s+1,dummy.matrix)
-   }
-  }
-  dummy.scale.setScalar(1)
-  flock.instanceMatrix.needsUpdate=true
-  arms.forEach(([x,z,yaw,i],j)=>{
-   const a=.8*Math.sin(time*(4+i%4)+i)
-   dummy.rotation.set(0,yaw,a,'YXZ')
-   dummy.position.set(x,1.37,z);dummy.translateY(.34)
-   dummy.updateMatrix();waving.setMatrixAt(j,dummy.matrix)
-  })
-  waving.instanceMatrix.needsUpdate=true
-  for(let i=0;i<12;i++)for(let j=0;j<28;j++){
-   const a=i*Math.PI/6,t=(j/28+time*.72)%1,r=3.55+3.46*t
-   dummy.position.set(fx+r*Math.cos(a),4.34-3*t+11*t*(1-t),fz+r*Math.sin(a))
-   dummy.rotation.set(0,0,0);dummy.scale.set(.24,.35,.24)
-   dummy.updateMatrix();drops.setMatrixAt(i*28+j,dummy.matrix)
-  }
-  dummy.scale.setScalar(1)
-  drops.instanceMatrix.needsUpdate=true
- }
+ return (time,d)=>{return formaMotion.piazza(time,d,{piazza,wrap,flock,fx,fz,dummy,arms,waving,drops},{get startled(){return startled},set startled(v){startled=v},get near(){return near},set near(v){near=v}})}
 }

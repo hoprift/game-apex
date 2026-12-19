@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/safari-village.js'
 import * as T from 'three'
 import {point} from '../route.js'
 import {massifAt} from './safari-terrain.js'
@@ -215,15 +216,7 @@ export default function village({put,scene,clear,heightAt,place:asset=()=>false}
  arms.name='savanna/rangers'
  waves.forEach(([, , , ,light],i)=>arms.setColorAt(i,new T.Color(light?0xffffff:0xbcbbb5)))
  const t=new T.Object3D()
- function update(time){
-  waves.forEach(([x,y,z,a],i)=>{
-   t.position.set(x,y,z)
-   t.rotation.set(.16,a,-.55+.47*Math.sin(time*4+i),'YXZ')
-   t.updateMatrix()
-   arms.setMatrixAt(i,t.matrix)
-  })
-  arms.instanceMatrix.needsUpdate=true
- }
+ function update(time){return formaMotion.animate(time,waves,t,arms)}
  update(0);scene.add(arms)
  return update
 }

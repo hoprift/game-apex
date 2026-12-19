@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/moon.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {point} from '../route.js'
@@ -124,24 +125,12 @@ export default function moon({scene,heightAt,put,clear,place=()=>false}){
  }
  if(!ferries.length)return
  const pods=ferries.map(([x,y,z])=>formaActor('moon',scene,'Lunar Transit Pod',x,y,z))
- if(pods[0])return time=>{
-  pods.forEach((pod,i)=>{pod.position.x=ferries[i][0]+9.8*Math.sin(time*.82+i*1.38)})
- }
+ if(pods[0])return time=>{return formaMotion.pods(time,pods,ferries)}
  const parts=[[gold,0,1.12,0,5.73,2.1,3.4],[glass,0,2.57,0,4.85,.94,3.24],[ice,0,3.21,0,5.29,.35,3.43]]
  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),ferries.length*parts.length)
  mesh.frustumCulled=false
  scene.add(mesh)
  const obj=new T.Object3D()
  for(let i=0;i<mesh.count;i++)mesh.setColorAt(i,new T.Color(parts[i%parts.length][0]))
- return time=>{
-  ferries.forEach(([x,y,z],i)=>{
-   const offset=9.8*Math.sin(time*.82+i*1.38)
-   parts.forEach(([,dx,dy,dz,w,h,l],k)=>{
-    obj.position.set(x+offset+dx,y+dy,z+dz)
-    obj.scale.set(w,h,l);obj.updateMatrix()
-    mesh.setMatrixAt(i*parts.length+k,obj.matrix)
-   })
-  })
-  mesh.instanceMatrix.needsUpdate=true
- }
+ return time=>{return formaMotion.ferries(time,ferries,parts,obj,mesh)}
 }

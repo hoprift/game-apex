@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/dubai-life.js'
 import {CatmullRomCurve3,Vector3} from 'three'
 import {formaActor} from '../sole-forma.js'
 
@@ -17,13 +18,7 @@ export default function waterfrontLife({scene}){
    const direction=new Vector3()
    // The sailer's bow points along local X. Both motor hulls face Z.
    const offset=name==='Coast Day Sailer'?Math.PI/2:0
-   animations.push(time=>{
-    const u=(phase+time*rate)%1,wave=1.8*time+phase*12
-    path.getPointAt(u,hull.position)
-    path.getTangentAt(u,direction)
-    hull.position.y+=.09*Math.sin(wave)-draft*size
-    hull.rotation.set(.025*Math.cos(wave),Math.atan2(direction.x,direction.z)-offset,.035*Math.sin(wave*.8),'YXZ')
-   })
+   animations.push(time=>{return formaMotion.watercraft(time,{phase,rate,path,hull,direction,draft,size,offset})})
   }
  }
  // Stay south of the sail resort and turn before the Dubai Frame.
@@ -44,10 +39,7 @@ export default function waterfrontLife({scene}){
   const buoy=actor('Clara Regatta Buoy',1.32)
   if(!buoy)continue
   buoy.position.set(x,sea-.48,z)
-  animations.push(time=>{
-   buoy.position.y=sea-.48+.12*Math.sin(time*2+i)
-   buoy.rotation.x=.1*Math.cos(time*2+i)
-  })
+  animations.push(time=>{return formaMotion.buoy(time,buoy,sea,i)})
  }
 
  // Two flights, one skimming the starting quay and one above the elevated deck.
@@ -56,11 +48,7 @@ export default function waterfrontLife({scene}){
    const gull=actor('Harbour Gull',1.55)
    if(!gull)continue
    const radius=33+4*(i%3)
-   animations.push(time=>{
-    const a=time*.3-i*.14+phase,pass=time*1.25+i
-    gull.position.set(x+radius*Math.sin(a),y+i*.79+1.4*Math.cos(pass),z+radius*Math.cos(a))
-    gull.rotation.set(.1*Math.sin(pass),a+Math.PI/2,.32+.1*Math.sin(pass),'YXZ')
-   })
+   animations.push(time=>{return formaMotion.flight(time,{i,phase,gull,x,radius,y,z})})
   }
  }
  const update=time=>{for(const animate of animations)animate(time)}

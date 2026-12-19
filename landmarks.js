@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/landmarks.js'
 import {formaActor} from './sole-forma.js'
 import * as T from 'three'
 import {course,stations,point,forked} from './route.js'
@@ -50,10 +51,7 @@ export function landmarks(props,scene,model){
     for(let i=-6;i<=6;i+=2)box(car,city?0xffdb94:0x9de6ff,i,17.9,0,1.45,1.1,4.23)
    }else for(let i=-6;i<=6;i+=3)box(car,dark,i,17.4,0,.18,3.45,4.18)
   }
-  moves.push(t=>cars.forEach((car,i)=>{
-   const x=((t*25+460-i*17+10)%460)-150
-   car.position.x=x;car.visible=Math.abs(x)<164
-  }))
+  moves.push(t=>formaMotion.railway(t,cars))
  }
  function balloon(d,x,h,tint){
   const parent=anchor(d,scene),g=new T.Group()
@@ -65,7 +63,7 @@ export function landmarks(props,scene,model){
    box(g,0x95562c,0,-11,0,2.6,2,2.6)
    for(const a of [-1,1])box(g,dark,a,-9,0,.12,3,.12)
   }
-  moves.push(t=>g.position.set(x+14*Math.sin(t*.12),h+3*Math.sin(t*.45+d),0))
+  moves.push(t=>formaMotion.balloon(t,g,x,h,d))
  }
  for(const d of course.rails||[])rail(d,course.zone===4)
  if(course.zone===0){

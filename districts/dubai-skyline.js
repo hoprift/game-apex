@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/dubai-skyline.js'
 import * as T from 'three'
 import {point,halfWidth,narrowing} from '../route.js'
 import {formaActor,formaRig,updatePrefix} from '../sole-forma.js'
@@ -19,22 +20,7 @@ function danceLine(scene,outfit,spots){
   scene.add(batch)
   parts.push({node,batch})
  })
- return time=>{
-  spots.forEach(({frame,phase},i)=>{
-   const beat=6*time+phase
-   rig.root.rotation.z=.12*Math.sin(beat*.5)
-   rig.root.position.y=.07+.18*Math.max(0,Math.cos(beat))
-   rig.joints.left.rotation.z=.95*Math.sin(beat-.8)
-   rig.joints.right.rotation.z=-.95*Math.sin(beat+.8)
-   rig.root.updateMatrixWorld(true)
-   for(const {node,batch} of parts)batch.setMatrixAt(i,matrix.multiplyMatrices(frame,node.matrixWorld))
-  })
-  for(const {batch} of parts){
-   updatePrefix(batch.instanceMatrix,spots.length)
-   // Reserve room for the dancers to jump and wave after the first frame.
-   if(!batch.boundingSphere){batch.computeBoundingSphere();batch.boundingSphere.radius+=3}
-  }
- }
+ return time=>{return formaMotion.spotlights(time,spots,rig,parts,matrix,updatePrefix)}
 }
 
 export default function dubaiSkyline({scene,place}){
@@ -73,21 +59,12 @@ export default function dubaiSkyline({scene,place}){
  }
  // The biplane banks above the waterfront between the tower clusters.
  const plane=formaRig('dubai',scene,'Coast Banner Plane',{rotor:[0,0,6.24]})
- if(plane)moves.push(time=>{
-  const a=time*.31+.36
-  plane.root.position.set(524+64*Math.sin(a),80+7*Math.sin(2*a),-344-55*Math.cos(a))
-  plane.root.rotation.set(-.19*Math.cos(2*a),Math.atan2(64*Math.cos(a),55*Math.sin(a)),-.48+.12*Math.sin(a),'YXZ')
-  plane.joints.rotor.rotation.z=time*42
- })
+ if(plane)moves.push(time=>{return formaMotion.flight(time,plane)})
  for(const [i,[x,y,z]] of [[287,43,-330],[436,64,-304],[647,47,-305]].entries()){
   const balloon=formaActor('dubai',scene,'Cairo Sunrise Balloon')
   if(!balloon)continue
   balloon.scale.setScalar(.78+i*.11)
-  moves.push(time=>{
-   const a=time*.26+i*2
-   balloon.position.set(x+4*Math.sin(a),y+3*Math.sin(a*.7),z+6*Math.cos(a))
-   balloon.rotation.set(.03*Math.sin(a),.18*time+i,.045*Math.cos(a))
-  })
+  moves.push(time=>{return formaMotion.balloon(time,i,balloon,x,y,z)})
  }
  const update=time=>{for(const move of moves)move(time)}
  update(0)

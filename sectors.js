@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/sectors.js'
 import {formaActor,formaRig} from './sole-forma.js'
 import {themesById,hex} from './expansion-colors.js'
 import * as T from 'three'
@@ -159,14 +160,14 @@ export function buildSector(scene,props,strip,model){
     const trolley=rig.joints.trolley
     if(!formaActor(course.id,trolley,'Dock Freight Container',0,-3.1,0,Math.PI/2,2.38,1.59,1.7))
      cargo(trolley,0,-1.55,0xe65628)
-    anim.push(t=>trolley.position.x=7*Math.sin(t+i))
+    anim.push(t=>formaMotion.trolley(t,trolley,i))
     continue
    }
    box(g,0xffb141,0,13,0,30,1,2)
    const crane=anchor(d,scene)
    cargo(crane,0,0,0xe65628)
    for(const a of [-1,1])box(crane,dark,1.4*a,3,0,.11,5,.11)
-   anim.push(t=>crane.position.copy(g.position).add(new T.Vector3(7*Math.sin(t+i),8.6,0).applyQuaternion(g.quaternion)))
+   anim.push(t=>formaMotion.crane(t,crane,g,T,i))
   }
   if(z===7){
    box(g,dark,0,10,0,24,1,2)
@@ -175,7 +176,7 @@ export function buildSector(scene,props,strip,model){
     box(piston,0x563344,0,4,0,6,8,3)
     box(piston,0xff7319,0,0,0,6.4,.62,3.4)
    }
-   anim.push(t=>piston.position.copy(g.position).add(new T.Vector3(0,7+2.35*Math.sin(2.4*t+i),0).applyQuaternion(g.quaternion)))
+   anim.push(t=>formaMotion.piston(t,piston,g,T,i))
   }
  }
  const rings=[0,1,2].map(i=>{
@@ -187,14 +188,5 @@ export function buildSector(scene,props,strip,model){
    shape(spark,new T.OctahedronGeometry(.57),0xffed63,0,0)
   return {ring,spark}
  })
- return (t,driver)=>{
-  for(const move of anim)move(t,driver)
-  rings.forEach(({ring,spark},i)=>{
-   const {x,d}=pickup(i,driver?.lapTimes?.length||0)
-   ring.position.x=spark.position.x=x
-   spark.rotation.y=t*3
-   spark.position.y=1.38+.23*Math.sin(t*4+i)
-   ring.visible=spark.visible=!driver||wrap(driver.distance)<d
-  })
- }
+ return (t,driver)=>{return formaMotion.pickups(t,driver,anim,rings,pickup,wrap)}
 }

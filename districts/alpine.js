@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/alpine.js'
 import * as T from 'three'
 import {point,stations} from '../route.js'
 import {formaActor} from '../sole-forma.js'
@@ -103,24 +104,7 @@ export default function glacierDistricts({scene,put,heightAt,clear,place=()=>fal
    mesh.boundingSphere=new T.Sphere(new T.Vector3(center,y,0),right-left)
    for(let i=0;i<mesh.count;i++)mesh.setColorAt(i,new T.Color(parts[i%parts.length][0]))
   }
-  moves.push(t=>{
-   const span=right-left
-   for(let j=0;j<cars;j++){
-    const u=(t*8/span+j*2/cars)%2,x=left+span*(1-Math.abs(1-u))
-    const z=(u<1?1:-1)*3*Math.min(1,(x-left)*.3,(right-x)*.3)
-    if(cabin){
-     // Keep the roller axle on the cable and the original floor clearance.
-     cabins[j].position.set(x,y+slope*x-5.635,z)
-     continue
-    }
-    parts.forEach(([,dx,dy,dz,w,h,l],k)=>{
-     dummy.position.set(x+dx,y+slope*x+dy,z+dz)
-     dummy.scale.set(w,h,l);dummy.updateMatrix()
-     mesh.setMatrixAt(j*parts.length+k,dummy.matrix)
-    })
-   }
-   if(mesh)mesh.instanceMatrix.needsUpdate=true
-  })
+  moves.push(t=>{return formaMotion.animate(t,{right,left,cars,cabin,cabins,y,slope,parts,dummy,mesh})})
  }
  // The finishing straight and the start share a village. Smaller settlements
  // on the ascent, summit and lakeside use the same local materials.

@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/santorini.js'
 import * as T from 'three'
 import {length,point} from '../route.js'
 import {formaActor} from '../sole-forma.js'
@@ -409,12 +410,6 @@ export default function santorini({scene,put,heightAt,clear,place=()=>false}){
   })
   ferry.add(ship)
  }
- return (time,d=0)=>{
-  bell.rotation.z=Math.sin(time*5)*.84*(1-T.MathUtils.smoothstep(Math.abs(d%length-1320),35,140))
-  for(const {cabin,a,b,s} of routes)cabin.position.lerpVectors(a,b,.5+.5*s*Math.cos(time*.12))
-  rotors.forEach((m,i)=>m.rotation.z=time*(.36+i*.04)+i)
-  ferry.position.set(415+117*(1-Math.cos(time*.089)),-3+.19*Math.sin(time*1.7),-6)
-  ferry.rotation.x=.021*Math.sin(time*1.1)
- }
+ return (time,d=0)=>{return formaMotion.animate(time,d,bell,T,length,routes,rotors,ferry)}
 }
 

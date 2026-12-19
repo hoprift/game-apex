@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/cairo-nile.js'
 import {formaActor} from '../sole-forma.js'
 import {nileX,waterLevel} from '../cairo-terrain.js'
 
@@ -17,11 +18,7 @@ function shoreline(heightAt,side,z){
 }
 
 // Keep the travelling skiffs between the two long reaches of the houseboat.
-export function fishingRun(t){
- const a=t*.021,z=219*sin(a),x=nileX(z)+13*cos(a)
- const slope=.128*cos(z*.008)-.084*sin(z*.021)
- return {x,z,yaw:Math.atan2(219*slope*cos(a)-13*sin(a),219*cos(a))}
-}
+export function fishingRun(t){return formaMotion.fishingRun(t,sin,nileX,cos)}
 
 export function riverLife({scene,place,heightAt,clear}){
  let seed=604
@@ -82,13 +79,5 @@ export function riverLife({scene,place,heightAt,clear}){
    else ground('Nile Fig',x,v,rand()*6,offset===7?.44+rand()*.31:.71+rand()*.57,.39)
   }
  }
- return time=>{
-  boats.forEach(({mesh,x,z,yaw},i)=>{
-   const phase=time*1.22+i*1.86
-   if(x==null)({x,z,yaw}=fishingRun(time+(i-landings.length)*2*PI/(3*.021)))
-   else yaw+=.032*sin(.44*phase)
-   mesh.position.set(x,waterLevel-.54+.054*sin(phase),z)
-   mesh.rotation.set(.019*cos(phase),yaw,.044*sin(phase*.73),'YXZ')
-  })
- }
+ return time=>{return formaMotion.boats(time,{boats,fishingRun,landings,PI,sin,waterLevel,cos})}
 }

@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/scenery.js'
 import {formaScenery} from './sole-forma.js'
 import {broadleaf,fir} from './vegetation.js'
 import * as T from 'three'
@@ -129,7 +130,7 @@ export function propsAlongRoad(props,scene,heightAt){
  }
  details(group,shape,rand,scene,model,local)
  const draw=finish()
- return (dt,d,camera)=>{draw(camera);for(const r of rotors)r.rotation.z+=dt*.84}
+ return (dt,d,camera)=>{return formaMotion.windmill(dt,d,camera,draw,rotors)}
 }
 
 

@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/dubai-corniche.js'
 import {halfWidth,narrowing,point} from '../route.js'
 import {formaActor} from '../sole-forma.js'
 
@@ -53,31 +54,17 @@ export default function corniche({scene,place}){
   else verge('Rio Bus Passenger',d+3.6,1,2.2,1.08,.24,dyes[(i+2)%6])
   if(i%3!==0){
    const {p,angle}=point(d-3.6,halfWidth-narrowing(d-3.6)+2)
-   moving('Messe Cheering Visitor',(fan,t)=>{
-    fan.position.set(p.x,p.y-.08+.24*Math.max(0,Math.sin(t*5+i))**2,p.z)
-    fan.rotation.set(0,angle-1.42,.09*Math.sin(t*3+i),'YXZ')
-   })
+   moving('Messe Cheering Visitor',(fan,t)=>{return formaMotion.cheer(fan,t,p,i,angle)})
   }
  }
  // Submerge the bases of the Forma jets. Two waves travel through the
  // line of nozzles, leaving the regatta's turning circle clear.
  for(let i=0;i<19;i++){
   const {p,angle}=point(2210+i*6,27+3*Math.sin(i*.35))
-  moving('Coast Water Jet',(jet,t)=>{
-   const pulse=.5+.5*Math.sin(t*2.7-i*.59)
-   const height=2.2+(.6+.4*Math.cos(i*.7+t))*pulse*7.5
-   jet.position.set(p.x,-2.05-.56*height,p.z)
-   jet.rotation.y=angle
-   jet.scale.set(1.35,height,1.35)
-  })
+  moving('Coast Water Jet',(jet,t)=>{return formaMotion.jet(jet,t,i,p,angle)})
  }
  for(let i=0;i<9;i++){
-  moving('Cairo Pigeon',(bird,t)=>{
-   const a=t*.46+i*.18,r=22+3*(i%3)
-   bird.position.set(269+r*Math.sin(a),10+i*.48+2*Math.cos(a*2),378+r*Math.cos(a))
-   bird.rotation.set(-.14*Math.sin(a*2),a+Math.PI/2,.27*Math.sin(4*t+i),'YXZ')
-   bird.scale.setScalar(1.7)
-  })
+  moving('Cairo Pigeon',(bird,t)=>{return formaMotion.bird(bird,t,i)})
  }
  return time=>{for(const update of updates)update(time)}
 }

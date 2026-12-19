@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/crossings.js'
 import {formaActor} from './sole-forma.js'
 import * as T from 'three'
 import {box} from './car.js'
@@ -77,7 +78,7 @@ export function crossings(scene,anchor,rock,moves,model){
      box(leaf,cyan,-s*5,-.92,a,1.08,.16,.29)
     }
    }
-   moves.push((t,car)=>{leaf.rotation.z=-s*open(car)*2.12})
+   moves.push((t,car)=>{return formaMotion.bridge(t,car,leaf,s,open)})
    for(const d of [-1,39]){
     const p=at(d,11.65*s)
     if(model?.(p,'Bay Bridge Beacon Pier',0,-19.7))continue
@@ -145,13 +146,7 @@ export function crossings(scene,anchor,rock,moves,model){
     box(board,wood,-s*1,-.38,0,1.23,.17,1.54)
     box(board,rope,-s*.55,.014,0,.35,.035,1.37)
    }
-   moves.push((t,car)=>{
-    const a=wrap(car.distance)-lip
-    const f=open(car)*smoothstep(a,d-22,d+1)
-    board.rotation.z=s*f*(.94+.49*Math.sin(i*3+s))
-    board.rotation.x=f*.15*Math.sin(i)
-    board.position.y=-f*f*(1.4+(i%4)*.68)
-   })
+   moves.push((t,car)=>{return formaMotion.boards(t,car,{wrap,lip,open,smoothstep,d,board,s,i})})
   }
  }
  if(z===4){
@@ -208,14 +203,7 @@ export function crossings(scene,anchor,rock,moves,model){
    if(!deck)for(let k=0;k<17;k++)box(platform,k%2?navy:gold,(k-8)*1.2,-.58,s*19.25,1.2,1.2,.14)
   }
   const y=platform.position.y
-  moves.push((t,car)=>{
-   const height=14.2*open(car)
-   platform.position.y=y+height
-   for(const cable of cables){
-    cable.position.y=(18-height)*.5
-    cable.scale.y=1-height/18
-   }
-  })
+  moves.push((t,car)=>{return formaMotion.lift(t,car,open,platform,y,cables)})
  }
  if(z===5){
   for(const d of [-27,63]){
@@ -258,11 +246,7 @@ export function crossings(scene,anchor,rock,moves,model){
    const slab=at(i*2,0,scene)
    box(slab,z===5?navy:0xa2623b,0,-.17,0,19.5,.32,2.2)
    const y=slab.position.y
-   moves.push((t,car)=>{
-    const phase=open(car)
-    slab.position.y=y-phase*14
-    slab.visible=phase<.98
-   })
+   moves.push((t,car)=>{return formaMotion.slab(t,car,open,slab,y)})
   }
  }
  if(z===8)surf(scene,anchor,rock,moves,lip,layout.cut,model)
@@ -299,11 +283,7 @@ function surf(scene,anchor,rock,moves,lip,cut,model){
   tip.scale.set(1.37,.52+.24*Math.cos(i),1.6)
  }
  const level=ocean.position.y
- moves.push((t,car)=>{
-  // Keep the foam below the safety deck on a slow crossing.
-  const swell=car.gear===-1?0:smoothstep(car.v,48,68)
-  ocean.position.y=level+.26*Math.sin(t*2.7)-5*(1-swell)
- })
+ moves.push((t,car)=>{return formaMotion.swell(t,car,smoothstep,ocean,level)})
  for(const s of [-1,1])for(let i=0;i<6;i++){
   const reef=anchor(lip+i*7,s*(18+3*Math.sin(i)))
   if(model?.(reef,'Breakers Offshore Reef',0,-17,0,0,1,(18+4*Math.cos(i))/17.84,1))continue
@@ -336,9 +316,6 @@ function surf(scene,anchor,rock,moves,lip,cut,model){
  for(let i=0;i<28;i++){
   const drop=rock(mist,0xe4ffff,0,1,.14+(i%5)*.04)
   drop.position.z=(i-13.5)*.43
-  moves.push(t=>{
-   const u=(t*1.6+i*.31)%1
-   drop.position.x=u*1.9;drop.position.y=.36+5*u*(1-u)
-  })
+  moves.push(t=>{return formaMotion.waterfall(t,i,drop)})
  }
 }

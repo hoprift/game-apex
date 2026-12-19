@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/destinations.js'
 import {tower} from './skyline.js'
 import {broadleaf,palm} from './vegetation.js'
 import * as T from 'three'
@@ -243,12 +244,5 @@ export function destinations(props,scene,heightAt,model){
  const phases=Array.from({length:400},rand)
  const vents=[158,700,1190,1490].map(d=>point(d,76+extraWidth(d)).p)
  let time=0
- return dt=>{
-  time+=dt
-  for(let i=0;i<400;i++){
-   const a=i*2.4,t=(time*.48+phases[i])%1,v=vents[i%4]
-   attr.setXYZ(i,v.x+Math.cos(a)*t*14,v.y+54+(44+28*Math.sin(i))*t*(1-t),v.z+Math.sin(a)*t*14)
-  }
-  attr.needsUpdate=true
- }
+ return dt=>{return formaMotion.vents(dt,phases,vents,attr,{get time(){return time},set time(v){time=v}})}
 }

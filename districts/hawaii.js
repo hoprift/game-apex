@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/hawaii.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {point} from '../route.js'
@@ -118,29 +119,12 @@ export default function breakers({scene,heightAt,clear,put,place=()=>false}){
  // Two independently bobbing outrigger hulls per slip, moored clear of the race line.
  const boats=Array.from({length:14},(_,i)=>formaActor('hawaii',scene,'Surf Pier Outrigger',
   -77.25-14*(i%2),-2.3,31+26*Math.floor(i/2),0,1.74,1.92,1.92))
- if(boats[0])return time=>{
-  boats.forEach((boat,i)=>{
-   const phase=time*1.6+i*2.7
-   boat.position.y=-2.3+.17*Math.sin(phase)
-   boat.rotation.set(.04*Math.sin(phase),.06*Math.cos(phase),.07*Math.cos(phase))
-  })
- }
+ if(boats[0])return time=>{return formaMotion.boats(time,boats)}
  const flotilla=new T.InstancedMesh(new T.SphereGeometry(.5,8,6),new T.MeshLambertMaterial({flatShading:true}),42)
  const dummy=new T.Object3D(),sizes=[[2.1,1.42,8.6],[.51,.59,6.2],[2.65,.21,.53]]
  flotilla.instanceMatrix.setUsage(T.DynamicDrawUsage)
  for(let i=0;i<42;i++)flotilla.setColorAt(i,new T.Color(i%3===0?paint[(i/3)%5]:cream))
  flotilla.frustumCulled=false
  scene.add(flotilla)
- return time=>{
-  for(let i=0;i<14;i++){
-   const phase=time*1.6+i*2.7
-   for(let k=0;k<3;k++){
-    dummy.position.set(-78-14*(i%2)+(k===1?2.16:k===2?1:0),-1.74+.17*Math.sin(phase)+(k===2?.29:0),31+26*Math.floor(i/2))
-    dummy.rotation.set(.04*Math.sin(phase),.06*Math.cos(phase),.07*Math.cos(phase))
-    dummy.scale.set(...sizes[k])
-    dummy.updateMatrix();flotilla.setMatrixAt(i*3+k,dummy.matrix)
-   }
-  }
-  flotilla.instanceMatrix.needsUpdate=true
- }
+ return time=>{return formaMotion.fleet(time,dummy,sizes,flotilla)}
 }

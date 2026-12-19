@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/dubai-quay.js'
 import {CatmullRomCurve3,Vector3} from 'three'
 import {extraWidth,halfWidth,narrowing,point} from '../route.js'
 import {formaActor} from '../sole-forma.js'
@@ -21,10 +22,7 @@ export default function quay({scene,place}){
  function fan(d,side){
   const {p,angle}=shoulder(d,side,2.52)
   const actor=formaActor('dubai',scene,'Cairo Spectator',p.x,p.y,p.z,angle-side*1.28)
-  if(actor)moves.push(t=>{
-   actor.position.y=p.y+.25*Math.max(0,Math.sin(t*5.5+d))**2
-   actor.rotation.z=.1*Math.sin(t*3.1+d)
-  })
+  if(actor)moves.push(t=>{return formaMotion.cheer(t,actor,p,d)})
  }
  // The last bend opens onto a row of market stalls and coffee terraces.
  // Centre the displays between the existing avenue palms.
@@ -93,12 +91,7 @@ export default function quay({scene,place}){
  const rate=6/path.getLength()
  for(const phase of [.14,.64]){
   const rider=formaActor('dubai',scene,'Sole Scooter Courier',0,0,0,0,.76,.76,.76)
-  if(rider)moves.push(t=>{
-   const u=(phase+t*rate)%1
-   path.getPointAt(u,rider.position)
-   path.getTangentAt(u,direction)
-   rider.rotation.set(-Math.asin(direction.y),Math.atan2(direction.x,direction.z),0,'YXZ')
-  })
+  if(rider)moves.push(t=>{return formaMotion.cruise(t,phase,rate,path,rider,direction)})
  }
  return t=>{for(const move of moves)move(t)}
 }

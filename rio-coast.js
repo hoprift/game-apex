@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/rio-coast.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {formaActor} from './sole-forma.js'
@@ -179,12 +180,7 @@ function ocean({scene,put,place}){
   cloth.setAttribute('color',new T.Float32BufferAttribute(colors,3))
   scene.add(new T.Mesh(cloth,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
  }
- return time=>crests.forEach((wave,j)=>{
-  tide.value=time
-  const t=(time*.12+j/3)%1
-  wave.position.x=-16+18*t
-  wave.material.opacity=.93*Math.sin(t*Math.PI)
- })
+ return time=>formaMotion.surf(time,crests,tide)
 }
 
 function cableway({scene,put,heightAt,place}){
@@ -217,10 +213,7 @@ function cableway({scene,put,heightAt,place}){
   cabin.name='rio/bondinho';cabin.rotation.y=yaw
   scene.add(cabin);cabins.push(cabin)
  }
- const update=time=>cabins.forEach((cabin,j)=>{
-  const side=j*2-1,t=.5+side*.495*Math.sin(time*.15)
-  cabin.position.copy(position(t,side))
- })
+ const update=time=>formaMotion.gondolas(time,cabins,position)
  update(0)
  return update
 }

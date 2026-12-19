@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/venues.js'
 import {formaActor} from './sole-forma.js'
 import * as T from 'three'
 import {box} from './car.js'
@@ -261,7 +262,7 @@ export function venues({scene,props,move,model}){
     if(club){
      const rig=place(group(scene),d,12*s,7)
      for(let j=-1;j<=1;j++)box(rig,j?pink:cyan,-9*s,0,j*2.7,22,.083,.086).rotation.y=s*j*.29
-     move.push(t=>{rig.quaternion.copy(g.quaternion);rig.rotateZ(.24*Math.sin(t*3+i))})
+     move.push(t=>{return formaMotion.swing(t,rig,g,i)})
     }
    }
   }
@@ -291,11 +292,7 @@ export function venues({scene,props,move,model}){
      box(car,0xffee8e,s*1.3,1.51,5.28,.6,.35,.13)
     }
    }
-   move.push(t=>{
-    const d=metro+193-(t*19+270-i*10.8)%270
-    car.visible=d>metro+5&&d<metro+174
-    place(car,d,13+extra)
-   })
+   move.push(t=>{return formaMotion.metro(t,metro,i,car,place,extra)})
   }
  }
  if(course.zone===2){

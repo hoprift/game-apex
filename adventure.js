@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/adventure.js'
 import {formaActor} from './sole-forma.js'
 import {springbok} from './districts/safari-springbok.js'
 import {themesById} from './expansion-colors.js'
@@ -82,10 +83,7 @@ export function buildRoutes(scene,props,model){
    const panel=formaActor(course.id,screen,name,width*((j+.5)/count-.5),0,0,0,width/count/size,1,1)
    if(panel)panels.push(panel)
   }
-  if(panels.length)moves.push((t,car)=>{
-   const intact=car.smashLap!==Math.floor(car.distance/length)||car.time<=car.smash
-   for(const panel of panels)panel.visible=intact
-  })
+  if(panels.length)moves.push((t,car)=>{return formaMotion.panels(t,car,length,panels)})
  }
  const pieces=z===4?6:z===9?22:14
  for(let i=0;i<pieces;i++){
@@ -118,16 +116,7 @@ export function buildRoutes(scene,props,model){
    for(const y of [.31,1.6])box(shard,light,0,y,.09,w,.1,.05)
   }
   const start=shard.position.clone()
-  moves.push((t,car)=>{
-   const age=car.smashLap!==Math.floor(car.distance/length)?0:car.time-car.smash
-   const a=age>0&&age<1?age:0
-   shard.visible=age<1&&(!panels.length||age>0)
-   shard.position.copy(start)
-   shard.position.x+=a*start.x*3
-   shard.position.y+=a*(5+i%4-10*a)
-   shard.position.z-=a*(8+i%5)
-   shard.rotation.x=a*(i%3+4);shard.rotation.z=a*(i-5)
-  })
+  moves.push((t,car)=>{return formaMotion.shards(t,car,length,shard,panels,start,i)})
  }
  // Local features share anchors with the playable road.
  const lip=jumps[0]
@@ -143,16 +132,7 @@ export function buildRoutes(scene,props,model){
    }
    plates.push({g,origin:g.position.y})
   }
-  moves.push((t,car)=>{
-   const a=wrap(car.distance)-lip
-   const open=car.gear!==-1&&car.v>48&&a<42?
-    T.MathUtils.smoothstep(a,-50,-2)*(1-T.MathUtils.smoothstep(a,30,42)):0
-   plates.forEach(({g,origin},i)=>{
-    const phase=T.MathUtils.clamp(open*1.6-(i%10)*.06,0,1)
-    g.position.y=origin-phase*6
-    g.visible=phase<1
-   })
-  })
+  moves.push((t,car)=>{return formaMotion.plates(t,car,wrap,lip,T,plates)})
  }
  if(z===0){
    const start=baseLength-course.tube[0]
@@ -172,7 +152,7 @@ export function buildRoutes(scene,props,model){
     if(i%12===0){
      const fish=rock(g,i%24?0xffbd36:0x42eaff,i%24?-14:14,4,1)
      fish.scale.set(.4,.65,1.7)
-     moves.push(t=>{fish.position.y=4+Math.sin(t+i);fish.position.z=4*Math.cos(t*.7+i)})
+     moves.push(t=>{return formaMotion.fish(t,fish,i)})
     }
    }
   }
@@ -186,22 +166,13 @@ export function buildRoutes(scene,props,model){
     const scale=radius/2.08
     if(!formaActor(course.id,snow,'Glacier Avalanche Ball',0,-radius,0,0,scale,scale,scale))
      rock(snow,i%2?0xc6e8fa:0xffffff,0,0,radius)
-    moves.push((t,car)=>{
-     const drop=T.MathUtils.smoothstep(wrap(car.distance),cut+i*2-55,cut+i*2+12)
-     snow.position.x=-14-(1-drop)*19-i%3
-     snow.position.y=2+Math.abs(Math.sin(i+t))*3+(1-drop)*21
-     snow.rotation.z=t+i
-    })
+    moves.push((t,car)=>{return formaMotion.avalanche(t,car,T,wrap,cut,i,snow)})
    }
   }
   for(let i=0;i<24;i++){
    const g=anchor((z===7?sector.start:cut)+i*6,0,scene)
    const m=rock(g,z===1?0xe5faff:z===2?0xc57941:z===7?0xff6026:0x68688a,0,0,.45+i%5*.26)
-   moves.push((t,car)=>{
-    const phase=T.MathUtils.clamp((wrap(car.distance)-(z===7?sector.start:cut)-i*6+104)/95,0,1)
-    m.position.set((i%2?1:-1)*(10+(i%2?extraWidth(cut+i*6):0)+(1-phase)*16),1+(1-phase)*(z===10?60:25)+Math.sin(i+t),0)
-    m.rotation.x=t+i;m.rotation.y=t*1.6
-   })
+   moves.push((t,car)=>{return formaMotion.rocks(t,car,{T,wrap,z,sector,cut,i,m,extraWidth})})
   }
  }
  if(z===4){
@@ -243,9 +214,7 @@ export function buildRoutes(scene,props,model){
     box(flow,0xffcc30,s*9.55,0,0,.78,.26,16)
    }
    const y=flow.position.y
-   moves.push((t,car)=>{
-    flow.position.y=y+.14+4*T.MathUtils.smoothstep(wrap(car.distance)-d,-80,0)+.22*Math.sin(t*5+i)
-   })
+   moves.push((t,car)=>{return formaMotion.lava(t,car,flow,y,T,wrap,d,i)})
   }
   for(let i=-56;i<420;i+=7){
    const g=anchor(sector.start+i)
@@ -264,7 +233,7 @@ export function buildRoutes(scene,props,model){
   for(let i=0;i<5;i++){
    const spray=anchor(cut+50+i*15,0,scene)
    for(let j=0;j<7;j++)box(spray,j%2?0xddffff:0x33bcd5,0,.15+j*.033,j*.35,4,.09,.43)
-   moves.push(t=>{spray.children.forEach(m=>{m.position.x=5+1.6*Math.sin(t*2+i)})})
+   moves.push(t=>{return formaMotion.spray(t,spray,i)})
   }
  }
  if(z===9){
@@ -273,12 +242,7 @@ export function buildRoutes(scene,props,model){
    const animal=springbok()
    g.name='savanna/springbok'
    g.add(animal)
-   moves.push(t=>{
-    const d=cut+(i*11+8*t)%160
-    const {p,q}=point(d,i%2?11+extraWidth(d):-11)
-    g.position.copy(p);g.quaternion.copy(q)
-    animal.userData.update(t+i*.34)
-   })
+   moves.push(t=>{return formaMotion.herd(t,cut,i,point,extraWidth,g,animal)})
   }
  }
  return (t,car)=>{for(const move of moves)move(t,car)}

@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/sole.js'
 import {soleScenery,soleActor} from './sole-forma.js'
 import * as T from 'three'
 import {staticBatch} from './scenery-lod.js'
@@ -276,5 +277,5 @@ export function buildSole(scene,heightAt){
  }
  const detail=finish()
  let time=0
- return (dt,d,camera)=>{detail(camera);time+=dt;city(time,d);cabin.position.lerpVectors(a,b,.5-.49*Math.cos(time*.15))}
+ return (dt,d,camera)=>{return formaMotion.cableCar(dt,d,camera,detail,city,cabin,a,b,{get time(){return time},set time(v){time=v}})}
 }

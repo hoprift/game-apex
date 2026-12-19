@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/rio-wings.js'
 import * as T from 'three'
 import {formaAssets} from '../forma-assets.js'
 
@@ -131,19 +132,7 @@ export function macaw(variant=0,useForma=false){
  g.name='rio/macaw/'+id
  g.add(mesh)
  const weights=mesh.morphTargetInfluences
- g.userData.update=t=>{
-  const time=t*(1+id*.033)
-  const cycle=T.MathUtils.euclideanModulo(time,3.8),beat=time*2.63*4
-  const strength=T.MathUtils.smoothstep(cycle,0,.3)*(1-T.MathUtils.smoothstep(cycle,1.76,2.24))
-  // Periodic Catmull-Rom weights preserve velocity through mid-stroke.
-  const k=Math.floor(beat),f=beat-k,f2=f*f,f3=f2*f
-  weights[(k-1)&3]=strength*(-.5*f+f2-.5*f3)
-  weights[k&3]=strength*(1-2.5*f2+1.5*f3)
-  weights[(k+1)&3]=strength*(.5*f+2*f2-1.5*f3)
-  weights[(k+2)&3]=strength*(-.5*f2+.5*f3)
-  mesh.rotation.x=.032*Math.sin(3*time)-.057*strength*Math.sin(beat*Math.PI/2)
-  mesh.position.y=-.037*strength*Math.cos(beat*Math.PI/2)
- }
+ g.userData.update=t=>{return formaMotion.animate(t,id,T,weights,mesh)}
  g.userData.update(0)
  return g
 }

@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/mesa-frontier.js'
 import {point} from '../route.js'
 import {formaRig} from '../sole-forma.js'
 
@@ -47,5 +48,5 @@ export function frontier({scene,place,clear,heightAt}){
  for(const [x,z,h] of [[493,-500,.73],[601,-521,.83],[678,-494,1.08],[711,-449,.68],[547,-315,.8]]){
   if(clear(x,z,38))place('Mesa Split Rock',x,heightAt(x,z)-14,z,.77,1.28,h,1.35)
  }
- return t=>tails.forEach((tail,i)=>tail.rotation.z=.27*Math.sin(3*t+i))
+ return t=>formaMotion.animate(t,tails)
 }

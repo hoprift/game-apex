@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/presentation.js'
 import {formaInstances,updatePrefix} from './sole-forma.js'
 import * as T from 'three'
 import {course,length,wrap,limits,roadPoint,citySplit,divided,dirt,forked,gap,jumps,turn} from './route.js'
@@ -117,16 +118,7 @@ export function breakables(parent){
    const pieces=o.ribbon??parts
    for(let i=0;i<pieces.length;i++){
     const p=pieces[i],mesh=batches[p.shape],id=mesh.count++
-    const seed=i*7.7+o.d
-    const flight=.56+.47*Math.abs(Math.sin(seed))
-    const bounce=t<flight?t:(t-flight)%(.36)
-    const y=10*bounce*((t<flight?flight:.36)-bounce)
-    temp.position.set(p.x+t*(o.side*3+Math.sin(seed)*5),p.y+y,p.depth-o.speed*t*(.66+.31*Math.cos(seed)))
-    temp.position.applyQuaternion(o.q).add(o.p)
-    temp.quaternion.copy(o.q)
-    temp.rotateX(-t*(4+i));temp.rotateZ(t*6*Math.sin(seed))
-    temp.scale.set(p.w,p.h,p.z).multiplyScalar(1-T.MathUtils.smoothstep(t,1,1.45))
-    temp.updateMatrix()
+    formaMotion.debris(temp,p,o,t,i,T)
     mesh.setMatrixAt(id,temp.matrix)
     mesh.setColorAt(id,color.setHex(p.color))
    }

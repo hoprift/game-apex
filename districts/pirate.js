@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/pirate.js'
 import {formaActor} from '../sole-forma.js'
 import * as T from 'three'
 import {length,point,roadPoint,layout,halfWidth,narrowing,wrap} from '../route.js'
@@ -121,16 +122,7 @@ export default function pirate({scene,put,heightAt,clear,place=()=>false}){
   f(plank,-22,22,0,33,.52,2.2)
   const root=rig(d),hoist=formaActor('pirate',root,'Quay Hoist Carriage',0,18)
   const load=formaActor('pirate',root,'Dockside Sling Load',0,0,0,0,3,2,3)
-  machinery(d,0,(b,t)=>{
-   const x=-22+10*Math.sin(t*.68+d),h=1.5+3*(.5+.5*Math.cos(t*1.36+d*2))
-   if(hoist)hoist.position.x=x
-   else b(tar,x,20,0,3.1,1.6,2.5)
-   for(const z of [-1,1])b(cream,x,19.5-h/2,z,.17,h,.17)
-   if(!load){
-    b(plank,x,18.3-h,0,3.5,2.8,3.4)
-    for(const z of [-1,1])b(tar,x,18.3-h,z,3.58,2.89,.3)
-   }else load.position.set(x,16.9-h,0)
-  })
+  machinery(d,0,(b,t)=>{return formaMotion.sway(b,t,d,hoist,tar,cream,load,plank)})
  }
  for(let d=2648;d<2760;d+=8){
   const f=frame(roadPoint(d,6.7)),paint=[red,lagoon,0xf59a23][(d/8)%3]
@@ -207,11 +199,7 @@ export default function pirate({scene,put,heightAt,clear,place=()=>false}){
    for(let i=0;i<7;i++)f(limestone,8+i*4.3,18.3,0,2.3,2,9)
    for(const x of [10.3,31.2])f(brick,x,4,0,2,10,9.5)
   }
-  machinery(d,0,(b,t,a)=>{
-   const open=1-T.MathUtils.smoothstep(Math.abs(a-25),15,56)
-   for(let j=0;j<12;j++)b(tar,12.6+j*1.45,9+open*2.7,4.8,.22,6,.25)
-   b(oak,20.6,7+open*2.7,4.8,17,.5,.5)
-  })
+  machinery(d,0,(b,t,a)=>{return formaMotion.open(b,t,a,T,tar,oak)})
  }
  for(let d=3230;d<=3310;d+=4){
   const f=frame(point(d))
@@ -235,20 +223,7 @@ export default function pirate({scene,put,heightAt,clear,place=()=>false}){
  for(const d of [180,782,2250,2550,3210]){
   const root=rig(d)
   const gulls=Array.from({length:7},()=>formaActor('pirate',root,'Harbour Gull',0,0,0,0,2,2,2))
-  machinery(d,0,(b,t,a)=>{
-   const flight=1-T.MathUtils.smoothstep(Math.abs(a+32),28,105)
-   for(let j=0;j<7;j++){
-    const wing=.7*Math.sin(t*7+j)
-    const x=(d===3210?-32:-15)-j*.9+flight*(19+8*Math.sin(t+j)),y=1.4+flight*(18+5*Math.sin(j))+Math.cos(t*2+j)*.5
-    if(gulls[j]){
-     const gull=gulls[j]
-     gull.position.set(x,y,j*2.8)
-     gull.scale.x=2*Math.cos(wing);gull.rotation.z=wing*.25
-     continue
-    }
-    for(const s of [-1,1])b(cream,x+s*.73,y,j*2.8,1.75,.2,.6,s*wing)
-   }
-  })
+  machinery(d,0,(b,t,a)=>{return formaMotion.flight(b,t,a,T,d,gulls,cream)})
  }
  // The elevated lane forms the deck. Follow its tangent for each hull section.
  for(let t=56;t<=246;t+=3){
@@ -377,16 +352,5 @@ export default function pirate({scene,put,heightAt,clear,place=()=>false}){
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx)
  const surf=new T.Mesh(geo,new T.MeshBasicMaterial({color:0x25dadd,transparent:true,opacity:.64,side:T.DoubleSide}))
  scene.add(surf)
- return (time,distance=0)=>{
-  count=0
-  for(const run of machines)run(time,distance)
-  moving.count=count
-  moving.instanceMatrix.needsUpdate=moving.instanceColor.needsUpdate=true
-  surf.position.y=tide(time)*.78-.23
-  for(const {ship,d,wreck} of flotilla){
-   ship.position.y=(wreck?-5:-3)+.35*Math.sin(time+d)
-   ship.rotation.z=(wreck?.68:0)+.075*Math.sin(time*1.4+d)
-   ship.rotation.x=.06*Math.cos(time*.85+d)
-  }
- }
+ return (time,distance=0)=>{return formaMotion.port(time,distance,machines,moving,surf,tide,flotilla,{get count(){return count},set count(v){count=v}})}
 }

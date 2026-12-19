@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/sakura.js'
 import * as T from 'three'
 import {point} from '../route.js'
 import {formaActor} from '../sole-forma.js'
@@ -112,20 +113,5 @@ export default function sakura({scene,heightAt,put,clear,place=()=>false}){
    if(!place('Sakura Tea Bench',x,h+floor,z,angle+Math.PI/2,2.5,2.5,2.5))local(wood,0,floor+.71,0,2.15,1.42,5)
   }
  }
- return time=>{
-  for(const [index,{p,phase,actor}] of koi.entries()){
-   const a=time*.91+phase
-   fish.position.set(p.x+1.94*Math.sin(a),p.y+.24,p.z+2.75*Math.cos(a))
-   fish.rotation.y=Math.atan2(1.94*Math.cos(a),-2.75*Math.sin(a))
-   if(actor){
-    actor.position.copy(fish.position)
-    actor.position.y-=.14
-    actor.rotation.y=fish.rotation.y
-    continue
-   }
-   fish.updateMatrix()
-   school.setMatrixAt(index,fish.matrix)
-  }
-  if(school)school.instanceMatrix.needsUpdate=true
- }
+ return time=>{return formaMotion.animate(time,koi,fish,school)}
 }

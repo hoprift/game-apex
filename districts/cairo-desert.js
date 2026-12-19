@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/cairo-desert.js'
 import {point,halfWidth,narrowing} from '../route.js'
 import {formaActor} from '../sole-forma.js'
 import {oasis,oasisRadius,nileDistance} from '../cairo-terrain.js'
@@ -133,12 +134,8 @@ export function westernDesert({scene,place,heightAt,clear}){
    if(i)scene.add(bird)
    bird.scale.setScalar(flock?1.86:1.04)
    const radius=r+rand()*9,phase=i*(flock?.19:2.09)
-   birds.push(t=>{
-    const a=phase+t*(flock?.48:.29)
-    bird.position.set(x+sin(a)*radius,y+i*.7+sin(2*a)*3,z+cos(a)*radius)
-    bird.rotation.set(-.12*cos(2*a),a+PI/2,.31+.19*sin(a*3),'YXZ')
-   })
+   birds.push(t=>{return formaMotion.birds(t,{phase,flock,bird,x,sin,radius,y,i,z,cos,PI})})
   }
  }
- return t=>{clock.value=t;for(const fly of birds)fly(t)}
+ return t=>{return formaMotion.desert(t,clock,birds)}
 }

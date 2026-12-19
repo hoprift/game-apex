@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/dubai.js'
 import quay from './dubai-quay.js'
 import skyline from './dubai-skyline.js'
 import shopping from './dubai-shopping.js'
@@ -166,11 +167,5 @@ export default function dubai({scene,put,clear,heightAt,place=()=>false}){
  palm({place})
  landmarks({place})
  const animate=[street,waterfront,quay,skyline,shopping,airport,corniche].map(build=>build({scene,place}))
- return time=>{
-  for(const update of animate)update(time)
-  const t=time*.031*2*Math.PI
-  ferry.position.set(43*Math.cos(t),0,-34-9*Math.sin(t)).applyAxisAngle(axis,anchor.angle).add(anchor.p)
-  ferry.position.y=-2.05+.14*Math.sin(time*2)
-  ferry.rotation.y=anchor.angle+Math.atan2(9*Math.cos(t),-43*Math.sin(t))
- }
+ return time=>{return formaMotion.animate(time,animate,ferry,axis,anchor)}
 }

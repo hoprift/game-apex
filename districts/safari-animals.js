@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/safari-animals.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {point,wrap,length} from '../route.js'
@@ -124,19 +125,7 @@ function elephant(){
   for(let k=-1;k<=1;k++)oval(knee,0xc0ad9c,x+k*.193,.116,z-.378+.056*Math.abs(k),.097,.11,.08)
   legs.push({hip,knee,phase:s*f<0?PI:0})
  }
- return finish((b,t,motion)=>{
-  b[head].rotation.set(.08*sin(t*1.46),.23*sin(.86*t),.046*cos(t))
-  for(let i=0;i<ears.length;i++)b[ears[i]].rotation.y=sides[i]*(.07+.14*sin(t*3+i*.2))
-  trunk.forEach((id,i)=>{
-   b[id].rotation.x=.075*sin(t*1.53-i*.36)+.18*Math.pow(.5+.5*cos(t*.85),3)
-   b[id].rotation.z=.055*cos(t*1.1-i*.28)
-  })
-  b[tail].rotation.z=.36*sin(1.95*t)
-  for(const {hip,knee,phase} of legs){
-   b[hip].rotation.x=motion*.25*sin(t*2.7+phase)
-   b[knee].rotation.x=-motion*.28*Math.max(0,cos(t*2.7+phase))
-  }
- })
+ return finish((b,t,motion)=>{return formaMotion.elephant(b,t,motion,{head,sin,cos,ears,sides,trunk,tail,legs})})
 }
 
 
@@ -220,19 +209,7 @@ function grazer(tall){
  const tail=joint(root,0,h+.1,1.32*L)
  limb(tail,gold,[0,h+.1,1.32*L],[0,h*.53,1.59*L],.053,.035)
  oval(tail,dark,0,h*.52,1.6*L,.087,.266,.099,-.28)
- return finish((b,t,motion)=>{
-  const dip=Math.pow(.5+.5*sin(t*.97),3)
-  b[neck].rotation.x=-.043-.073*sin(t*2.72)-(tall?.396:.955)*dip*(1-motion)
-  b[head].rotation.y=.38*cos(1.37*t)
-  b[head].rotation.x=.075*cos(2*t)+(tall?.22:-.182)*dip
-  b[tail].rotation.z=.42*sin(2.4*t)
-  ears.forEach((id,i)=>b[id].rotation.z=.12*cos(t*4+i))
-  for(const {hip,knee,phase} of legs){
-   const a=t*(tall?2.7:6.4)+phase
-   b[hip].rotation.x=motion*.39*sin(a)
-   b[knee].rotation.x=-motion*.51*Math.max(0,cos(a))
-  }
- })
+ return finish((b,t,motion)=>{return formaMotion.giraffe(b,t,motion,{sin,neck,tall,head,cos,tail,ears,legs})})
 }
 
 function hippo(){
@@ -265,13 +242,7 @@ function hippo(){
    for(let j=-1;j<=1;j++)oval(root,dusk,s*.494+j*.107,.078,z-.184,.065,.074,.123)
   }
  }
- return finish((b,t)=>{
-  const yawn=Math.pow(.5+.5*cos(t*.862),6)
-  b[head].rotation.x=.075*sin(t)+.434*yawn
-  b[head].rotation.y=.19*sin(t*.762)
-  b[jaw].rotation.x=-.775*yawn
-  ears.forEach((ear,i)=>b[ear].rotation.x=.46*sin(17*t+i)*Math.pow(.5+.5*cos(t*2.7),5))
- })
+ return finish((b,t)=>{return formaMotion.yawn(b,t,cos,head,sin,jaw,ears)})
 }
 
 function fishEagle(){
@@ -308,15 +279,7 @@ function fishEagle(){
    oval(wrist,coffee,x*s,.09,-.108,.067,.034,.185,.144)
   }
  }
- return finish((b,t)=>{
-  const push=.5+.5*cos(t*1.5)
-  b[head].rotation.y=.3*sin(t*.71)
-  b[head].rotation.x=-.19+.15*cos(t*.85)
-  for(const {shoulder,wrist,s} of wings){
-   b[shoulder].rotation.z=s*(.038+.57*push*sin(t*9))
-   b[wrist].rotation.z=s*(.047+.42*push*sin(t*9-1.6))
-  }
- })
+ return finish((b,t)=>{return formaMotion.wings(b,t,cos,head,sin,wings)})
 }
 
 function lion(){
@@ -356,11 +319,7 @@ function lion(){
   for(let i=0;i<3;i++)limb(head,ivory,[s*.167,1.214+i*.023,-1.58],[s*.38,1.16+i*.06,-1.612],.006,.002)
  }
  oval(head,ink,0,1.319,-1.587,.101,.056,.055)
- return finish((b,t)=>{
-  b[head].rotation.set(.06*sin(t*1.35),.39*sin(t*.71),.045*cos(t))
-  b[tail].rotation.y=.82*sin(2*t)
-  b[tail].rotation.x=-.14*(1+sin(1.7*t))
- })
+ return finish((b,t)=>{return formaMotion.graze(b,t,head,sin,cos,tail)})
 }
 
 function flamingo(){
@@ -391,10 +350,7 @@ function flamingo(){
   oval(head,0xffdc67,s*.095,1.76,-.441,.022,.028,.028)
   eye(head,s*.111,1.76,-.444,.014)
  }
- return finish((b,t)=>{
-  b[body].rotation.x=-.095+.105*sin(t*.93)
-  b[head].rotation.set(-.19+.23*cos(t*1.77),.44*sin(t*1.25),0)
- })
+ return finish((b,t)=>{return formaMotion.idle(b,t,body,sin,head,cos)})
 }
 
 const species={lion,flamingo,elephant,hippo,eagle:fishEagle,zebra:()=>grazer(false),giraffe:()=>grazer(true)}
@@ -415,13 +371,7 @@ export function stride(actor,hip){
   }
   legs.push({pos,joints})
  }
- return angle=>{
-  const swing=sin(angle),drop=cos(angle)
-  for(const {pos,joints} of legs){
-   for(const [i,r,z,side] of joints)pos.setXYZ(i,pos.getX(i),hip-r*drop,z+r*swing*side)
-   pos.needsUpdate=true
-  }
- }
+ return angle=>{return formaMotion.stride(angle,sin,cos,legs,hip)}
 }
 
 const fauna={
@@ -434,16 +384,7 @@ function wildlifeModel(name){
  const animal=formaActor('savanna',group,fauna[name],0,name==='eagle'?-.24:0,0,Math.PI)
  if(!animal)return animalProp(name)
  const trot=name==='zebra'&&stride(animal,.72)
- group.userData.update=(t,gait=0)=>{
-  animal.rotation.y=Math.PI+.07*sin(t*1.6)
-  animal.rotation.z=.025*sin(t*2.7)
-  if(gait){
-   animal.position.y=.12*gait*Math.abs(sin(t*6))
-   trot(.51*gait*sin(t*6))
-  }
-  if(name==='eagle')animal.rotation.z=.17*sin(3*t)
-  else animal.scale.y=1+.014*sin(t*3)
- }
+ group.userData.update=(t,gait=0)=>{return formaMotion.gait(t,gait,animal,sin,trot,name)}
  return group
 }
 
@@ -472,11 +413,7 @@ export default function wildlife({scene,heightAt}){
  }
  // A family trots in a closed loop beside the road. Slow the gait where
  // the running line bends back toward the other zebras.
- for(let i=0;i<6;i++)add('zebra',188,i===1||i===4?1.09:1.55,(model,t)=>{
-  const a=t*.152+i*1.03
-  place(model,188+27*sin(a),-26.7+6.6*cos(a),Math.atan2(6.6*sin(a),27*cos(a)))
-  model.userData.update(t+.48*i,.25+.75*Math.abs(cos(a)))
- })
+ for(let i=0;i<6;i++)add('zebra',188,i===1||i===4?1.09:1.55,(model,t)=>{return formaMotion.roaming(model,t,i,place,sin,cos)})
  // Keep the calf between the two adults. Each animal turns and feeds on
  // its own clock instead of the entire herd mirroring the same pose.
  for(const [name,d,x,yaw,scale] of [
@@ -489,20 +426,12 @@ export default function wildlife({scene,heightAt}){
   ['zebra',2460,-19,-1.48,1.52],['zebra',2468,-21,-2.37,1.32],
   ['giraffe',4145,-21,-1.04,1.69],['giraffe',4158,-19,-2.23,1.15]
  ]){
-  add(name,d,scale,(model,t)=>{
-   place(model,d,x,yaw)
-   model.userData.update(t+d*.371)
-  })
+  add(name,d,scale,(model,t)=>{return formaMotion.standing(model,t,place,d,x,yaw)})
  }
  const ring=new T.RingGeometry(.95,1,44).rotateX(-PI/2)
  for(const d of [341,3340]){
   const {p}=point(d)
-  for(let i=0;i<3;i++)add('eagle',d,1.58+.21*i,(model,t)=>{
-   const a=t*.31+1.93*i,r=26+i*7
-   model.position.set(p.x+cos(a)*r,p.y+13+3*i+1.16*sin(a*2),p.z+sin(a)*r-(d===341?0:68))
-   model.rotation.set(.062*cos(2*a),PI-a,-.31,'YXZ')
-   model.userData.update(t+.781*i)
-  })
+  for(let i=0;i<3;i++)add('eagle',d,1.58+.21*i,(model,t)=>{return formaMotion.flight(model,t,i,p,cos,sin,d,PI)})
  }
  const wake=new T.MeshBasicMaterial({color:0xbcecd9,transparent:true,opacity:.59,depthWrite:false})
  for(const [d,x,z,yaw,scale] of [
@@ -512,28 +441,9 @@ export default function wildlife({scene,heightAt}){
  ]){
   const ripple=new T.Mesh(ring,wake)
   scene.add(ripple)
-  add('hippo',d,scale,(model,t)=>{
-   ripple.visible=model.visible
-   if(!model.visible)return
-   const a=t+.31*x,depth=1.285-.347*cos(.862*a)
-   model.position.set(x+sin(a*.42),waterLevel-depth*scale,z+cos(a*.57))
-   model.rotation.y=yaw+.22*sin(.37*a)
-   model.userData.update(a)
-   ripple.position.copy(model.position);ripple.position.y=waterLevel+.065
-   ripple.rotation.y=model.rotation.y
-   const r=scale*(1.15+.12*sin(2.2*a))
-   ripple.scale.set(r,1,1.9*r)
-  })
+  add('hippo',d,scale,(model,t)=>{return formaMotion.ripple(model,t,{ripple,x,cos,sin,waterLevel,scale,z,yaw})})
  }
- return (t,d)=>{
-  for(const {model,d:mark,move} of actors){
-   const delta=wrap(d-mark+length/2)-length/2
-   const visible=delta>-370&&delta<265
-   if(!visible&&!model.visible)continue
-   model.visible=visible
-   move(model,t)
-  }
- }
+ return (t,d)=>{return formaMotion.herd(t,d,actors,wrap,length)}
 }
 
 

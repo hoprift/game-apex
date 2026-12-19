@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/safari-terrain.js'
 import * as T from 'three'
 import {waterLevel,waterDistance} from '../safari-terrain.js'
 
@@ -111,5 +112,5 @@ export default function safariTerrain({scene,clear,place=()=>false}){
   scene.add(massif(mass,i,clear))
  }
  reservoirs(scene,clock)
- return time=>{clock.value=time}
+ return time=>{return formaMotion.animate(time,clock)}
 }

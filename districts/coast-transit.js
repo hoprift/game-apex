@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/coast-transit.js'
 import * as T from 'three'
 import {formaActor,formaRig} from '../sole-forma.js'
 
@@ -19,12 +20,7 @@ function skytrain({scene,place,clear}){
   scene.add(wagon)
   cars.push(wagon)
  }
- return t=>cars.forEach((mesh,i)=>{
-  const u=T.MathUtils.euclideanModulo(t*20-i*9.5+91,length)/length
-  mesh.position.copy(curve.getPointAt(u))
-  const v=curve.getTangentAt(u)
-  mesh.rotation.y=Math.atan2(v.x,v.z)
- })
+ return t=>formaMotion.rail(t,cars,T,length,curve)
 }
 
 function flyover(scene){
@@ -37,22 +33,7 @@ function flyover(scene){
  const base=pos?.clone()
  if(banner)banner.levels[1].distance=185
  if(banner)banner.levels[2].distance=280
- return t=>{
-  const phase=T.MathUtils.euclideanModulo(t,23)
-  const approach=1-T.MathUtils.smoothstep(phase,7,9.5)
-  const climb=T.MathUtils.smoothstep(phase,9.5,13)
-  plane.position.set(412,40+2*Math.sin(t)+21*approach+36*climb,-662+24*phase)
-  plane.visible=phase<22
-  if(!plane.visible)return
-  rotor.rotation.z=t*39
-  plane.rotation.z=.09*Math.sin(t*1.7)
-  if(!pos)return
-  for(let i=0;i<pos.count;i++){
-   const x=base.getX(i)
-   pos.setZ(i,base.getZ(i)+.38*Math.sin(x*.6+t*7)*(9.66-x)/19.32)
-  }
-  pos.needsUpdate=true
- }
+ return t=>{return formaMotion.aircraft(t,T,plane,rotor,pos,base)}
 }
 
 export default function transit(ctx){

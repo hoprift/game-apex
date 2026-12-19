@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/rio-cascade.js'
 import * as T from 'three'
 import {point} from '../route.js'
 import {rio} from '../rio-map.js'
@@ -79,17 +80,7 @@ export function cascade({scene,put,clear,heightAt,place}){
  const dots=Array.from({length:spray.count},()=>[rand(),rand()*31-15.5,.4+rand()*.95])
  const tmp=new T.Object3D()
  scene.add(spray)
- function animate(t){
-  time.value=t
-  dots.forEach(([phase,z,size],i)=>{
-   const a=(t*.69+phase)%1
-   const x=1024-a*8+Math.sin(z*12)
-   tmp.position.set(x,riverY(x)+size*7*a*(1-a),riverZ(x)+z)
-   tmp.scale.set(2*size,size*(1-a),size)
-   tmp.updateMatrix();spray.setMatrixAt(i,tmp.matrix)
-  })
-  spray.instanceMatrix.needsUpdate=true
- }
+ function animate(t){return formaMotion.animate(t,time,dots,tmp,riverY,riverZ,spray)}
  animate(0);spray.computeBoundingSphere();spray.boundingSphere.radius+=10
  return animate
 }

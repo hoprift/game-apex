@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/cairo.js'
 import {westernDesert} from './cairo-desert.js'
 import {atLanding,riverLife} from './cairo-nile.js'
 import {giza} from './cairo-giza.js'
@@ -7,17 +8,7 @@ import {nile,nileDistance,nileX,waterLevel} from '../cairo-terrain.js'
 import {length,point} from '../route.js'
 
 // Two long reaches and semicircular turns keep the bow aligned with the current path.
-export function cruise(time){
- const radius=34,reach=530,turn=Math.PI*radius,loop=2*(reach+turn)
- let d=(time*6+156)%loop
- const side=d<loop/2?1:-1
- d%=loop/2
- const a=Math.max(0,d-reach)/radius
- const z=side*(Math.min(reach,d)-reach/2+radius*Math.sin(a))
- const x=nileX(z)+side*radius*Math.cos(a)
- const slope=.128*Math.cos(z*.008)-.084*Math.sin(z*.021)
- return {x,z,yaw:Math.atan2(side*(slope*Math.cos(a)-Math.sin(a)),side*Math.cos(a))}
-}
+export function cruise(time){return formaMotion.cruise(time,nileX)}
 
 export default function cairo(ctx){
  const {scene,place,heightAt,clear}=ctx
@@ -118,15 +109,5 @@ export default function cairo(ctx){
  }
  const animateDesert=westernDesert(ctx)
  const boat=formaActor('cairo',scene,'Cairo Nile Houseboat')
- return time=>{
-  water(time)
-  animateRiver(time)
-  animateGiza(time)
-  animateDesert(time)
-  animateCity(time)
-  if(!boat)return
-  const {x,z,yaw}=cruise(time)
-  boat.position.set(x,waterLevel-.8+.07*Math.sin(time*1.6),z)
-  boat.rotation.set(.009*Math.cos(time),yaw,.014*Math.sin(time*1.3),'YXZ')
- }
+ return time=>{return formaMotion.river(time,{water,animateRiver,animateGiza,animateDesert,animateCity,boat,cruise,waterLevel})}
 }

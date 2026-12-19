@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/cairo-giza.js'
 import {formaActor} from '../sole-forma.js'
 import {trail} from '../cairo-terrain.js'
 import {point,length} from '../route.js'
@@ -103,18 +104,5 @@ export function giza({scene,place,heightAt,clear}){
  const balloons=[[-302,-175,112,1.55],[-125,-359,63,1.22],[88,-270,57,1.1],[-35,-398,96,1.75]].map(([x,z,y,s])=>({
   mesh:formaActor('cairo',scene,'Cairo Sunrise Balloon',x,y,z,0,s,s,s),x,y,z
  }))
- return time=>{
-  rovers.forEach((car,i)=>{
-   if(!car)return
-   const {x,z,yaw}=excursion(time*7+i*2*half/3)
-   const rise=heightAt(x+sin(yaw),z+cos(yaw))-heightAt(x-sin(yaw),z-cos(yaw))
-   car.position.set(x,heightAt(x,z),z)
-   car.rotation.set(-Math.atan2(rise,2),yaw,0,'YXZ')
-  })
-  balloons.forEach(({mesh,x,y,z},i)=>{
-   if(!mesh)return
-   mesh.position.set(x+sin(time*.023+i)*31,y+sin(time*.093+i)*5,z+cos(time*.034+i)*22)
-   mesh.rotation.set(.022*sin(time*.27+i),time*.045+i,.019*cos(time*.33+i),'YXZ')
-  })
- }
+ return time=>{return formaMotion.animate(time,{rovers,excursion,half,heightAt,sin,cos,balloons})}
 }

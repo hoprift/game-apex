@@ -1,0 +1,6 @@
+
+# Forma audio and animation export, pinned byte for byte
+forma-media/** -text
+
+# Forma audio and animation export, pinned byte for byte
+forma-motion/** -text

@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/leipzig-park.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {blocks,point,islandWidth,widening,wrap} from '../route.js'
@@ -136,7 +137,7 @@ function landscape(scene,place,put,random,updates){
    }
   `)
  }
- updates.push(t=>tide.value=t)
+ updates.push(t=>formaMotion.tide(t,tide))
  const ground=new T.Mesh(geometry,material)
  ground.name='Leipzig · Parkwege und Flutbett'
  scene.add(ground)
@@ -183,7 +184,7 @@ export default function park({scene,put,sign,clear,place=()=>false}){
   put(choose([0x633326,0x412734,shirt]),x,y+2.12*r,z,.61,.23,.55)
   if(wave){
    const phase=rand()*tau
-   updates.push(t=>moving(shirt,x+.49,y+1.65*r,z,.26,.88,.25,0,-.7+.55*Math.sin(t*5+phase)))
+   updates.push(t=>formaMotion.wave(t,{moving,shirt,x,y,r,z,phase}))
   }
  }
  function tree(x,z,h,ornamental=false){
@@ -314,32 +315,7 @@ export default function park({scene,put,sign,clear,place=()=>false}){
   const speed=shell?.087:.083
   const hull=shell?formaActor('leipzig',fleet,'Elster Racing Four',0,0,0,0,1,1.55,1.75)
    :formaActor('leipzig',fleet,'Clara Lake Double')
-  updates.push(t=>{
-   const a=t*speed+phase,x=cx+rx*sin(a),z=cz+rz*cos(a)
-   const yaw=atan2(rx*cos(a),-rz*sin(a)),c=cos(yaw),s=sin(yaw)
-   const y=.23+.053*sin(3*t+phase),l=shell?12:5.7,w=shell?1.65:2.26
-   if(hull){
-    hull.position.set(x,y-.47,z)
-    hull.rotation.y=yaw+(shell?0:-PI/2)
-   }
-   if(!hull){
-    moving(color,x,y,z,w,.73,l,yaw)
-    moving(birch,x,y+.34,z,w*.76,.18,l*.94,yaw)
-   }
-   for(const side of sides){
-    if(!hull)moving(color,x+s*l*.51*side,y+.04,z+c*l*.51*side,w*.68,.55,1.3,yaw)
-    moving(0xc5ede1,x-s*(l*.51+1.6)+c*w*.72*side,-.16,z-c*(l*.51+1.6)-s*w*.72*side,.22,.07,4.8,yaw-side*.23)
-   }
-   const seats=shell?4:2
-   for(let j=0;j<seats;j++){
-    const k=(j-(seats-1)*.5)*2.5,u=x+k*s,v=z+k*c
-    const stroke=sin(t*3+phase)
-    moving(shell?blue:coral,u,y+1,v,.83,1.2,.72,yaw)
-    moving(0xffbf89,u,y+1.91,v,.56,.58,.55,yaw)
-    const r=j%2?1:-1
-    moving(wood,u+c*r,y+.8,v-s*r,5.4,.15,.21,yaw+.47*stroke*r,r*(-.23+.18*cos(t*3+phase)))
-   }
-  })
+  updates.push(t=>{return formaMotion.orbit(t,{speed,phase,cx,rx,sin,cz,rz,cos,atan2,shell,hull,PI,moving,color,birch,sides,blue,coral,wood})})
  }
  for(let i=0;i<5;i++)boat(584,253,99,39,i*tau/5,true,i%2?coral:brass)
  for(let i=0;i<4;i++)boat(653,544,76,21,i*tau/4,false,bunting[i])
@@ -429,36 +405,7 @@ export default function park({scene,put,sign,clear,place=()=>false}){
  // path by arc length. Feet follow the crank and knees bend at each turn.
  const rideLength=cyclePath.getLength()
  for(const [lead,shirt] of [[0,coral],[18,blue],[31,brass],[132,mint],[156,plum]]){
-  updates.push(t=>{
-   const distance=lead+t*9.6,u=T.MathUtils.euclideanModulo(distance/rideLength,1)
-   const pos=cyclePath.getPointAt(u),v=cyclePath.getTangentAt(u),yaw=atan2(-v.z,v.x)
-   function part(color,x,y,z,w,h,l,roll=0){
-    moving(color,pos.x+v.x*x-v.z*z,y-.18,pos.z+v.z*x+v.x*z,w,h,l,yaw,roll)
-   }
-   function rod(color,x,y,a,b,z,w){
-    part(color,(x+a)/2,(y+b)/2,z,hypot(x-a,y-b),w,w,atan2(b-y,a-x))
-   }
-   for(const s of sides){
-    for(let i=0;i<10;i++){
-     const a=i*tau/10
-     part(ink,s*.88+.53*cos(a),.58+.53*sin(a),0,.37,.11,.14,a+PI/2)
-    }
-    rod(shirt,s*.88,.58,s*.47,1.36,0,.13)
-    rod(shirt,s*.88,.58,0,.59,0,.12)
-    const px=s*.28*sin(distance*.94),py=.59+s*.28*cos(distance*.94)
-    const dx=px+.32,dy=py-1.42,bend=Math.sqrt(Math.max(0,.61**2/(dx*dx+dy*dy)-.25))
-    const kx=-.32+dx/2-dy*bend,ky=1.42+dy/2+dx*bend
-    rod(ink,-.32,1.42,kx,ky,s*.19,.22)
-    rod(ink,kx,ky,px,py,s*.19,.16)
-    part(birch,px+.06,py,s*.19,.39,.14,.22)
-   }
-   part(ink,0,1.29,0,1.16,.13,.15)
-   part(shirt,.01,1.79,0,.96,.62,.56,.67)
-   part(0xf2bc80,.49,2.25,0,.51,.51,.52)
-   part(shirt,.49,2.56,0,.74,.24,.63)
-   rod(shirt,.18,2,.61,1.46,0,.27)
-   part(ink,.61,1.42,0,.17,.17,1.05)
-  })
+  updates.push(t=>{return formaMotion.train(t,{lead,T,rideLength,cyclePath,atan2,moving,hypot,sides,tau,ink,cos,sin,PI,shirt,birch})})
  }
  for(let d=2774;d<2900;d+=22)flowerBed(d,-14.5,12)
  for(const s of sides){
@@ -472,32 +419,13 @@ export default function park({scene,put,sign,clear,place=()=>false}){
   put(birch,wheelX,35,wheelZ+s*7.6,5,1.4,5,PI/2,'cylinder',PI/2)
  }
  put(teal,wheelX,1,wheelZ,16,2.4,24)
- updates.push(t=>{
-  for(let i=0;i<20;i++){
-   const a=t*.185+i*PI/10,b=a+PI/20
-   const x=wheelX+28*cos(a),y=35+28*sin(a)
-   moving(birch,wheelX+14*cos(a),35+14*sin(a),wheelZ,28,.54,.56,0,a)
-   for(const s of sides){
-    const z=wheelZ+2.6*s
-    moving(i%2?brass:coral,wheelX+27.66*cos(b),35+27.66*sin(b),z,8.85,.85,.85,0,b+PI/2)
-    moving(birch,wheelX+23*cos(b),35+23*sin(b),z,7.39,.31,.31,0,b+PI/2)
-    moving(i%2?blue:mint,wheelX+25.37*cos(b),35+25.37*sin(b),z,9.35,.41,.42,0,b+PI/2+(i%2?.54:-.54))
-    moving(birch,x,y,z,1.1,1.1,1.1)
-   }
-   moving(teal,x,y,wheelZ,.58,.58,6)
-   moving(bunting[i%6],x,y-3,wheelZ,4,1.7,4)
-   moving(ink,x,y-1.6,wheelZ,3.8,1.5,3.8)
-   moving(birch,x,y-.63,wheelZ,4.2,.55,4.2)
-  }
- })
+ updates.push(t=>{return formaMotion.circle(t,{PI,wheelX,cos,sin,moving,birch,wheelZ,sides,brass,coral,blue,mint,teal,bunting,ink})})
 
  // The three balloons share a single striped fabric mesh, each with a
  // wicker basket, suspension cords and a slower vertical drift.
  const balloons=Array.from({length:3},()=>formaActor('leipzig',fleet,'Clara Festival Balloon'))
  let envelopes
- if(balloons[0])updates.push(t=>balloons.forEach((balloon,i)=>{
-  balloon.position.set(305+i*241+33*sin(i+t*.09),43.5+i*11+11*sin(i+t*.3),240+106*cos(i*3+t*.08))
- }))
+ if(balloons[0])updates.push(t=>formaMotion.balloons(t,balloons,sin,cos))
  else{
   const profile=[[2,5],[3,8],[7,13],[9,18],[8,23],[5,26],[0,27]]
   const cloth=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),16).toNonIndexed()
@@ -512,16 +440,7 @@ export default function park({scene,put,sign,clear,place=()=>false}){
   envelopes.frustumCulled=false
   scene.add(envelopes)
   const balloon=new T.Matrix4()
-  updates.push(t=>{
-   for(let i=0;i<3;i++){
-    const x=305+i*241+33*sin(i+t*.09),z=240+106*cos(i*3+t*.08)
-    const y=45+i*11+11*sin(i+t*.3)
-    moving(wood,x,y,z,4,3,4)
-    for(const s of sides)moving(ink,x+2*s,y+3,z,.18,5,.18,0,-s*.13)
-    envelopes.setMatrixAt(i,balloon.makeTranslation(x,y,z))
-   }
-   envelopes.instanceMatrix.needsUpdate=true
-  })
+  updates.push(t=>{return formaMotion.clouds(t,{sin,cos,moving,wood,sides,ink,envelopes,balloon})})
  }
 
  // Ten bays of filigree between slender cast-iron posts, rising to a
@@ -583,17 +502,7 @@ export default function park({scene,put,sign,clear,place=()=>false}){
   const x=stage.x+3.4-Math.abs(i)*.45,z=stage.z+i*2.35
   visitor(x,z,1.93,false,coral)
   const trumpet=formaActor('leipzig',fleet,'Park Brass Trumpet',0,0,0,0,3.55,3.55,3.55)
-  updates.push(t=>{
-   const note=.14+.26*sin(t*4.5+i*.67)
-   if(trumpet){
-    trumpet.rotation.z=note
-    trumpet.position.set(x+cos(note)+.36*sin(note),3.58+sin(note)-.36*cos(note),z)
-    return
-   }
-   moving(brass,x+.85,3.58+note*.85,z,1.74,.22,.25,0,note)
-   moving(brass,x+1.79,3.58+note*1.79,z,.48,.73,.77,0,note)
-   moving(0xa3672c,x+2.06,3.58+note*2.06,z,.09,.56,.58,0,note)
-  })
+  updates.push(t=>{return formaMotion.notes(t,{sin,i,trumpet,x,cos,z,moving,brass})})
  }
  for(const offset of [-1,1]){
   for(let i=0;i<5;i++){
@@ -684,16 +593,5 @@ export default function park({scene,put,sign,clear,place=()=>false}){
   tree(x,z,16+rand()*9)
  }
  if(fleet.children.length)scene.add(fleet)
- return (t,d=2800)=>{
-  const distance=wrap(d)
-  const active=distance>1100&&distance<4060
-  actors.visible=fleet.visible=active
-  if(envelopes)envelopes.visible=active
-  if(!active)return
-  count=0
-  for(const update of updates)update(t)
-  actors.count=count
-  actors.instanceMatrix.needsUpdate=true
-  actors.instanceColor.needsUpdate=true
- }
+ return (t,d=2800)=>{return formaMotion.park(t,d,wrap,actors,fleet,envelopes,updates,{get count(){return count},set count(v){count=v}})}
 }

@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/leipzig-centre.js'
 import * as T from 'three'
 import {point,halfWidth,narrowing} from '../route.js'
 
@@ -530,34 +531,12 @@ function animation(scene){
  flagPositions().forEach(({x,z},index)=>{
   const main=index%2?0x134d95:0xfab821
   const alternate=index%2?0xffdc5d:0x155695
-  strip(12,i=>i===2||i===3||i===10?alternate:main,(t,p,first,n)=>{
-   for(let i=0;i<=n;i++){
-    const u=i/n,wave=t*3.4+index+i*.44
-    const y=9.6-u*5
-    p.setXYZ(first+i*2,x,y,z)
-    p.setXYZ(first+i*2+1,x+1.25+.52*sin(wave),y+.23*cos(wave),z+2.55+.24*cos(wave))
-   }
-  })
+  strip(12,i=>i===2||i===3||i===10?alternate:main,(t,p,first,n)=>{return formaMotion.arc(t,p,first,n,index,x,z,sin,cos)})
  })
  for(let i=0;i<8;i++){
   const a=i*PI/4,dx=cos(a),dz=sin(a)
   const reach=.79*(1+.095*cos(4*a))
-  for(let axis=0;axis<2;axis++)strip(18,j=>j%3===0?0xf5ffff:0x78dfed,(t,p,first,n)=>{
-   const height=4.8+1.8*sin(t*2.35+i*PI/2)
-   for(let j=0;j<=n;j++){
-    const u=j/n,r=.135+.042*sin(j-t*15)
-    const x=fountainX+dx*(9.7+(reach*22-9.7)*u)
-    const z=fountainZ+dz*(9.7+(reach*14-9.7)*u)
-    const y=4.73-3.85*u+height*4*u*(1-u)
-    if(axis){
-     p.setXYZ(first+2*j,x,y+r,z)
-     p.setXYZ(first+2*j+1,x,y-r,z)
-    }else{
-     p.setXYZ(first+2*j,x+r*dz,y,z-r*dx)
-     p.setXYZ(first+2*j+1,x-r*dz,y,z+r*dx)
-    }
-   }
-  })
+  for(let axis=0;axis<2;axis++)strip(18,j=>j%3===0?0xf5ffff:0x78dfed,(t,p,first,n)=>{return formaMotion.jet(t,p,first,n,{sin,i,PI,fountainX,dx,reach,fountainZ,dz,axis})})
  }
  const geo=new T.BufferGeometry()
  const pos=new T.Float32BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage)

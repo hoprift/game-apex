@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/mesa.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {point} from '../route.js'
@@ -90,11 +91,7 @@ export default function mesa({scene,put,heightAt,clear,place=()=>false}){
   const floor=p.level
   const line=new T.Mesh(new T.BoxGeometry(.14,1,.14),new T.MeshLambertMaterial({color:ink}))
   group.add(line)
-  skips.push(t=>{
-   const y=13+10*Math.sin(t*.57+x)
-   cage.position.y=floor+y-(actor?1.76:0)
-   line.position.y=floor+(26+y)/2;line.scale.y=26-y
-  })
+  skips.push(t=>{return formaMotion.animate(t,x,cage,floor,actor,line)})
  }
  headframe(357,175,0)
  headframe(72,174,-.61)

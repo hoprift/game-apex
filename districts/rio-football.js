@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/rio-football.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 
@@ -60,44 +61,10 @@ export function football(useForma=false){
  }
  group.add(ball)
  const homes=[[-5,-2.1],[4,2.5],[5,-2.6],[-4,2.1]]
- function feet(i,t){
-  const [x,z]=homes[i]
-  return [x+Math.sin(2*t+i)*.76,z+.58*Math.sin(3*t+i)]
- }
+ function feet(i,t){return formaMotion.feet(i,t,homes)}
  const skin=[0x9a5437,0xcf8655,0x743c30,0xf5b37a]
  let initialized=false
- function update(t){
-  const beat=t/1.5,pass=Math.floor(beat),f=beat-pass,i=pass%4
-  const [x,z]=feet(i,1.5*pass),[X,Z]=feet((i+1)%4,1.5*(pass+1))
-  ball.position.set(x+(X-x)*f,.17+2.5*f*(1-f),z+(Z-z)*f)
-  ball.rotation.set(t*6,0,t*8)
-  let n=0
-  for(let k=0;k<4;k++){
-   const [px,pz]=feet(k,t),a=Math.atan2(-px,-pz)
-   const sn=Math.sin(a),cs=Math.cos(a),bob=.035*Math.cos(16*t+k)
-   function limb(color,u,y,v,w,h,d,angle=0){
-    tmp.position.set(px+u*cs+v*sn,y+bob,pz-u*sn+v*cs)
-    tmp.scale.set(w,h,d);tmp.rotation.set(angle,a,0,'YXZ');tmp.updateMatrix()
-    if(!initialized)kids.setColorAt(n,new T.Color(color))
-    kids.setMatrixAt(n++,tmp.matrix)
-   }
-   const jersey=k%2?blue:yellow
-   limb(jersey,0,.93,0,.48,.54,.31)
-   limb(k%2?white:blue,0,.61,0,.47,.19,.3)
-   limb(skin[k],0,1.37,0,.39,.39,.39)
-   limb(k===3?0x5b3325:0x291e28,0,1.57,-.03,.44,.17,.41)
-   for(const s of [-1,1]){
-    const swing=.45*Math.sin(8*t+k)*s
-    const kick=k===i&&s===1?1.12*Math.max(0,1-f*4):0
-    limb(jersey,s*.31,1,0,.14,.23,.21,swing)
-    limb(skin[k],s*.31,.81,-.19*Math.sin(swing),.13,.25,.16,swing)
-    limb(skin[k],s*.13,.34,.15*Math.sin(swing+kick),.16,.45,.18,-swing-kick)
-    limb(white,s*.13,.105+.38*(1-Math.cos(swing+kick)),.07+.38*Math.sin(swing+kick),.17,.13,.29,-swing-kick)
-   }
-  }
-  kids.instanceMatrix.needsUpdate=true
-  initialized=true
- }
+ function update(t){return formaMotion.pass(t,{feet,ball,tmp,kids,T,blue,yellow,white,skin},{get initialized(){return initialized},set initialized(v){initialized=v}})}
  group.userData.update=update
  update(0)
  return group

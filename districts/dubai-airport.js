@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/dubai-airport.js'
 import {point} from '../route.js'
 import {formaActor,formaRig} from '../sole-forma.js'
 
@@ -58,21 +59,11 @@ export default function dubaiAirport({scene,place}){
   const {root,joints:{fork}}=truck
   formaActor('dubai',fork,'Dock Banded Freight',0,.12)
   root.rotation.y=angle+quarter
-  animations.push(time=>{
-   const phase=time*.87+d
-   const x=-5+6.6*Math.cos(phase)
-   root.position.set(p.x+x*c,p.y,p.z-x*s)
-   fork.position.y=1.65+1.17*Math.sin(phase)
-  })
+  animations.push(time=>{return formaMotion.runway(time,d,root,p,c,s,fork)})
  }
  // The propeller aircraft banks over the water, clear of the main jet.
  const plane=formaRig('dubai',scene,'Coast Banner Plane',{rotor:[0,0,6.24]})
- if(plane)animations.push(time=>{
-  const a=time*.31+1.5
-  plane.root.position.set(495+114*Math.sin(a),81+6*Math.cos(a*2),100+114*Math.cos(a))
-  plane.root.rotation.set(.1*Math.sin(a*2),a+quarter,.38,'YXZ')
-  plane.joints.rotor.rotation.z=time*38
- })
+ if(plane)animations.push(time=>{return formaMotion.aircraft(time,plane,quarter)})
  const update=time=>{for(const animate of animations)animate(time)}
  update(0)
  return update

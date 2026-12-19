@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/port.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {point,stations,extraWidth,course,deckOffset,deckHeight,length,interior,inSector,gap,forked,crossingBank,halfWidth,narrowing,layout} from '../route.js'
@@ -158,9 +159,5 @@ export default function port({scene,put,clear,heightAt,place=()=>false}){
   }
  }
  scene.add(launch)
- return time=>{
-  const a=time*.13
-  launch.position.set(412+103*Math.cos(a),-1.9+.15*Math.sin(time*3),-214+41*Math.sin(a))
-  launch.rotation.y=Math.atan2(103*Math.sin(a),-41*Math.cos(a))
- }
+ return time=>{return formaMotion.animate(time,launch)}
 }

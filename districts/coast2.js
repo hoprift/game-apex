@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/coast2.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {point,layout,deckOffset,halfWidth,narrowing,wrap} from '../route.js'
@@ -186,21 +187,5 @@ export default function coast({scene,heightAt,clear,put,place=()=>false}){
   a((d-layout.cut)%12?rose:lagoon,-2.05,1.31,0,2.31,1.6,4.74)
   for(const z of [-1.52,1.52])a(pearl,-.87,1.31,z,.14,1.67,.18)
  }
- return (time,d)=>{
-  const u=wrap(d)
-  const visible=u>575&&u<1290
-  if(fountain)fountain.visible=visible
-  if(!visible&&!jet)return
-  jets.forEach((v,i)=>{
-   const h=.7+1.7*(1+Math.sin(time*3.7-i*.59))
-   if(jet){
-    const weight=visible?(h+.62-basinY-streamY)/(peak-streamY):0
-    for(const {object} of v.levels)object.morphTargetInfluences[0]=weight
-    return
-   }
-   m.position.copy(v);m.position.y+=.62+h/2
-   m.scale.set(1,h,1);m.updateMatrix();fountain.setMatrixAt(i,m.matrix)
-  })
-  if(fountain)fountain.instanceMatrix.needsUpdate=true
- }
+ return (time,d)=>{return formaMotion.animate(time,d,{wrap,fountain,jet,jets,basinY,streamY,peak,m})}
 }

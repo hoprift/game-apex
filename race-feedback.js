@@ -1,3 +1,4 @@
+import * as formaMotion from './forma-motion/presentation.js'
 // Choose the clearest corner around distance zero once per course.
 export function placeFlag(samples){
  const [x,y]=samples[0]
@@ -101,11 +102,6 @@ export function perfectAction(event,value){
  panel.hidden=false
  for(const animation of panel.getAnimations())animation.cancel()
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- const animation=panel.animate([
-  {opacity:0,translate:reduced?'none':'0 14px'},
-  {opacity:1,translate:'none',offset:.12},
-  {opacity:1,translate:'none',offset:.76},
-  {opacity:0,translate:reduced?'none':'0 -9px'}
- ],1350)
+ const animation=formaMotion.award(panel,reduced)
  animation.onfinish=()=>{panel.hidden=true}
 }

@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/safari-springbok.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {rig,stride} from './safari-animals.js'
@@ -9,11 +10,7 @@ export function springbok(){
  const buck=formaActor('savanna',group,'Kalahari Springbok',0,0,0,Math.PI)
  if(buck){
   const gallop=stride(buck,.6)
-  group.userData.update=t=>{
-   gallop(.74*Math.sin(t*10))
-   buck.position.y=.47*Math.abs(Math.sin(t*5))
-   buck.rotation.x=.15*Math.sin(t*10)
-  }
+  group.userData.update=t=>{return formaMotion.gallop(t,gallop,buck)}
   return group
  }
  if(!create)create=build()
@@ -56,15 +53,5 @@ function build(){
    legs.push({hip,knee,phase:(end>0?Math.PI:0)+s*.38})
   }
  }
- return finish((b,t)=>{
-  const a=10.4*t
-  b[root].position.y=.079+.16*Math.sin(a)**2+.36*Math.max(0,Math.sin(t*2.35))**12
-  b[neck].rotation.x=.08*Math.sin(a+.4)
-  b[head].rotation.x=-.07*Math.sin(a)
-  b[tail].rotation.x=.45+.21*Math.sin(a)
-  for(const {hip,knee,phase} of legs){
-   b[hip].rotation.x=.79*Math.sin(a+phase)
-   b[knee].rotation.x=-.78*Math.max(0,Math.cos(a+phase))
-  }
- })
+ return finish((b,t)=>{return formaMotion.jump(b,t,root,neck,head,tail,legs)})
 }

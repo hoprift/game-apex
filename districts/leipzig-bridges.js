@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/leipzig-bridges.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {course,point,halfWidth,narrowing,wrap} from '../route.js'
@@ -201,10 +202,5 @@ export default function bridges({scene,put,sign,tree,place=()=>false}){
   hull(cream,0,2.63,0,3.64,.25,9)
   hull(brick,0,2.98,2,1.1,.68,1.1)
  }
- return (t,d)=>{
-  boat.visible=wrap(d)>3470||wrap(d)<230
-  const a=t*.115
-  boat.position.set(-140+89*Math.sin(a),.04*Math.sin(t*2),186+9*Math.cos(a))
-  boat.rotation.y=Math.atan2(89*Math.cos(a),-9*Math.sin(a))
- }
+ return (t,d)=>{return formaMotion.animate(t,d,boat,wrap)}
 }

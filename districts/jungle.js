@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/jungle.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'
 import {length,point,roadPoint,wrap} from '../route.js'
@@ -110,13 +111,7 @@ export default function jungle({scene,put,heightAt,clear,place=()=>false}){
    part(0xffcf75,0,2.81,-2,.97,.4,.97)
   }
   if(g.children.some(o=>o.isLOD))scene.add(g)
-  moves.push(t=>{
-   const phase=i*Math.PI/4+t*.047
-   const {p,angle}=point(917+152*Math.sin(phase),-19+3.8*Math.cos(phase))
-   g.position.set(p.x,.69+.13*Math.sin(t*2+i),p.z)
-   g.rotation.set(.035*Math.cos(t+i),angle+Math.atan2(3.8*Math.sin(phase),152*Math.cos(phase)),.035*Math.sin(t+i))
-   g.updateMatrixWorld()
-  })
+  moves.push(t=>{return formaMotion.orbit(t,i,point,g)})
  }
  // Lashings and paired bamboo trestles follow both edges of the actual deck.
  for(let d=920;d<1220;d+=10){
@@ -195,10 +190,7 @@ export default function jungle({scene,put,heightAt,clear,place=()=>false}){
   const elephant=formaActor('jungle',g,'Jungle Elephant',0,-.12,.8,0,2,2,2)
   if(elephant){
    scene.add(g)
-   moves.push(t=>{
-    elephant.rotation.y=.09*Math.sin(1.48*t+i)
-    elephant.scale.y=2+.035*Math.sin(2*t+i)
-   })
+   moves.push(t=>{return formaMotion.elephant(t,elephant,i)})
    continue
   }
   part(shade,0,2.34,0,2.9,2.72,4.2)
@@ -208,15 +200,10 @@ export default function jungle({scene,put,heightAt,clear,place=()=>false}){
    part(0x221f23,s*.89,2.97,3.08,.24,.21,.11)
    part(0xffedcc,s*.66,1.98,3.64,.26,.26,1.65).rotation.x=-.14
    const ear=part(0x938187,s*1.65,2.79,1.96,1.65,2.44,.45)
-   moves.push(t=>ear.rotation.y=s*(.24+.32*Math.sin(2*t+i)))
+   moves.push(t=>formaMotion.ear(t,ear,s,i))
   }
   const trunk=part(shade,0,1.73,3.26,.78,2.65,.74),tip=part(shade,0,.53,3.53,.61,.6,1.25)
-  moves.push(t=>{
-   const a=.39*Math.sin(1.48*t+i)
-   trunk.rotation.z=a;trunk.position.x=1.2*Math.sin(a)
-   tip.position.x=2.4*Math.sin(a);tip.position.y=2.99-2.46*Math.cos(a)
-   g.updateMatrixWorld()
-  })
+  moves.push(t=>{return formaMotion.trunk(t,i,trunk,tip,g)})
  }
  // A banyan splits the climb. Its aerial roots form a second trunk outside the bend.
  const trunk=frame(point(1360))
@@ -264,11 +251,7 @@ export default function jungle({scene,put,heightAt,clear,place=()=>false}){
  spray.g.position.copy(spring.p);spray.g.rotation.y=spring.angle
  for(let i=0;i<46;i++){
   const a=rand(),drop=spray.part(i%3?0xe1ffff:0x71eeff,0,0,rand()*12-6,.33,.9+rand()*2,.28)
-  moves.push(t=>{
-   const k=(a+t*.42)%1
-   drop.position.setX(25-2.25*k)
-   drop.position.y=32-30*k*k
-  })
+  moves.push(t=>{return formaMotion.drop(t,a,drop)})
  }
  moves.push(()=>spray.g.updateMatrixWorld())
  // Raised houses are grouped on terraces around the canal and the two
@@ -353,7 +336,7 @@ export default function jungle({scene,put,heightAt,clear,place=()=>false}){
     geometry.setIndex(fixed)
     rotor.position.y=4.7
     object.add(rotor)
-    moves.push(t=>rotor.rotation.z=-t*.88)
+    moves.push(t=>formaMotion.rotor(t,rotor))
    }
    continue
   }
@@ -366,10 +349,7 @@ export default function jungle({scene,put,heightAt,clear,place=()=>false}){
    mill.part(bamboo,0,3.4*Math.cos(a),3.4*Math.sin(a),3,.25,1.52).rotation.x=a
   }
   mill.g.position.set(pose.p.x,level(d)+2.7,pose.p.z)
-  moves.push(t=>{
-   mill.g.rotation.set(-t*.88,pose.angle,0,'YXZ')
-   mill.g.updateMatrixWorld()
-  })
+  moves.push(t=>{return formaMotion.mill(t,mill,pose)})
  }
  // Macaws lift off from the verge when the race approaches.
  for(const d of [366,1960,2530,3130])for(let i=0;i<6;i++){
@@ -398,28 +378,10 @@ export default function jungle({scene,put,heightAt,clear,place=()=>false}){
   }
   const wings=macaw?[]:flanks.map(s=>bird.part(i%2?0x188cbe:0xf9aa25,s*.68,0,0,1.3,.14,.77))
   const y=heightAt(pose.p.x,pose.p.z)
-  moves.push((t,distance)=>{
-   const delta=wrap(distance-d+length*.5)-length*.5-i*2
-   const u=T.MathUtils.smoothstep(delta,-106,42)
-   const lift=u*(1-T.MathUtils.smoothstep(delta,130,320))
-   bird.g.position.copy(pose.p).addScaledVector(pose.right,-lift*17)
-   bird.g.position.y=y+1.4+lift*(18+i*2)
-   bird.g.rotation.y=pose.angle+1
-   if(macaw){
-    const flap=.9*Math.sin(t*16+i)*lift
-    if(lift||macaw.userData.flying)for(const flex of feathers)flex(flap)
-    macaw.userData.flying=lift>0
-   }
-   wings.forEach((w,k)=>w.rotation.z=flanks[k]*(.3+.9*Math.sin(t*16+i)*lift))
-   bird.g.updateMatrixWorld()
-  })
+  moves.push((t,distance)=>{return formaMotion.path(t,distance,{wrap,d,length,i,T,bird,pose,y,macaw,feathers,wings,flanks})})
  }
  const batch=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshLambertMaterial(),parts.length)
  parts.forEach(([,color],i)=>batch.setColorAt(i,new T.Color(color)))
  batch.frustumCulled=false;scene.add(batch)
- return (t,distance=0)=>{
-  for(const move of moves)move(t,distance)
-  parts.forEach(([o],i)=>batch.setMatrixAt(i,o.matrixWorld))
-  batch.instanceMatrix.needsUpdate=true
- }
+ return (t,distance=0)=>{return formaMotion.jungle(t,distance,moves,parts,batch)}
 }

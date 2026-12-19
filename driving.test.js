@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {newDriver} from './driving.js'
 import {driveCar,advanceBots} from './test-ticks.js'
 import {length,point,biome,turn,driveLimit,jumps} from './route.js'
-import profiles from './motor-profiles.json' with {type:'json'}
+import profiles from './forma-media/motor-profiles.json' with {type:'json'}
 import {engineRev} from './motor-mix.js'
 import {islands,monteSole} from './sole-map.js'
 

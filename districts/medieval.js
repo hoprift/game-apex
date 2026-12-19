@@ -1,3 +1,4 @@
+import * as formaMotion from '../forma-motion/medieval.js'
 import {formaActor} from '../sole-forma.js'
 import * as T from 'three'
 import {length,point,roadPoint,deckOffset} from '../route.js'
@@ -57,7 +58,7 @@ export default function medieval({scene,put,heightAt,clear,place=()=>false}){
    for(let i=-9;i<=9;i++)part(grille,dark,i,3,0,.23,6,.29)
    for(const y of [1,3,5])part(grille,oak,0,y,0,20,.35,.42)
   }
-  moves.push(t=>grille.position.y=pose.p.y+7.7+1.9*Math.sin(t*1.25+d))
+  moves.push(t=>formaMotion.grille(t,grille,pose,d))
  }
  const cube=new T.BoxGeometry(),gem=new T.IcosahedronGeometry(.5),materials=new Map()
  function part(parent,col,x,y,z,w,h,l,geo=cube){
@@ -196,7 +197,7 @@ export default function medieval({scene,put,heightAt,clear,place=()=>false}){
   }
   wheel.add(paddles)
  }
- moves.push(t=>wheel.rotation.x=-t*.73)
+ moves.push(t=>formaMotion.wheel(t,wheel))
  // The loading bay spans the right road, with two racks of freshly cut trunks.
  for(let d=2830;d<=2910;d+=5){
   const a=frame(point(d))
@@ -253,7 +254,7 @@ export default function medieval({scene,put,heightAt,clear,place=()=>false}){
   const hand=new T.Group(),r=speed>.1?3:2
   clock.add(hand);hand.position.set(0,26,18.05)
   part(hand,dark,0,r/2,0,.41,r,.19)
-  moves.push(t=>hand.rotation.z=-t*speed)
+  moves.push(t=>formaMotion.clock(t,hand,speed))
  }
  for(let d=3528;d<=3592;d+=4){
   const a=frame(point(d))
@@ -301,10 +302,7 @@ export default function medieval({scene,put,heightAt,clear,place=()=>false}){
   }
  }
  function gait(actor,draft){
-  deform(actor,(x,y,z,t,out,i)=>{
-   const reach=Math.max(0,(draft?1.5:1.2)-y)
-   out[i+(draft?0:2)]=(draft?x:z)+reach*.4*Math.sin(t*(draft?7:9))*Math.sign(x*z)
-  })
+  deform(actor,(x,y,z,t,out,i)=>{return formaMotion.legs(x,y,z,t,out,i,draft)})
  }
  const pony=new T.Group()
  scene.add(pony)
@@ -318,12 +316,7 @@ export default function medieval({scene,put,heightAt,clear,place=()=>false}){
   part(pony,pale,0,4.13,0,1.04,1.12,1.04,gem)
   for(const s of S)for(const z of S)hooves.push(part(pony,oak,s*.5,.92,z*1.26,.36,1.91,.37))
  }
- moves.push((t,d)=>{
-  const u=t*.58,{p,angle}=point(3560+Math.sin(u)*26,28+3*Math.cos(u))
-  pony.position.copy(p);pony.rotation.y=angle+Math.atan2(3*Math.sin(u),26*Math.cos(u))
-  hooves.forEach((m,i)=>m.rotation.x=Math.sin(t*9+i*pi*.7)*.38)
-  pony.visible=Math.abs(d%length-3560)<380
- })
+ moves.push((t,d)=>{return formaMotion.rider(t,d,point,pony,hooves,pi,length)})
  // Town and outlying hamlets. Foundations extend into the hillside.
  for(let d=0;d<length;d+=16){
   if(d>677&&d<1880||Math.abs(d-3880)<25||Math.abs(d-2870)<126)continue
@@ -374,12 +367,7 @@ export default function medieval({scene,put,heightAt,clear,place=()=>false}){
   const cart=new T.Group();scene.add(cart)
   const wheels=[],legs=[]
   const wagon=formaActor('medieval',cart,'Village Hay Wagon',0,0,-1.45,0,2.4,2.5,2.5)
-  if(wagon)deform(wagon,(x,y,z,t,out,i)=>{
-   if(Math.abs(x)<.61||y>.71)return
-   const hub=z<.6?-.01:1.23,c=Math.cos(t*6.4),s=Math.sin(t*6.4)
-   out[i+1]=.35+(y-.35)*c+(z-hub)*s
-   out[i+2]=hub+(z-hub)*c-(y-.35)*s
-  })
+  if(wagon)deform(wagon,(x,y,z,t,out,i)=>{return formaMotion.wagon(x,y,z,t,out,i)})
   if(!wagon){
    part(cart,oak,0,1.2,0,3,.6,5)
    part(cart,0xe7ac4e,0,2.5,0,3.8,3,6,gem)
@@ -395,12 +383,7 @@ export default function medieval({scene,put,heightAt,clear,place=()=>false}){
    part(cart,oak,0,3.35,-7.8,1.1,1,1.9,gem)
    for(const s of S)for(const k of S)legs.push(part(cart,oak,s*.49,.65,-6+k*.87,.27,1.58,.34))
   }
-  moves.push(t=>{
-   const u=Math.sin(t*.16),v=Math.cos(t*.16),{p,angle}=point(d+u*47,-20+6*v)
-   p.y=heightAt(p.x,p.z);cart.position.copy(p);cart.rotation.y=angle+Math.atan2(6*u,47*v)
-   wheels.forEach(m=>m.rotation.x=-t*6.4)
-   legs.forEach((m,i)=>m.rotation.x=Math.sin(t*7)*.5*(i%3?1:-1))
-  })
+  moves.push(t=>{return formaMotion.journey(t,point,d,heightAt,cart,wheels,legs)})
  }
  for(let i=0;i<3400;i++){
   const x=-107+rand()*1240,z=-565+rand()*1160
@@ -415,12 +398,7 @@ export default function medieval({scene,put,heightAt,clear,place=()=>false}){
  // The dragon banks around the summit. Each wing has its own hinged membrane.
  const dragon=new T.Group();scene.add(dragon)
  const wings=[],tail=[],model=formaActor('medieval',dragon,'Summit Dragon',0,-5,0,pi,9,9,9)
- if(model)deform(model,(x,y,z,t,out,i)=>{
-  const span=Math.max(0,Math.abs(x)-.48),angle=.52*Math.sin(3*t)
-  out[i]=x+Math.sign(x)*span*(Math.cos(angle)-1)
-  out[i+1]=y+span*Math.sin(angle)
-  if(z< -1.35)out[i]+=.27*(-z-1.35)*Math.sin(2*t+z*1.6)
- })
+ if(model)deform(model,(x,y,z,t,out,i)=>{return formaMotion.wings(x,y,z,t,out,i)})
  if(!model){
   part(dragon,green,0,0,0,10,9,25,gem)
   part(dragon,0xe6a24e,0,-2,-3,8,6,18,gem)
@@ -437,12 +415,6 @@ export default function medieval({scene,put,heightAt,clear,place=()=>false}){
   }
   tail.push(...Array.from({length:10},(_,i)=>part(dragon,green,0,0,8+i*2.4,6-i*.5,6-i*.5,6,gem)))
  }
- moves.push(t=>{
-  const u=t*.21
-  dragon.position.set(556+132*Math.cos(u),140+12*Math.sin(2*u),-85+114*Math.sin(u))
-  dragon.rotation.set(0,pi-u,.14*Math.cos(u))
-  wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*.52*Math.sin(3*t))
-  tail.forEach((m,i)=>{m.position.x=i*.48*Math.sin(2*t-i*.4);m.position.y=i*.4})
- })
+ moves.push(t=>{return formaMotion.dragon(t,dragon,pi,wings,tail)})
  return (time,d=0)=>{for(const move of moves)move(time,d)}
 }
