@@ -183,6 +183,9 @@ body[data-mode=menu] #map{bottom:6vh}
 body[data-mode=end]:after,body[data-mode=menu]:after{background:linear-gradient(#05081988,transparent 28%,transparent 60%,#030520df),radial-gradient(ellipse,transparent 44%,#05041b66)}
 #cameraLabel{position:absolute;bottom:7%;left:50%;transform:translateX(-50%) skew(-9deg);padding:12px 24px;background:var(--panel);border-left:5px solid var(--primary);color:white;font:900 italic clamp(15px,2vw,30px) Barlow;white-space:pre}
 body[data-mode=replay] canvas:first-child{filter:saturate(.62) contrast(1.13)}
+#skipReplay{position:absolute;right:4%;bottom:7%;width:auto;padding:0 16px;background:var(--panel);border-color:#ffffff70}
+#skipReplay:hover{border-color:var(--primary)}
+@media(max-width:700px){body[data-mode=replay] #cameraLabel{bottom:calc(7% + 50px)}}
 body[data-mode=replay]:before{content:'';position:absolute;inset:0;pointer-events:none;border-block:5vh solid #060717}
 #awards{position:absolute;top:5vh;left:50%;transform:translateX(-50%);text-align:center;filter:drop-shadow(0 5px 10px #160824aa);animation:win .55s both}
 #placement{font:900 italic min(13vw,12vh,142px)/.95 Barlow;letter-spacing:-.04em}

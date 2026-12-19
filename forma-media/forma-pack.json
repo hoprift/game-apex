@@ -1,21 +1,22 @@
 {
   "format": "forma.media-pack/1",
-  "key": "apex-rush@1",
-  "source": "racing@e11f71c9adbe2e45b31cca1a751b84a0e9a38c8b",
+  "key": "apex-rush@4",
+  "source": "Apex Rush, isolate the moving gate transform from the crowd",
   "files": {
     "attractions.js": "a67d2a52ae6228cd862b98608a20f87889f57657558eee2254c984a17a459c74",
-    "audio.js": "f288205e3aac4ad2a5b4b438b0120a1852c803d4c4d13f2e1258651eb15b92e6",
-    "cues.js": "fc6efefddf1918821d78c1f13971b3a446075738eac2ec279df89d00af71b39e",
+    "audio.js": "34424d69b6cde0918c95fbda71dd239bef661d23dc9fa6cae09b2aad0773b7b9",
+    "cues.js": "c7eaf9285eaee3d053d200b37f32fd95f79b2925e0cc68c2177ee99fc07b5fc7",
     "effects.js": "96e5c23eb938fddae66b8ddd82e6a67239b567651aef660b49f951741d530899",
     "emotes.js": "195084afc468b4a8b6a1088f94b66423a760153f7ff4a3375c8f13d1994f0f25",
     "engines.js": "51fcaffa5bfbcfdaeba94ed4cb75a8eb383edd04d93a71e7de3500a88ff7a1c1",
-    "events.js": "19ade5844272dde3be1dcae010c210a70fc974fbdcfcf766ef1a836eb99ea09f",
-    "foley.js": "b93aa9a8c68e6b3641c8574ce317bed1a728c63a91e4d25170544dabcc21edf3",
+    "events.js": "312ddc6cab65ca5ec40b730a9183aa87e452a243fb715b21f9df794d54dafac5",
+    "foley.js": "c9fbb417db67cf4fc2f5fe93d91385ffe21d61d8fcbf99ccbdcf1661ecd03f5d",
     "lineup.js": "231551ec0937d2cd51ec793f586a36cd3297de82ed0cb7a31b75b6338ec9ba0e",
     "motor-mix.js": "c15165649542216d18935e2c37c1989411dfd113d18e849ca4445f2d4a93edb7",
     "motor-profiles.json": "b96e0578dd9715543efad159d3063a30b3c29623844742d27b5e07793888d443",
     "pickups.js": "2f155d6ad6bbcdf577ce014f70e5453ea3945ebf161ae6521e3db8355edc228a",
     "podium.js": "e303a38ddf3398f12e02c2e5936d23f6086cbed4b92dec91765b42f4a3f918ad",
+    "race-sounds.js": "de28a519dcac42fa2addef559dd367f2a1d76bc34a1f0104d911aca24d504b2c",
     "samples/bump.wav": "946184fef07fd5c5b50495a54dc3b9990d284b1887b189c47671810c0c27a78b",
     "samples/crash.wav": "d4839c4dd86a7ad567b2bdc5336cf8f4b24f579bd67f85744c9d859eef8fa3a0",
     "samples/emotes/breakdown.flac": "5cf3b49cbf4dde747db7ecc13d5db6b524070ca808d133350b97042ced6a3569",
@@ -55,6 +56,7 @@
     "shows.js": "93de67001d8054c126212ddb92e24886c7fa9bc87a2df7cc2a6971249e011f82",
     "smoke.js": "3bd1d8d7eb3fc8c076ce9b177f8f4f23ae23b1891bac0cda03fbadd46c9c0a42",
     "soundtrack.js": "48139e70689296d70ca3069ff0736eb9c1b50fac27b813135b7cf26d67eb561a",
+    "trackside.js": "1331e5980953cee67d81b5d094b1f2df4a20e142900497638f94aa82f197e891",
     "vehicle.js": "0b1d6feb8c545de793a23ca989fc2dbd76b475ea5e47b26e15ed261bbc566511"
   }
 }

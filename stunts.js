@@ -1,4 +1,6 @@
+import {collectMoments} from './race-moments.js'
 import {kern} from './kern.js'
+import {driftBonus} from './drift-style.js'
 import  {limits,forked,citySplit,dirt,divided,onDeck} from './route.js'
 const standings=new WeakMap()
 // Rust stores overtakes and cooldowns by row. Keep those rows paired with
@@ -41,15 +43,19 @@ export function offlineField(c,bots,goal){
         p[k+7]=+(!!b.power||upper!==onDeck(b.d,b.x))
         if(b.gone)p[k+8]=0
     }
+    const lastWall=p[19]
     if(!kern.raceStage(7,p))throw Error('Ungültige Platzierung')
     c.flow=p[1];c.flowUntil=p[2];c.score=p[3]
+    if(p[19]>lastWall)driftBonus(c,'wall')
     if(p[4]){
         const name=['','LACKKRATZER','AIR OVERTAKE','DOPPELSCHLAG','DRAUFGÄNGER','FOTOFINISH'][p[4]]
         c.stunt={name,earned:p[5],flow:c.flow,until:c.time+1.6}
     }
     bots.forEach((b,i)=>{
         if(!p[42+12*i])return
+        driftBonus(c,'pass')
         b.counterUntil=p[42+12*i];b.reactionUntil=p[43+12*i];b.reaction=c.air?'?!':'!'
     })
+    collectMoments(c,bots,p,standings.get(c).keys)
     return p[26]
 }

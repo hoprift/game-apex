@@ -16,6 +16,8 @@ Nach deinem Fotofinish kannst du den verbleibenden Fahrern live zusehen. Wechsle
 
 ## Einzelrennen und Meisterschaft
 
+Nach jedem Rennen kann jeder Fahrer vor der Bereitmeldung für die nächste Strecke stimmen. Wer seine Zusage zurücknimmt, kann die Stimme ändern. Die meisten Stimmen entscheiden. Bei Gleichstand gewinnt die geplante Strecke, wenn sie zu den Favoriten gehört, sonst die erste der führenden Strecken in der Streckenliste. Ohne Stimmen bleibt die bisherige Strecke oder der nächste Lauf im Rennplan bestehen. Die Rundenzahl bleibt gleich. Der Start übernimmt die gewählte Strecke in den Rennplan. Ändert der Host die Renneinstellungen, verwirft der Server die Abstimmung.
+
 Über **Meisterschaft planen** öffnet der Host die Moduswahl. Für eine **Meisterschaft** legt er 2 bis 10 Rennen in der gewünschten Reihenfolge fest. Pro Rennen sind 1 bis 3 Runden möglich. Strecken dürfen mehrfach vorkommen. Mit **Übernehmen** sehen alle den Plan. Bis zum ersten Start kann der Host ihn ändern.
 
 Die Plätze 1 bis 6 bringen 10, 8, 6, 4, 2 und 1 Punkt. Zwischen den Rennen könnt ihr auf der Siegerehrung die **Rangliste** öffnen und euch mit **Bereit melden** für die nächste Strecke anmelden. Sobald alle bereit sind, startet der Host dort das nächste Rennen. Die **Einstellungen** sind in der Party und auf der Siegerehrung verfügbar.

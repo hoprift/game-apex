@@ -1,0 +1,56 @@
+#medalGuide:not([hidden]){
+ display:flex;align-items:center;gap:2.5%;padding:6px 22px;
+ background:#0f121b;font:700 clamp(13px,1.3vw,17px) Barlow;font-variant-numeric:tabular-nums
+}
+#medalGuide strong{all:unset;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#medalGuide span{display:flex;align-items:center;gap:.3em;white-space:nowrap}
+#medalGuide img{width:2em}
+@media(max-width:680px){
+ #medalGuide:not([hidden]){padding:4px 8px;gap:0;justify-content:space-between;font-size:min(3vw,13px)}
+ #medalGuide strong{display:none}
+ #medalGuide span{flex-direction:column;gap:1px}
+}
+#courseList #trackGrid.solo button{aspect-ratio:auto;container-type:inline-size;background:#101521}
+#trackGrid.solo button[aria-pressed=true]::after{content:none}
+#trackGrid.solo button b{right:10px}
+#trackGrid.solo button::before{bottom:38px}
+#trackGrid.solo button>img{height:calc(100% - 38px)}
+#trackGrid.solo button :is(svg,small){translate:0 -38px}
+#trackGrid .medalRow{
+ position:relative;display:flex;justify-content:center;align-items:center;gap:min(5cqw,14px);
+ width:100%;max-width:none;box-sizing:border-box;height:38px;
+ margin:62.5% 0 0;padding:0;background:#101521;border-top:1px solid #ffffff1a
+}
+#trackGrid .medalRow img{position:static;z-index:auto;width:min(18cqw,30px);height:auto}
+#trackGrid .medalRow .locked{filter:grayscale(1);opacity:.55;mask-image:radial-gradient(circle,transparent 51%,black 53%)}
+#medalUnlock{
+ position:fixed;inset:0 44% 0 0;z-index:24;pointer-events:none;
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ font:900 italic min(7vw,10vh) / 1 Barlow;text-transform:uppercase;
+ background:radial-gradient(closest-side,#0c1025 40%,#0b0e22dc 70%,transparent);
+ animation:medalReveal 3.8s both
+}
+#medalUnlock strong{all:unset;color:var(--metal);font-weight:900;text-shadow:0 .06em .1em #020316}
+#medalUnlock small{font:800 clamp(12px,1.3vw,20px) Barlow;letter-spacing:.1em;color:white;text-shadow:0 2px 6px black}
+.medalBurst{position:relative;width:min(28vw,40vh);aspect-ratio:1;perspective:600px}
+.medalBurst img{width:100%;filter:drop-shadow(0 0 .24em var(--metal));animation:medalFly .8s cubic-bezier(.15,.8,.25,1.15) both}
+.medalBurst::before,.medalBurst::after{
+ content:'';position:absolute;inset:-22%;border-radius:50%;
+ background:repeating-conic-gradient(var(--metal) 0deg,transparent 4deg 14deg);
+ mask-image:radial-gradient(black,transparent 69%);animation:medalRays 9s linear infinite
+}
+.medalBurst::after{inset:10%;border:5px solid var(--metal);background:none;mask-image:none;animation:medalPulse .65s .45s both}
+.medalWin{display:flex;gap:.07em;margin-top:.14em}
+.medalWin img{width:.56em;animation:medalFly .45s both}
+@keyframes medalReveal{0%,100%{opacity:0}9%,82%{opacity:1}}
+@keyframes medalRays{to{rotate:90deg}}
+@keyframes medalPulse{from{scale:.5;opacity:0}30%{opacity:1}to{scale:1.85;opacity:0}}
+@keyframes medalFly{from{opacity:0;transform:translateY(-28%) rotateY(-240deg) scale(.25)}to{opacity:1;transform:none}}
+@media(max-aspect-ratio:11/10){
+ #medalUnlock{inset:0 0 50%;font-size:10vw}
+ .medalBurst{width:min(50vw,26vh)}
+}
+@media(prefers-reduced-motion:reduce){
+ #medalUnlock *,#medalUnlock ::before,#medalUnlock ::after{animation:none}
+ .medalBurst::after{display:none}
+}

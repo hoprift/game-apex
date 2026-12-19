@@ -1,4 +1,5 @@
-import {soleActor,formaActor} from '../sole-forma.js'
+import {soleActor,formaActor,formaInstances,updatePrefix} from '../sole-forma.js'
+import {crowdBeat} from './trackside.js'
 import {obstacles,laneAt,eruption} from '../obstacles.js'
 import * as T from 'three'
 import {box} from '../car.js'
@@ -96,14 +97,16 @@ export function raceEvents(scene,props,model){
   map.colorSpace=T.SRGBColorSpace
   const board=new T.Mesh(new T.PlaneGeometry(w,w*.146),new T.MeshBasicMaterial({map}))
   board.position.y=h;g.add(board)
-  let last=-1
-  ads.push(time=>{
+  let last=-1,lastText
+  ads.push((time,reaction)=>{
+   const highlight=d===-.7&&reaction?.age<2.1&&reaction.label
+   const text=highlight||label
    const tick=Math.floor(time*6)%5
-   if(tick===last)return
-   last=tick
+   if(tick===last&&text===lastText)return
+   last=tick;lastText=text
    ctx.fillStyle='#0a1028';ctx.fillRect(0,0,768,112)
    ctx.textAlign='center';ctx.font='italic 900 68px Arial'
-   ctx.fillStyle=color;ctx.fillText(label,384,81,515)
+   ctx.fillStyle=highlight?reaction.color:color;ctx.fillText(text,384,81,515)
    for(let j=0;j<5;j++){
     ctx.fillStyle=j===tick?'white':color
     ctx.fillRect(12+j*20,13,12,86);ctx.fillRect(744-j*20,13,12,86)
@@ -141,23 +144,29 @@ export function raceEvents(scene,props,model){
   for(const s of [-1,1])box(group(start,s*(10+widening(start))),navy,0,3.55,0,.4,7.1,.4)
   box(group(start),navy,0,6.65,0,20+2*widening(start),2.7,.45)
  }
- const fans=[]
+ const fans=[],seated=[],pose=new T.Object3D()
+ const stands=course.zone!==10&&course.id!=='sole'
+ const crowd=stands&&formaInstances('specials',scene,'Grandstand Fan',156)
  // Bleachers, spectators and marshals near the line.
- if(course.zone!==10&&course.id!=='sole')for(const d of [52,79,106]){
+ if(stands)for(const d of [52,79,106]){
   const stand=course.id==='leipzig'?-31:-15
   const g=group(d,stand)
+  g.updateMatrix()
   const seats=model?.(g,'Home Straight Bleachers',-1.08,-.06,0,Math.PI/2)
   for(let row=0;row<4;row++){
    if(!seats)box(g,0x283954,-row*1.1,row*.68,0,1.3,1.65,25)
    for(let j=0;j<20;j++){
     const z=j*1.2-11.4,y=row*.68+1.25
-    if(j%3&&model?.(g,'Grandstand Fan',-row*1.1,y-.42,z,Math.PI/2,.72,.87,.82))continue
+    if(j%3&&crowd){
+     seated.push({frame:g.matrix,d,row,j,y:y-.42,z})
+     continue
+    }
     const shirt=[0x1badec,0xff285e,0xffcb53,0x5b4cd6,0xeaf0ff][(j*7+row+d)%5]
     box(g,shirt,-row*1.1,y,z,.42,.88,.52)
     box(g,j%3?0xffbe86:0xa55735,-row*1.1,y+.62,z,.34,.36,.33)
     if(j%3===0){
      const arm=box(group(d,stand,scene),shirt,-row*1.1,y+.47,z+.39,.17,.89,.16)
-     fans.push({arm,d,j,rest:arm.position.y})
+     fans.push({arm,d,j,row,rest:arm.position.y})
     }
    }
   }
@@ -186,16 +195,33 @@ export function raceEvents(scene,props,model){
  const particles=new T.Points(geo,new T.PointsMaterial({color:petals?0xff99c0:embers?0xff8a26:snow?0xffffff:dust?0xffc692:0xa1d8ff,size:petals?.145:embers?.103:snow?.095:.057,transparent:true,opacity:.65,depthWrite:false}))
  particles.frustumCulled=false;scene.add(particles)
  for(let i=0;i<positions.length;i++)positions[i]=Math.random()*40-20
- return (dt,time,d,camera)=>{
-  for(const {arm,d:mark,j,rest} of fans){
-   const cheer=Math.max(0,1-Math.abs(wrap(d)-mark)/63)
+ return (dt,time,d,camera,reaction)=>{
+  const age=reaction?.age??-1,strength=reaction?.strength??0
+  const along=wrap(d+250)-250
+  if(crowd){
+   for(const mesh of crowd)mesh.count=0
+   for(const {frame,d:mark,row,j,y,z} of seated){
+    const gap=mark-z-along
+    if(gap< -90||gap>225)continue
+    const beat=crowdBeat(gap,age,strength,row,j,time)
+    pose.position.set(-row*1.1,y+beat*.38,z)
+    pose.rotation.set(0,Math.PI/2,beat*.17*Math.sin(time*9+j),'YXZ')
+    pose.scale.set(.72,.87,.82)
+    pose.updateMatrix()
+    const mesh=crowd[Math.min(crowd.length-1,Math.abs(gap)<40?0:gap<90?1:2)]
+    mesh.setMatrixAt(mesh.count++,pose.matrix.premultiply(frame))
+   }
+   for(const mesh of crowd)updatePrefix(mesh.instanceMatrix,mesh.count)
+  }
+  for(const {arm,d:mark,j,row,rest} of fans){
+   const cheer=crowdBeat(mark-arm.position.z-along,age,strength,row,j,time)
    arm.rotation.x=.45+cheer*(.6*Math.sin(time*10+j)-.3)
    arm.position.y=rest+cheer*.31
   }
   for(const move of blocks)move(time)
-  const pose=point(221,gateLane(time))
-  gate.position.copy(pose.p)
-  for(const draw of ads)draw(time)
+  const gatePose=point(221,gateLane(time))
+  gate.position.copy(gatePose.p)
+  for(const draw of ads)draw(time,reaction)
   particles.visible=!interior(d)&&!tunnel(d)&&(petals||embers||snow||course.zone===4||dust&&wrap(d)>1200)
   if(!particles.visible)return
   particles.position.copy(camera.position)

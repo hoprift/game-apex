@@ -2,7 +2,8 @@ import {soundPath,roomResponse,surfaceEffect} from '@kern/runtime'
 import {roadFinish} from '../road-fx.js'
 import {engineBank} from './engines.js'
 import {engineRev} from './motor-mix.js'
-import {biome,course,length,tunnel,limits,dirt,wrap} from '../route.js'
+import {biome,course,length,tunnel,limits,dirt,wrap,layout} from '../route.js'
+import {passStrength,tireTexture} from './race-sounds.js'
 import {driftLevel} from '../driving.js'
 import {foley} from './foley.js'
 
@@ -82,7 +83,10 @@ export function createAudio(ac,mix,cues){
   if(!c.draft&&p.draft)rush(550,2100,.18,.26)
   if(inside!==p.inside)rush(430,1920,.2,.43,inside?-.45:.45)
   const stage=driftLevel(c.driftPoints)
-  if(stage>p.stage)event('stage',stage)
+  if(stage>p.stage){
+   event('stage',stage)
+   rush(670,1350+stage*730,.06+.025*stage,.16+stage*.045,Math.tanh(c.slip)*.45)
+  }
   if(c.nitro<94)fullReady=true
   if(c.nitro>=100&&fullReady){event('full');fullReady=false}
   if(rank!==position&&c.time>1&&t>=positionAt){
@@ -130,10 +134,11 @@ export function createAudio(ac,mix,cues){
     const rev=mode==='count'?.19+.12*Math.sin(t*(3+i)+i):engineRev(b.speed,b.gear)
     voice(b.mesh.userData.type,rev,b.shift>.075?0:b.boost?1:.8,vol*.55,path.pan,path.pitch)
     const last=gaps.get(b)
-    if(mode==='race'&&priorMode==='race'&&last*dz<=0&&last!==dz&&Math.abs(dz)<4&&Math.abs(dx)<6&&v>19&&t>nextPass){
+    if(mode==='race'&&priorMode==='race'&&last*dz<=0&&last!==dz&&Math.abs(last)<6&&Math.abs(dz)<4&&Math.abs(dx)<6&&v>19&&t>nextPass){
      const side=Math.sign(dx)*.84
-     rush(2250,410,.34,.46,side,0,.075)
-     rush(1050,275,.18,.38,side*.42,.068)
+     const force=passStrength(dx,v-b.speed)
+     rush(2000+force*1700,410,.49*force,.41,side,0,.043)
+     rush(1050,275,.31*force,.38,side*.42,.068)
      nextPass=t+.32
     }
     gaps.set(b,dz)
@@ -150,8 +155,9 @@ export function createAudio(ac,mix,cues){
    const [left,right]=limits(c.distance,c.x)
    const lr=c.x-left<right-c.x?-1:1
    const edge=Math.max(0,1-Math.min(c.x-left,right-c.x)/.72)
-   const gravel=dirt(c.distance)&&c.x< -1.6
-   sound.update(c,gravel?.7:Math.min(edge,1),lr,replay?.pan,replay?.volume,surfaceEffect(roadFinish(c)).pitch)
+   const split=dirt(c.distance),finish=roadFinish(c)
+   const tread=tireTexture(finish,split&&c.x>=-1.6?layout.surface:null)
+   sound.update(c,split&&c.x< -1.6?.7:Math.min(edge,1),lr,replay?.pan,replay?.volume,surfaceEffect(finish).pitch,tread,inside)
    if(film&&mode!==priorMode)rush(380,1800,.21,.62,replay.pan,0,.15)
    if(film)for(const {car:b,local} of replay.field){
     const last=gaps.get(b)

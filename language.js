@@ -1,5 +1,9 @@
 // Translate interface strings only. Player names, codes and plates are never dictionary keys.
 const en={
+ WANDDRIFT:'WALL DRIFT',WECHSEL:'SWITCH',
+ 'Nächste Strecke':'Next track',Abstimmen:'Vote',Stimmen:'votes','Deine Stimme':'Your vote','In Führung':'Leading',Geplant:'Scheduled',
+ 'Bis zur Bereitschaft frei wählbar':'Change your vote until you ready up','Bereit zurücknehmen, um abzustimmen':'Unready to vote',
+ Kameradynamik:'Camera dynamics',Nitrostreifen:'Nitro streaks',
  Renneinstellungen:'Race settings',Ändern:'Edit',Fertig:'Done',
  Lenkradgröße:'Steering wheel size',Kompakt:'Compact',Perleffekt:'Pearlescent',Chrom:'Chrome',Schach:'Checks',Blitz:'Bolt',Pfeile:'Arrows',Flügelhöhe:'Wing height',Tief:'Low',Hoch:'High',Doppeldecker:'Twin plane',
  Frontstoßstange:'Front bumper',Heckstoßstange:'Rear bumper',Diffusor:'Diffuser',Motorhaube:'Hood',Lufteinlass:'Air intake',Einfach:'Single',

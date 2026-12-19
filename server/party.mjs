@@ -4,6 +4,15 @@ import {models} from '../fleet.js'
 import {introMs,countdownMs} from '../race-timing.js'
 
 const tracks=new Set(courses.map(c=>c.id))
+// Keep the scheduled course separate so a changed or removed ballot can
+// restore it. Ties prefer the schedule, then the stable course list order.
+function tally(r){
+    const counts=new Map()
+    for(const track of Object.values(r.votes))counts.set(track,(counts.get(track)??0)+1)
+    r.track=r.scheduled
+    for(const track of tracks)
+        if((counts.get(track)??0)>(counts.get(r.track)??0))r.track=track
+}
 const parts=new Set('type paint stripe rim tint finish wheel wing neon kit detail lamps brake pattern rimSize ride camber wingHeight frontKit rearKit hood intake seat steering steeringSize cage'.split(' '))
 function car(data){
     const value=Object.fromEntries(Object.entries(data??{}).filter(([k,v])=>parts.has(k)&&typeof v==='string'&&/^[a-zA-Z0-9#]{1,16}$/.test(v)))
@@ -54,7 +63,7 @@ export function installParty(options){
             disconnected:!connected(p),ready:connected(p)&&p.ready,lobbyReady:connected(p)&&p.lobbyReady
         }))
         const {track,laps,action,collisions,phase,race,completed,series,standings}=r
-        broadcast(r,{type:'room',players,track,laps,action,collisions,phase,race,completed,series,standings,points})
+        broadcast(r,{type:'room',players,track,laps,action,collisions,phase,race,completed,series,standings,points,votes:r.votes})
     }
     function stop(r){
         clearTimeout(r.timeout)
@@ -77,10 +86,12 @@ export function installParty(options){
         for(const p of r.players)p.points+=p.earned
         if(r.series.length){
             r.completed++
-            r.standings=r.players.map(({id,name,points,earned,place,time})=>({id,name,points,earned,place,time}))
+            r.standings=r.players.map(({id,name,car,points,earned,place,time})=>({id,name,car,points,earned,place,time}))
                 .sort((a,b)=>b.points-a.points||a.place-b.place)
-            if(r.series[r.completed])Object.assign(r,r.series[r.completed])
+            Object.assign(r,r.series[r.completed]??r.series[0])
         }
+        r.scheduled=r.track
+        r.votes={}
         sync(r)
     }
     function ready(r){
@@ -98,9 +109,10 @@ export function installParty(options){
         if(options.draining?.()||r.players.length<2||!r.players.every(p=>connected(p)&&p.lobbyReady))return
         if(r.completed===r.series.length){
             r.completed=0;r.standings=[]
-            if(r.series.length)Object.assign(r,r.series[0])
             for(const p of r.players)p.points=0
         }
+        if(r.series.length)r.series[r.completed].track=r.track
+        r.votes=undefined
         r.run=randomBytes(16).toString('hex');r.rate=null;r.race++;r.phase='loading';r.loaded=false
         for(const p of r.players)Object.assign(p,{ready:false,lobbyReady:false,place:null,time:null,earned:0,seq:0,lastFrame:null})
         const {track,laps,action,collisions,race}=r
@@ -153,10 +165,16 @@ export function installParty(options){
             return
         }
         if(m.type==='lobbyReady'&&m.race===r.race&&typeof m.ready==='boolean')p.lobbyReady=m.ready
+        else if(m.type==='vote'){
+            if(!r.votes||m.race!==r.race||p.lobbyReady||!tracks.has(m.track)||r.votes[p.id]===m.track)return
+            r.votes[p.id]=m.track
+            tally(r)
+        }
         else if(m.type==='car'){p.car=car(m.car);p.lobbyReady=false}
         else if(m.type==='setup'&&host&&course(m)&&!(r.completed&&r.completed<r.series.length)){
             if(m.series!==undefined&&(!Array.isArray(m.series)||m.series.length<2||m.series.length>10||!m.series.every(course)))return
             r.series=(m.series??[]).map(course)
+            r.votes=undefined
             Object.assign(r,r.series[0]??course(m),{completed:0,standings:[],action:m.action===true,collisions:m.collisions===true})
             for(const q of r.players){q.lobbyReady=false;q.points=0}
         }else return
@@ -254,6 +272,7 @@ export function installParty(options){
         function remove(){
             if(p.ws!==ws||rooms.get(r.code)!==r)return
             r.players=r.players.filter(q=>q!==p)
+            if(r.votes){delete r.votes[p.id];tally(r)}
             if(!r.players.length){stop(r);rooms.delete(r.code);return}
             if(r.phase==='loading'||r.phase==='racing'&&now()<r.start){cancel(r);return}
             if(r.phase==='racing'){

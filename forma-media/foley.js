@@ -144,14 +144,16 @@ export function foley(ac,out,ambient){
    }else if(zone===7)pulse(95,32,.08,1.25,0,lr,ambient)
   }
  }
- function update(c,edge,lr,pan=0,volume=1,texture=1200){
+ function update(c,edge,lr,pan=0,volume=1,texture=1200,tread,inside){
   const {v,slip,angle,air:flying,draft,boost,distance}=c
-  const t=ac.currentTime,speed=Math.min(v/85,1)*volume
+  const t=ac.currentTime,speed=Math.min(Math.abs(v)/85,1)*volume
   const ground=flying?0:speed
   const slide=flying?0:Math.min(1,Math.max(c.wheelspin||0,Math.abs(slip)*(.78+angle/90)*Math.min(1,ground*3),.33*(c.scrub||0)*ground))
-  const flow=Math.max(0,v-16)*.00185*(draft?.45:1)*(flying?1.55:1)*volume
-  wind.forEach((w,i)=>w(flow,730+v*11+i*170,i?.73:-.73))
-  road(ground*(.16+.027*Math.sin(distance*.64)),125+v*3,pan)
+  const fast=Math.min(1,Math.max(0,(v-31)/47))**2
+  const flow=(Math.max(0,v-16)*.00165+.107*fast)*(draft?.45:1)*(flying?1.45:1)*(inside?.55:1)*volume
+  wind.forEach((w,i)=>w(flow,730+v*11+i*170+fast*1100,(i?1:-1)*(.49+.43*fast)))
+  const [hz,rate,level]=tread
+  road(ground*level*(1+.21*Math.sin(distance*rate)),hz+Math.abs(v)*3,pan)
   grit(ground*((texture===1200?.028:.069)+edge*(.09+.085*Math.sin(distance*3.1))),texture+v*6,lr*.7)
   const rubbing=c.time<c.rubUntil
   scrape?.(c.scrape||rubbing?ground*.75:0,.83+.32*speed,(rubbing?c.rubSide:lr)*.7)

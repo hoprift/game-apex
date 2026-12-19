@@ -75,6 +75,11 @@ try{
     assert.deepEqual(a.room.standings,b.room.standings)
     assert.deepEqual(a.room.standings.map(s=>s.points),[10,8])
     assert.ok(a.room.standings.every(s=>s.time>25&&s.time<180))
+    assert.deepEqual(a.room.votes,{})
+    send(b,{type:'vote',race:1,track:'alpine'})
+    await wait(()=>[a,b].every(p=>p.room.track==='alpine'&&p.room.votes[b.id]==='alpine'))
+    send(a,{type:'vote',race:1,track:'mesa'})
+    await wait(()=>[a,b].every(p=>p.room.track==='mesa'&&p.room.votes[a.id]==='mesa'))
     assert.ok(b.lost>10)
     {
         const health=await server.health()

@@ -5,6 +5,7 @@ import {chooseTrack} from './course-picker.js'
 import {courses} from './route.js'
 import {models} from './fleet.js'
 import {championship} from './championship.js'
+import {trackBallot} from './track-ballot.js'
 import {t as partyText} from './language.js'
 import './party-live.css'
 const $=id=>document.getElementById(id)
@@ -18,6 +19,7 @@ export function initParty(game){
  readyButton.id='partyReady'
  $('partyTools').prepend(readyButton)
  const mine=()=>room?.players.find(p=>p.id===me)
+ const ballot=trackBallot(send)
  readyButton.onclick=$('nextReady').onclick=()=>{
   if(room?.phase==='lobby')send({type:'lobbyReady',race:room.race,ready:!mine()?.lobbyReady})
  }
@@ -44,6 +46,7 @@ export function initParty(game){
  }
  function podiumControls(){
   const between=room.phase==='lobby'&&room.completed>0&&room.completed<room.series.length
+  ballot.update(room,me)
   $('home').hidden=between
   $('nextRace').hidden=!between
   if(!between)return
@@ -89,6 +92,7 @@ export function initParty(game){
   game.exitGarage()
  }
  function leave(message){
+  ballot.update(null)
   session.party.close(message)
   cup.reset()
   exitGarage()
@@ -180,6 +184,7 @@ export function initParty(game){
    if(!room||m.players.some(p=>!room.players.some(old=>old.id===p.id)))game.joined()
    else if(m.players.length<room.players.length)game.left()
    room=m
+   if(m.phase!=='lobby')ballot.update(null)
    cup.observe(m)
    if(m.phase==='loading'){
     $('preferences').close()
@@ -323,10 +328,12 @@ export function initParty(game){
  $('partyCollisions').onchange=()=>setup()
  $('partyAction').onclick=()=>setup(room.track,room.laps,room.series,!room.action)
  function renderSettings(){
+  ballot.update(room,me)
   const index=courses.findIndex(c=>c.id===room.track)
   const total=room.series.length
-  $('partyTrack').parentElement.hidden=$('partyLaps').parentElement.hidden=total>0
-  $('seriesPreview').hidden=!total
+  $('partyTrack').parentElement.hidden=total>0||ballot.active
+  $('partyLaps').parentElement.hidden=total>0
+  $('seriesPreview').hidden=!total||ballot.active
   if(total){
    const final=room.completed===total
    $('seriesPreview').querySelector('small').textContent=final?partyText('Meisterschaft beendet'):partyText('Rennen')+' '+(room.completed+1)+' '+partyText('von')+' '+total

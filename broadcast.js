@@ -40,10 +40,19 @@ export function flyover(camera,length,time,intro=false){
 }
 
 export const photoAt=1.15,photoEnd=photoAt+1.5
+// Leave the opening of the shot unchanged while the next finisher is timed.
+// Then ease from 64% playback to 20% over 160 ms, landing exactly on the line.
+const rampStart=.65,rampLength=.16
+const closeAt=rampStart+rampLength+((photoAt-rampStart)*.64-rampLength*.42)/.2
+function playback(t,close){
+ if(!close||t<=rampStart)return Math.min(0,(t-photoAt)*.64)
+ if(t>=rampStart+rampLength)return Math.min(0,(t-closeAt)*.2)
+ return (t-photoAt)*.64-.22*(t-rampStart)**2/rampLength
+}
 
 export function broadcast(){
  const tape=[]
- let crossing=0,side=1
+ let crossing=0,side=1,duel
  function record(c,bots,time,force=false){
   if(!force&&tape.length&&time-tape.at(-1).time<1/45)return
   const cars=[c,...bots].map(v=>({
@@ -55,31 +64,62 @@ export function broadcast(){
   while(tape.length&&time-tape[0].time>1)tape.shift()
  }
  return {
-  reset(){tape.length=0;crossing=0},
+  reset(){tape.length=0;crossing=0;duel=undefined},
+  get freezeAt(){return duel?closeAt:photoAt},
+  compareUntil:rampStart,
+  get endAt(){return this.freezeAt+photoEnd-photoAt},
+  get duel(){return duel},
+  // Times must be in mesh order and in seconds. Never use online place numbers.
+  compare(times,phase,network=false){
+   if(phase>rampStart||!crossing)return
+   for(const [index,time] of times.entries()){
+    if(!Number.isFinite(time)||time<=0)continue
+    const gap=time-crossing
+    if(Math.abs(gap)>.200000001||Math.abs(gap)>=Math.abs(duel?.gap??Infinity))continue
+    duel={index:index+1,gap,network}
+   }
+   return duel
+  },
   record,
   finish(c){crossing=c.lastLap;side=c.x>0?-1:1},
   replay(cam,t,meshes,place){
    const frames=tape
    // Hold the interpolated crossing until the results appear.
-   const time=crossing+Math.min(0,(t-photoAt)*.64)
+   const time=crossing+playback(t,duel)
    let i=frames.findIndex(f=>f.time>=time)
    if(i<0)i=frames.length-1
    const a=frames[Math.max(0,i-1)],b=frames[i]
    const u=T.MathUtils.clamp((time-a.time)/(b.time-a.time||1),0,1)
    let driver
+   const blend=duel?smoothstep(t,rampStart,closeAt):0
    meshes.forEach((mesh,j)=>{
     const v={...a.cars[j]}
     for(const k in v)if(k!=='gear'&&typeof v[k]==='number')v[k]=lerp(v[k],b.cars[j][k],u)
+    // Remote poses trail the local tape and stop at the stripe. Align just the
+    // replay copy with the server's crossing time, leaving prediction untouched.
+    if(duel?.network&&j===duel.index){
+     const last=frames.at(-1).cars[j]
+     const speed=last.v||v.v||driver.v
+     if(speed>0)v.distance=lerp(v.distance,driver.distance-speed*duel.gap,blend)
+    }
     place(mesh,v.distance,v.x,v,v.yaw)
     if(!j)driver=v
    })
    // Pass broadside at the line, then orbit the frozen car towards its nose.
    const {up,q}=point(driver.distance)
    const target=meshes[0].position.clone().addScaledVector(up,.72)
-   const travel=smoothstep(t,0,photoEnd)
+   const travel=smoothstep(t-blend*(closeAt-photoAt),0,photoEnd)
    const angle=(travel-smoothstep(photoAt,0,photoEnd))*1.36
    const radius=lerp(8.7,6.3,travel)*Math.max(1,1.08/cam.aspect)
    const offset=new T.Vector3(side*Math.cos(angle)*radius,lerp(.65,2.1,travel),-Math.sin(angle)*radius)
+   if(blend){
+    const other=meshes[duel.index].position
+    const span=meshes[0].position.distanceTo(other)
+    target.lerp(other.clone().addScaledVector(up,.72),blend*.5)
+    // Lift above both roofs so the near car cannot conceal the other.
+    const pullback=(span+6)*1.3*Math.max(1,1/cam.aspect)
+    offset.lerp(new T.Vector3(side*6,Math.max(6,pullback),-3-4*travel),blend)
+   }
    cam.position.copy(target).add(offset.applyQuaternion(q))
    cam.lookAt(target)
    cam.fov=lerp(54,48,travel)

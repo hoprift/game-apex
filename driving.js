@@ -1,4 +1,5 @@
 import {kern} from './kern.js'
+import {updateTransfer} from './drift-style.js'
 import {beach,submerged,pass} from './specials.js'
 import {setObstacles,approach,laneAt,obstacles} from './obstacles.js'
 import {pads,setPads} from './pads.js'
@@ -7,6 +8,7 @@ import {roadContact,gripFactor} from './chassis.js'
 import {handling,setupFor} from './fleet.js'
 import {MathUtils} from 'three'
 import {ROCKET} from './action.js'
+import {planDuel} from './rival-tactics.js'
 const {clamp,damp}=MathUtils
 export const launchWindow=.42
 export const driftGoals=[36,90,160]
@@ -25,6 +27,7 @@ export function newDriver(type='coupe',equal=false){
  return {brakeHeld:false,furthest:0,rings:0,travel:0,springSpeed:0,angle:0,precision:0,type,spec:equal?handling:setupFor(type),transfer:0,prevGas:0,prevSteer:0,kick:0,unsettled:0,wheelspin:0,scrape:0,near:0,distance:0,x:0,v:0,steer:0,lateral:0,slip:0,yaw:0,hit:0,pad:0,padTime:0,gear:1,shift:0,air:false,lift:0,tilt:0,landing:0,
   bodyRoll:0,pitch:0,yawRate:0,airPitch:0,airRoll:0,boost:false,nitro:35,draft:false,tow:0,curbSide:0,
   score:0,combo:0,chain:0,driftPoints:0,driftDir:0,dirty:false,corner:0,line:0,
+  switches:0,slideSide:0,switchAt:0,styleCue:'',styleAt:-1,
   turbo:0,turboLabel:'',launched:false,message:'',notice:0,lapTimes:[],lastLap:0,time:0}
 }
 
@@ -52,7 +55,9 @@ export function loadCourse(next){
   if(citySplit(d))return drivingTurn(d,4.75)
   return forked(d)?drivingTurn(d,layout.side*4.75):bend
  })
- const speeds=path=>Array.from({length:5},(_,i)=>profile(path,handling.grip*(.46+i*.085),handling.brake*(.62+i*.075),54+i*4))
+ // Stagger the qualifying pace instead of placing every faster car ahead
+ // of every slower car. Each slot keeps its own fixed plan for the race.
+ const speeds=path=>[3,2,3.5,2.5,3.75].map(i=>profile(path,handling.grip*(.46+i*.085),handling.brake*(.62+i*.075),54+i*4))
  advice=profile(bends,handling.grip*.92,handling.brake*.82,handling.nitroTop)
  upperAdvice=profile(raised,handling.grip*.92,handling.brake*.82,handling.nitroTop)
  plans=speeds(bends)
@@ -63,6 +68,7 @@ loadCourse()
 const alternate=(d,x)=>onDeck(d,x)||citySplit(d)&&x>0
 export const brakeSpeed=(d,x=0)=>(alternate(d,x)?upperAdvice:advice)[index(d)]
 function breakChain(c){
+ c.switches=c.slideSide=c.switchAt=0
  c.driftLinks=0;c.dirty=true;c.combo=c.chain=c.driftPoints=0
  c.turbo=c.precision=0
 }
@@ -98,6 +104,7 @@ export function driveCar(car,keys,dt){
  }
  const s=keys.has('s')?1:keys.brake||0,w=keys.has('w')?1:keys.gas||0
  if(car.power){
+  car.switches=car.slideSide=car.switchAt=0
   const result=poweredDrive(car,distance,v,w,s,input)
   car.time+=dt
   playerCourse(car,distance,result.d,car.x,result.speed,w,s,car.steer,0,true)
@@ -228,7 +235,7 @@ function gridStep(bots,car,elapsed,goal){
         ;[row[10],row[11]]=limits(old,b.x)
         row[0]=old;row[1]=b.x;row[2]=b.speed??0
         if(b.finish||b.power){row[31]=1;continue}
-        b.gridD??=old
+        if(b.gridD==null){b.gridD=old;b.slideTicks=0}
         b.reserve??=style==='strategist'?2.8:1.75
         if(car.launched&&!b.launched)launch(b,0)
         const gate=deckGates.find(([offset])=>a<layout.fork+offset+3)??deckGates.at(-1)
@@ -246,8 +253,10 @@ function gridStep(bots,car,elapsed,goal){
     }
     stage(2,routes)
     for(let i=0;i<bots.length;i++){
-        grid[31+i*32]=routes[18+i*24]
-        grid[32+i*32]=routes[19+i*24]
+        const row=rowsOf(grid,32,10)[i]
+        row[21]=routes[18+i*24]
+        row[22]=routes[19+i*24]
+        if(!row[31])planDuel(row,bots[i],bots,car,length,goal)
     }
     if(!kern.raceGrid(grid))throw Error('Ungültiges KI-Feld')
     return grids.get(bots)
@@ -341,9 +350,10 @@ function courseOutput(c,r){
     if(r[52])c.onCue?.('pad',r[52])
     if(r[53])c.onCue?.('ring',r[53])
     if(r[54])c.onCue?.('perfectLanding')
+    if(r[48]===8)c.obstacleNearAt=c.time
     if(r[48]){
         const labels=['','TOR VERFEHLT','HÖHENROUTE','GEHEIMWEG','ABKÜRZUNG','SAVANNE '+c.safari+'/3',
-            'TOR VERPASST','HINDERNIS  −28 %','KNAPP VORBEI',c.rings===3?'TRIPLE TURBO':'RING '+c.rings+'/3',
+            'TOR VERPASST','HINDERNIS  −28 %','NITRO',c.rings===3?'TRIPLE TURBO':'RING '+c.rings+'/3',
             'PERFEKTE LANDUNG','JACKPOT  +777 PTS','GÜTERZUG  ·  KONTAKT','CONTAINER  ·  KONTAKT','VERKEHR  ·  KONTAKT']
         c.message=labels[r[48]]+(r[49]&&r[48]<11?'  +'+r[49]+'%':'')
         c.notice=r[48]===1?.8:r[48]>=12?.88:r[49]?1.05:.85
@@ -430,10 +440,11 @@ function skills(c,curve){
     ;[c.combo,c.chain,c.driftPoints,c.turbo,c.precision]=p.subarray(12,17)
     ;[c.corner,c.line,c.nitro]=p.subarray(26,29)
     c.perfect=!!p[30];c.angle=p[36]
+    const earned=updateTransfer(c,p[32])
     if(p[31])c.turboLabel=['','DRIFT-TURBO 1','DRIFT-TURBO 2','DRIFT-TURBO 3','PERFEKTER DRIFT','BERGDRIFT ×2','KURVENAUSGANG'][p[31]]
     if(p[32]){
         c.onCue?.('drift',c.perfect)
-        c.message='DRIFT ×'+c.combo+' · '+p[32]+'  +'+p[33]+'%';c.notice=1.05
+        c.message='DRIFT ×'+c.combo+' · '+earned+'  +'+p[33]+'%';c.notice=1.05
     }
     if(p[34]){c.message=(p[34]===14?'IDEALLINIE':'SAUBERE KURVE')+'  +'+p[34]+'%';c.notice=1.05}
 }

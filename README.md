@@ -14,6 +14,12 @@ Choose **Edit** above **Play** to change the track, set one to three laps and pi
 
 For multiplayer, create a party in Hoprift Social, invite the other drivers, select Apex Rush and choose **Play together**. The host can schedule a single race or a championship of 2–10 races. Everyone, including the host, must ready up before each start. After finishing, use the left and right arrows to follow drivers still on the track. Reloading the game attempts to reclaim your seat in an active party.
 
+## Solo medals and party races
+
+Finish a solo race to earn bronze, including races against AI and races with items. For silver, gold and diamond, finish a Classic race. Your fastest lap in that race counts. Each course card shows four medal slots. Hover over a card or focus it to see the targets above the grid. Beat the [Apex reference lap](docs/medal-runs.md) for diamond. Turn opponents off in Classic to see the reference car on your first attempt and when chasing diamond after gold.
+
+After a party race, vote for the next course before marking yourself ready. You can change your vote until then. A tie favors the scheduled course if it shares the lead, then course list order. At the end of a championship the podium celebrates the overall standings with the drivers’ cars.
+
 ## Running locally
 
 Use Node.js 24 or later and npm. The pinned Kern runtime is included in `vendor/`. Its archive integrity is locked in `package-lock.json`. Solo play needs no Rust compiler. Multiplayer also requires stable Rust (edition 2024), Cargo and a C toolchain for QuickJS. Run these commands from the project root, then open the URL printed by Vite.
@@ -58,6 +64,14 @@ All cars share the same engine power, transmission, braking force, and nitro. To
 - **Jumps** – Use W and S to adjust the pitch and A and D to correct the roll. A level landing earns you nitro and a speed boost.
 
 You can also race with a standard gamepad. Steer with the left stick, accelerate with RT/R2, and brake with LT/L2. Press A/Cross for the handbrake and X/Square for nitro.
+
+Keep a drift going through a change of direction to increase its multiplier. Pass cleanly during a drift for extra points or skim a wall without touching it to charge nitro. Listen for the three charge levels and watch the sparks turn blue, gold and pink. In graphics settings, adjust camera dynamics or disable the nitro streaks.
+
+Finishes within 0.2 seconds trigger a slow-motion replay when both times are available. Skip with Enter, Space, Esc or the bottom face button on a gamepad.
+
+On the home straight, passing a rival, landing cleanly or releasing a perfect drift can set off a wave in the stands. The finish board briefly repeats special moments. Tracks without home straight bleachers skip the crowd effect. Drift Pass marks a validated drifting overtake. Late Lead requires taking first place in the final 200 metres of the race.
+
+Hit a full roadside stack at 32 m/s (115.2 km/h) or faster to trigger Chain Reaction. Barrels and cones tumble, while ice and fruit crates scatter. These local effects do not change speed, points or race order. Stacks reset out of view for the next lap. The presentation uses Forma media pack `apex-rush@4`.
 
 ## Creating props in Forma
 

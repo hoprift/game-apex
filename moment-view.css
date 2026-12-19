@@ -1,0 +1,23 @@
+#raceMoments{
+ position:absolute;top:max(108px,14vh);right:3.5vw;pointer-events:none;
+ display:flex;flex-direction:column;align-items:flex-end;gap:4px;
+ font:900 italic clamp(13px,1.3vw,24px) Barlow;letter-spacing:.025em
+}
+body:not([data-mode=race]):not([data-mode=replay]) #raceMoments{visibility:hidden}
+#raceMoments>div{
+ display:flex;align-items:center;gap:.45em;padding:.28em .95em .28em .8em;
+ background:linear-gradient(110deg,#090f21ef 55%,color-mix(in srgb,var(--accent) 25%,#0b1020));
+ clip-path:polygon(.44em 0,100% 0,calc(100% - .44em) 100%,0 100%);
+ animation:raceMoment 1.65s both;white-space:nowrap
+}
+#raceMoments svg{width:1.16em;height:1.16em;fill:var(--accent)}
+#raceMoments strong{color:var(--accent);font-size:.86em}
+@keyframes raceMoment{
+ 0%{opacity:0;transform:translateX(65%)}
+ 10%{opacity:1;transform:translateX(-4%)}
+ 17%,82%{opacity:1;transform:none}
+ 100%{opacity:0;transform:translateX(10%)}
+}
+@media(prefers-reduced-motion:reduce){#raceMoments>div{transform:none!important}}
+@media(max-height:570px){#raceMoments{top:76px;font-size:12px;gap:2px}}
+@media(max-width:600px){#raceMoments{top:114px;font-size:11px}}

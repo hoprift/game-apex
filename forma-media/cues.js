@@ -1,3 +1,4 @@
+import {scoreNotes} from './race-sounds.js'
 const files=import.meta.glob('./samples/emotes/*.flac',{query:'?url',import:'default',eager:true})
 
 // UI and scoring cues stay audible independently of the vehicle mix.
@@ -64,7 +65,7 @@ export function createCues(ac,output){
  }
  // A wash of distant applause with scattered foreground claps in stereo.
  let applause
- function crowd(t){
+ function crowd(t,level=1,pan=0){
   if(!applause){
    applause=ac.createBuffer(2,Math.ceil(ac.sampleRate*2.3),ac.sampleRate)
    for(let channel=0;channel<2;channel++){
@@ -82,16 +83,16 @@ export function createCues(ac,output){
   }
   const src=ac.createBufferSource()
   src.buffer=applause
-  play(src,t,2.3,.52,.85)
+  play(src,t,2.3,.52*level,.34,pan)
   // Overlapping rising and falling voices.
-  for(let i=0;i<24;i++){
+  for(let i=0;i<Math.ceil(24*level);i++){
    const o=ac.createOscillator(),start=t+Math.random()*.85
    const hz=280+Math.random()*470
    o.type='triangle'
    o.frequency.setValueAtTime(hz*.65,start)
    o.frequency.linearRampToValueAtTime(hz,start+.19)
    o.frequency.linearRampToValueAtTime(hz*.78,start+.78)
-   play(o,start,1.35,.025,.25,Math.random()*2-1)
+   play(o,start,1.35,.025*level,.25,pan+(Math.random()*2-1)*(1-Math.abs(pan)))
   }
  }
  return {
@@ -104,14 +105,25 @@ export function createCues(ac,output){
   join(){chime([659,988,1319],.075,.085,.44)},
   leave(){chime([659,440],.085,.06,.32)},
   race(event,value){
+   if(event==='crowd'){crowd(ac.currentTime,value,-.48);return}
+   const notes=scoreNotes(event,value)
+   if(Array.isArray(notes)){
+    if(event==='medal'){
+     note(ac.currentTime,196,.68,.09,98,'triangle')
+     chime(notes,.088,.087,.94)
+    }else if(event==='moment')chime(notes,.069,.056,.32)
+    else chime(notes,.048,event==='stage'?.063:.043,.22)
+    return
+   }
    const tunes={
-    ring:[[0,784,988,1175][value]],stage:[[0,523,659,784][value]],
+    ring:[[0,784,988,1175][value]],
     triple:[784,988,1175,1568],drift:value?[659,988,1319]:[523,784],
     perfectLanding:[587,880],shortcut:[494,740,988],full:[1046,1319],
     lastLap:[523,523,1046],record:[784,988,1175,1568,1976],
     up:[587,740],down:[440,370],launch:[392,784]
    }
-   const quiet=['up','down','stage'].includes(event)
+   if(!Array.isArray(tunes[event]))return
+   const quiet=['up','down'].includes(event)
    chime(tunes[event],quiet?.065:.09,quiet?.041:.076,quiet?.19:.39)
   },
   count(n){

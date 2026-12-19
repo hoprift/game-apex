@@ -16,6 +16,7 @@ const preferences=gameSettings.create({
   graphics:true,targetFps:true,cap:true,showFps:true,
   hud:{shared:'hud',min:70,max:135},
   shake:{default:true},fov:{default:innerWidth<innerHeight?72:60,min:40,max:110,integer:true},
+  dynamics:{default:85,min:0,max:100,integer:true},streaks:{default:true},
   view:{default:'chase',options:['chase','hood','bumper']}
  },
  general:{lang:{shared:'language'},sound:{shared:'muted',default:true,encode:v=>!v,decode:v=>!v}},
@@ -111,6 +112,7 @@ export function settings(onOpen,onChange){
   $('fps').hidden=!prefs.showFps
   $('hud').nextElementSibling.textContent=prefs.hud+' %'
   $('fov').nextElementSibling.textContent=prefs.fov+'°'
+  $('dynamics').nextElementSibling.textContent=prefs.dynamics+' %'
  }
  for(const field of $('displayPrefs').querySelectorAll('select,input')){
   const id=field.id

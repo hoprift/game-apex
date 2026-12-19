@@ -1,6 +1,7 @@
 import {courses} from './route.js'
 import outlines from './outlines.json'
 import {t} from './language.js'
+import {medalRow,medalGuide} from './medals.js'
 
 const photos=import.meta.glob('./thumbnails/*.jpg',{eager:true,query:'?url',import:'default'})
 const menu=document.createElement('dialog')
@@ -8,6 +9,9 @@ menu.id='courseList'
 menu.setAttribute('aria-labelledby','trackTitle')
 menu.innerHTML='<div class="prefHead"><h2 id="trackTitle"></h2><small></small><button type="button">×</button></div><div id="trackGrid"></div>'
 const grid=menu.querySelector('#trackGrid')
+const guide=document.createElement('div')
+guide.id='medalGuide'
+grid.before(guide)
 const close=menu.querySelector('button')
 close.onclick=()=>menu.close()
 document.body.append(menu)
@@ -16,7 +20,10 @@ menu.onclick=e=>{
  const r=menu.getBoundingClientRect()
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)menu.close()
 }
-export function chooseTrack(anchor,current,onSelect){
+export function chooseTrack(anchor,current,onSelect,solo=false){
+ grid.classList.toggle('solo',solo)
+ guide.hidden=!solo
+ guide.replaceChildren()
  grid.replaceChildren()
  menu.querySelector('h2').textContent=t('Streckenauswahl')
  menu.querySelector('small').textContent=courses.length.toString().padStart(2,'0')
@@ -31,6 +38,10 @@ export function chooseTrack(anchor,current,onSelect){
   button.querySelector('b').textContent=c.name
   button.querySelector('small').textContent=(length/1000).toLocaleString(document.documentElement.lang,{minimumFractionDigits:2,maximumFractionDigits:2})+' km'
   button.querySelector('path').setAttribute('d',path)
+  if(solo){
+   button.append(medalRow(c.id))
+   button.onfocus=button.onpointerenter=()=>medalGuide(guide,c)
+  }
   button.onclick=()=>{
    menu.close()
    if(c.id!==current&&anchor.isConnected&&!anchor.disabled)onSelect(c)

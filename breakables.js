@@ -1,4 +1,5 @@
 import * as formaMotion from './forma-motion/presentation.js'
+import {scatter,tumble} from './forma-media/trackside.js'
 import {formaInstances,updatePrefix} from './sole-forma.js'
 import * as T from 'three'
 import {course,length,wrap,limits,roadPoint,citySplit,divided,dirt,forked,gap,jumps,turn} from './route.js'
@@ -91,34 +92,59 @@ export function breakables(parent){
  const crates=prop&&formaInstances(course.id,parent,prop,objects.length)
  if(crates)for(const o of objects)if(!o.ribbon)o.matrix=new T.Matrix4().compose(o.p,o.q,new T.Vector3(1,1,1))
  const temp=new T.Object3D(),color=new T.Color(),meshes=Object.values(batches)
- function draw(time,distance,field=[],onSmash){
+ const rolls=!parts.length||['barrel','paint','cone'].includes(kind)
+ function draw(time,distance,field=[],onSmash,onChain){
   let smash=false
+  // Only an energetic hit propagates along the same three-object stack.
+  // Schedule impacts by simulation time so render frequency can't accelerate them.
+  for(let n=0;n<objects.length;n++){
+   const o=objects[n]
+   if(o.hit!=null)continue
+   for(const car of field){
+    const v=car.v??car.speed??0
+    if(car.gone||car.finish||!Number.isFinite(car.distance??car.d)||Math.abs(v)<1)continue
+    if(!o.ribbon&&(car.lift>1||Math.abs(car.x-o.x)>1.65))continue
+    const delta=wrap((car.distance??car.d)-o.d+length/2)-length/2
+    if(delta< -2.45||delta>Math.max(3,v*.1))continue
+    const local=car.distance!=null
+    const speed=T.MathUtils.clamp(v*.42,-6,27)
+    const side=Math.sign(o.x-car.x)||1
+    Object.assign(o,{hit:time,speed,side})
+    if(local)smash=o.ribbon?'paper':kind
+    if(!o.ribbon&&v>=32){
+     let linked=0
+     for(let k=n-n%3;k<n-n%3+3;k++){
+      const neighbor=objects[k]
+      if(neighbor.hit!=null)continue
+      const steps=Math.abs(k-n)
+      neighbor.hit=time+steps*2.1/v
+      neighbor.speed=speed*.72**steps
+      neighbor.side=Math.sign(neighbor.x-o.x)
+      linked++
+     }
+     if(local&&linked===2)onChain?.()
+    }
+    break
+   }
+  }
   if(crates)for(const mesh of crates)mesh.count=0
   for(const mesh of meshes)mesh.count=0
   for(const o of objects){
-   if(o.hit==null)for(const car of field){
-    if(car.gone||!Number.isFinite(car.distance??car.d))continue
-    if(!o.ribbon&&(car.lift>1||Math.abs(car.x-o.x)>1.65))continue
-    const delta=wrap((car.distance??car.d)-o.d+length/2)-length/2
-    if(delta< -2.45||delta>Math.max(3,(car.v??car.speed)*.1))continue
-    o.hit=time
-    o.speed=T.MathUtils.clamp((car.v??car.speed)*.42,-6,27)
-    if(car.distance!=null)smash=o.ribbon?'paper':kind
-    o.side=Math.sign(o.x-car.x)||1
-    break
-   }
    const t=o.hit==null?0:Math.max(0,time-o.hit)
+   if(t>8&&wrap(distance-o.d)>150&&wrap(distance-o.d)<length-450)o.hit=null
    if(t>1.45||wrap(o.d-distance+65)>455)continue
-   if(crates&&!o.ribbon&&o.hit==null){
+   if(crates&&!o.ribbon&&(t===0||rolls)){
     const ahead=Math.abs(wrap(o.d-distance+65)-65)
     const mesh=crates[Math.min(crates.length-1,ahead<42?0:ahead<110?1:2)]
-    mesh.setMatrixAt(mesh.count++,o.matrix)
+    if(t)tumble(temp,o,t,kind,T)
+    mesh.setMatrixAt(mesh.count++,t?temp.matrix:o.matrix)
     continue
    }
    const pieces=o.ribbon??parts
    for(let i=0;i<pieces.length;i++){
     const p=pieces[i],mesh=batches[p.shape],id=mesh.count++
-    formaMotion.debris(temp,p,o,t,i,T)
+    if(o.ribbon)formaMotion.debris(temp,p,o,t,i,T)
+    else scatter(temp,p,o,t,i,T,kind)
     mesh.setMatrixAt(id,temp.matrix)
     mesh.setColorAt(id,color.setHex(p.color))
    }

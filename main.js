@@ -1,15 +1,19 @@
 import {game as session} from './hoprift-session.js'
 import {correctionWeight} from '@kern/runtime'
 import {actionRows as partyRows} from './action-rows.js'
+import {createMomentView} from './moment-view.js'
+import './moment-view.css'
 import {offlineField} from './stunts.js'
 import {kern} from './kern.js'
 import {createPilot} from './race-controller.js'
 import {prepareCourse,formaAssets,prepareForma} from './forma-assets.js'
 import {bestLap,saveLap} from './records.js'
 import {betterLap,lapRecorder,loadGhost,saveGhost,ghostPose} from './ghost.js'
+import {raceGhost} from './medal-targets.js'
 import {prefs,savePreferences,settings,action,binding,frameLimiter} from './settings.js'
 import {t} from './language.js'
 import {chooseTrack} from './course-picker.js'
+import {awardMedals,showMedals,clearMedals} from './medals.js'
 import {graphicsProfile,presentationClock} from '@kern/runtime'
 import {raceGraphics} from './graphics.js'
 import {roadFinish} from './road-fx.js'
@@ -26,9 +30,10 @@ import {initParty} from './party.js'
 import {queuePose,moveRemote} from './remote-motion.js'
 import {spectator} from './spectator.js'
 import {approach,obstacles} from './obstacles.js'
-import {flyover,showcase,broadcast,confetti,photoAt,photoEnd} from './broadcast.js'
+import {flyover,showcase,broadcast,confetti} from './broadcast.js'
 import {introMs,countdownMs} from './race-timing.js'
-import {mountedCamera,chase,tyreMarks,speedPass} from './effects.js'
+import {tyreMarks} from './effects.js'
+import {raceCamera,raceSpeedPass} from './race-camera.js'
 import {randomGrid,models} from './fleet.js'
 import {garage} from './garage.js'
 import './style.css'
@@ -40,12 +45,19 @@ import {breakables} from './breakables.js'
 import {raceAtmosphere} from './effects.js'
 import {length,point,roadPoint,layout,routeHint,course,courses,wrap,inSector} from './route.js'
 import {reverseLimit,styles,loadCourse,driveCar,newDriver,advanceBots,brakeSpeed,launch,launchWindow,driftLevel,driftGoals} from './driving.js'
+import {driftDisplay} from './drift-display.js'
 import {driftSparks} from './effects.js'
 import {smoke} from './smoke.js'
 import {createCues} from './cues.js'
 import {createAudio} from './audio.js'
 import {mixerControls} from './mixer.js'
 
+import {trackReaction} from './track-reaction.js'
+const audience=trackReaction(level=>{if(sound)cues?.race('crowd',level)})
+const moments=createMomentView((key,label,color)=>{
+ if(sound)audio?.event('moment',key)
+ audience.react(driver.time+(mode==='replay'?phase:0),key==='nearMiss'?.65:1,label,color)
+})
 const pilot=createPilot()
 globalThis.kernPilot=Object.freeze({status:pilot.status})
 const $=id=>document.getElementById(id)
@@ -63,7 +75,7 @@ sun.position.set(-5,9,-6);scene.add(sun)
 let animate,landscape,cargo
 const atmosphere=raceAtmosphere(scene)
 const puffs=smoke(scene)
-const marks=tyreMarks(scene),drawSpeed=speedPass(renderer)
+const marks=tyreMarks(scene),drawSpeed=raceSpeedPass(renderer),driveCamera=raceCamera()
 await Promise.all([prepareForma('fleet'),prepareForma('lobby')])
 const player=car(0xf30935,true)
 const lobby=createLobby(player,(move,start)=>sound?cues?.emote(move,start):undefined)
@@ -329,10 +341,16 @@ $('chooseCourse').onclick=()=>chooseTrack($('chooseCourse'),course.id,next=>{
  showCourse()
  showOptions()
  session.values.set('apex-course',course.id)
-})
+},!online&&!party?.open)
 resize();window.addEventListener('resize',resize)
-let podium,finishSolo,partyResult,recordLabel,previousBest
+let podium,finishSolo,partyResult,recordLabel,previousBest,earnedMedals
 let recorder,ghost,ghostCar
+function showTarget(personal,best){
+ showGhost(useAction?personal:raceGhost(course.id,length,personal))
+ $('targetLap').firstChild.data=ghost?.developer?'◇ APEX':t('BESTZEIT')
+ const time=ghost?.time??best
+ $('targetTime').textContent=time?clock(time):'—'
+}
 function showGhost(lap){
  ghost=lap
  if(!lap)return
@@ -340,7 +358,7 @@ function showGhost(lap){
   ghostCar=car(0x66eeff,false,false,true)
   scene.add(ghostCar)
  }
- ghostCar.userData.customize({type:lap.type,paint:0x66eeff,rim:0xc2faff,tint:0x227999,plate:'GHOST'})
+ ghostCar.userData.customize({type:lap.type,paint:lap.developer?0xb597ff:0x66eeff,rim:0xc2faff,tint:0x227999,plate:lap.developer?'APEX':'GHOST'})
  ghostCar.userData.shade.visible=false
  ghostCar.traverse(part=>{
   if(part.isSprite)part.visible=false
@@ -355,9 +373,11 @@ function showGhost(lap){
 }
 function showResults(){
  podium??=createPodium()
- podium.show(player,driver,finishSolo?.(),online?partyResult??party:null)
+ return podium.show(player,driver,finishSolo?.(),online?partyResult??party:null)
 }
 function reset(randomize=true){
+ earnedMedals=undefined
+ clearMedals()
  recorder=ghost=undefined
  if(ghostCar)ghostCar.visible=false
  $('pos').parentElement.hidden=false
@@ -367,6 +387,8 @@ function reset(randomize=true){
  finishSolo=partyResult=null
  for(const o of obstacles)o.hit=undefined
  film.reset()
+ moments.reset()
+ audience.reset()
  cargo?.reset()
  for(const b of bots)Object.assign(b,{counterUntil:0,reactionUntil:0,slip:0,bodyRoll:0,crestAir:false})
  const gridStyles=new Float64Array(6)
@@ -379,6 +401,7 @@ function reset(randomize=true){
  marks(null);driver=newDriver(player.userData.type,online);elapsed=0;rank=bots.length+1;puffs(driver,0,true)
  driver.topSpeed=0
  driver.onCue=(event,value)=>{
+  if(event==='perfectLanding'||event==='drift'&&value)audience.react(driver.time,.85)
   perfectAction(event,value)
   if(sound)audio?.event(event,value)
  }
@@ -500,13 +523,20 @@ function setMode(next){
  $('awards').hidden=!end
  $('cameraLabel').hidden=mode!=='replay'&&mode!=='intro'
  if(mode==='intro')$('cameraLabel').textContent=course.name
- if(mode==='replay')$('cameraLabel').textContent=t('FOTOFINISH')+'   /   '+driver.lastLap.toFixed(3).replace('.',prefs.lang==='en'?'.':',')+' S'
+ $('skipReplay').hidden=mode!=='replay'
+ if(mode==='replay'){
+  $('cameraLabel').textContent=t('ZIEL')+'   /   '+driver.lastLap.toFixed(3).replace('.',prefs.lang==='en'?'.':',')+' S'
+  $('skipReplay').textContent=prefs.lang==='en'?'Skip  »':'Überspringen  »'
+  replayPressed=skipButton()
+ }
  if(end){
-  showResults()
-  $('awards').style.color=['','#ffda64','#dfedff','#ffae79'][rank]||'white'
-   $('cup').style.display=rank>3?'none':''
-  confetti($('confetti'),rank)
-  if(sound)cues?.celebrate(rank)
+  const award=showResults()?1:rank
+  $('awards').style.color=['','#ffda64','#dfedff','#ffae79'][award]||'white'
+  $('cup').style.display=award>3?'none':''
+  confetti($('confetti'),award)
+  if(sound)cues?.celebrate(award)
+  if(!online&&earnedMedals)showMedals(earnedMedals,tier=>{if(sound)audio?.event('medal',tier)})
+  earnedMedals=undefined
  }else $('confetti').replaceChildren()
  document.querySelector('footer').hidden=!running
  delete $('launch').dataset.tick
@@ -520,10 +550,10 @@ function startRace(){
   if(!useAction||!bots.length)recorder=lapRecorder(driver,length)
   if(!bots.length){
    const best=useAction?undefined:bestLap(course.id)
-   showGhost(loadGhost(course.id,useAction,length,best))
+   const personal=loadGhost(course.id,useAction,length,best)
+   showTarget(personal,best)
    $('pos').parentElement.hidden=true
    $('targetLap').hidden=false
-   $('targetTime').textContent=ghost?clock(ghost.time):best?clock(best):'—'
   }
  }
  pressedAt=undefined
@@ -612,6 +642,9 @@ window.addEventListener('keydown',e=>{
   return
  }
  if(mode==='menu'&&e.target.tagName==='BUTTON'&&['Enter',' '].includes(e.key))return
+ if(mode==='replay'&&['Enter','Escape',' '].includes(e.key)){
+  e.preventDefault();leaveReplay();return
+ }
  if(mode==='spectate'){viewer.key(e);return}
  if(online&&mode==='end'&&['Enter','Escape',' '].includes(e.key)){
   if($('cupDialog').open||e.target.tagName==='BUTTON'&&e.key!=='Escape')return
@@ -692,8 +725,7 @@ function drive(dt){
     const lap=recorder.finish(time)
     saveGhost(course.id,useAction,lap)
     if(!bots.length&&driver.lapTimes.length<laps){
-     showGhost(lap)
-     $('targetTime').textContent=clock(time)
+     showTarget(lap,time)
     }
    }
    recorder=driver.lapTimes.length<laps?lapRecorder(driver,length):undefined
@@ -709,25 +741,27 @@ function drive(dt){
  const goal=laps*length
  advanceBots(bots,driver,elapsed,dt,goal)
  rank=offlineField(driver,bots,goal)
+ moments.update(driver)
  items?.step(dt)
  marks(driver)
  film.record(driver,bots,elapsed,driver.distance>=goal)
  if(driver.distance>=goal){
   finishSolo=finishField(bots,elapsed,goal)
+  earnedMedals=awardMedals(course.id,driver.lapTimes,useAction)
   if(sound)cues?.finish()
   film.finish(driver)
   driver.boost=false
   setMode('replay')
  }
 }
-const driftColors=['#ffffff','#49efff','#ffca38','#ff508e']
+const driftFeedback=driftDisplay()
 const nightFog=new T.Color(0x30265d),nightAmbient=new T.Color(0xbab5ff)
 const breakableCars=[]
-function place(mesh,d,lateral,vehicle,yaw=0){
+function place(mesh,d,lateral,vehicle,yaw=0,charge=null){
  const {p,q,up}=roadPoint(d,lateral)
  mesh.position.copy(p).addScaledVector(up,vehicle.lift);mesh.quaternion.copy(q);mesh.rotateX(vehicle.tilt)
  mesh.rotateY(-yaw);mesh.rotateZ(vehicle.airRoll||0)
- mesh.userData.animate(vehicle)
+ mesh.userData.animate(vehicle,charge)
  const shade=mesh.userData.shade
  shade.position.y=vehicle.air?.035-vehicle.lift:.018
  shade.rotation.x=-Math.PI/2-vehicle.tilt
@@ -746,8 +780,9 @@ function render(dt){
   return
  }
  const stage=driftLevel(driver.driftPoints)
- const color=driftColors[stage]
- sparks(stage,color,driver.time,mode==='race'&&!driver.air,driver.scrape?driver.wallSide:elapsed<driver.rubUntil?driver.rubSide:0,adaptive.effectScale)
+ const feedbackDrift=driftFeedback(driver,stage,mode==='race',reducedMotion.matches)
+ const color=feedbackDrift.color
+ sparks(feedbackDrift.sparks,color,driver.time,mode==='race'&&!driver.air,driver.scrape?driver.wallSide:elapsed<driver.rubUntil?driver.rubSide:0,adaptive.effectScale)
  if(mode==='menu'){
   audio?.update(driver,bots,false,mode,sound)
   lobby.render(renderer,dt,showroomMove?phase:1);return
@@ -758,11 +793,11 @@ function render(dt){
  }
  const turbo=driver.turbo>0&&driver.boost&&driver.padTime<=0
  hudHidden($('effect'),mode!=='race'||(!turbo&&driver.padTime<=0))
- hudText($('effect'),turbo?t(driver.turboLabel):driver.pad>0?'BOOST':'TEMPO −')
- $('effect').style.color=turbo||driver.pad>0?'#29ffbb':'#ff6243'
+ hudText($('effect'),turbo?t(feedbackDrift.label):driver.pad>0?'BOOST':'TEMPO −')
+ $('effect').style.color=turbo?feedbackDrift.boostColor:driver.pad>0?'#29ffbb':'#ff6243'
 
  const {distance,x,v,yaw}=driver
- place(player,distance,x,driver,yaw)
+ place(player,distance,x,driver,yaw,feedbackDrift.light)
  if(ghostCar){
   const pose=ghost&&mode==='race'&&ghostPose(ghost,driver.time-driver.lastLap)
   ghostCar.visible=!!pose
@@ -775,20 +810,19 @@ function render(dt){
   breakableCars.push(driver)
   for(const b of bots)breakableCars.push(b)
  }
- cargo.draw(elapsed,distance,breakableCars,sound?smashSound:null)
+ cargo.draw(elapsed,distance,breakableCars,sound?smashSound:null,moments.chainBreak)
  const stunt=driver.stunt
- hudHidden($('stunt'),!stunt||mode!=='race'||driver.time>=stunt.until)
+ hudHidden($('stunt'),!stunt||mode!=='race'||driver.time>=stunt.until||stunt.name==='DOPPELSCHLAG')
  if(!$('stunt').hidden)hudText($('stunt'),t(stunt.name)+'  +'+stunt.earned+' PTS'+(stunt.flow>1?'  ·  FLOW ×'+stunt.flow:''))
  if(mode==='race'||mode==='count')itemView?.draw()
- chase(camera,driver,mode==='race'?dt:0,prefs)
- if(view!=='chase'&&(mode==='race'||mode==='paused'))mountedCamera(camera,player,driver,view,prefs.shake)
+ driveCamera(camera,player,driver,view,mode,dt,prefs,reducedMotion.matches)
  hudHidden($('draftMeter'),!driver.draft)
  if(driver.draft)$('draftMeter').style.setProperty('--tow',Math.round(driver.tow*100)+'%')
  if(mode==='count')showcase(camera,driver,mode,countdownMs/1000-count)
  const flying=mode==='grid'||mode==='intro'
  const flyDistance=flying?flyover(camera,length,reducedMotion.matches?0:phase,mode==='intro'):distance
  let replay
- const freeze=mode==='replay'&&phase>=photoAt
+ const freeze=mode==='replay'&&phase>=film.freezeAt
  if(mode==='replay'){
   const pose=film.replay(camera,phase,[player,...bots.map(b=>b.mesh)],place)
   const inverse=camera.quaternion.clone().invert()
@@ -805,7 +839,10 @@ function render(dt){
   sun.intensity=2.1-1.6*night
   ambient.color.setHex(0xffffff).lerp(nightAmbient,night)
  }
- animate(mode==='paused'||freeze?0:dt,flying?phase:elapsed,flyDistance,camera,driver,laps)
+ const reaction=mode==='race'||mode==='replay'||mode==='paused'
+  ?audience.frame(driver.time+(mode==='replay'?phase:0),rank,distance,length,course.zone!==10&&course.id!=='sole',reducedMotion.matches)
+  :undefined
+ animate(mode==='paused'||freeze?0:dt,flying?phase:elapsed,flyDistance,camera,driver,laps,reaction)
  puffs(driver,mode==='race'?dt:0,mode==='replay',adaptive.effectScale,camera)
  hudText($('gear'),driver.gear===-1?'R':'G'+driver.gear)
  hudHidden($('gear'),mode!=='race')
@@ -842,17 +879,40 @@ function render(dt){
  const hint=inSector(distance)&&driver.rings<3?'RINGE  '+driver.rings+'/3  ·  TRIPLE TURBO':''
  const warning=hazard&&(hazard.vent?'⚠  LAVA IN DER MITTE':hazard.travel?'⚠  BEWEGLICHE SPERRE':hazard.x===0?'⚠  MITTE BLOCKIERT':hazard.x>0?'◀  LINKS VORBEI':'RECHTS VORBEI  ▶')
  const feedback=driver.notice>0&&/^(PERFEKTE LANDUNG|TOR VERFEHLT|HÖHENROUTE|GEHEIMWEG|GÜTERZUG|CONTAINER|VERKEHR|SAVANNE|TOR VERPASST)/.test(driver.message)
- hudText($('reward'),t((feedback?driver.message:activityHint(driver)||routeHint(distance,x))||warning|| (driver.wheelspin>.55?'BURNOUT':drifting?driver.angle+'°  ·  '+(driver.precision>.46&&stage>=2?'PERFEKT ×':'DRIFT ×')+Math.min(5,driver.combo+1)+'   '+Math.round(driver.driftPoints*Math.min(5,driver.combo+1))+' PTS':
+ const multiplier=Math.min(5,driver.combo+1)*(1+(driver.switches||0)*.5)
+ hudText($('reward'),t((feedback?driver.message:activityHint(driver)||routeHint(distance,x))||warning||feedbackDrift.bonus|| (driver.wheelspin>.55?'BURNOUT':drifting?driver.angle+'°  ·  '+(driver.precision>.46&&stage>=2?'PERFEKT ×':'DRIFT ×')+multiplier+'   '+Math.round(driver.driftPoints*multiplier)+' PTS':
   course.express&&wrap(distance)>86&&wrap(distance)<179?'EXPRESS  ↗  RECHTS':driver.notice>0?driver.message:hint?hint:driver.air?'FLUG · '+binding('w')+' / '+binding('s')+'  NEIGEN':driver.boost?'NITRO':driver.chain>0?'KOMBO ×'+driver.combo+' · '+driver.chain.toFixed(1)+' s':'')))
  drawMap(dt)
  audio?.update(driver,bots,driver.gear===-1?(controls.has('s')||controls.brake)&&!controls.has('w'):driver.prevGas>0,mode,sound,rank,replay)
  visuals.update(dt,driver,bots,roadFinish(driver)==='wet',mode==='race'&&(keys.has('s')||controls.brake>0),flying?camera.position:player.position)
  try{
-  if(mode==='race')drawSpeed(scene,camera,driver,graphicsProfile(prefs.graphics).bloom,prefs.graphics!=='low')
+  if(mode==='race')drawSpeed(scene,camera,driver,graphicsProfile(prefs.graphics).bloom,prefs.graphics!=='low',prefs.streaks&&!reducedMotion.matches)
   else renderer.render(scene,camera)
  }finally{visuals.restore()}
  if(mode==='intro'&&!online&&goAt===undefined)goAt=performance.now()+introMs+countdownMs
  if(online&&(mode==='race'||mode==='count'))drawNames()
+}
+function skipButton(){
+ return !!(document.hasFocus()&&navigator.getGamepads?.().find(p=>p?.mapping==='standard')?.buttons[0]?.pressed)
+}
+let replayPressed=false
+function leaveReplay(){
+ if(mode==='replay')setMode(online&&party.room?.phase==='racing'?'spectate':'end')
+}
+$('skipReplay').onclick=leaveReplay
+function updateReplay(field){
+ const pressed=skipButton()
+ if(phase>film.endAt||pressed&&!replayPressed)return leaveReplay()
+ replayPressed=pressed
+ if(phase>film.compareUntil)return
+ const previous=film.duel
+ const times=online?bots.map(b=>party.room?.players.find(p=>p.id===b.id&&p.place)?.time):field?.map(b=>b.finish)??[]
+ const duel=film.compare(times,phase,online)
+ if(duel&&duel!==previous){
+  if(!previous)moments.photoFinish()
+  const gap=Math.abs(duel.gap).toFixed(3).replace('.',prefs.lang==='en'?'.':',')
+  $('cameraLabel').textContent=t('FOTOFINISH')+'   /   '+gap+' S'
+ }
 }
 const drawFrame=frameLimiter()
 function frame(now){
@@ -861,8 +921,7 @@ function frame(now){
  let dt=Math.min(.1,(now-(prior||now))/1000);prior=now
  if(mode==='race'||mode==='count')pollControls()
  phase+=dt
- if(finishSolo&&mode!=='end')finishSolo(40)
- if(mode==='replay'&&phase>photoEnd)setMode(online&&party.room.phase==='racing'?'spectate':'end')
+ if(mode==='replay')updateReplay(finishSolo?.(40))
  if(mode==='spectate'&&party.room.phase!=='racing')setMode('end')
  if(!online&&mode==='race'&&driver.slow>0)dt*=.58
  if(mode==='intro'&&goAt!==undefined){
@@ -1075,6 +1134,7 @@ function createNetworkRace(){
  function reconcile(m){
   const d=driver.distance+offsetD,x=driver.x+offsetX
   Object.assign(driver,m.self)
+  moments.update(driver)
   rank=driver.rank
   elapsed=m.tick*dt
   if(m.items&&items)items.sync(m)

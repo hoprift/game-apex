@@ -33,3 +33,13 @@ export function partyOrder(room,id,options){
   time:p.time,earned:room.points?.[p.place-1],points:p.points
  }))
 }
+
+// Keep the server's stable order within ties, even for drivers who left the room.
+export function championshipOrder(room,id){
+ if(!room?.series?.length||room.completed!==room.series.length||!room.standings?.length)return null
+ const rows=[...room.standings].sort((a,b)=>b.points-a.points)
+ return rows.map(p=>({
+  ...p,mine:p.id===id,place:1+rows.filter(other=>other.points>p.points).length,
+  car:p.car??room.players.find(driver=>driver.id===p.id)?.car
+ }))
+}

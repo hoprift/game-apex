@@ -35,6 +35,8 @@
   <label>FPS-Limit<select id="cap"><option value="0">Unbegrenzt</option><option>30</option><option>45</option><option>60</option><option>90</option><option>120</option><option>144</option><option>165</option><option>240</option></select></label>
   <label>FPS anzeigen<input type="checkbox" id="showFps"></label>
   <label>Sichtfeld (FOV)<input type="range" min="40" max="110" id="fov"><output></output></label>
+  <label>Kameradynamik<input type="range" min="0" max="100" id="dynamics"><output></output></label>
+  <label>Nitrostreifen<input type="checkbox" id="streaks"></label>
   <label>Kamerawackeln<input type="checkbox" id="shake"></label>
   <label>HUD-Größe<input type="range" min="70" max="135" id="hud"><output></output></label>
  </div>
@@ -84,6 +86,7 @@
 <div id="map" hidden><canvas width="400" height="230" id="track"></canvas><div><em></em><span id="mapName"></span></div></div>
 <div id="speed" hidden><div id="brake" hidden>BREMSEN</div><div><span id="gear" hidden></span> <strong id="km">000</strong> KM/H</div><div id="bar"></div></div>
 <div id="cameraLabel" hidden></div>
+<button id="skipReplay" hidden></button>
 <div id="awards" hidden><svg id="cup" viewBox="0 0 100 100"><path d="M25 14H7Q6 48 36 50M75 14H93Q94 48 64 50" fill="none" stroke-width="7"/><path fill="currentColor" d="M22 6H78Q77 57 56 60V75L74 82V90H26V82L44 75V60Q23 57 22 6"/><path fill="#985420" stroke="none" d="M50 14L55 25L67 26L58 35L60 46L50 40L40 46L42 35L33 26L45 25Z"/></svg><div id="placement"></div></div>
 <div id="podiumView" aria-hidden="true"></div>
 <div id="confetti"></div>

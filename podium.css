@@ -67,3 +67,29 @@ body[data-mode=end] #menu :is(#start,#home){
 @media(max-width:500px){
  #cupDialog #cupTable :is(td,th){font-size:11px;letter-spacing:0;padding-inline:2px}
 }
+body.cupFinal[data-mode=end]{
+ background:radial-gradient(ellipse at 28% 51%,#68402266,transparent 42%),linear-gradient(125deg,#241a27,#111328 47%,#080b17)
+}
+body.cupFinal[data-mode=end] #placement{font-size:min(4.5vw,7.3vh);text-align:left}
+body.cupFinal #placement small{display:block;color:white;letter-spacing:.18em;font:700 .31em Barlow;margin-top:.5em;white-space:pre}
+body.cupFinal[data-mode=end] #menu :is(#result,#topSpeed){display:none}
+body.cupFinal #finishTable td:is(:first-child,:last-child){color:var(--place,white);font-weight:900}
+body.cupFinal #finishTable td:last-child{font:900 italic 1.24em Barlow}
+body.cupFinal #finishTable tr.mine{background:#ffbb3326;box-shadow:inset 4px 0 #ffd260}
+.cupDriver{
+ position:absolute;text-align:center;transform:translateX(-50%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font:900 italic clamp(14px,min(2vw,3.8vh),36px)/1.15 Barlow;animation:cupReveal .38s backwards
+}
+.cupDriver small{display:block;font:700 .6em Barlow;color:white;letter-spacing:.12em;margin-top:.3em}
+@keyframes cupReveal{from{transform:translate(-50%,10px);opacity:0}}
+@media(max-aspect-ratio:11/10){
+ body.cupFinal[data-mode=end] #placement{font-size:min(8vw,5vh)}
+ body.cupFinal[data-mode=end] #menu{top:48%}
+ .cupDriver{font-size:min(4vw,2.6vh)}
+}
+@media(max-height:520px){
+ body.cupFinal[data-mode=end] #podiumView{bottom:11%}
+}
+@media(prefers-reduced-motion:reduce){
+ body.cupFinal :is(#awards,#cup,.cupDriver){animation:none}
+}

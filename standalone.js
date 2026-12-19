@@ -3,8 +3,8 @@ import {readFileSync,writeFileSync} from 'node:fs'
 const read=file=>readFileSync('dist/'+file,'utf8')
 // Web builds fetch previews and emotes on demand. Keep file:// play offline.
 function offlineScript(path){
- return read(path).replace(/\/(assets\/[\w.-]+\.(jpg|flac|wasm|wav|ogg))/g,(_,asset,extension)=>{
-  const mime=extension==='wasm'?'application/wasm':extension==='jpg'?'image/jpeg':'audio/'+extension
+ return read(path).replace(/\/(assets\/[\w.-]+\.(jpg|webp|flac|wasm|wav|ogg))/g,(_,asset,extension)=>{
+  const mime=extension==='wasm'?'application/wasm':extension==='jpg'?'image/jpeg':extension==='webp'?'image/webp':'audio/'+extension
   return 'data:'+mime+';base64,'+readFileSync('dist/'+asset).toString('base64')
  })
 }

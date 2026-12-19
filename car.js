@@ -428,7 +428,20 @@ function controls({batch,tune,m,paint,rim,edge,brake,led,kit,wide,lip,spoiler,fi
  }
  const lampColor=led.color.clone(),neonColor=glowMat.color.clone()
  const animate=bindVehicle({lampColor,neonColor,led,glowMat,flames,m,neon,surf,hood,box,paint,trim,suspension,wheels,radius})
- m.userData.animate=c=>animate(c,lift,instances)
+ // Reuse the rig's underbody light. No extra mesh or material per tier.
+ let lit=false
+ m.userData.animate=(c,charge)=>{
+  animate(c,lift,instances)
+  if(charge&&!c.air&&!c.showroom){
+   neon.visible=lit=true
+   glowMat.color.set(charge.color)
+   glowMat.opacity=charge.intensity
+  }else if(lit){
+   lit=false
+   glowMat.opacity=.88
+   if(!c.showroom)glowMat.color.copy(neonColor)
+  }
+ }
  const shade=new T.Mesh(new T.PlaneGeometry(4.6,8),new T.MeshBasicMaterial({map:glow,transparent:true,color:0x000000,opacity:1,depthWrite:false}))
  shade.rotation.x=-Math.PI/2;shade.position.y=.018;suspension.add(shade);m.userData.shade=shade
  return m

@@ -1,0 +1,59 @@
+#party #partyVote,#nextRace #nextVote{
+ background:#173736;color:#56f4c2;border-color:#56f4c2;min-width:0;height:auto;padding:6px 12px
+}
+#party #partyVote.series{grid-column:1/-1}
+#party #partyVote small{font:700 11px Barlow;letter-spacing:1px;color:#56f4c2}
+#party #partyVote b{font:italic 900 18px Barlow;color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#trackBallot{
+ width:min(1220px,96vw);max-width:96vw;max-height:94dvh;padding:0;
+ color:white;background:#12151b;border:1px solid var(--edge);border-radius:14px;
+ overflow:hidden;box-shadow:0 24px 80px #000b;text-align:left
+}
+#trackBallot[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#trackBallot::backdrop{background:#020514b3;backdrop-filter:blur(7px)}
+#trackBallot :is(.ballotHead,.ballotFoot){
+ display:flex;align-items:center;gap:14px;padding:14px 24px;background:#1b1e25
+}
+#trackBallot .ballotHead>div,#trackBallot .ballotFoot>div{margin-right:auto}
+#trackBallot h2{color:white;font:italic 900 clamp(21px,3vw,34px)/1.1 Barlow;margin:2px 0 0;text-transform:uppercase}
+#trackBallot small,#trackBallot strong{display:block;color:#56f4c2;font:700 12px Barlow;letter-spacing:.1em;text-transform:uppercase}
+#trackBallot strong{white-space:nowrap;color:white}
+#trackBallot button{transform:none}
+#trackBallot .ballotHead button{flex:none;font:700 25px Barlow;border-radius:50%}
+#trackBallot .ballotFoot b{display:block;font:italic 900 23px Barlow}
+#trackBallot .ballotFoot button{width:auto;padding-inline:28px;background:var(--primary);font:900 14px Orbitron;text-transform:uppercase;transform:var(--compact-angle)}
+#trackBallot button:hover{filter:brightness(1.2)}
+.ballotGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;padding:20px;overflow:auto;overscroll-behavior:contain}
+#trackBallot .ballotGrid,#trackBallot .ballotGrid *{touch-action:pan-y}
+.ballotGrid button{
+ display:flex;align-items:flex-start;justify-content:flex-end;flex-direction:column;position:relative;
+ isolation:isolate;overflow:hidden;width:100%;height:clamp(112px,19vh,166px);border:2px solid #ffffff20;
+ border-radius:9px;padding:10px;text-align:left;text-shadow:0 2px 4px #0009
+}
+.ballotGrid img,.ballotGrid button:before{
+ content:'';position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:scale .18s ease
+}
+.ballotGrid button:before{background:linear-gradient(180deg,#0d101522 20%,#080d17e6 94%);z-index:-1}
+.ballotGrid button:hover img{scale:1.07}
+.ballotGrid button.leader{border-color:#ffcf63}
+.ballotGrid button[aria-pressed=true]{border-color:#56f4c2}
+.ballotGrid button[aria-disabled=true]{cursor:default}
+.ballotGrid b{font:italic 900 clamp(17px,1.5vw,24px)/1 Barlow}
+#trackBallot .ballotGrid small{font-size:11px;letter-spacing:.04em}
+.ballotGrid span{
+ position:absolute;top:8px;right:8px;background:#131821ed;color:white;border:1px solid #fff9;
+ font:900 14px Orbitron;padding:5px 9px;border-radius:6px
+}
+.ballotGrid span:empty{display:none}
+.ballotGrid .leader span{background:#ffcf63;color:#15171b;border-color:#ffcf63;text-shadow:none}
+@media(max-width:1060px){.ballotGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:780px){.ballotGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:510px){.ballotGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:630px),(max-height:550px){
+ #trackBallot :is(.ballotHead,.ballotFoot){padding:8px 12px;gap:8px}
+ #trackBallot small,#trackBallot strong{font-size:10px;letter-spacing:0}
+ #trackBallot .ballotHead button{width:34px;height:34px}
+ #trackBallot .ballotFoot button{padding-inline:16px;height:36px}
+ #trackBallot .ballotFoot b{font-size:18px}
+ .ballotGrid{padding:10px;gap:7px}
+}

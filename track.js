@@ -241,7 +241,7 @@ export function world(scene){
  if(course.id==='leipzig')leipzigLight(scene)
  const drawRoadside=roadside.finish()
  const detail=sceneryDetail(scene)
- return (dt,time,d,camera,driver,laps=1)=>{
+ return (dt,time,d,camera,driver,laps=1,reaction)=>{
   detail(camera)
   drawRoadside(camera)
   const clock=driver?.time??time
@@ -249,7 +249,7 @@ export function world(scene){
   district?.(clock,d,camera)
   wind.value=clock
   live?.(clock,d);life(clock,d,laps)
-  routes(time,driver);sector(time,driver);special?.(dt);transit?.(dt);animate?.(dt,d,camera);events(dt,time,d,camera)
+  routes(time,driver);sector(time,driver);special?.(dt);transit?.(dt);animate?.(dt,d,camera);events(dt,time,d,camera,reaction)
  }
 }
 
