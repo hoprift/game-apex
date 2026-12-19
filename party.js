@@ -88,7 +88,8 @@ export function initParty(game){
   game.exitGarage()
  }
  function leave(message){
-  hopriftMatch?.end()
+  if(message && hopriftMatch?.failed)hopriftMatch.failed()
+  else hopriftMatch?.end()
   hopriftMatch=null
   cup.reset()
   exitGarage()
@@ -174,8 +175,13 @@ export function initParty(game){
    showPing(rtt)
    return
   }
-  if(m.type==='error'){hopriftMatch?.end();hopriftMatch=null;clearTimeout(timeout);status(m.message);return}
-  if(m.type==='welcome'){me=m.id;code=m.code;clearTimeout(timeout);return}
+  if(m.type==='error'){
+   if(!room)return leave(m.message)
+   clearTimeout(timeout)
+   status(m.message)
+   return
+  }
+  if(m.type==='welcome'){hopriftMatch?.joined?.(m.token);me=m.id;code=m.code;clearTimeout(timeout);return}
   if(m.type==='room'){
    if(!room||m.players.some(p=>!room.players.some(old=>old.id===p.id)))game.joined()
    else if(m.players.length<room.players.length)game.left()
@@ -215,7 +221,7 @@ export function initParty(game){
    if(m.type==='frame')game.frame(m)
   }
  }
- // Keep the resume secret in this tab's memory only.
+ // The SDK hands off the current seat only on pagehide.
  let generation=0,secret,access,retry,started,accepted
  function forget(){
   generation++
@@ -246,7 +252,7 @@ export function initParty(game){
    if(response.status===401&&initial){
     access=prompt('Zugangscode für diesen Server')
     if(access)return dial(initial)
-    return status('Zugangscode erforderlich.')
+    return leave('Zugangscode erforderlich.')
    }
    if(!response.ok)throw Error('Ticket')
    const ticket=await response.text()
@@ -307,6 +313,11 @@ export function initParty(game){
   clearInterval(ping);clearTimeout(timeout);socket?.close();socket=null
   showPing(null);delay=0
   status('Verbindung wird aufgebaut …')
+  if(key && match.resumeToken){
+   code=key
+   secret=match.resumeToken
+   return dial(null)
+  }
   dial({type:key?'join':'create',name:match.name,code:key,invite,...game.config()})
  }
  function setup(track=room.track,laps=room.laps,plan=room.series,action=room.action){
