@@ -1,12 +1,9 @@
 [package]
 name = "engine-core"
-version = "0.21.0"
+version = "0.37.0"
 edition = "2024"
 publish = false
 license = "MIT OR Apache-2.0"
-
-[dependencies]
-glam = "=0.34.3"
 
 [lints.rust]
 unsafe_code = "forbid"

@@ -49,3 +49,6 @@ version = "2"
 version = "0.37"
 default-features = false
 features = ["system"]
+
+[workspace]
+resolver = "3"
