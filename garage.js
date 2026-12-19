@@ -102,7 +102,7 @@ export function garage(player,canvas,close,onChange){
  }
  document.getElementById('options').append(plate)
  groups.push([plate,page])
- page=5
+ page=4
  const upholstery={Graphit:'#242831',Rot:'#ef2042',Blau:'#1271ff',Cognac:'#ba622b',Creme:'#ffedc4',Mint:'#00edab'}
  choices('Überrollkäfig','cage',{Aus:'off',Bügel:'hoops',Silber:'#c2d7ee',Rot:'#ff3824',Gold:'#ffb33a',Schwarz:'#121525'})
  choices('Sitzpolster','seat',upholstery)
@@ -115,17 +115,17 @@ export function garage(player,canvas,close,onChange){
   refresh()
  })
  document.getElementById('options').append(library.group)
- groups.push([library.group,4])
+ groups.push([library.group,5])
  const tabs=document.createElement('div')
  tabs.id='garageTabs'
  document.getElementById('options').before(tabs)
- for(const [index,name] of ['Lack','Karosserie','Räder','Extras','Designs','Cockpit'].entries()){
+ for(const [index,name] of ['Lack','Karosserie','Räder','Extras','Cockpit','Designs'].entries()){
   const button=document.createElement('button')
   button.textContent=name
   button.onclick=()=>{
-   inspect=index===5
+   inspect=name==='Cockpit'
    controls.focus(index===2?'wheel':null)
-   if(index===4)library.open()
+   if(name==='Designs')library.open()
    for(const [group,tab] of groups)group.hidden=tab!==index
    for(const tab of tabs.children)tab.setAttribute('aria-pressed',tab===button)
    panel.scrollTop=0
