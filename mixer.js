@@ -1,24 +1,27 @@
+import {gameSettings} from './hoprift-session.js'
 import {soundtrack} from './soundtrack.js'
 
 const channels={motor:'Motor',rivals:'Gegner',fx:'Effekte',world:'Umgebung',music:'Musik'}
-const levels={motor:100,rivals:100,fx:85,world:80,music:48}
-let musicOn=true
-try{
- const saved=JSON.parse((globalThis.hopriftStorage??localStorage).getItem('apex-mix'))
- musicOn=saved?.musicOn!==false
- for(const id in levels)if(Number.isFinite(saved?.[id]))levels[id]=Math.max(0,Math.min(100,saved[id]))
-}catch{}
+const mix=gameSettings.create({audio:{
+ motor:{default:100,min:0,max:100},rivals:{default:100,min:0,max:100},
+ fx:{shared:'effects',default:85},world:{shared:'world',default:80},
+ music:{shared:'music',default:48},musicOn:{default:true}
+}},{key:'apex-mix',migrate:s=>{
+ for(const id in channels)if(Number.isFinite(s[id]))s[id]=Math.max(0,Math.min(100,s[id]))
+ return s
+}})
+const levels=mix.values
 
 export function mixerControls(panel){
  let buses
  const toggle=document.getElementById('musicOn')
- toggle.checked=musicOn
- const gain=id=>id==='music'&&!musicOn?0:levels[id]/100
+ toggle.checked=levels.musicOn
+ const gain=id=>id==='music'&&!levels.musicOn?0:levels[id]/100
  function update(id){
   if(buses)buses[id].gain.setTargetAtTime(gain(id),buses[id].context.currentTime,.015)
-  try{(globalThis.hopriftStorage??localStorage).setItem('apex-mix',JSON.stringify({...levels,musicOn}))}catch{}
+  mix.save()
  }
- toggle.onchange=()=>{musicOn=toggle.checked;update('music')}
+ toggle.onchange=()=>{levels.musicOn=toggle.checked;update('music')}
  for(const [id,title] of Object.entries(channels)){
   const label=document.createElement('label')
   label.innerHTML=title+'<input type="range" min="0" max="100"><span></span>'

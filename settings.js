@@ -1,3 +1,5 @@
+import {gameSettings} from './hoprift-session.js'
+import {hotkeys,keyLabel} from './vendor/hoprift-sdk/game.js'
 import {framePacer} from '@kern/runtime'
 import {setLanguage,t} from './language.js'
 import './settings.css'
@@ -8,29 +10,22 @@ const defaults={
  ' ':['Space'],shift:['ShiftLeft','ShiftRight'],p:['KeyP'],chase:['Digit1'],hood:['Digit2'],bumper:['Digit3']
 }
 const labels={w:'Gas',s:'Bremsen / Rückwärts',a:'Links',d:'Rechts',' ':'Drift',shift:'Nitro',p:'Pause',chase:'Verfolgerkamera',hood:'Motorhaube',bumper:'Stoßstange'}
-const storage='apex-preferences-v1'
-export const prefs={targetFps:0,graphics:'medium',sound:true,view:"chase",cap:0,showFps:false,shake:true,hud:100,fov:innerWidth<innerHeight?72:60,lang:'de',keys:structuredClone(defaults)}
-try{
- const saved=JSON.parse((globalThis.hopriftStorage??localStorage).getItem(storage))
- if(saved){
-  if([0,30,60,90,120,144,240].includes(saved.targetFps))prefs.targetFps=saved.targetFps
-  if(['low','medium','high','ultra'].includes(saved.graphics))prefs.graphics=saved.graphics
-  if(['chase','hood','bumper'].includes(saved.view))prefs.view=saved.view
-  for(const id of ['sound','showFps','shake'])if(typeof saved[id]==='boolean')prefs[id]=saved[id]
-  if(saved.lang==='en')prefs.lang='en'
-  if([0,30,45,60,90,120,144,165,240].includes(saved.cap))prefs.cap=saved.cap
-  for(const [id,min,max] of [['hud',70,135],['fov',40,110]])if(Number.isInteger(saved[id])&&saved[id]>=min&&saved[id]<=max)prefs[id]=saved[id]
-  const codes=Object.values(saved.keys||{}).flat()
-  if(Object.entries(defaults).every(([k,list])=>Array.isArray(saved.keys?.[k])&&saved.keys[k].length===list.length)
-   &&codes.every(c=>typeof c==='string'&&/^[A-Za-z0-9]+$/.test(c))&&new Set(codes).size===codes.length)prefs.keys=saved.keys
- }
-}catch{}
-export function savePreferences(){
- try{(globalThis.hopriftStorage??localStorage).setItem(storage,JSON.stringify(prefs))}catch{}
-}
-export const action=e=>Object.keys(defaults).find(k=>prefs.keys[k].includes(e.code))
+const keys=hotkeys(defaults)
+const preferences=gameSettings.create({
+ display:{
+  graphics:true,targetFps:true,cap:true,showFps:true,
+  hud:{shared:'hud',min:70,max:135},
+  shake:{default:true},fov:{default:innerWidth<innerHeight?72:60,min:40,max:110,integer:true},
+  view:{default:'chase',options:['chase','hood','bumper']}
+ },
+ general:{lang:{shared:'language'},sound:{shared:'muted',default:true,encode:v=>!v,decode:v=>!v}},
+ controls:{keys}
+},{key:'apex-preferences-v1',migrate:s=>({...s,keys:keys.restore(s.keys)})})
+export const prefs=preferences.values
+export const savePreferences=preferences.save
+export const action=e=>keys.action(prefs.keys,e.code)
 function keyName(code){
- return ({ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:t('Leertaste'),ShiftLeft:'L Shift',ShiftRight:'R Shift'})[code]||code.replace(/^(Key|Digit)/,'')
+ return keyLabel(code,{Space:t('Leertaste'),ShiftLeft:'L Shift',ShiftRight:'R Shift'})
 }
 export const binding=k=>keyName(prefs.keys[k][0])
 function help(){
@@ -88,12 +83,9 @@ export function settings(onOpen,onChange){
   if(e.code==='Escape'){cancel();return}
   if(!e.code||e.repeat||e.ctrlKey||e.altKey||e.metaKey||['Enter','Tab','MetaLeft','MetaRight','Unidentified'].includes(e.code))return
   const {k,i}=capture
-  const other=action(e)
-  if(other)prefs.keys[other][prefs.keys[other].indexOf(e.code)]=prefs.keys[k][i]
-  prefs.keys[k][i]=e.code
-  savePreferences();drawKeys()
+  if(keys.bind(prefs.keys,k,e.code,i)){savePreferences();drawKeys()}
  })
- $('resetKeys').onclick=()=>{prefs.keys=structuredClone(defaults);savePreferences();drawKeys()}
+ $('resetKeys').onclick=()=>{preferences.reset('controls');drawKeys()}
  const tabs=[...$('prefTabs').children]
  for(const tab of tabs)tab.onclick=()=>{
   cancel()
