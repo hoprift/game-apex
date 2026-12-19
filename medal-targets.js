@@ -4,8 +4,9 @@ export function medalTargets(courseId){
  const run=runs[courseId]
  if(!run)return
  return {
-  silver:Math.ceil(run.ms*1.25/1000),
-  gold:Math.ceil(run.ms*1.09/1000),
+  bronze:run.bronze,
+  silver:run.silver,
+  gold:run.gold,
   diamond:run.ms/1000
  }
 }

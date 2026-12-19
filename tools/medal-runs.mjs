@@ -1,27 +1,34 @@
 import {writeFileSync} from 'node:fs'
 import {newDriver,driveCar,launch,loadCourse,brakeSpeed} from '../driving.js'
-import {courses,length,drivingTurn,forked,dirt} from '../route.js'
+import {pads} from '../pads.js'
+import {courses,length,wrap,drivingTurn,forked,dirt} from '../route.js'
 import {lapRecorder} from '../ghost.js'
 
 // Use only gamepad inputs, with the same physics and recording as the single-player race.
-function run(ahead,line){
- const car=newDriver(),recorder=lapRecorder(car,length)
+function run(ahead,line,look=0,nitro=72){
+ const car=newDriver(),laps=[]
+ let recorder=lapRecorder(car,length)
  launch(car,0)
  const keys=new Set()
- let hits=0
- for(let tick=1;tick<=length*6;tick++){
-  const {distance:d,x,v,lateral,hit}=car
+ let startTick=0
+ for(let tick=1;tick<=length*12;tick++){
+  const {distance:d,x,v,lateral}=car
   const curve=drivingTurn(d+v*.18,x)
-  const target=forked(d)?(x>0?4.75:-4.75):dirt(d)?(x< -1.6?-4.5:2.6):line
+  const pos=wrap(d)
+  const pad=look&&pads.find(([at,,effect])=>effect>0&&at>=pos-3&&at<pos+look)
+  const target=forked(d)?(x>0?4.75:-4.75):dirt(d)?(x< -1.6?-4.5:2.6):pad?pad[1]:line
   const correction=curve*v**2*.285+(x-target)*2.7+lateral*.35
   keys.axis=Math.max(-1,Math.min(1,-correction))
   keys.clear()
   keys.add(v>brakeSpeed(d+ahead,x)?'s':'w')
-  if(v>35&&car.turbo<=0&&brakeSpeed(d+30,x)>72)keys.add('shift')
+  if(v>35&&car.turbo<=0&&brakeSpeed(d+30,x)>nitro)keys.add('shift')
   driveCar(car,keys,1/120)
-  if(car.hit>hit&&car.hit!==.42)hits++
-  if(car.lapTimes.length)return {...recorder.finish(car.lapTimes[0]),hits}
-  if(tick%12===0)recorder.update()
+  if(car.lapTimes.length>laps.length){
+   laps.push(recorder.finish(car.lapTimes.at(-1)))
+   if(laps.length===2)return laps
+   startTick=tick
+   recorder=lapRecorder(car,length)
+  }else if((tick-startTick)%12===0)recorder.update()
  }
  throw Error('Reference driver stuck')
 }
@@ -36,12 +43,31 @@ function encode(frames){
  return bytes.toString('base64')
 }
 
+// Each line starts from the grid and continues into one flying lap.
+const strategies=[
+ [9,0],[3,-2.5],[0,2.5],[-5,0],[6,0,65],[0,0,90],[3,2.5,75],[3,-2.5,75],
+ [10,0,95,58],[5,1.5,105,66],[2,-1.5,100,60],[8,-3,85,62],
+ [0,3,70,62],[11,2,80,54],[10,-2,110,56],[12,0,0,60]
+]
 const table={}
 for(const course of courses){
  loadCourse(course)
- const attempts=[run(9,0),run(3,-2.5),run(0,2.5),run(-5,0)]
- const {time,frames,hits}=attempts.sort((a,b)=>a.time-b.time)[0]
- console.log(course.id,Math.round(length),time.toFixed(3),Math.round(length/time*3.6),hits,frames.length)
- table[course.id]={length,ms:Math.round(time*1000),data:encode(frames)}
+ const attempts=strategies.map(args=>run(...args))
+ const byTime=(a,b)=>a.time-b.time
+ const standing=attempts.map(pair=>pair[0]).sort(byTime)
+ const laps=attempts.flat().sort(byTime)
+ const ms=lap=>Math.round(lap.time*1000)
+ // Pick a real replay close to the fastest lap, with a proven faster challenger.
+ const fastest=ms(laps[0])
+ const challengers=laps.filter(lap=>ms(lap)>fastest)
+ const gap=lap=>Math.abs(ms(lap)-fastest*1.012)
+ const reference=challengers.sort((a,b)=>gap(a)-gap(b))[0]
+ const gold=Math.ceil(standing[3].time)
+ const median=(standing[7].time+standing[8].time)/2
+ const silver=Math.ceil(median*1.08)
+ const bronze=Math.ceil(median*1.22)
+ if(!reference||ms(reference)>=gold*1000||gold>=silver||silver>=bronze)throw Error(course.id)
+ console.log(course.id,fastest,ms(reference),ms(standing[0]),gold,silver,bronze)
+ table[course.id]={length,ms:ms(reference),gold,silver,bronze,data:encode(reference.frames)}
 }
 writeFileSync(new URL('../medal-runs.json',import.meta.url),JSON.stringify(table,null,1)+'\n')

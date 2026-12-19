@@ -16,7 +16,7 @@ For multiplayer, create a party in Hoprift Social, invite the other drivers, sel
 
 ## Solo medals and party races
 
-Finish a solo race to earn bronze, including races against AI and races with items. For silver, gold and diamond, finish a Classic race. Your fastest lap in that race counts. Each course card shows four medal slots. Hover over a card or focus it to see the targets above the grid. Beat the [Apex reference lap](docs/medal-runs.md) for diamond. Turn opponents off in Classic to see the reference car on your first attempt and when chasing diamond after gold.
+Finish a solo race with a lap at or below the bronze target to earn bronze. Races against AI and races with items count. For silver, gold and diamond, finish a Classic race. Your fastest lap in that race counts. Each course card shows four medal slots. Hover over a card or focus it to see your Classic best lap and all four targets above the grid. Beat the [Apex reference lap](docs/medal-runs.md) for diamond. Turn opponents off in Classic to see the reference car on your first attempt and when chasing diamond after gold.
 
 After a party race, vote for the next course before marking yourself ready. You can change your vote until then. A tie favors the scheduled course if it shares the lead, then course list order. At the end of a championship the podium celebrates the overall standings with the drivers’ cars.
 

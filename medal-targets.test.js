@@ -2,16 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {courses,length} from './route.js'
 import {loadCourse} from './driving.js'
+import {medalProgress} from './medal-progress.js'
 import {ghostPose} from './ghost.js'
 import {medalTargets,developerGhost,raceGhost} from './medal-targets.js'
 
-test('each medal reference is a full playable standing-start lap',()=>{
+test('each medal reference is a full playable lap',()=>{
  for(const course of courses){
   loadCourse(course)
   const {id}=course
   const lap=developerGhost(id)
-  const {diamond,gold,silver}=medalTargets(id)
-  assert.ok(diamond<gold&&gold<silver,id)
+  const {diamond,gold,silver,bronze}=medalTargets(id)
+  assert.ok(diamond<gold&&gold<silver&&silver<bronze,id)
   assert.equal(lap.time,diamond)
   assert.ok(Math.abs(lap.length-length)<.01,id)
   assert.equal(ghostPose(lap,0).distance,0)
@@ -30,5 +31,19 @@ test('each medal reference is a full playable standing-start lap',()=>{
    const personal={time}
    assert.equal(raceGhost(id,length,personal),personal)
   }
+ }
+})
+
+test('each course awards the displayed thresholds and requires beating Diamond',()=>{
+ for(const {id} of courses){
+  const targets=medalTargets(id)
+  const {diamond,gold,silver,bronze}=targets
+  const level=time=>medalProgress(new Map(),id,[time],false,targets).level
+  assert.equal(level(bronze+.001),0,id)
+  assert.equal(level(bronze),1,id)
+  assert.equal(level(silver),2,id)
+  assert.equal(level(gold),3,id)
+  assert.equal(level(diamond),3,id)
+  assert.equal(level(diamond-.001),4,id)
  }
 })

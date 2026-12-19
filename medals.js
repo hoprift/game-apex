@@ -1,3 +1,4 @@
+import {bestLap} from './records.js'
 import {game} from './hoprift-session.js'
 import {medalTargets} from './medal-targets.js'
 import {medalArt} from './medal-art.js'
@@ -22,12 +23,17 @@ export function medalGuide(guide,{id,name:course}){
  const targets=medalTargets(id)
  const intro=document.createElement('strong')
  intro.textContent=course+'  ·  '+label('Klassik','Classic')
+ const record=document.createElement('b')
+ const best=bestLap(id)
+ record.textContent=label('Bestzeit','Best lap')+'  '+(best?clock(best):'—')
+ intro.append(record)
  guide.replaceChildren(intro)
  tiers.forEach((key,i)=>{
   const entry=document.createElement('span')
   entry.style.color=colors[i]
-  const target=i?clock(targets[key]):label('Ziel erreichen','Finish')
+  const target=clock(targets[key])
   entry.append(icon(i),target)
+  entry.firstChild.alt=name(i)
   guide.append(entry)
  })
 }
@@ -40,7 +46,7 @@ export function medalRow(id){
  tiers.forEach((key,i)=>{
   const image=icon(i)
   image.classList.toggle('locked',i>=level)
-  const target=i?clock(targets[key]):label('Ziel erreichen','Finish')
+  const target=clock(targets[key])
   descriptions.push(name(i)+' · '+(i<level?label('Gewonnen','Earned'):target))
   row.append(image)
  })

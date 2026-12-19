@@ -2,12 +2,14 @@
  display:flex;align-items:center;gap:2.5%;padding:6px 22px;
  background:#0f121b;font:700 clamp(13px,1.3vw,17px) Barlow;font-variant-numeric:tabular-nums
 }
-#medalGuide strong{all:unset;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#medalGuide strong{all:unset;min-width:0;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#medalGuide b{display:block;color:#fff;font-weight:800}
 #medalGuide span{display:flex;align-items:center;gap:.3em;white-space:nowrap}
 #medalGuide img{width:2em}
-@media(max-width:680px){
- #medalGuide:not([hidden]){padding:4px 8px;gap:0;justify-content:space-between;font-size:min(3vw,13px)}
- #medalGuide strong{display:none}
+@media(max-width:800px){
+ #medalGuide:not([hidden]){padding:4px 8px;gap:3px;flex-wrap:wrap;justify-content:space-between;font-size:min(3vw,13px)}
+ #medalGuide strong{width:100%;margin:0}
+ #medalGuide b{float:right}
  #medalGuide span{flex-direction:column;gap:1px}
 }
 #courseList #trackGrid.solo button{aspect-ratio:auto;container-type:inline-size;background:#101521}
