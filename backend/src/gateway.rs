@@ -514,7 +514,23 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
         access: Mutex::default(),
         metrics: Mutex::default(),
     });
-    if g.closed.is_some() {
+    let observe = g.bridge.is_some() && std::env::var("APEX_OPS").as_deref() == Ok("1");
+    if observe {
+        let state = g.clone();
+        tokio::spawn(async move {
+            let mut tick = tokio::time::interval(Duration::from_secs(10));
+            tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+            loop {
+                tick.tick().await;
+                let stats = state.monitor.lock().unwrap().stats.clone();
+                let (cpu, rss) = *state.metrics.lock().unwrap();
+                let report = json!({"active":stats["active"],"clients":stats["clients"],"ping":stats["ping"],
+                    "hz":stats["hz"],"disconnects":stats["disconnects"],"cpu":cpu,"rss":rss});
+                println!("ops {report}");
+            }
+        });
+    }
+    if g.closed.is_some() || observe {
         let state = g.clone();
         std::thread::spawn(move || {
             use sysinfo::{ProcessesToUpdate, System};

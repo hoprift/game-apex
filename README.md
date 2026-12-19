@@ -71,6 +71,16 @@ The browser uses Kern WebAssembly. The Rust server uses native engine-core with 
 
 To upgrade Kern, refresh the matching native engine source in `backend/vendor/engine-core`, replace the versioned SDK archive, update the local npm dependency and version/ABI check in `kern.js`, then rerun the builds and tests. The browser build and server must use the same release. Kern 0.21.0 is pinned in this checkout.
 
+## Optional Hoprift Ops readings
+
+Rebuild the Rust gateway and use Kern’s game bridge with ingestion enabled. The bridge passes a `readings` callback to [listen](server/online.mjs), which sets `APEX_OPS=1` and reads JSON lines prefixed with `ops ` from the managed gateway every ten seconds. The gateway requires a bridge connection. It reports activity, client count, ping, tick rate, disconnects, CPU and resident memory. Kern handles delivery and keeps Ops credentials out of the Rust child.
+
+Race results use the separate `report` callback. For each placed account, Kern converts a positive finish time from seconds to rounded milliseconds for `duration_ms`. Migration 0010 in Kern stores this optional value. Missing times stay unknown.
+
+Production middleware forwards valid W3C trace context on session checks and progress requests. To enable visible browser frame samples, configure the server-side Vercel variables `OPS_INGEST_URL` (full HTTPS endpoint ending in `/api/ops/ingest`), `OPS_INGEST_TOKEN` (at least 32 characters) and `OPS_SERVER_ID` (the exact Ops heartbeat ID for this game instance). Leave the ID unset if the deployment cannot identify a single corresponding game server. Rebuild the client with the exported SDK and deploy the middleware together.
+
+An authenticated progress GET advertises sampling with `X-Hoprift-Frames: 1`. The client samples for two visible seconds every 30 seconds. The same-origin `/hoprift/metrics` handler checks the live game session and forwards only the server ID, FPS and timestamp. Confirm that the matching server in Ops receives frame readings. Clear `OPS_SERVER_ID` to disable forwarding.
+
 ## Development
 
 | Command | Purpose |
