@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {point} from './route.js'
+import {introMs} from './race-timing.js'
 const {smoothstep,lerp}=T.MathUtils
 // Orbit around the customized car, blending into the live chase pose at the start.
 export function showcase(cam,driver,mode,t){
@@ -22,14 +23,17 @@ export function showcase(cam,driver,mode,t){
 
 // Each shot uses a fixed road tangent so bends don't whip the camera around.
 const shots=[[.14,78,55],[.48,-58,42],[.79,44,68]]
-export function flyover(camera,length,time){
- const [fraction,side,height]=shots[Math.floor(time/6)%shots.length]
- const d=length*fraction,u=time%6/6
+export function flyover(camera,length,time,intro=false){
+ // Finish above the starting straight so the grid is visible before lights out.
+ const progress=intro?time*1000/introMs:0
+ const grid=progress>=.56
+ const [fraction,side,height]=grid?[0,-13,15]:shots[intro?2:Math.floor(time/6)%shots.length]
+ const d=length*fraction,u=grid?(progress-.56)/.44:time%6/6
  const {p,right,angle}=point(d)
  const forward=new T.Vector3(-Math.sin(angle),0,-Math.cos(angle))
- camera.position.copy(p).addScaledVector(right,side*(1-.28*u)).addScaledVector(forward,-64+66*u)
- camera.position.y=p.y+height-13*u
- camera.lookAt(p.addScaledVector(forward,24*u))
+ camera.position.copy(p).addScaledVector(right,side*(1-.28*u)).addScaledVector(forward,grid?-22+15*u:-64+66*u)
+ camera.position.y=p.y+height-(grid?7:13)*u
+ camera.lookAt(p.addScaledVector(forward,grid?6:24*u))
  camera.fov=camera.aspect<1?68:54
  camera.updateProjectionMatrix()
  return d

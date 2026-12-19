@@ -37,7 +37,7 @@ async function connect(first){
             for(const p of m.players)assert.ok(!('seq' in p||'token' in p||'expiry' in p||'lastFrame' in p))
             assert.equal(m.players.some(p=>p.disconnected&&p.ready),false)
         }
-        if(m.type==='go')c.go++
+        if(m.type==='go'){c.go++;c.delay=m.delay;c.goReceived=performance.now()}
         else c[m.type]=m
     })
     await once(ws,'open')
@@ -72,8 +72,11 @@ try{
     await until(()=>host.go&&recovered.go)
     assert.equal(host.go,1)
     assert.equal(recovered.go,1)
+    assert.ok(host.delay>7500&&host.delay<=8000)
+    assert.equal(recovered.delay,host.delay)
     assert.ok(!host.room.players[1].disconnected)
     await until(()=>recovered.frame)
+    assert.ok(performance.now()-recovered.goReceived>=recovered.delay-250)
     recovered.send(input)
     await until(()=>recovered.frame.seq===7)
     const last=recovered.frame.tick

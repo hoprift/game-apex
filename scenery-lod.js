@@ -32,7 +32,7 @@ export function sceneryDetail(scene){
    const distance=camera.position.distanceTo(center)-radius
    const {far,mid,near}=mesh.userData.detail
    mesh.count=detailCount(distance,camera.far,camera.userData?.detail??1,near,mid,far)
-   mesh.visible=mesh.count>0&&distance<camera.far
+   mesh.visible=mesh.count>0
   }
  }
 }

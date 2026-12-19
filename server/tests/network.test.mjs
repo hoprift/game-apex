@@ -58,7 +58,7 @@ try{
     await wait(()=>a.room.players.every(p=>p.lobbyReady))
     send(a,{type:'start'})
     await wait(()=>clients.every(p=>p.go),30000)
-    assert.ok(clients.every(p=>p.go.race===1&&p.go.delay>2500))
+    assert.ok(clients.every(p=>p.go.race===1&&p.go.delay>7500&&p.go.delay<=8000))
     console.log('grid',a.room.players.length,a.room.track)
     const forged={type:'input',seq:1,race:1,axis:0,gas:1,brake:0,hand:false,nitro:false,fire:0}
     for(const m of [{...forged,race:0},{...forged,axis:4},{...forged,score:999},{...forged,seq:50000},

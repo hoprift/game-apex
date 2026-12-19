@@ -1,6 +1,7 @@
 import {Worker,WebSocketServer,WebSocket,randomBytes,randomInt} from '../backend/transport.mjs'
 import {courses} from '../route.js'
 import {models} from '../fleet.js'
+import {introMs,countdownMs} from '../race-timing.js'
 
 const tracks=new Set(courses.map(c=>c.id))
 const parts=new Set('type paint stripe rim tint finish wheel wing neon kit detail lamps brake pattern rimSize ride camber wingHeight frontKit rearKit hood intake seat steering steeringSize cage'.split(' '))
@@ -87,7 +88,7 @@ export function installParty(options){
         clearTimeout(r.timeout)
         r.phase='racing'
         r.rate=null;r.rateTick=0
-        r.start=now()+3000;r.sampleAt=r.start
+        r.start=now()+introMs+countdownMs;r.sampleAt=r.start
         r.worker.postMessage({type:'go',at:r.start})
         sync(r)
         broadcast(r,{type:'go',race:r.race,delay:Math.max(0,r.start-now())})

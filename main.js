@@ -27,6 +27,7 @@ import {queuePose,moveRemote} from './remote-motion.js'
 import {spectator} from './spectator.js'
 import {approach,obstacles} from './obstacles.js'
 import {flyover,showcase,broadcast,confetti,photoAt,photoEnd} from './broadcast.js'
+import {introMs,countdownMs} from './race-timing.js'
 import {mountedCamera,chase,tyreMarks,speedPass} from './effects.js'
 import {randomGrid,models} from './fleet.js'
 import {garage} from './garage.js'
@@ -448,20 +449,19 @@ function updateLabels(){
  if(mode==='end')$('placement').textContent=t(['','ERSTER','ZWEITER','DRITTER','VIERTER','FÜNFTER','SECHSTER'][rank])
 }
 function setMode(next){
- // At countdown the final grid, effects and ghost have joined the scene.
- if(next==='count')renderer.compileAsync(scene,camera).catch(error=>console.warn('Grid warmup',error))
+ // Compile the complete field while the track is on screen.
+ if(next==='intro'||next==='grid')renderer.compileAsync(scene,camera).catch(error=>console.warn('Grid warmup',error))
  cancelSelection()
  if(next!=='race')$('perfectAction').hidden=true
  mode=next
  hudHidden($('stunt'),true)
  $('raceOptions').hidden=mode!=='menu'
- if(mode==='count'&&!online&&!items)prepareItems(useAction)
  if(mode==='replay')prepareItems(false)
  if(mode!=='race')$('throwItem').hidden=true
  viewer.show(mode==='spectate',!!party?.room?.series.length)
  phase=0
  document.body.dataset.mode=mode
- document.body.dataset.gameState=mode==='paused'?'paused':['race','count','replay','spectate'].includes(mode)?'playing':'menu'
+ document.body.dataset.gameState=mode==='paused'?'paused':['intro','race','count','replay','spectate'].includes(mode)?'playing':'menu'
  const editing=mode==='garage',end=mode==='end',paused=mode==='paused',running=['race','count'].includes(mode)
  for(const b of bots)b.mesh.visible=!end&&!b.gone
  $('garage').hidden=!editing
@@ -474,7 +474,7 @@ function setMode(next){
   lobby.resetEmotes()
  }
  if(mode==='menu')document.title='Apex Rush'
- if(mode==='count')document.title='Apex Rush • '+course.name
+ if(mode==='intro'||mode==='count')document.title='Apex Rush • '+course.name
  $('speed').hidden=!running
  $('map').hidden=!running
  hudHidden($('effect'),true)
@@ -484,7 +484,7 @@ function setMode(next){
  $('racing').hidden=mode!=='race'
  $('stats').hidden=!running
  $('pause').hidden=mode!=='race'||online
- document.querySelector('header .tools').hidden=running
+ document.querySelector('header .tools').hidden=running||mode==='intro'
  $('reset').hidden=!paused||online
 
  $('start').hidden=online&&end
@@ -498,7 +498,8 @@ function setMode(next){
  else $('reset').before($('help'))
  $('help').hidden=!paused&&!raceMenu
  $('awards').hidden=!end
- $('cameraLabel').hidden=mode!=='replay'
+ $('cameraLabel').hidden=mode!=='replay'&&mode!=='intro'
+ if(mode==='intro')$('cameraLabel').textContent=course.name
  if(mode==='replay')$('cameraLabel').textContent=t('FOTOFINISH')+'   /   '+driver.lastLap.toFixed(3).replace('.',prefs.lang==='en'?'.':',')+' S'
  if(end){
   showResults()
@@ -526,8 +527,10 @@ function startRace(){
   }
  }
  pressedAt=undefined
- count=3
- setMode('count')
+ prepareItems(useAction)
+ count=countdownMs/1000
+ goAt=undefined
+ setMode('intro')
 }
 function start(){
  if(online||party?.open||loading)return
@@ -781,8 +784,9 @@ function render(dt){
  if(view!=='chase'&&(mode==='race'||mode==='paused'))mountedCamera(camera,player,driver,view,prefs.shake)
  hudHidden($('draftMeter'),!driver.draft)
  if(driver.draft)$('draftMeter').style.setProperty('--tow',Math.round(driver.tow*100)+'%')
- if(mode==='count')showcase(camera,driver,mode,3-count)
- const flyDistance=mode==='grid'?flyover(camera,length,reducedMotion.matches?0:phase):distance
+ if(mode==='count')showcase(camera,driver,mode,countdownMs/1000-count)
+ const flying=mode==='grid'||mode==='intro'
+ const flyDistance=flying?flyover(camera,length,reducedMotion.matches?0:phase,mode==='intro'):distance
  let replay
  const freeze=mode==='replay'&&phase>=photoAt
  if(mode==='replay'){
@@ -801,7 +805,7 @@ function render(dt){
   sun.intensity=2.1-1.6*night
   ambient.color.setHex(0xffffff).lerp(nightAmbient,night)
  }
- animate(mode==='paused'||freeze?0:dt,mode==='grid'?phase:elapsed,flyDistance,camera,driver,laps)
+ animate(mode==='paused'||freeze?0:dt,flying?phase:elapsed,flyDistance,camera,driver,laps)
  puffs(driver,mode==='race'?dt:0,mode==='replay',adaptive.effectScale,camera)
  hudText($('gear'),driver.gear===-1?'R':'G'+driver.gear)
  hudHidden($('gear'),mode!=='race')
@@ -842,11 +846,12 @@ function render(dt){
   course.express&&wrap(distance)>86&&wrap(distance)<179?'EXPRESS  ↗  RECHTS':driver.notice>0?driver.message:hint?hint:driver.air?'FLUG · '+binding('w')+' / '+binding('s')+'  NEIGEN':driver.boost?'NITRO':driver.chain>0?'KOMBO ×'+driver.combo+' · '+driver.chain.toFixed(1)+' s':'')))
  drawMap(dt)
  audio?.update(driver,bots,driver.gear===-1?(controls.has('s')||controls.brake)&&!controls.has('w'):driver.prevGas>0,mode,sound,rank,replay)
- visuals.update(dt,driver,bots,roadFinish(driver)==='wet',mode==='race'&&(keys.has('s')||controls.brake>0))
+ visuals.update(dt,driver,bots,roadFinish(driver)==='wet',mode==='race'&&(keys.has('s')||controls.brake>0),flying?camera.position:player.position)
  try{
   if(mode==='race')drawSpeed(scene,camera,driver,graphicsProfile(prefs.graphics).bloom,prefs.graphics!=='low')
   else renderer.render(scene,camera)
  }finally{visuals.restore()}
+ if(mode==='intro'&&!online&&goAt===undefined)goAt=performance.now()+introMs+countdownMs
  if(online&&(mode==='race'||mode==='count'))drawNames()
 }
 const drawFrame=frameLimiter()
@@ -860,12 +865,20 @@ function frame(now){
  if(mode==='replay'&&phase>photoEnd)setMode(online&&party.room.phase==='racing'?'spectate':'end')
  if(mode==='spectate'&&party.room.phase!=='racing')setMode('end')
  if(!online&&mode==='race'&&driver.slow>0)dt*=.58
+ if(mode==='intro'&&goAt!==undefined){
+  const remaining=goAt-performance.now()
+  phase=Math.max(0,(introMs+countdownMs-remaining)/1000)
+  if(remaining<=countdownMs){
+   setMode('count')
+   dt=0
+  }
+ }
  if(mode==='count'){
   if(online)network.count()
   count=online?(goAt-performance.now())/1000:count-dt
   const held=controls.has('w')||controls.gas>0,open=count<=launchWindow
   // Split the wait between the two red lights. Green and its cue mark the boost window.
-  const tick=open?0:count>(3+launchWindow)/2?2:1
+  const tick=open?0:count>(countdownMs/1000+launchWindow)/2?2:1
   const hint=$('launch')
   if(hint.dataset.tick!==String(tick)){
    if(sound)cues?.count(tick)
@@ -877,7 +890,7 @@ function frame(now){
   if(hint.lastElementChild.value!==prompt)hint.lastElementChild.value=prompt
   if(count<=0){
    dt=Math.min(.1,-count)
-   if(held&&!controls.has('s')&&!controls.brake)launch(driver,pressedAt??3)
+   if(held&&!controls.has('s')&&!controls.brake)launch(driver,pressedAt??countdownMs/1000)
    setMode('race')
   }
  }
@@ -971,7 +984,8 @@ party=initParty({
   rank=gridSlot+1;setMode('grid')
  },
  go(delay){
-  goAt=performance.now()+delay;pressedAt=undefined;count=delay/1000;setMode('count')
+  goAt=performance.now()+delay;pressedAt=undefined;count=delay/1000
+  setMode(delay>countdownMs?'intro':'count')
  },
  resume(seq){network.resume(seq)},
  frame(message){network.receive(message)},

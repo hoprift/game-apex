@@ -12,7 +12,7 @@ const endpoint=()=> (location.protocol==='https:'?'wss://':'ws://')+location.hos
 export function initParty(game){
  let editing=false,preparing,hopriftMatch
  const link=networkLink()
- let socket,me,room,code,activeRace,delay=0,ping,timeout
+ let socket,me,room,code,activeRace,ping,timeout
  const readyButton=document.createElement('button')
  readyButton.id='partyReady'
  $('partyTools').prepend(readyButton)
@@ -169,12 +169,7 @@ export function initParty(game){
    if(room?.phase==='lobby'&&activeRace==null&&!editing)game.emote(m.move,m.id)
    return
   }
-  if(m.type==='pong'){
-   const rtt=link.pong(performance.now()-m.at,m.controls)
-   delay=Math.min(300,rtt/2)
-   showPing(rtt)
-   return
-  }
+  if(m.type==='pong')return showPing(link.pong(performance.now()-m.at,m.controls))
   if(m.type==='error'){
    if(!room)return leave(m.message)
    clearTimeout(timeout)
@@ -217,7 +212,10 @@ export function initParty(game){
     if(dialog.open&&m.phase==='racing')refresh()
    }
   }else if(activeRace!=null&&m.race===activeRace){
-   if(m.type==='go'){dialog.close();game.go(m.delay-delay)}
+   if(m.type==='go'){
+    dialog.close()
+    game.go(m.delay-Math.min(300,link.stats().rtt/2))
+   }
    if(m.type==='frame')game.frame(m)
   }
  }
@@ -311,7 +309,7 @@ export function initParty(game){
   const [key,invite]=match.room?.split(':')??[]
   game.audio()
   clearInterval(ping);clearTimeout(timeout);socket?.close();socket=null
-  showPing(null);delay=0
+  showPing(null)
   status('Verbindung wird aufgebaut …')
   if(key && match.resumeToken){
    code=key
