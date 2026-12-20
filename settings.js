@@ -1,5 +1,5 @@
 import {gameSettings} from './hoprift-session.js'
-import {settingsMenu,bindingsPanel,hotkeys,keyLabel} from './vendor/hoprift-sdk/game.js'
+import {settingsMenu,bindingsPanel,hotkeys,keyLabel,keyHints,settingsDialog,limitFrames} from './vendor/hoprift-sdk/game.js'
 import {framePacer,frameStats} from '@kern/runtime'
 import {setLanguage,t} from './language.js'
 import './settings.css'
@@ -30,18 +30,7 @@ function keyName(code){
 }
 export const binding=k=>keyName(prefs.keys[k][0])
 function help(){
- const el=$('help')
- el.replaceChildren()
- for(const [text,...keys] of [['Gas','w'],['Bremse','s'],['Lenken','a','d'],['Drift',' '],['Nitro','shift']]){
-  const group=document.createElement('span')
-  for(const key of keys){
-   const keycap=document.createElement('kbd')
-   keycap.textContent=binding(key)
-   group.append(keycap)
-  }
-  group.append(t(text))
-  el.append(group)
- }
+ keyHints($('help'),[['Gas','w'],['Bremse','s'],['Lenken','a','d'],['Drift',' '],['Nitro','shift']],binding,t)
 }
 export function settings(onOpen,onChange){
  const dialog=$('preferences')
@@ -52,21 +41,11 @@ export function settings(onOpen,onChange){
  const menu=settingsMenu({preferences,aliases:{display:'graphics',general:'graphics'}})
  $('resetKeys').onclick=()=>{menu.reset('controls');drawKeys()}
  const tabs=[...$('prefTabs').children]
- for(const tab of tabs)tab.onclick=()=>{
-  cancel()
-  menu.select(menu.ids[tabs.indexOf(tab)],tabs,tabs.map(item=>$(item.dataset.panel)))
-  $('prefBody').scrollTop=0
- }
- tabs[0].click()
  $('partySettings').append($('mixButton').querySelector('svg').cloneNode(true))
- for(const id of ['mixButton','partySettings']){
-  $(id).onclick=()=>{onOpen();dialog.showModal()}
- }
- $('prefClose').onclick=()=>dialog.close()
- dialog.onclick=e=>{
-  const r=dialog.getBoundingClientRect()
-  if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()
- }
+ settingsDialog({
+  dialog,menu,tabs,panels:tabs.map(item=>$(item.dataset.panel)),body:$('prefBody'),cancel,
+  openers:[$('mixButton'),$('partySettings')],onOpen,closeButton:$('prefClose')
+ })
  function apply(){
   document.documentElement.style.setProperty('--hud',prefs.hud/100)
   $('fps').hidden=!prefs.showFps
@@ -86,21 +65,5 @@ export function settings(onOpen,onChange){
 
 // Keep input and simulation at the display cadence. Count only drawn frames.
 export function frameLimiter(metrics){
- const due=framePacer()
- const stats=frameStats()
- let last=0,since=0,cap
- return (now,render,mode)=>{
-  const limit=mode==='paused'?Math.min(15,prefs.cap||15):prefs.cap
-  if(cap!==limit){cap=limit;since=0}
-  if(!due(now,limit))return
-  render(last?Math.min(.1,(now-last)/1000):0)
-  metrics?.sample(now)
-  last=now
-  if(!since||now-since>1800){stats.reset(now);since=now;return}
-  const fps=stats.sample(now)
-  if(fps!==undefined){
-   if(prefs.showFps)$('fps').textContent=fps+' FPS'
-   since=now
-  }
- }
+ return limitFrames({framePacer,frameStats,prefs,metrics,display:$('fps')})
 }

@@ -1,5 +1,5 @@
 import {kern} from './kern.js'
-import {updateTransfer} from './drift-style.js'
+import {updateDriftTransfer,planRaceDuel} from '@kern/runtime'
 import {beach,submerged,pass} from './specials.js'
 import {setObstacles,approach,laneAt,obstacles} from './obstacles.js'
 import {pads,setPads} from './pads.js'
@@ -8,7 +8,6 @@ import {roadContact,gripFactor} from './chassis.js'
 import {handling,setupFor} from './fleet.js'
 import {MathUtils} from 'three'
 import {ROCKET} from './action.js'
-import {planDuel} from './rival-tactics.js'
 const {clamp,damp}=MathUtils
 export const launchWindow=.42
 export const driftGoals=[36,90,160]
@@ -256,7 +255,7 @@ function gridStep(bots,car,elapsed,goal){
         const row=rowsOf(grid,32,10)[i]
         row[21]=routes[18+i*24]
         row[22]=routes[19+i*24]
-        if(!row[31])planDuel(row,bots[i],bots,car,length,goal)
+        if(!row[31])planRaceDuel(row,bots[i],bots,car,length,goal)
     }
     if(!kern.raceGrid(grid))throw Error('Ungültiges KI-Feld')
     return grids.get(bots)
@@ -440,7 +439,7 @@ function skills(c,curve){
     ;[c.combo,c.chain,c.driftPoints,c.turbo,c.precision]=p.subarray(12,17)
     ;[c.corner,c.line,c.nitro]=p.subarray(26,29)
     c.perfect=!!p[30];c.angle=p[36]
-    const earned=updateTransfer(c,p[32])
+    const earned=updateDriftTransfer(c,p[32])
     if(p[31])c.turboLabel=['','DRIFT-TURBO 1','DRIFT-TURBO 2','DRIFT-TURBO 3','PERFEKTER DRIFT','BERGDRIFT ×2','KURVENAUSGANG'][p[31]]
     if(p[32]){
         c.onCue?.('drift',c.perfect)

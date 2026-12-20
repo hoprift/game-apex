@@ -1,4 +1,4 @@
-import {standardGamepad,touchButtons} from './vendor/hoprift-sdk/game.js'
+import {standardGamepad,touchButtons,hudHidden,hudText} from './vendor/hoprift-sdk/game.js'
 import {game as session} from './hoprift-session.js'
 import {correctionWeight} from '@kern/runtime'
 import {actionRows as partyRows} from './action-rows.js'
@@ -100,12 +100,6 @@ let mapXY,startFlag,litBars=0
 const mapBase=document.createElement('canvas')
 mapBase.width=ctx.canvas.width
 mapBase.height=ctx.canvas.height
-function hudHidden(node,value){
- if(node.hidden!==!!value)node.hidden=!!value
-}
-function hudText(node,text){
- if(node.textContent!==text)node.textContent=text
-}
 let builtCourse,builtAssets,builtSpecials
 function buildWorld(){
  const assets=formaAssets(course.id),specials=formaAssets('specials')

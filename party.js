@@ -1,3 +1,4 @@
+import {partyTicket,partyEndpoint,parsePartyMessage,sendPartyPacket} from './vendor/hoprift-sdk/transport.js'
 import {partyConnection} from './vendor/hoprift-sdk/connection.js'
 import {game as session} from './hoprift-session.js'
 import {networkLink,retryDelay} from '@kern/runtime'
@@ -11,7 +12,6 @@ import {t as partyText} from './language.js'
 import './party-live.css'
 const $=id=>document.getElementById(id)
 const dialog=$('party')
-const endpoint=()=> (location.protocol==='https:'?'wss://':'ws://')+location.host+'/party-ws'
 export function initParty(game){
  let editing=false,preparing
  const link=networkLink()
@@ -76,7 +76,7 @@ export function initParty(game){
   if(room?.phase==='lobby')send({type:'emote',move})
  }
  function send(data){
-  if(socket?.readyState===WebSocket.OPEN)socket.send(link.encode(data))
+  sendPartyPacket(socket,data,link.encode)
  }
  function show(){
   const staged=!!room&&activeRace==null
@@ -246,24 +246,19 @@ export function initParty(game){
    transport.reconnect(()=>dial(null),expired)
   }
   try{
-   const headers={'X-Kern':'45'}
-   if(access)headers.Authorization='Bearer '+access
-   const response=await fetch('/party-ticket',{method:'POST',headers,signal:AbortSignal.timeout(3000)})
+   const {status:ticketStatus,ticket}=await partyTicket(access)
    if(current!==generation)return
-   if(response.status===401&&initial){
+   if(ticketStatus===401&&initial){
     access=prompt('Zugangscode für diesen Server')
     if(access)return dial(initial)
     return leave('Zugangscode erforderlich.')
    }
-   if(!response.ok)throw Error('Ticket')
-   const ticket=await response.text()
-   if(current!==generation)return
-   socket=transport.connect(endpoint(),{
+   if(!ticket)throw Error('Ticket')
+   socket=transport.connect(partyEndpoint(),{
     protocol:ticket,timeout:4000,idle:12000,ping:pingServer,
     open:()=>send(initial??{type:'resume',code,token:secret}),
     message(e,s){
-     link.receive(e.data)
-     const m=JSON.parse(e.data)
+     const m=parsePartyMessage(link,e)
      if(m.type==='welcome'){
       accepted=s
       if(!initial)game.resume(m.seq)

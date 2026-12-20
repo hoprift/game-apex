@@ -87,6 +87,10 @@ To upgrade Kern, refresh the matching native engine source in `backend/vendor/en
 
 ## Development
 
+Kern 0.41.0 provides drift transfers and bonuses, rival tactics, race event tracking and stable rival rows. Both the browser and the party backend use the same package. Apex chooses track-dependent limits and renders cues. Game SDK 1.8.0 binds the settings dialog, key hints, frame limiter and HUD, and manages the ticket request and WebSocket packet helpers. The party server retains the existing race protocol and authority.
+
+Run `npm run test:bindings` after the build to check FPS display, key remapping and the help overlay in Edge. Run `npm run test:party` to validate the backend and party protocol.
+
 | Command | Purpose |
 | --- | --- |
 | `npm run build:render` | Build the Vite client and the Rust server in release mode |

@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {planDuel} from './rival-tactics.js'
+import {planRaceDuel} from '@kern/runtime'
 
 function scenario(style,x=0){
  const bot={d:500,x,speed:45},rival={d:520,x:0,speed:42}
@@ -8,7 +8,7 @@ function scenario(style,x=0){
  const row=new Float64Array(32)
  row.set([500,x,45,style,1,0,0,0,0,60,-7,7])
  row[15]=1.75;row[28]=1
- return {row,bot,field,player,step:()=>planDuel(row,bot,field,player,3000,3000)}
+ return {row,bot,field,player,step:()=>planRaceDuel(row,bot,field,player,3000,3000)}
 }
 
 test('inside pass respects occupied corridors, junctions and cars alongside',()=>{
