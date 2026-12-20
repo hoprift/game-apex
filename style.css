@@ -456,7 +456,7 @@ html[data-showroom=out]::view-transition-old(root),html[data-showroom=out]::view
 }
 #classicBest{position:absolute;top:6%;left:5%;padding:4px 8px;border-radius:6px;background:#060613df;color:var(--accent);font:700 clamp(11px,1.9vh,18px) Barlow;font-variant-numeric:tabular-nums}
 #gameModes [data-mode=action]{--accent:#ffcb46}
-#gameModes img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right;z-index:-2}
+#gameModes img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 36%;z-index:-2}
 #gameModes button:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,#090921bd 74%,#060613);z-index:-1}
 #gameModes button:after{content:'✓';position:absolute;right:6%;top:8%;visibility:hidden;color:var(--accent);font-size:clamp(13px,1.6vw,23px)}
 #gameModes button:is(:hover,:focus-visible){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 12px 32px #0008}
