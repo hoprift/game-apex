@@ -1,3 +1,4 @@
+import {standardGamepad,touchButtons} from './vendor/hoprift-sdk/game.js'
 import {game as session} from './hoprift-session.js'
 import {correctionWeight} from '@kern/runtime'
 import {actionRows as partyRows} from './action-rows.js'
@@ -680,16 +681,13 @@ window.addEventListener('keyup',e=>{
  if(k&&![...heldCodes.values()].includes(k))keys.delete(k)
 })
 inputFocus(window,()=>{heldCodes.clear();keys.clear();if(!online&&(mode==='race'||mode==='count'))setMode('paused')})
-document.querySelectorAll('[data-key]').forEach(b=>{
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(b.dataset.key)}
- b.onlostpointercapture=()=>keys.delete(b.dataset.key)
-})
+touchButtons(document.querySelectorAll('[data-key]'),press,k=>keys.delete(k))
 function clock(t){const cs=Math.round(t*100);return Math.floor(cs/6000)+':'+(cs%6000/100).toFixed(2).padStart(5,'0')}
 let controls=keys
 const network=createNetworkRace()
 globalThis.kernParty=Object.freeze({status:network.status})
 function pollControls(){
- const pad=document.hasFocus()&&navigator.getGamepads?.().find(p=>p?.mapping==='standard')
+ const pad=standardGamepad()
  const previous=controls.gas
  controls=keys
  if(!pad)return
@@ -893,7 +891,7 @@ function render(dt){
  if(online&&(mode==='race'||mode==='count'))drawNames()
 }
 function skipButton(){
- return !!(document.hasFocus()&&navigator.getGamepads?.().find(p=>p?.mapping==='standard')?.buttons[0]?.pressed)
+ return !!(standardGamepad()?.buttons[0]?.pressed)
 }
 let replayPressed=false
 function leaveReplay(){

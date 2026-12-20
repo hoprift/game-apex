@@ -1,5 +1,5 @@
 import {gameSettings} from './hoprift-session.js'
-import {settingsMenu,captureBinding,hotkeys,keyLabel} from './vendor/hoprift-sdk/game.js'
+import {settingsMenu,bindingsPanel,hotkeys,keyLabel} from './vendor/hoprift-sdk/game.js'
 import {framePacer,frameStats} from '@kern/runtime'
 import {setLanguage,t} from './language.js'
 import './settings.css'
@@ -45,45 +45,9 @@ function help(){
 }
 export function settings(onOpen,onChange){
  const dialog=$('preferences')
- let capture
- function drawKeys(){
-  capture=null
-  $('bindings').replaceChildren()
-  for(const [k,codes] of Object.entries(prefs.keys)){
-   const row=document.createElement('div')
-   const name=document.createElement('span')
-   name.textContent=t(labels[k])
-   row.append(name)
-   codes.forEach((code,i)=>{
-    const button=document.createElement('button')
-    button.textContent=keyName(code)
-    button.ariaLabel=name.textContent+' · '+button.textContent
-    button.onclick=()=>{
-     cancel()
-     capture={k,i,button}
-     button.textContent='…'
-     button.classList.add('listening')
-    }
-    row.append(button)
-   })
-   $('bindings').append(row)
-  }
-  help()
- }
- function cancel(){
-  if(!capture)return
-  const {button,k,i}=capture
-  button.textContent=keyName(prefs.keys[k][i])
-  button.classList.remove('listening')
-  capture=null
- }
- dialog.addEventListener('keydown',e=>{
-  if(!capture)return
-  captureBinding(e,cancel,code=>{
-   if(e.ctrlKey||e.altKey||e.metaKey||['Enter','Tab'].includes(code))return
-   const {k,i}=capture
-   if(keys.bind(prefs.keys,k,code,i)){savePreferences();drawKeys()}
-  })
+ const {draw:drawKeys,cancel}=bindingsPanel({
+  root:$('bindings'),dialog,keys,bindings:()=>prefs.keys,
+  label:action=>t(labels[action]),keyName,save:savePreferences,onDraw:help
  })
  const menu=settingsMenu({preferences,aliases:{display:'graphics',general:'graphics'}})
  $('resetKeys').onclick=()=>{menu.reset('controls');drawKeys()}
@@ -99,7 +63,6 @@ export function settings(onOpen,onChange){
   $(id).onclick=()=>{onOpen();dialog.showModal()}
  }
  $('prefClose').onclick=()=>dialog.close()
- dialog.onclose=cancel
  dialog.onclick=e=>{
   const r=dialog.getBoundingClientRect()
   if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()
