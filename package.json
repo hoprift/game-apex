@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "kern:check": "node tools/sync-kern.mjs",
-    "prebuild": "npm run --silent kern:check",
+    "prebuild": "node vendor/hoprift-sdk/verify.mjs 1.6.0 && npm run --silent kern:check",
     "lan": "npm run build && vite preview --host 0.0.0.0",
     "test": "node --test \"*.test.js\"",
     "tracks": "node tracks.js && node course-outlines.js",
@@ -23,7 +23,7 @@
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/orbitron": "^5.3.1",
-    "@kern/runtime": "file:vendor/kern-runtime-0.38.0.tgz",
+    "@kern/runtime": "file:vendor/kern-runtime-0.39.1.tgz",
     "@vercel/functions": "^4.0.4",
     "rolldown": "1.4.0",
     "three": "^0.187.0",

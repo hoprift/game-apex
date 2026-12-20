@@ -1,4 +1,4 @@
-import {playbackClock} from '@kern/runtime'
+import {playbackClock,snapshotWindow,interpolatePose} from '@kern/runtime'
 // Both clients count milliseconds from the ping-adjusted green light.
 // Old servers omit the timestamp. Bound clock skew and never trust a peer
 // to schedule poses far into the future or affect authoritative race time.
@@ -22,12 +22,10 @@ export function moveRemote(car,now,dt,goal,time){
  // Adaptive playback absorbs bursts. Beyond the latest
  // sample predict longitudinal travel only, stopping after a short outage.
  const playback=car.playback?.sample(now)??now-50
- while(samples.length>1&&samples[1].stamp<=playback)samples.shift()
- const [a,b]=samples
- const fraction=b?Math.max(0,(playback-a.stamp)/(b.stamp-a.stamp)):0
+ const {a,b,fraction,age:elapsed}=snapshotWindow(samples,playback)
  const value=car.interpolated??=new Float64Array(10)
- for(let i=0;i<10;i++)value[i]=b?a.pose[i]+(b.pose[i]-a.pose[i])*fraction:a.pose[i]
- const age=b?0:Math.min(.13,Math.max(0,playback-a.stamp)/1000)
+ interpolatePose(value,a.pose,b?.pose,fraction)
+ const age=Math.min(.13,elapsed)
  // Keep a full network frame for interpolation. Ease out the additional
  // smoothing lag only on steady playback, never during a prolonged outage.
  const stable=Math.max(0,Math.min(1,1-(now-playback-50)/20))

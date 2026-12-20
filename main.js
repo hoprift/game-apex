@@ -14,7 +14,7 @@ import {prefs,savePreferences,settings,action,binding,frameLimiter} from './sett
 import {t} from './language.js'
 import {chooseTrack} from './course-picker.js'
 import {awardMedals,showMedals,clearMedals} from './medals.js'
-import {graphicsProfile,presentationClock} from '@kern/runtime'
+import {graphicsProfile,presentationClock,gameLoop,inputFocus,performanceOverlay} from '@kern/runtime'
 import {raceGraphics} from './graphics.js'
 import {roadFinish} from './road-fx.js'
 import {adaptiveResolution} from './adaptive.js'
@@ -239,7 +239,7 @@ const viewer=spectator(()=>party.returnToLobby())
 let phase=0
 const createMixer=mixerControls($('levels'))
 let context,limiter,cues,mix
-let mode='menu',driver,elapsed,count,rank,prior,audio,sky,sound=prefs.sound
+let mode='menu',driver,elapsed,count,rank,audio,sky,sound=prefs.sound
 let useAction=session.values.get('apex-mode')==='action',items,itemView
 const modeButtons=[...$('gameModes').children]
 const opponentButtons=[...$('opponents').querySelectorAll('button')]
@@ -679,7 +679,7 @@ window.addEventListener('keyup',e=>{
  heldCodes.delete(e.code)
  if(k&&![...heldCodes.values()].includes(k))keys.delete(k)
 })
-window.addEventListener('blur',()=>{heldCodes.clear();keys.clear();if(!online&&(mode==='race'||mode==='count'))setMode('paused')})
+inputFocus(window,()=>{heldCodes.clear();keys.clear();if(!online&&(mode==='race'||mode==='count'))setMode('paused')})
 document.querySelectorAll('[data-key]').forEach(b=>{
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);press(b.dataset.key)}
  b.onlostpointercapture=()=>keys.delete(b.dataset.key)
@@ -914,11 +914,11 @@ function updateReplay(field){
   $('cameraLabel').textContent=t('FOTOFINISH')+'   /   '+gap+' S'
  }
 }
-const drawFrame=frameLimiter()
-function frame(now){
+const metrics=performanceOverlay(renderer,new URLSearchParams(location.search).has('kernStats'))
+const drawFrame=frameLimiter(metrics)
+function frame(now,dt){
  adaptive.update(now,prefs.cap,mode)
  visuals.adapt(adaptive.effectScale)
- let dt=Math.min(.1,(now-(prior||now))/1000);prior=now
  if(mode==='race'||mode==='count')pollControls()
  phase+=dt
  if(mode==='replay')updateReplay(finishSolo?.(40))
@@ -962,10 +962,9 @@ function frame(now){
   }else if(!lights.hidden)lights.hidden=true
   pilot.frame(driver,dt,drive,()=>mode==='race')
  }
- if(adaptive.available)drawFrame(now,mode==='race'?t=>pilot.render(driver,()=>network.render(()=>render(t))):render,mode)
- requestAnimationFrame(frame)
+ if(adaptive.available) drawFrame(now,mode==='race'?t=>pilot.render(driver,()=>network.render(()=>render(t))):render,mode)
 }
-requestAnimationFrame(frame)
+gameLoop(frame).start()
 
 function smashSound(kind){audio?.event('smash',kind)}
 function interpolateField(dt,goal,time){

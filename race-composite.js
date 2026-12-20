@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {gradeGLSL} from '@kern/runtime'
+import {gradeGLSL,resizePass,compositePass} from '@kern/runtime'
 
 // High and Ultra share the depth buffer and a single resolve for contact
 // shading, nitro, bloom and the linear-to-display transform.
@@ -58,24 +58,13 @@ export function raceComposite(renderer){
  }))
  quad.frustumCulled=false
  return (scene,view,frame,p)=>{
-  renderer.getDrawingBufferSize(size)
-  target.setSize(size.x,size.y)
+  resizePass(renderer,target,size)
   u.viewport.value.set(1/size.x,1/size.y,view.near,view.far)
   u.tone.value.set(p.exposure,p.saturation,p.contrast)
   u.ao.value=p.ao
   u.bloom.value=p.bloom
   u.boost.value=frame.cam.kick
   u.time.value=frame.time
-  const previous=renderer.getRenderTarget(),reset=renderer.info.autoReset
-  try{
-   renderer.setRenderTarget(target)
-   renderer.render(scene,view)
-   renderer.setRenderTarget(previous)
-   renderer.info.autoReset=false
-   renderer.render(quad,camera)
-  }finally{
-   renderer.info.autoReset=reset
-   renderer.setRenderTarget(previous)
-  }
+  compositePass(renderer,target,()=>renderer.render(scene,view),()=>renderer.render(quad,camera))
  }
 }

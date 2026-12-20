@@ -1,3 +1,4 @@
+import {audioMixer} from '@kern/runtime'
 import {gameSettings} from './hoprift-session.js'
 import {soundtrack} from './soundtrack.js'
 
@@ -37,16 +38,11 @@ export function mixerControls(panel){
   panel.append(label)
  }
  return (ac,output)=>{
-  buses={}
-  const master=ac.createGain()
-  master.connect(output)
-  const road=ac.createGain()
-  road.gain.value=0;road.connect(master)
-  for(const id in channels){
-   const bus=buses[id]=ac.createGain()
-   bus.gain.value=gain(id)
-   bus.connect(['motor','rivals'].includes(id)?road:master)
-  }
+  const mix=audioMixer(ac,output,['road',...Object.keys(channels)],{motor:'road',rivals:'road'})
+  buses=mix.buses
+  const {master}=mix,{road}=buses
+  road.gain.value=0
+  for(const id in channels)buses[id].gain.value=gain(id)
   const music=soundtrack(ac,buses.music)
   return {...buses,road,master,musicUpdate:music}
  }

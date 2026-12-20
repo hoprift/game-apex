@@ -1,4 +1,4 @@
-import { openGame } from './vendor/hoprift-sdk/game.js'
+import { gameSession } from './vendor/hoprift-sdk/game.js'
 
-export const game=await openGame('apex')
+export const game=await gameSession('apex')()
 export const gameSettings=game.settings

@@ -1,3 +1,4 @@
+import {partyConnection} from './vendor/hoprift-sdk/connection.js'
 import {game as session} from './hoprift-session.js'
 import {networkLink,retryDelay} from '@kern/runtime'
 import {prepareCourse} from './forma-assets.js'
@@ -14,7 +15,8 @@ const endpoint=()=> (location.protocol==='https:'?'wss://':'ws://')+location.hos
 export function initParty(game){
  let editing=false,preparing
  const link=networkLink()
- let socket,me,room,code,activeRace,ping,timeout
+ const transport=partyConnection({attempts:7,delay:retryDelay})
+ let socket,me,room,code,activeRace
  const readyButton=document.createElement('button')
  readyButton.id='partyReady'
  $('partyTools').prepend(readyButton)
@@ -96,12 +98,10 @@ export function initParty(game){
   session.party.close(message)
   cup.reset()
   exitGarage()
-  clearInterval(ping);clearTimeout(timeout)
   forget()
-  const old=socket
   socket=room=code=me=activeRace=preparing=null
   dockEmotes(false)
-  old?.close()
+  transport.close()
   document.body.classList.remove('inParty')
   dialog.classList.remove('lineup')
   game.lineup(null)
@@ -175,11 +175,11 @@ export function initParty(game){
   if(m.type==='pong')return showPing(link.pong(performance.now()-m.at,m.controls))
   if(m.type==='error'){
    if(!room)return leave(m.message)
-   clearTimeout(timeout)
+   transport.accepted()
    status(m.message)
    return
   }
-  if(m.type==='welcome'){session.party.match?.joined?.(m.token);me=m.id;code=m.code;clearTimeout(timeout);return}
+  if(m.type==='welcome'){session.party.match?.joined?.(m.token);me=m.id;code=m.code;transport.accepted();return}
   if(m.type==='room'){
    if(!room||m.players.some(p=>!room.players.some(old=>old.id===p.id)))game.joined()
    else if(m.players.length<room.players.length)game.left()
@@ -224,27 +224,26 @@ export function initParty(game){
   }
  }
  // The SDK hands off the current seat only on pagehide.
- let generation=0,secret,access,retry,started,accepted
+ let generation=0,secret,access,started,accepted
  function forget(){
   generation++
-  clearTimeout(retry)
+  transport.cancelRetry()
   secret=started=accepted=null
   send({type:'leave'})
  }
- async function dial(initial,attempt=0){
+ async function dial(initial){
   const current=++generation
   link.reset()
   accepted=null
-  clearTimeout(timeout)
-  clearInterval(ping)
+
   const again=()=>{
    if(current!==generation)return
-   clearTimeout(timeout)
-   clearInterval(ping)
-   if(!secret||attempt>=7)return leave('Verbindung zum Party-Server verloren. Bitte erneut verbinden.')
+
+   const expired=()=>leave('Verbindung zum Party-Server verloren. Bitte erneut verbinden.')
+   if(!secret)return expired()
    showPing(null)
    status('Verbindung wird aufgebaut …')
-   retry=setTimeout(()=>dial(null,attempt+1),retryDelay(attempt))
+   transport.reconnect(()=>dial(null),expired)
   }
   try{
    const headers={'X-Kern':'45'}
@@ -259,60 +258,40 @@ export function initParty(game){
    if(!response.ok)throw Error('Ticket')
    const ticket=await response.text()
    if(current!==generation)return
-   const s=socket=new WebSocket(endpoint(),ticket)
-   timeout=setTimeout(()=>{
-    // A stalled handshake can remain CLOSING longer than the reserved seat.
-    if(socket!==s)return
-    socket=null
-    s.close()
-    again()
-   },4000)
-   let last=performance.now()
-   s.onopen=()=>{
-    if(socket!==s)return
-    send(initial??{type:'resume',code,token:secret})
-    pingServer()
-    ping=setInterval(()=>{
-     if(performance.now()-last<12000)return pingServer()
-     // Recover a half-open connection even if TCP has not timed out.
+   socket=transport.connect(endpoint(),{
+    protocol:ticket,timeout:4000,idle:12000,ping:pingServer,
+    open:()=>send(initial??{type:'resume',code,token:secret}),
+    message(e,s){
+     link.receive(e.data)
+     const m=JSON.parse(e.data)
+     if(m.type==='welcome'){
+      accepted=s
+      if(!initial)game.resume(m.seq)
+      secret=m.token
+      if(initial?.type==='create'&&m.invite)session.party.match?.ready(m.code+':'+m.invite)
+     }
+     if(m.type==='go')started=m.race
+     if(m.type==='clock'){
+      if(started!==m.race){started=m.race;receive({...m,type:'go'})}
+      return
+     }
+     receive(m)
+     if(!initial&&m.type==='room'&&m.phase==='loading'&&!preparing&&!mine()?.ready)
+      send({type:'ready',race:m.race})
+    },
+    disconnect(reason){
      socket=null
-     s.close()
+     if(reason===1008)secret=null
      again()
-    },3000)
-   }
-   s.onmessage=e=>{
-    if(socket!==s)return
-    last=performance.now()
-    link.receive(e.data)
-    const m=JSON.parse(e.data)
-    if(m.type==='welcome'){
-     accepted=s
-     if(!initial)game.resume(m.seq)
-     secret=m.token;attempt=0
-     if(initial?.type==='create'&&m.invite)session.party.match?.ready(m.code+':'+m.invite)
     }
-    if(m.type==='go')started=m.race
-    if(m.type==='clock'){
-     if(started!==m.race){started=m.race;receive({...m,type:'go'})}
-     return
-    }
-    receive(m)
-    if(!initial&&m.type==='room'&&m.phase==='loading'&&!preparing&&!mine()?.ready)
-     send({type:'ready',race:m.race})
-   }
-   s.onclose=e=>{
-    if(socket!==s)return
-    socket=null
-    if(e.code===1008)secret=null
-    again()
-   }
+   })
   }catch{again()}
  }
 
  function connect(match){
   const [key,invite]=match.room?.split(':')??[]
   game.audio()
-  clearInterval(ping);clearTimeout(timeout);socket?.close();socket=null
+  transport.close();socket=null
   showPing(null)
   status('Verbindung wird aufgebaut …')
   if(key && match.resumeToken){

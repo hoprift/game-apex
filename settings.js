@@ -1,6 +1,6 @@
 import {gameSettings} from './hoprift-session.js'
-import {hotkeys,keyLabel} from './vendor/hoprift-sdk/game.js'
-import {framePacer} from '@kern/runtime'
+import {settingsMenu,captureBinding,hotkeys,keyLabel} from './vendor/hoprift-sdk/game.js'
+import {framePacer,frameStats} from '@kern/runtime'
 import {setLanguage,t} from './language.js'
 import './settings.css'
 
@@ -79,21 +79,18 @@ export function settings(onOpen,onChange){
  }
  dialog.addEventListener('keydown',e=>{
   if(!capture)return
-  e.preventDefault()
-  e.stopPropagation()
-  if(e.code==='Escape'){cancel();return}
-  if(!e.code||e.repeat||e.ctrlKey||e.altKey||e.metaKey||['Enter','Tab','MetaLeft','MetaRight','Unidentified'].includes(e.code))return
-  const {k,i}=capture
-  if(keys.bind(prefs.keys,k,e.code,i)){savePreferences();drawKeys()}
+  captureBinding(e,cancel,code=>{
+   if(e.ctrlKey||e.altKey||e.metaKey||['Enter','Tab'].includes(code))return
+   const {k,i}=capture
+   if(keys.bind(prefs.keys,k,code,i)){savePreferences();drawKeys()}
+  })
  })
- $('resetKeys').onclick=()=>{preferences.reset('controls');drawKeys()}
+ const menu=settingsMenu({preferences,aliases:{display:'graphics',general:'graphics'}})
+ $('resetKeys').onclick=()=>{menu.reset('controls');drawKeys()}
  const tabs=[...$('prefTabs').children]
  for(const tab of tabs)tab.onclick=()=>{
   cancel()
-  for(const other of tabs){
-   other.setAttribute('aria-pressed',other===tab)
-   $(other.dataset.panel).hidden=other!==tab
-  }
+  menu.select(menu.ids[tabs.indexOf(tab)],tabs,tabs.map(item=>$(item.dataset.panel)))
   $('prefBody').scrollTop=0
  }
  tabs[0].click()
@@ -115,35 +112,32 @@ export function settings(onOpen,onChange){
   $('dynamics').nextElementSibling.textContent=prefs.dynamics+' %'
  }
  for(const field of $('displayPrefs').querySelectorAll('select,input')){
-  const id=field.id
-  const checked=field.type==='checkbox'
-  if(checked)field.checked=prefs[id]
-  else field.value=prefs[id]
-  field.oninput=()=>{
-   prefs[id]=checked?field.checked:(id==='lang'||id==='graphics')?field.value:Number(field.value)
+  menu.bind(field,id=>{
    if(id==='lang'){setLanguage(prefs.lang);drawKeys()}
-   savePreferences();apply();onChange(id)
-  }
+   apply();onChange(id)
+  })
  }
  setLanguage(prefs.lang)
  drawKeys();apply()
 }
 
 // Keep input and simulation at the display cadence. Count only drawn frames.
-export function frameLimiter(){
+export function frameLimiter(metrics){
  const due=framePacer()
- let last=0,frames=0,since=0,cap
+ const stats=frameStats()
+ let last=0,since=0,cap
  return (now,render,mode)=>{
   const limit=mode==='paused'?Math.min(15,prefs.cap||15):prefs.cap
-  if(cap!==limit){cap=limit;since=frames=0}
+  if(cap!==limit){cap=limit;since=0}
   if(!due(now,limit))return
   render(last?Math.min(.1,(now-last)/1000):0)
+  metrics?.sample(now)
   last=now
-  if(!since||now-since>1800){since=now;frames=0}
-  else frames++
-  if(now-since>=500){
-   if(prefs.showFps)$('fps').textContent=Math.round(1000*frames/(now-since))+' FPS'
-   since=now;frames=0
+  if(!since||now-since>1800){stats.reset(now);since=now;return}
+  const fps=stats.sample(now)
+  if(fps!==undefined){
+   if(prefs.showFps)$('fps').textContent=fps+' FPS'
+   since=now
   }
  }
 }
