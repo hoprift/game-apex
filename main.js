@@ -28,7 +28,7 @@ import {createLobby} from './lobby.js'
 import {offlineAction} from './action.js'
 import {actionView} from './action-view.js'
 import {initParty} from './party.js'
-import {queuePose,moveRemote} from './remote-motion.js'
+import {queueRacePose as queuePose,moveRemoteRace as moveRemote} from '@kern/runtime'
 import {spectator} from './spectator.js'
 import {approach,obstacles} from './obstacles.js'
 import {flyover,showcase,broadcast,confetti} from './broadcast.js'
@@ -53,7 +53,7 @@ import {createCues} from './cues.js'
 import {createAudio} from './audio.js'
 import {mixerControls} from './mixer.js'
 
-import {trackReaction} from './track-reaction.js'
+import {createTrackReaction as trackReaction} from '@kern/runtime'
 const audience=trackReaction(level=>{if(sound)cues?.race('crowd',level)})
 const moments=createMomentView((key,label,color)=>{
  if(sound)audio?.event('moment',key)

@@ -1,12 +1,9 @@
-import {graphicsController,graphicsContext} from '@kern/runtime'
+import {graphicsController,graphicsContext,adaptiveBufferScale as bufferScale,adaptiveResolutionState} from '@kern/runtime'
 // Sample animation callbacks before frame limiting. In particular, a 30 FPS
 // cap on a 60 Hz monitor must not look like GPU overload.
-export function bufferScale(scale,base){
- // Shed distant detail and effects first. Keep Low's full scaling range.
- return base<1?base*scale:Math.max(.9,scale)
-}
+export {bufferScale}
 export function adaptiveResolution(renderer,pause,budget=()=>1,goal=()=>60){
- let scale=1
+ const state=adaptiveResolutionState()
  const notice=document.createElement('div')
  notice.setAttribute('role','status')
  notice.style.cssText='position:fixed;inset:0;z-index:9999;background:#071025;color:white;padding:40vh 10vw;text-align:center'
@@ -15,7 +12,7 @@ export function adaptiveResolution(renderer,pause,budget=()=>1,goal=()=>60){
  const {sample,reset,ratio}=graphicsController(1.65)
  function resize(){
   const maximum=ratio(1)
-  renderer.setDrawingBufferSize(innerWidth,innerHeight,maximum*bufferScale(scale,budget()))
+  renderer.setDrawingBufferSize(innerWidth,innerHeight,maximum*bufferScale(state.scale,budget()))
  }
  const context=graphicsContext(renderer.domElement,()=>{
   pause()
@@ -32,18 +29,12 @@ export function adaptiveResolution(renderer,pause,budget=()=>1,goal=()=>60){
   reset()
  })
  return {
-  get effectScale(){return scale*budget()},
+  get effectScale(){return state.scale*budget()},
   get available(){return context.available&&!document.hidden},
   resize,
   update(now,cap,mode){
    if(!this.available||mode==='paused')return
-   const next=sample(now,goal(),cap,mode)
-   if(Math.abs(next-scale)>.01){
-    const base=budget()
-    const changed=bufferScale(scale,base)!==bufferScale(next,base)
-    scale=next
-    if(changed)resize()
-   }
+   if(state.update(sample(now,goal(),cap,mode),budget()))resize()
   }
  }
 }

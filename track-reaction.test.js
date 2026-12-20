@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Group} from 'three'
-import {trackReaction} from './track-reaction.js'
+import {createTrackReaction as trackReaction} from '@kern/runtime'
 import {crowdBeat} from './forma-media/trackside.js'
 import {breakables} from './breakables.js'
 import {courses,length} from './route.js'

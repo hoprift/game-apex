@@ -1,4 +1,4 @@
-import {detailCount} from '@kern/runtime'
+import {detailCount,sceneryTiers} from '@kern/runtime'
 import * as T from 'three'
 
 // Keep large silhouettes first so distant tiles can drop detail by changing
@@ -6,11 +6,7 @@ import * as T from 'three'
 export function staticBatch(geometry,material,items){
  const mesh=new T.InstancedMesh(geometry,material,items.length)
  const tint=new T.Color()
- const tiers=[[],[],[]]
- for(const pair of items){
-  const size=pair[0].getMaxScaleOnAxis()
-  tiers[size<1.2?2:size<3?1:0].push(pair)
- }
+ const tiers=sceneryTiers(items,pair=>pair[0].getMaxScaleOnAxis())
  let count=0
  for(const tier of tiers)for(const [matrix,color] of tier){
   mesh.setMatrixAt(count,matrix)

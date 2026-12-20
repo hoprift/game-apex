@@ -1,7 +1,7 @@
 import {updatePrefix} from '../sole-forma.js'
 import * as T from 'three'
-import {effectPool,surfaceEffect} from '@kern/runtime'
-import {roadFinish} from '../road-fx.js'
+import {effectPool} from '@kern/runtime'
+import {roadFinish,slideSurface} from '../road-fx.js'
 import {roadPoint as point} from '../route.js'
 
 // Short-lived tyre smoke stays in world space while the car slides away.
@@ -35,7 +35,7 @@ export function smoke(scene){
   const ignition=car.boost&&!boost
   landing=car.landing||0;boost=!!car.boost
   if(!reset&&dt>0&&!car.air&&(wait<=0||landed||ignition)){
-   const finish=roadFinish(car),material=surfaceEffect(finish)
+   const finish=roadFinish(car),material=slideSurface(finish)
    const loose=finish!=='asphalt'&&car.v>8
    const spin=Math.max(Math.abs(car.slip),car.wheelspin||0)
    if(landed||ignition||loose||spin>.2){

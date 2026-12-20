@@ -1,3 +1,4 @@
+import {mixPanel} from './vendor/hoprift-sdk/game.js'
 import {audioMixer} from '@kern/runtime'
 import {gameSettings} from './hoprift-session.js'
 import {soundtrack} from './soundtrack.js'
@@ -11,39 +12,7 @@ const mix=gameSettings.create({audio:{
  for(const id in channels)if(Number.isFinite(s[id]))s[id]=Math.max(0,Math.min(100,s[id]))
  return s
 }})
-const levels=mix.values
 
 export function mixerControls(panel){
- let buses
- const toggle=document.getElementById('musicOn')
- toggle.checked=levels.musicOn
- const gain=id=>id==='music'&&!levels.musicOn?0:levels[id]/100
- function update(id){
-  if(buses)buses[id].gain.setTargetAtTime(gain(id),buses[id].context.currentTime,.015)
-  mix.save()
- }
- toggle.onchange=()=>{levels.musicOn=toggle.checked;update('music')}
- for(const [id,title] of Object.entries(channels)){
-  const label=document.createElement('label')
-  label.innerHTML=title+'<input type="range" min="0" max="100"><span></span>'
-  const slider=label.querySelector('input')
-  slider.value=levels[id]
-  const show=()=>label.lastChild.textContent=slider.value+' %'
-  show()
-  slider.oninput=()=>{
-   levels[id]=slider.valueAsNumber
-   show()
-   update(id)
-  }
-  panel.append(label)
- }
- return (ac,output)=>{
-  const mix=audioMixer(ac,output,['road',...Object.keys(channels)],{motor:'road',rivals:'road'})
-  buses=mix.buses
-  const {master}=mix,{road}=buses
-  road.gain.value=0
-  for(const id in channels)buses[id].gain.value=gain(id)
-  const music=soundtrack(ac,buses.music)
-  return {...buses,road,master,musicUpdate:music}
- }
+ return mixPanel(panel,{mix,channels,audioMixer,soundtrack})
 }

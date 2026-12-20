@@ -1,5 +1,5 @@
-import {soundPath,roomResponse,surfaceEffect} from '@kern/runtime'
-import {roadFinish} from '../road-fx.js'
+import {soundPath,roomResponse} from '@kern/runtime'
+import {roadFinish,slideSurface} from '../road-fx.js'
 import {engineBank} from './engines.js'
 import {engineRev} from './motor-mix.js'
 import {biome,course,length,tunnel,limits,dirt,wrap,layout} from '../route.js'
@@ -157,7 +157,7 @@ export function createAudio(ac,mix,cues){
    const edge=Math.max(0,1-Math.min(c.x-left,right-c.x)/.72)
    const split=dirt(c.distance),finish=roadFinish(c)
    const tread=tireTexture(finish,split&&c.x>=-1.6?layout.surface:null)
-   sound.update(c,split&&c.x< -1.6?.7:Math.min(edge,1),lr,replay?.pan,replay?.volume,surfaceEffect(finish).pitch,tread,inside)
+   sound.update(c,split&&c.x< -1.6?.7:Math.min(edge,1),lr,replay?.pan,replay?.volume,slideSurface(finish).pitch,tread,inside)
    if(film&&mode!==priorMode)rush(380,1800,.21,.62,replay.pan,0,.15)
    if(film)for(const {car:b,local} of replay.field){
     const last=gaps.get(b)

@@ -6,7 +6,7 @@ import {prepareForma} from './forma-assets.js'
 import {readFile} from 'node:fs/promises'
 import {soleScenery} from './sole-forma.js'
 import {roadTiles} from './road-geometry.js'
-import {queuePose,moveRemote} from './remote-motion.js'
+import {queueRacePose as queuePose,moveRemoteRace as moveRemote} from '@kern/runtime'
 
 test('road tiles preserve every indexed triangle, texture coordinate and gap',()=>{
  const scene=new T.Scene(),road=roadTiles(scene)
