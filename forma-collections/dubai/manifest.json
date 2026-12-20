@@ -1,0 +1,1045 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-dubai",
+  "name": "Apex Rush / dubai / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-dubai"
+ },
+ "source": {
+  "world": "apex-props-dubai",
+  "revision": 2,
+  "worldHash": "7ac4cc1ef085c866d861462e83f2541bad59f4c2468bc4849bb6fba90c0c6f6f"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -57.702495377260526,
+   0,
+   -4.999366595590716
+  ],
+  "max": [
+   57.95348838617459,
+   10.000000310256226,
+   86.70324993133545
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "7ac4cc1ef085c866d861462e83f2541bad59f4c2468bc4849bb6fba90c0c6f6f",
+  "world.glb": "d485e03eddf745589b3b2c2abe1edcdb7ed5fb03bbb3709627929fcf1a88c800",
+  "props.glb": "fd84506d23552686e73e648f710bde591aea5f67d4b3905f88a1b7696e87acaf",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 188648,
+  "drawCalls": 73,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 73
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "536948c7-856e-41f9-b789-64f67b78bfe9",
+    "approved": 5,
+    "revision": 6,
+    "key": "536948c7-856e-41f9-b789-64f67b78bfe9@6",
+    "name": "Coast Banner Plane",
+    "instances": 1,
+    "lods": [
+     1568,
+     534,
+     218
+    ]
+   },
+   {
+    "id": "efab4a2d-c4cd-46b0-82cf-e90781021ce0",
+    "approved": 3,
+    "revision": 4,
+    "key": "efab4a2d-c4cd-46b0-82cf-e90781021ce0@4",
+    "name": "Coast Bougainvillea Apricot",
+    "instances": 1,
+    "lods": [
+     1660,
+     614,
+     342
+    ]
+   },
+   {
+    "id": "42d9becf-8c8d-4b82-a265-1e2f339cbe68",
+    "approved": 3,
+    "revision": 4,
+    "key": "42d9becf-8c8d-4b82-a265-1e2f339cbe68@4",
+    "name": "Coast Bougainvillea Rosa",
+    "instances": 1,
+    "lods": [
+     1660,
+     614,
+     342
+    ]
+   },
+   {
+    "id": "1658aeda-3822-46a1-99e6-a1e388b2a4c7",
+    "approved": 5,
+    "revision": 6,
+    "key": "1658aeda-3822-46a1-99e6-a1e388b2a4c7@6",
+    "name": "Coast Cafe Set",
+    "instances": 1,
+    "lods": [
+     2128,
+     462,
+     462
+    ]
+   },
+   {
+    "id": "a6ce50e3-70a1-4f89-be5f-b32a57bb3a0e",
+    "approved": 4,
+    "revision": 5,
+    "key": "a6ce50e3-70a1-4f89-be5f-b32a57bb3a0e@5",
+    "name": "Coast Dancer Azure",
+    "instances": 1,
+    "lods": [
+     3052,
+     1198,
+     1198
+    ]
+   },
+   {
+    "id": "c21cd7d7-6266-402a-aedf-6e170df50012",
+    "approved": 4,
+    "revision": 5,
+    "key": "c21cd7d7-6266-402a-aedf-6e170df50012@5",
+    "name": "Coast Dancer Berry",
+    "instances": 1,
+    "lods": [
+     2964,
+     1004,
+     1004
+    ]
+   },
+   {
+    "id": "0224144f-5440-43b8-b9fc-22f18eab8109",
+    "approved": 5,
+    "revision": 7,
+    "key": "0224144f-5440-43b8-b9fc-22f18eab8109@7",
+    "name": "Coast Day Sailer",
+    "instances": 1,
+    "lods": [
+     2532,
+     381,
+     379
+    ]
+   },
+   {
+    "id": "4d311269-2b9f-4f28-b692-62cef753f774",
+    "approved": 3,
+    "revision": 4,
+    "key": "4d311269-2b9f-4f28-b692-62cef753f774@4",
+    "name": "Coast Festival Deck",
+    "instances": 1,
+    "lods": [
+     644,
+     76,
+     64
+    ]
+   },
+   {
+    "id": "841d9176-bf6e-4b61-9ff0-e45979cf8295",
+    "approved": 5,
+    "revision": 6,
+    "key": "841d9176-bf6e-4b61-9ff0-e45979cf8295@6",
+    "name": "Coast Festival Lights",
+    "instances": 1,
+    "lods": [
+     2500,
+     958,
+     958
+    ]
+   },
+   {
+    "id": "5af32c03-86dd-4d25-932b-d811ab8cd26b",
+    "approved": 5,
+    "revision": 6,
+    "key": "5af32c03-86dd-4d25-932b-d811ab8cd26b@6",
+    "name": "Coast Party Yacht",
+    "instances": 1,
+    "lods": [
+     3444,
+     814,
+     814
+    ]
+   },
+   {
+    "id": "f4cd39e0-fb9a-4bd4-aba3-e114ab6c1a6c",
+    "approved": 4,
+    "revision": 5,
+    "key": "f4cd39e0-fb9a-4bd4-aba3-e114ab6c1a6c@5",
+    "name": "Coast Promenade Light",
+    "instances": 1,
+    "lods": [
+     1140,
+     174,
+     70
+    ]
+   },
+   {
+    "id": "99e1dbdd-70ee-42cf-8211-ba9053dd39e6",
+    "approved": 4,
+    "revision": 5,
+    "key": "99e1dbdd-70ee-42cf-8211-ba9053dd39e6@5",
+    "name": "Coast Speaker Stack",
+    "instances": 1,
+    "lods": [
+     2492,
+     490,
+     450
+    ]
+   },
+   {
+    "id": "c1125963-b75e-4153-b914-b3f2dfab44ac",
+    "approved": 4,
+    "revision": 5,
+    "key": "c1125963-b75e-4153-b914-b3f2dfab44ac@5",
+    "name": "Coast Twin Motorboat",
+    "instances": 1,
+    "lods": [
+     2160,
+     252,
+     102
+    ]
+   },
+   {
+    "id": "ea216eb5-4bc1-44d2-bee5-c8c468e42dcb",
+    "approved": 4,
+    "revision": 5,
+    "key": "ea216eb5-4bc1-44d2-bee5-c8c468e42dcb@5",
+    "name": "Coast Water Jet",
+    "instances": 1,
+    "lods": [
+     1826,
+     274,
+     269
+    ]
+   },
+   {
+    "id": "2e5e6e79-4a70-4ba3-93e2-5c1f0df1ae86",
+    "approved": 5,
+    "revision": 6,
+    "key": "2e5e6e79-4a70-4ba3-93e2-5c1f0df1ae86@6",
+    "name": "Dock Banded Freight",
+    "instances": 1,
+    "lods": [
+     2744,
+     488,
+     198
+    ]
+   },
+   {
+    "id": "15f691fa-e8d5-48f9-953a-5b0d18a58139",
+    "approved": 5,
+    "revision": 6,
+    "key": "15f691fa-e8d5-48f9-953a-5b0d18a58139@6",
+    "name": "Dock Cargo Forklift",
+    "instances": 1,
+    "lods": [
+     2780,
+     620,
+     624
+    ]
+   },
+   {
+    "id": "55a359ce-2787-454d-9920-e226fda020d7",
+    "approved": 4,
+    "revision": 5,
+    "key": "55a359ce-2787-454d-9920-e226fda020d7@5",
+    "name": "Port Mast Light",
+    "instances": 1,
+    "lods": [
+     2424,
+     726,
+     296
+    ]
+   },
+   {
+    "id": "fb9d5c4e-9392-4110-a471-9acd8aac699d",
+    "approved": 4,
+    "revision": 5,
+    "key": "fb9d5c4e-9392-4110-a471-9acd8aac699d@5",
+    "name": "Cairo Bunting",
+    "instances": 1,
+    "lods": [
+     2036,
+     428,
+     362
+    ]
+   },
+   {
+    "id": "066ef299-0702-49f2-a8c5-35d0c25670e7",
+    "approved": 5,
+    "revision": 6,
+    "key": "066ef299-0702-49f2-a8c5-35d0c25670e7@6",
+    "name": "Cairo Cafe",
+    "instances": 1,
+    "lods": [
+     4080,
+     470,
+     466
+    ]
+   },
+   {
+    "id": "a36d3d9c-b129-4002-8077-3c6c0715bac1",
+    "approved": 5,
+    "revision": 6,
+    "key": "a36d3d9c-b129-4002-8077-3c6c0715bac1@6",
+    "name": "Cairo Carpet Shop",
+    "instances": 1,
+    "lods": [
+     5000,
+     1542,
+     628
+    ]
+   },
+   {
+    "id": "256eb148-03c8-4d79-83f4-bbb9d79d8c3b",
+    "approved": 4,
+    "revision": 5,
+    "key": "256eb148-03c8-4d79-83f4-bbb9d79d8c3b@5",
+    "name": "Cairo Clay Jars",
+    "instances": 1,
+    "lods": [
+     2216,
+     953,
+     951
+    ]
+   },
+   {
+    "id": "6b348fd2-1dff-4dc4-b09c-12c2982a083f",
+    "approved": 3,
+    "revision": 4,
+    "key": "6b348fd2-1dff-4dc4-b09c-12c2982a083f@4",
+    "name": "Cairo Date Palm",
+    "instances": 1,
+    "lods": [
+     1380,
+     572,
+     233
+    ]
+   },
+   {
+    "id": "c3db034f-47e2-4a45-bb0f-ca3aad85b6fa",
+    "approved": 5,
+    "revision": 6,
+    "key": "c3db034f-47e2-4a45-bb0f-ca3aad85b6fa@6",
+    "name": "Cairo Desert Standard",
+    "instances": 1,
+    "lods": [
+     1600,
+     204,
+     204
+    ]
+   },
+   {
+    "id": "e2338573-617e-4430-961f-7c0944d38b9f",
+    "approved": 4,
+    "revision": 5,
+    "key": "e2338573-617e-4430-961f-7c0944d38b9f@5",
+    "name": "Cairo Dromedary",
+    "instances": 1,
+    "lods": [
+     4824,
+     1224,
+     1224
+    ]
+   },
+   {
+    "id": "61ba39a7-3430-4731-82b1-f6889d6e67e7",
+    "approved": 4,
+    "revision": 5,
+    "key": "61ba39a7-3430-4731-82b1-f6889d6e67e7@5",
+    "name": "Cairo Lantern",
+    "instances": 1,
+    "lods": [
+     1408,
+     210,
+     85
+    ]
+   },
+   {
+    "id": "983e1530-1f81-4fd6-be6e-cfc22c02399b",
+    "approved": 3,
+    "revision": 4,
+    "key": "983e1530-1f81-4fd6-be6e-cfc22c02399b@4",
+    "name": "Cairo Palm Planter",
+    "instances": 1,
+    "lods": [
+     1616,
+     473,
+     192
+    ]
+   },
+   {
+    "id": "2b6666f0-cb33-4b5f-a45c-380dfa2ab398",
+    "approved": 3,
+    "revision": 4,
+    "key": "2b6666f0-cb33-4b5f-a45c-380dfa2ab398@4",
+    "name": "Cairo Pigeon",
+    "instances": 1,
+    "lods": [
+     2260,
+     572,
+     572
+    ]
+   },
+   {
+    "id": "78ba5e08-dd71-4439-8bfa-5bd7807fb8be",
+    "approved": 4,
+    "revision": 5,
+    "key": "78ba5e08-dd71-4439-8bfa-5bd7807fb8be@5",
+    "name": "Cairo Rope Barrier",
+    "instances": 1,
+    "lods": [
+     1240,
+     122,
+     102
+    ]
+   },
+   {
+    "id": "33b683d5-8164-407c-99bc-3d9cdd10b2da",
+    "approved": 4,
+    "revision": 5,
+    "key": "33b683d5-8164-407c-99bc-3d9cdd10b2da@5",
+    "name": "Cairo Spectator",
+    "instances": 1,
+    "lods": [
+     2120,
+     358,
+     356
+    ]
+   },
+   {
+    "id": "b4845e4a-1ade-4623-9c2d-f305a45590fb",
+    "approved": 5,
+    "revision": 6,
+    "key": "b4845e4a-1ade-4623-9c2d-f305a45590fb@6",
+    "name": "Cairo Spice Stall",
+    "instances": 1,
+    "lods": [
+     4904,
+     226,
+     92
+    ]
+   },
+   {
+    "id": "96ea2f5d-5e71-4599-aeb3-da611ed82d9f",
+    "approved": 5,
+    "revision": 6,
+    "key": "96ea2f5d-5e71-4599-aeb3-da611ed82d9f@6",
+    "name": "Cairo Sunrise Balloon",
+    "instances": 1,
+    "lods": [
+     2352,
+     504,
+     288
+    ]
+   },
+   {
+    "id": "bf3be074-5156-447a-b607-98fd3df0f080",
+    "approved": 3,
+    "revision": 4,
+    "key": "bf3be074-5156-447a-b607-98fd3df0f080@4",
+    "name": "Cairo Taxi",
+    "instances": 1,
+    "lods": [
+     3092,
+     688,
+     688
+    ]
+   },
+   {
+    "id": "383700d4-1356-4249-937b-4d25fa982a1c",
+    "approved": 4,
+    "revision": 5,
+    "key": "383700d4-1356-4249-937b-4d25fa982a1c@5",
+    "name": "Cairo Vendor",
+    "instances": 1,
+    "lods": [
+     2728,
+     444,
+     444
+    ]
+   },
+   {
+    "id": "6397387a-8162-48a8-83f6-f4ad412ad99f",
+    "approved": 4,
+    "revision": 5,
+    "key": "6397387a-8162-48a8-83f6-f4ad412ad99f@5",
+    "name": "Cairo Visitors",
+    "instances": 1,
+    "lods": [
+     3592,
+     768,
+     712
+    ]
+   },
+   {
+    "id": "6b6f735b-9e5f-4db3-bc15-34c516075007",
+    "approved": 4,
+    "revision": 6,
+    "key": "6b6f735b-9e5f-4db3-bc15-34c516075007@6",
+    "name": "Clara Regatta Buoy",
+    "instances": 1,
+    "lods": [
+     1216,
+     758,
+     756
+    ]
+   },
+   {
+    "id": "9187ce23-c43d-45ef-b6ca-3480692aad9f",
+    "approved": 5,
+    "revision": 6,
+    "key": "9187ce23-c43d-45ef-b6ca-3480692aad9f@6",
+    "name": "Creek Courtyard Villa",
+    "instances": 1,
+    "lods": [
+     1868,
+     196,
+     80
+    ]
+   },
+   {
+    "id": "a1442754-eb0f-461c-96f8-51e8035ac22f",
+    "approved": 4,
+    "revision": 5,
+    "key": "a1442754-eb0f-461c-96f8-51e8035ac22f@5",
+    "name": "Creek Island Platform",
+    "instances": 1,
+    "lods": [
+     1288,
+     440,
+     178
+    ]
+   },
+   {
+    "id": "52f08b0e-77a0-4470-88fc-02f6ed383e4b",
+    "approved": 3,
+    "revision": 4,
+    "key": "52f08b0e-77a0-4470-88fc-02f6ed383e4b@4",
+    "name": "Dubai Arrivals Concourse",
+    "instances": 1,
+    "lods": [
+     1196,
+     356,
+     144
+    ]
+   },
+   {
+    "id": "af298628-2d6e-4e2e-930a-5c6d5aaa7c05",
+    "approved": 3,
+    "revision": 4,
+    "key": "af298628-2d6e-4e2e-930a-5c6d5aaa7c05@4",
+    "name": "Dubai Avenue Palm",
+    "instances": 1,
+    "lods": [
+     1236,
+     582,
+     581
+    ]
+   },
+   {
+    "id": "29b73b95-36a7-4723-a30d-26d208256985",
+    "approved": 4,
+    "revision": 5,
+    "key": "29b73b95-36a7-4723-a30d-26d208256985@5",
+    "name": "Dubai Boarding Bridge",
+    "instances": 1,
+    "lods": [
+     1840,
+     456,
+     186
+    ]
+   },
+   {
+    "id": "6e2312ea-d9d4-47b7-9657-d19bc876bafc",
+    "approved": 4,
+    "revision": 5,
+    "key": "6e2312ea-d9d4-47b7-9657-d19bc876bafc@5",
+    "name": "Dubai Boulevard Shade",
+    "instances": 1,
+    "lods": [
+     1792,
+     168,
+     68
+    ]
+   },
+   {
+    "id": "70eb06ea-4dfa-4662-a2aa-69fe83af03dd",
+    "approved": 4,
+    "revision": 5,
+    "key": "70eb06ea-4dfa-4662-a2aa-69fe83af03dd@5",
+    "name": "Dubai Broadcast Spire",
+    "instances": 1,
+    "lods": [
+     1668,
+     232,
+     94
+    ]
+   },
+   {
+    "id": "1e14ca76-2641-453b-a2a4-f75c1414f3ee",
+    "approved": 5,
+    "revision": 6,
+    "key": "1e14ca76-2641-453b-a2a4-f75c1414f3ee@6",
+    "name": "Dubai Case",
+    "instances": 1,
+    "lods": [
+     2156,
+     436,
+     436
+    ]
+   },
+   {
+    "id": "c93e78e8-6e58-4c56-8b10-462c0c15e21a",
+    "approved": 6,
+    "revision": 7,
+    "key": "c93e78e8-6e58-4c56-8b10-462c0c15e21a@7",
+    "name": "Dubai Creek Ferry",
+    "instances": 1,
+    "lods": [
+     2088,
+     440,
+     188
+    ]
+   },
+   {
+    "id": "4447a18a-8428-4357-a215-e9945fb13022",
+    "approved": 4,
+    "revision": 5,
+    "key": "4447a18a-8428-4357-a215-e9945fb13022@5",
+    "name": "Dubai Frame",
+    "instances": 1,
+    "lods": [
+     4736,
+     1632,
+     664
+    ]
+   },
+   {
+    "id": "3c2d74f5-d4bb-4b4d-9dbb-6f49e984794e",
+    "approved": 4,
+    "revision": 5,
+    "key": "3c2d74f5-d4bb-4b4d-9dbb-6f49e984794e@5",
+    "name": "Dubai Museum of the Future",
+    "instances": 1,
+    "lods": [
+     4912,
+     2354,
+     958
+    ]
+   },
+   {
+    "id": "434c415e-4ced-4782-bb7e-383e1d65199c",
+    "approved": 5,
+    "revision": 6,
+    "key": "434c415e-4ced-4782-bb7e-383e1d65199c@6",
+    "name": "Dubai Office Crown",
+    "instances": 1,
+    "lods": [
+     2052,
+     166,
+     108
+    ]
+   },
+   {
+    "id": "ccdbc1d0-6355-4540-a598-1cd8811b09d1",
+    "approved": 5,
+    "revision": 6,
+    "key": "ccdbc1d0-6355-4540-a598-1cd8811b09d1@6",
+    "name": "Dubai Palm Jumeirah",
+    "instances": 1,
+    "lods": [
+     4512,
+     4512,
+     4512
+    ]
+   },
+   {
+    "id": "7ea1e920-7bf8-47db-abec-adc7a6b819c1",
+    "approved": 4,
+    "revision": 5,
+    "key": "7ea1e920-7bf8-47db-abec-adc7a6b819c1@5",
+    "name": "Dubai Passenger Jet",
+    "instances": 1,
+    "lods": [
+     2304,
+     162,
+     68
+    ]
+   },
+   {
+    "id": "f1a30ef9-cd5a-4af1-b582-b18a4ba56b2e",
+    "approved": 4,
+    "revision": 5,
+    "key": "f1a30ef9-cd5a-4af1-b582-b18a4ba56b2e@5",
+    "name": "Dubai Runway Bent",
+    "instances": 1,
+    "lods": [
+     1012,
+     174,
+     70
+    ]
+   },
+   {
+    "id": "4b404283-4bff-46cd-89fd-0f879da72322",
+    "approved": 5,
+    "revision": 6,
+    "key": "4b404283-4bff-46cd-89fd-0f879da72322@6",
+    "name": "Dubai Sail Resort",
+    "instances": 1,
+    "lods": [
+     2928,
+     356,
+     308
+    ]
+   },
+   {
+    "id": "de6f3c96-3972-4e3c-b91d-e3b0dafce81b",
+    "approved": 4,
+    "revision": 5,
+    "key": "de6f3c96-3972-4e3c-b91d-e3b0dafce81b@5",
+    "name": "Dubai Sky Lobby",
+    "instances": 1,
+    "lods": [
+     2156,
+     640,
+     260
+    ]
+   },
+   {
+    "id": "9581dde3-5076-4c33-8d10-21686e371a4c",
+    "approved": 4,
+    "revision": 5,
+    "key": "9581dde3-5076-4c33-8d10-21686e371a4c@5",
+    "name": "Dubai Spiral Pinnacle",
+    "instances": 1,
+    "lods": [
+     4944,
+     1554,
+     1544
+    ]
+   },
+   {
+    "id": "2158d107-fe2c-4cd4-81ae-cce4144f0cac",
+    "approved": 3,
+    "revision": 4,
+    "key": "2158d107-fe2c-4cd4-81ae-cce4144f0cac@4",
+    "name": "Dune Souk Canvas Roof",
+    "instances": 1,
+    "lods": [
+     1652,
+     452,
+     452
+    ]
+   },
+   {
+    "id": "8ec415ed-30ea-448b-b01c-55ca527b13ba",
+    "approved": 5,
+    "revision": 6,
+    "key": "8ec415ed-30ea-448b-b01c-55ca527b13ba@6",
+    "name": "Dune Souk Spice Counter",
+    "instances": 1,
+    "lods": [
+     2932,
+     526,
+     458
+    ]
+   },
+   {
+    "id": "37f6a9e7-4aab-4091-8f8b-f1bba5fd2e2a",
+    "approved": 4,
+    "revision": 5,
+    "key": "37f6a9e7-4aab-4091-8f8b-f1bba5fd2e2a@5",
+    "name": "Harbour Gull",
+    "instances": 1,
+    "lods": [
+     3080,
+     680,
+     680
+    ]
+   },
+   {
+    "id": "64f52bfe-09fc-4ede-8185-b26c5bcb67a5",
+    "approved": 4,
+    "revision": 5,
+    "key": "64f52bfe-09fc-4ede-8185-b26c5bcb67a5@5",
+    "name": "Leipzig Boulevard Compact",
+    "instances": 1,
+    "lods": [
+     2820,
+     508,
+     508
+    ]
+   },
+   {
+    "id": "4a2cec22-cd30-4d3e-8074-568cb93f44e1",
+    "approved": 5,
+    "revision": 6,
+    "key": "4a2cec22-cd30-4d3e-8074-568cb93f44e1@6",
+    "name": "Leipzig Traffic Cone",
+    "instances": 1,
+    "lods": [
+     1556,
+     333,
+     137
+    ]
+   },
+   {
+    "id": "faac9b36-d0c9-40d5-acf8-19fb54f368fb",
+    "approved": 4,
+    "revision": 5,
+    "key": "faac9b36-d0c9-40d5-acf8-19fb54f368fb@5",
+    "name": "Messe Cheering Visitor",
+    "instances": 1,
+    "lods": [
+     2824,
+     566,
+     562
+    ]
+   },
+   {
+    "id": "7e01d9b1-cf7c-43b5-87cd-9216f93e23ce",
+    "approved": 4,
+    "revision": 5,
+    "key": "7e01d9b1-cf7c-43b5-87cd-9216f93e23ce@5",
+    "name": "Rio Bus Passenger",
+    "instances": 1,
+    "lods": [
+     2584,
+     428,
+     426
+    ]
+   },
+   {
+    "id": "71a8b922-33eb-42f0-853a-973f062a1974",
+    "approved": 5,
+    "revision": 6,
+    "key": "71a8b922-33eb-42f0-853a-973f062a1974@6",
+    "name": "Rio Flower Bed",
+    "instances": 1,
+    "lods": [
+     4584,
+     2242,
+     1976
+    ]
+   },
+   {
+    "id": "e41b94f0-2ce3-4325-8015-3a781d64c895",
+    "approved": 5,
+    "revision": 6,
+    "key": "e41b94f0-2ce3-4325-8015-3a781d64c895@6",
+    "name": "Rio Fruit Crate",
+    "instances": 1,
+    "lods": [
+     4032,
+     688,
+     688
+    ]
+   },
+   {
+    "id": "ae7ce9b1-6f5d-4885-839e-2b66a57aea4e",
+    "approved": 4,
+    "revision": 5,
+    "key": "ae7ce9b1-6f5d-4885-839e-2b66a57aea4e@5",
+    "name": "Rio Juice Kiosk",
+    "instances": 1,
+    "lods": [
+     2072,
+     420,
+     420
+    ]
+   },
+   {
+    "id": "dc34905f-60a7-4d95-b877-1b790a64515b",
+    "approved": 5,
+    "revision": 6,
+    "key": "dc34905f-60a7-4d95-b877-1b790a64515b@6",
+    "name": "Rio Promenade Bench",
+    "instances": 1,
+    "lods": [
+     2232,
+     304,
+     124
+    ]
+   },
+   {
+    "id": "ead12e4d-fe16-496b-b393-f1fde9b7f5a9",
+    "approved": 3,
+    "revision": 5,
+    "key": "ead12e4d-fe16-496b-b393-f1fde9b7f5a9@5",
+    "name": "Rio Promenade Blossom Tree",
+    "instances": 1,
+    "lods": [
+     2644,
+     336,
+     336
+    ]
+   },
+   {
+    "id": "21aa8fed-9ed6-4511-bdec-a7dbd5d5583d",
+    "approved": 5,
+    "revision": 6,
+    "key": "21aa8fed-9ed6-4511-bdec-a7dbd5d5583d@6",
+    "name": "Rio Shrub Pot",
+    "instances": 1,
+    "lods": [
+     4810,
+     1290,
+     1256
+    ]
+   },
+   {
+    "id": "7284dd6e-7809-44f5-8887-15ae40f6bb80",
+    "approved": 4,
+    "revision": 5,
+    "key": "7284dd6e-7809-44f5-8887-15ae40f6bb80@5",
+    "name": "Rio Taxi",
+    "instances": 1,
+    "lods": [
+     3820,
+     922,
+     430
+    ]
+   },
+   {
+    "id": "2e924560-ef2b-46da-96c6-bf13cc660a3a",
+    "approved": 5,
+    "revision": 6,
+    "key": "2e924560-ef2b-46da-96c6-bf13cc660a3a@6",
+    "name": "Rio Taxi Bay",
+    "instances": 1,
+    "lods": [
+     1260,
+     260,
+     156
+    ]
+   },
+   {
+    "id": "7c2e5da8-7074-4bd7-bfc9-f3511b3dc469",
+    "approved": 4,
+    "revision": 5,
+    "key": "7c2e5da8-7074-4bd7-bfc9-f3511b3dc469@5",
+    "name": "Rio Ticket Queue",
+    "instances": 1,
+    "lods": [
+     3312,
+     928,
+     440
+    ]
+   },
+   {
+    "id": "6a6adeaa-098e-4c32-9d90-44db608dc3f7",
+    "approved": 4,
+    "revision": 5,
+    "key": "6a6adeaa-098e-4c32-9d90-44db608dc3f7@5",
+    "name": "Sky Lobby Approach Deck",
+    "instances": 1,
+    "lods": [
+     2004,
+     628,
+     256
+    ]
+   },
+   {
+    "id": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75",
+    "approved": 4,
+    "revision": 6,
+    "key": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75@6",
+    "name": "Sole Produce Cart",
+    "instances": 1,
+    "lods": [
+     4772,
+     816,
+     814
+    ]
+   },
+   {
+    "id": "2fe22fdf-b645-4512-8cb7-0d39be8eba21",
+    "approved": 3,
+    "revision": 4,
+    "key": "2fe22fdf-b645-4512-8cb7-0d39be8eba21@4",
+    "name": "Sole Scooter Courier",
+    "instances": 1,
+    "lods": [
+     2632,
+     648,
+     480
+    ]
+   },
+   {
+    "id": "1ccaff46-3cb3-4ff0-b8d6-d02e7401dc37",
+    "approved": 4,
+    "revision": 5,
+    "key": "1ccaff46-3cb3-4ff0-b8d6-d02e7401dc37@5",
+    "name": "Strip Taxi Sedan",
+    "instances": 1,
+    "lods": [
+     2956,
+     430,
+     430
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

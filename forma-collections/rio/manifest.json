@@ -1,0 +1,1006 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-rio",
+  "name": "Apex Rush / rio / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-rio"
+ },
+ "source": {
+  "world": "apex-props-rio",
+  "revision": 2,
+  "worldHash": "86077a612643e1265cb4f94fccf44c7f3dc3dfb6203bc6a242e4c5e47e1bb06c"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -58.09999990463257,
+   0,
+   -2.4103200435638428
+  ],
+  "max": [
+   58.99963482298212,
+   10.003864822756265,
+   76.07586782828145
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "86077a612643e1265cb4f94fccf44c7f3dc3dfb6203bc6a242e4c5e47e1bb06c",
+  "world.glb": "baae4b95d64e2dd1ab3e71fd516cfe66a07a6339935905d09103fd5c65877434",
+  "props.glb": "20cc412b8c5ec5b5e4d3e0a9e07dab5b071abd0a961902144117507ab9564bc1",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 174900,
+  "drawCalls": 70,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 70
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "7e01d9b1-cf7c-43b5-87cd-9216f93e23ce",
+    "approved": 4,
+    "revision": 5,
+    "key": "7e01d9b1-cf7c-43b5-87cd-9216f93e23ce@5",
+    "name": "Rio Bus Passenger",
+    "instances": 1,
+    "lods": [
+     2584,
+     428,
+     426
+    ]
+   },
+   {
+    "id": "71a8b922-33eb-42f0-853a-973f062a1974",
+    "approved": 5,
+    "revision": 6,
+    "key": "71a8b922-33eb-42f0-853a-973f062a1974@6",
+    "name": "Rio Flower Bed",
+    "instances": 1,
+    "lods": [
+     4584,
+     2242,
+     1976
+    ]
+   },
+   {
+    "id": "e41b94f0-2ce3-4325-8015-3a781d64c895",
+    "approved": 5,
+    "revision": 6,
+    "key": "e41b94f0-2ce3-4325-8015-3a781d64c895@6",
+    "name": "Rio Fruit Crate",
+    "instances": 1,
+    "lods": [
+     4032,
+     688,
+     688
+    ]
+   },
+   {
+    "id": "ae7ce9b1-6f5d-4885-839e-2b66a57aea4e",
+    "approved": 4,
+    "revision": 5,
+    "key": "ae7ce9b1-6f5d-4885-839e-2b66a57aea4e@5",
+    "name": "Rio Juice Kiosk",
+    "instances": 1,
+    "lods": [
+     2072,
+     420,
+     420
+    ]
+   },
+   {
+    "id": "dc34905f-60a7-4d95-b877-1b790a64515b",
+    "approved": 5,
+    "revision": 6,
+    "key": "dc34905f-60a7-4d95-b877-1b790a64515b@6",
+    "name": "Rio Promenade Bench",
+    "instances": 1,
+    "lods": [
+     2232,
+     304,
+     124
+    ]
+   },
+   {
+    "id": "ead12e4d-fe16-496b-b393-f1fde9b7f5a9",
+    "approved": 3,
+    "revision": 5,
+    "key": "ead12e4d-fe16-496b-b393-f1fde9b7f5a9@5",
+    "name": "Rio Promenade Blossom Tree",
+    "instances": 1,
+    "lods": [
+     2644,
+     336,
+     336
+    ]
+   },
+   {
+    "id": "21aa8fed-9ed6-4511-bdec-a7dbd5d5583d",
+    "approved": 5,
+    "revision": 6,
+    "key": "21aa8fed-9ed6-4511-bdec-a7dbd5d5583d@6",
+    "name": "Rio Shrub Pot",
+    "instances": 1,
+    "lods": [
+     4810,
+     1290,
+     1256
+    ]
+   },
+   {
+    "id": "7284dd6e-7809-44f5-8887-15ae40f6bb80",
+    "approved": 4,
+    "revision": 5,
+    "key": "7284dd6e-7809-44f5-8887-15ae40f6bb80@5",
+    "name": "Rio Taxi",
+    "instances": 1,
+    "lods": [
+     3820,
+     922,
+     430
+    ]
+   },
+   {
+    "id": "2e924560-ef2b-46da-96c6-bf13cc660a3a",
+    "approved": 5,
+    "revision": 6,
+    "key": "2e924560-ef2b-46da-96c6-bf13cc660a3a@6",
+    "name": "Rio Taxi Bay",
+    "instances": 1,
+    "lods": [
+     1260,
+     260,
+     156
+    ]
+   },
+   {
+    "id": "7c2e5da8-7074-4bd7-bfc9-f3511b3dc469",
+    "approved": 4,
+    "revision": 5,
+    "key": "7c2e5da8-7074-4bd7-bfc9-f3511b3dc469@5",
+    "name": "Rio Ticket Queue",
+    "instances": 1,
+    "lods": [
+     3312,
+     928,
+     440
+    ]
+   },
+   {
+    "id": "3afc8f82-8034-4b2d-8443-8089931e3952",
+    "approved": 4,
+    "revision": 5,
+    "key": "3afc8f82-8034-4b2d-8443-8089931e3952@5",
+    "name": "Arara Parade Float",
+    "instances": 1,
+    "lods": [
+     4000,
+     668,
+     668
+    ]
+   },
+   {
+    "id": "410d18a4-a748-4939-bfa2-ad11c326813a",
+    "approved": 4,
+    "revision": 5,
+    "key": "410d18a4-a748-4939-bfa2-ad11c326813a@5",
+    "name": "Copacabana Beach Towel",
+    "instances": 1,
+    "lods": [
+     792,
+     318,
+     200
+    ]
+   },
+   {
+    "id": "de37f624-8a26-4429-a8f8-7a2a2ea3cba8",
+    "approved": 5,
+    "revision": 6,
+    "key": "de37f624-8a26-4429-a8f8-7a2a2ea3cba8@6",
+    "name": "Copacabana Parasol",
+    "instances": 1,
+    "lods": [
+     1620,
+     182,
+     132
+    ]
+   },
+   {
+    "id": "3dfb226a-ad06-4844-be97-5d170f87e58c",
+    "approved": 4,
+    "revision": 5,
+    "key": "3dfb226a-ad06-4844-be97-5d170f87e58c@5",
+    "name": "Copacabana Wave Paving",
+    "instances": 1,
+    "lods": [
+     1180,
+     1020,
+     1020
+    ]
+   },
+   {
+    "id": "4f365644-1fea-4c49-ad52-4c5e23fa411f",
+    "approved": 4,
+    "revision": 5,
+    "key": "4f365644-1fea-4c49-ad52-4c5e23fa411f@5",
+    "name": "Corcovado Cristo",
+    "instances": 1,
+    "lods": [
+     2056,
+     806,
+     806
+    ]
+   },
+   {
+    "id": "8327f229-b0cb-498e-9b91-69fc64c52115",
+    "approved": 4,
+    "revision": 5,
+    "key": "8327f229-b0cb-498e-9b91-69fc64c52115@5",
+    "name": "Favela Hillside House",
+    "instances": 1,
+    "lods": [
+     3904,
+     210,
+     200
+    ]
+   },
+   {
+    "id": "0ece19a2-9db7-4df7-a795-29be15a3d1e8",
+    "approved": 4,
+    "revision": 5,
+    "key": "0ece19a2-9db7-4df7-a795-29be15a3d1e8@5",
+    "name": "Favela Laundry",
+    "instances": 1,
+    "lods": [
+     1804,
+     428,
+     200
+    ]
+   },
+   {
+    "id": "b211d927-f8b8-4e83-a629-e12482ddbd2b",
+    "approved": 4,
+    "revision": 5,
+    "key": "b211d927-f8b8-4e83-a629-e12482ddbd2b@5",
+    "name": "Favela Roof Cistern",
+    "instances": 1,
+    "lods": [
+     1812,
+     351,
+     142
+    ]
+   },
+   {
+    "id": "176a9fc1-1714-4e92-aa8f-e33806008b87",
+    "approved": 5,
+    "revision": 6,
+    "key": "176a9fc1-1714-4e92-aa8f-e33806008b87@6",
+    "name": "Guanabara Twin Sail",
+    "instances": 1,
+    "lods": [
+     1476,
+     332,
+     330
+    ]
+   },
+   {
+    "id": "36b54da1-f504-47c5-bdc5-36d439c480a7",
+    "approved": 3,
+    "revision": 4,
+    "key": "36b54da1-f504-47c5-bdc5-36d439c480a7@4",
+    "name": "Rio Arena Blue Bleachers",
+    "instances": 1,
+    "lods": [
+     1300,
+     342,
+     224
+    ]
+   },
+   {
+    "id": "4def4fc5-b453-43ef-8ab1-c74335e125cd",
+    "approved": 4,
+    "revision": 5,
+    "key": "4def4fc5-b453-43ef-8ab1-c74335e125cd@5",
+    "name": "Rio Arena Brazil Flag",
+    "instances": 1,
+    "lods": [
+     2032,
+     438,
+     178
+    ]
+   },
+   {
+    "id": "b86cf764-14ef-4134-a035-779e50e4eb88",
+    "approved": 3,
+    "revision": 4,
+    "key": "b86cf764-14ef-4134-a035-779e50e4eb88@4",
+    "name": "Rio Arena Fan Palm",
+    "instances": 1,
+    "lods": [
+     1476,
+     568,
+     556
+    ]
+   },
+   {
+    "id": "db0913b5-7a6b-466b-8e4b-fe4e544b2bc8",
+    "approved": 3,
+    "revision": 4,
+    "key": "db0913b5-7a6b-466b-8e4b-fe4e544b2bc8@4",
+    "name": "Rio Arena Golden Football",
+    "instances": 1,
+    "lods": [
+     1856,
+     666,
+     666
+    ]
+   },
+   {
+    "id": "d50fdd07-24ce-4110-8860-7e54e9bf8f35",
+    "approved": 3,
+    "revision": 5,
+    "key": "d50fdd07-24ce-4110-8860-7e54e9bf8f35@5",
+    "name": "Rio Arena Grove Tree",
+    "instances": 1,
+    "lods": [
+     2264,
+     246,
+     188
+    ]
+   },
+   {
+    "id": "48733409-69e3-41ae-9593-e8e27964b375",
+    "approved": 4,
+    "revision": 5,
+    "key": "48733409-69e3-41ae-9593-e8e27964b375@5",
+    "name": "Rio Arena Shade Canopy",
+    "instances": 1,
+    "lods": [
+     1992,
+     840,
+     836
+    ]
+   },
+   {
+    "id": "fa8c3ba7-0f63-4aa0-b1cb-56f4bfc10fd4",
+    "approved": 5,
+    "revision": 6,
+    "key": "fa8c3ba7-0f63-4aa0-b1cb-56f4bfc10fd4@6",
+    "name": "Rio Banner Lamp",
+    "instances": 1,
+    "lods": [
+     2208,
+     560,
+     552
+    ]
+   },
+   {
+    "id": "fe22d222-9926-498a-8255-cf9c13149354",
+    "approved": 4,
+    "revision": 5,
+    "key": "fe22d222-9926-498a-8255-cf9c13149354@5",
+    "name": "Rio Bateria Drummer",
+    "instances": 1,
+    "lods": [
+     3732,
+     592,
+     582
+    ]
+   },
+   {
+    "id": "f2ab665c-af8b-4b49-bd1b-a639b4b33c64",
+    "approved": 5,
+    "revision": 6,
+    "key": "f2ab665c-af8b-4b49-bd1b-a639b4b33c64@6",
+    "name": "Rio Beach Chair",
+    "instances": 1,
+    "lods": [
+     1296,
+     210,
+     86
+    ]
+   },
+   {
+    "id": "b3ed3f73-9570-4a38-926e-848aae6e4f1d",
+    "approved": 6,
+    "revision": 7,
+    "key": "b3ed3f73-9570-4a38-926e-848aae6e4f1d@7",
+    "name": "Rio Beach Table",
+    "instances": 1,
+    "lods": [
+     3032,
+     301,
+     122
+    ]
+   },
+   {
+    "id": "72b3b17e-2185-4d13-b7b1-2a4be1e6f0ee",
+    "approved": 3,
+    "revision": 4,
+    "key": "72b3b17e-2185-4d13-b7b1-2a4be1e6f0ee@4",
+    "name": "Rio Blue Gold Macaw",
+    "instances": 1,
+    "lods": [
+     4590,
+     484,
+     484
+    ]
+   },
+   {
+    "id": "ebcdf215-b86e-4f27-aa83-b7886499daf9",
+    "approved": 4,
+    "revision": 5,
+    "key": "ebcdf215-b86e-4f27-aa83-b7886499daf9@5",
+    "name": "Rio Brick Lofts",
+    "instances": 1,
+    "lods": [
+     2380,
+     472,
+     192
+    ]
+   },
+   {
+    "id": "9751485b-aa56-4dc0-8ab0-97068ead1efe",
+    "approved": 5,
+    "revision": 6,
+    "key": "9751485b-aa56-4dc0-8ab0-97068ead1efe@6",
+    "name": "Rio Bus Stop",
+    "instances": 1,
+    "lods": [
+     1764,
+     448,
+     440
+    ]
+   },
+   {
+    "id": "256d0aa5-969d-45ea-a265-e6fee661a3cf",
+    "approved": 5,
+    "revision": 6,
+    "key": "256d0aa5-969d-45ea-a265-e6fee661a3cf@6",
+    "name": "Rio Canopy Door",
+    "instances": 1,
+    "lods": [
+     1396,
+     236,
+     160
+    ]
+   },
+   {
+    "id": "6968503f-fb35-42ab-847b-80c670a6585e",
+    "approved": 3,
+    "revision": 5,
+    "key": "6968503f-fb35-42ab-847b-80c670a6585e@5",
+    "name": "Rio Channel Bloom Shrub",
+    "instances": 1,
+    "lods": [
+     1860,
+     200,
+     200
+    ]
+   },
+   {
+    "id": "198721aa-8bb9-498e-8df7-8a3a2341cf57",
+    "approved": 4,
+    "revision": 5,
+    "key": "198721aa-8bb9-498e-8df7-8a3a2341cf57@5",
+    "name": "Rio Channel Boulder",
+    "instances": 1,
+    "lods": [
+     1760,
+     532,
+     532
+    ]
+   },
+   {
+    "id": "fcc7aa54-b795-4805-ad22-ed036fd022fa",
+    "approved": 4,
+    "revision": 6,
+    "key": "fcc7aa54-b795-4805-ad22-ed036fd022fa@6",
+    "name": "Rio Coconut Palm",
+    "instances": 1,
+    "lods": [
+     4620,
+     440,
+     440
+    ]
+   },
+   {
+    "id": "16ad1eea-9b5d-499c-a083-32c2b73299c7",
+    "approved": 4,
+    "revision": 5,
+    "key": "16ad1eea-9b5d-499c-a083-32c2b73299c7@5",
+    "name": "Rio Coral Fins",
+    "instances": 1,
+    "lods": [
+     2824,
+     382,
+     252
+    ]
+   },
+   {
+    "id": "0a07c586-3864-4ff3-8ba2-1628b1aec067",
+    "approved": 5,
+    "revision": 6,
+    "key": "0a07c586-3864-4ff3-8ba2-1628b1aec067@6",
+    "name": "Rio Deco Palace",
+    "instances": 1,
+    "lods": [
+     2868,
+     580,
+     236
+    ]
+   },
+   {
+    "id": "4ce158d5-08f0-4a56-8703-227fafcd7d6f",
+    "approved": 3,
+    "revision": 4,
+    "key": "4ce158d5-08f0-4a56-8703-227fafcd7d6f@4",
+    "name": "Rio Festival Cantilever",
+    "instances": 1,
+    "lods": [
+     812,
+     162,
+     68
+    ]
+   },
+   {
+    "id": "db1da371-ebc8-40b6-9d10-781223638f94",
+    "approved": 4,
+    "revision": 5,
+    "key": "db1da371-ebc8-40b6-9d10-781223638f94@5",
+    "name": "Rio Festival Line",
+    "instances": 1,
+    "lods": [
+     1612,
+     240,
+     240
+    ]
+   },
+   {
+    "id": "8183c0cc-a1e4-46db-8bea-5bb701ec4722",
+    "approved": 3,
+    "revision": 4,
+    "key": "8183c0cc-a1e4-46db-8bea-5bb701ec4722@4",
+    "name": "Rio Flamboyant",
+    "instances": 1,
+    "lods": [
+     4912,
+     807,
+     706
+    ]
+   },
+   {
+    "id": "9ad55c1d-5f63-4664-b3fa-1e0e907f7b41",
+    "approved": 4,
+    "revision": 5,
+    "key": "9ad55c1d-5f63-4664-b3fa-1e0e907f7b41@5",
+    "name": "Rio Futsal Boundary Wall",
+    "instances": 1,
+    "lods": [
+     1392,
+     600,
+     600
+    ]
+   },
+   {
+    "id": "1b6f44e3-faf7-4b34-b8de-255f2048d0b5",
+    "approved": 5,
+    "revision": 6,
+    "key": "1b6f44e3-faf7-4b34-b8de-255f2048d0b5@6",
+    "name": "Rio Futsal Court",
+    "instances": 1,
+    "lods": [
+     1376,
+     318,
+     274
+    ]
+   },
+   {
+    "id": "c93eb5e4-2fe5-441e-96da-18dd26b0f543",
+    "approved": 5,
+    "revision": 6,
+    "key": "c93eb5e4-2fe5-441e-96da-18dd26b0f543@6",
+    "name": "Rio Futsal Goal",
+    "instances": 1,
+    "lods": [
+     2648,
+     524,
+     524
+    ]
+   },
+   {
+    "id": "dd8a11db-610b-442f-ad2f-005946917522",
+    "approved": 4,
+    "revision": 5,
+    "key": "dd8a11db-610b-442f-ad2f-005946917522@5",
+    "name": "Rio Golden Ipe",
+    "instances": 1,
+    "lods": [
+     4912,
+     807,
+     781
+    ]
+   },
+   {
+    "id": "e829b5cd-41d2-4f37-8850-df7fcaad8e22",
+    "approved": 4,
+    "revision": 5,
+    "key": "e829b5cd-41d2-4f37-8850-df7fcaad8e22@5",
+    "name": "Rio Hanging Gardens",
+    "instances": 1,
+    "lods": [
+     4016,
+     332,
+     320
+    ]
+   },
+   {
+    "id": "8bc3548e-7d8e-42cd-9a20-05bf1df8f172",
+    "approved": 3,
+    "revision": 4,
+    "key": "8bc3548e-7d8e-42cd-9a20-05bf1df8f172@4",
+    "name": "Rio Heliconia",
+    "instances": 1,
+    "lods": [
+     2468,
+     1144,
+     466
+    ]
+   },
+   {
+    "id": "e245ae42-ca5a-4ace-9b53-5f8dd550bcba",
+    "approved": 4,
+    "revision": 5,
+    "key": "e245ae42-ca5a-4ace-9b53-5f8dd550bcba@5",
+    "name": "Rio Hillside Steps",
+    "instances": 1,
+    "lods": [
+     1072,
+     206,
+     84
+    ]
+   },
+   {
+    "id": "cf6ffe2c-9a44-431e-aaa8-d2b1d89cbfc7",
+    "approved": 4,
+    "revision": 5,
+    "key": "cf6ffe2c-9a44-431e-aaa8-d2b1d89cbfc7@5",
+    "name": "Rio Lookout Floral Hedge",
+    "instances": 1,
+    "lods": [
+     4260,
+     336,
+     336
+    ]
+   },
+   {
+    "id": "265973a8-75ba-4ce3-a25d-3b0097cc028e",
+    "approved": 3,
+    "revision": 4,
+    "key": "265973a8-75ba-4ce3-a25d-3b0097cc028e@4",
+    "name": "Rio Lookout Rock Portal",
+    "instances": 1,
+    "lods": [
+     1208,
+     322,
+     322
+    ]
+   },
+   {
+    "id": "61b4c5df-a349-466b-ba1c-bb9cb7a7a0ac",
+    "approved": 4,
+    "revision": 5,
+    "key": "61b4c5df-a349-466b-ba1c-bb9cb7a7a0ac@5",
+    "name": "Rio Match Ball",
+    "instances": 1,
+    "lods": [
+     2228,
+     558,
+     226
+    ]
+   },
+   {
+    "id": "2233fc5d-36a0-4e37-a96d-bd4741919529",
+    "approved": 4,
+    "revision": 5,
+    "key": "2233fc5d-36a0-4e37-a96d-bd4741919529@5",
+    "name": "Rio Open Arena",
+    "instances": 1,
+    "lods": [
+     4724,
+     1406,
+     796
+    ]
+   },
+   {
+    "id": "2fe40b2a-f2dd-40a5-9aa8-c05c64206514",
+    "approved": 3,
+    "revision": 4,
+    "key": "2fe40b2a-f2dd-40a5-9aa8-c05c64206514@4",
+    "name": "Rio Panorama Spire",
+    "instances": 1,
+    "lods": [
+     2772,
+     712,
+     390
+    ]
+   },
+   {
+    "id": "9e63f578-ab27-43dc-ac33-44d84006d881",
+    "approved": 4,
+    "revision": 5,
+    "key": "9e63f578-ab27-43dc-ac33-44d84006d881@5",
+    "name": "Rio Passista",
+    "instances": 1,
+    "lods": [
+     3220,
+     490,
+     490
+    ]
+   },
+   {
+    "id": "baf2fc58-d7ee-493b-98f3-1a1c17df403a",
+    "approved": 3,
+    "revision": 4,
+    "key": "baf2fc58-d7ee-493b-98f3-1a1c17df403a@4",
+    "name": "Rio Quaresmeira",
+    "instances": 1,
+    "lods": [
+     4912,
+     817,
+     782
+    ]
+   },
+   {
+    "id": "91afcbaa-c18e-4895-bc9f-4f8b504026a1",
+    "approved": 5,
+    "revision": 6,
+    "key": "91afcbaa-c18e-4895-bc9f-4f8b504026a1@6",
+    "name": "Rio Sail Tower",
+    "instances": 1,
+    "lods": [
+     2804,
+     330,
+     134
+    ]
+   },
+   {
+    "id": "4cb1d820-6edf-4c3e-b626-385090652ac0",
+    "approved": 4,
+    "revision": 5,
+    "key": "4cb1d820-6edf-4c3e-b626-385090652ac0@5",
+    "name": "Rio Side Street Block",
+    "instances": 1,
+    "lods": [
+     1896,
+     440,
+     228
+    ]
+   },
+   {
+    "id": "852edeef-cb67-449b-9bb2-3a36de28b648",
+    "approved": 4,
+    "revision": 5,
+    "key": "852edeef-cb67-449b-9bb2-3a36de28b648@5",
+    "name": "Rio Stadium Hedge Planter",
+    "instances": 1,
+    "lods": [
+     2628,
+     160,
+     160
+    ]
+   },
+   {
+    "id": "9ba5a161-830d-41d4-9037-b9388746a88e",
+    "approved": 5,
+    "revision": 6,
+    "key": "9ba5a161-830d-41d4-9037-b9388746a88e@6",
+    "name": "Rio Stadium Ticket Gate",
+    "instances": 1,
+    "lods": [
+     1952,
+     478,
+     292
+    ]
+   },
+   {
+    "id": "bb9fa273-d4df-4c32-ba2a-a235b2d9c352",
+    "approved": 4,
+    "revision": 5,
+    "key": "bb9fa273-d4df-4c32-ba2a-a235b2d9c352@5",
+    "name": "Rio Twin Link",
+    "instances": 1,
+    "lods": [
+     1700,
+     562,
+     228
+    ]
+   },
+   {
+    "id": "dce61b8a-0f7e-4f59-b394-55ba5101d4f2",
+    "approved": 3,
+    "revision": 4,
+    "key": "dce61b8a-0f7e-4f59-b394-55ba5101d4f2@4",
+    "name": "Rio Varanda Bay",
+    "instances": 1,
+    "lods": [
+     1196,
+     368,
+     368
+    ]
+   },
+   {
+    "id": "320868f0-264a-4131-b4bb-7d857cbc4d48",
+    "approved": 4,
+    "revision": 5,
+    "key": "320868f0-264a-4131-b4bb-7d857cbc4d48@5",
+    "name": "Samba Lantern Strand",
+    "instances": 1,
+    "lods": [
+     2812,
+     572,
+     572
+    ]
+   },
+   {
+    "id": "4fe0bf01-1e54-4c06-a9e9-32020cafc1ec",
+    "approved": 4,
+    "revision": 5,
+    "key": "4fe0bf01-1e54-4c06-a9e9-32020cafc1ec@5",
+    "name": "Samba Parade Bleachers",
+    "instances": 1,
+    "lods": [
+     2120,
+     472,
+     364
+    ]
+   },
+   {
+    "id": "50d551ec-31bf-4be0-8044-5ca52059db4d",
+    "approved": 4,
+    "revision": 5,
+    "key": "50d551ec-31bf-4be0-8044-5ca52059db4d@5",
+    "name": "Sol Parade Float",
+    "instances": 1,
+    "lods": [
+     3936,
+     508,
+     508
+    ]
+   },
+   {
+    "id": "cd5d347d-5168-4e72-8703-1184fa4c3e37",
+    "approved": 4,
+    "revision": 5,
+    "key": "cd5d347d-5168-4e72-8703-1184fa4c3e37@5",
+    "name": "Sugarloaf Gondola",
+    "instances": 1,
+    "lods": [
+     1980,
+     468,
+     190
+    ]
+   },
+   {
+    "id": "da8478dc-ab6b-49d5-8451-a7cf9e5e2fc4",
+    "approved": 3,
+    "revision": 4,
+    "key": "da8478dc-ab6b-49d5-8451-a7cf9e5e2fc4@4",
+    "name": "Tijuca Abutment",
+    "instances": 1,
+    "lods": [
+     736,
+     132,
+     132
+    ]
+   },
+   {
+    "id": "1905afdf-6a4d-48fc-b20a-500f96a4f337",
+    "approved": 4,
+    "revision": 5,
+    "key": "1905afdf-6a4d-48fc-b20a-500f96a4f337@5",
+    "name": "Tijuca Bridge Deck",
+    "instances": 1,
+    "lods": [
+     948,
+     252,
+     132
+    ]
+   },
+   {
+    "id": "5cd8e3ab-6c65-47f4-9e16-eddd1ca9f4e9",
+    "approved": 3,
+    "revision": 5,
+    "key": "5cd8e3ab-6c65-47f4-9e16-eddd1ca9f4e9@5",
+    "name": "Tijuca Liana Tree",
+    "instances": 1,
+    "lods": [
+     3736,
+     776,
+     606
+    ]
+   },
+   {
+    "id": "e95deb9b-6b2c-473a-85eb-7c0ad7371981",
+    "approved": 3,
+    "revision": 5,
+    "key": "e95deb9b-6b2c-473a-85eb-7c0ad7371981@5",
+    "name": "Tijuca Moss Rocks",
+    "instances": 1,
+    "lods": [
+     1152,
+     462,
+     464
+    ]
+   },
+   {
+    "id": "85332ef0-5d0b-4509-ab60-50f7dcbe112f",
+    "approved": 5,
+    "revision": 6,
+    "key": "85332ef0-5d0b-4509-ab60-50f7dcbe112f@6",
+    "name": "Urca Cable Station",
+    "instances": 1,
+    "lods": [
+     1516,
+     408,
+     192
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

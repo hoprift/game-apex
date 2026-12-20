@@ -1,0 +1,512 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-savanna",
+  "name": "Apex Rush / savanna / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-savanna"
+ },
+ "source": {
+  "world": "apex-props-savanna",
+  "revision": 2,
+  "worldHash": "ae194789e64a823aec1380ff8dea6109cf71f48615ea8211e70ca043951534c2"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59.00088753152628,
+   0,
+   -2.010374069213867
+  ],
+  "max": [
+   58.999713362934436,
+   10.003326831916489,
+   39.079516947770315
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "ae194789e64a823aec1380ff8dea6109cf71f48615ea8211e70ca043951534c2",
+  "world.glb": "481e66d237d84aed07ba497b9bbbdaa858e478125f9e468da17fe2daf7c1f18c",
+  "props.glb": "64548ed424cecf40a8fd2a966f81668227d1e048693a71b341e4a7e93a02b848",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 85212,
+  "drawCalls": 32,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 32
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "b7354965-6577-4043-ba55-795249663383",
+    "approved": 4,
+    "revision": 5,
+    "key": "b7354965-6577-4043-ba55-795249663383@5",
+    "name": "Acacia Giraffe",
+    "instances": 1,
+    "lods": [
+     4940,
+     1048,
+     1048
+    ]
+   },
+   {
+    "id": "95791539-8cc9-4024-9dc7-b8ebc71f4597",
+    "approved": 3,
+    "revision": 4,
+    "key": "95791539-8cc9-4024-9dc7-b8ebc71f4597@4",
+    "name": "African Fish Eagle",
+    "instances": 1,
+    "lods": [
+     2448,
+     383,
+     383
+    ]
+   },
+   {
+    "id": "db4f7186-06eb-441e-81c7-790e8c1b10fe",
+    "approved": 4,
+    "revision": 5,
+    "key": "db4f7186-06eb-441e-81c7-790e8c1b10fe@5",
+    "name": "Kalahari Springbok",
+    "instances": 1,
+    "lods": [
+     3996,
+     756,
+     744
+    ]
+   },
+   {
+    "id": "1efa54fe-65f7-497e-9a99-94f826ce2cab",
+    "approved": 4,
+    "revision": 5,
+    "key": "1efa54fe-65f7-497e-9a99-94f826ce2cab@5",
+    "name": "Lagoon Flamingo",
+    "instances": 1,
+    "lods": [
+     3600,
+     781,
+     781
+    ]
+   },
+   {
+    "id": "cb633059-0f78-4408-b62d-bb994b4c2609",
+    "approved": 4,
+    "revision": 5,
+    "key": "cb633059-0f78-4408-b62d-bb994b4c2609@5",
+    "name": "Lake Jetty Section",
+    "instances": 1,
+    "lods": [
+     1528,
+     250,
+     192
+    ]
+   },
+   {
+    "id": "0294359e-3f0b-46e3-a37f-5a16d2d63376",
+    "approved": 4,
+    "revision": 5,
+    "key": "0294359e-3f0b-46e3-a37f-5a16d2d63376@5",
+    "name": "Safari Aloe",
+    "instances": 1,
+    "lods": [
+     3846,
+     1150,
+     468
+    ]
+   },
+   {
+    "id": "8172d614-0b4f-4d23-8294-785abf60b556",
+    "approved": 5,
+    "revision": 6,
+    "key": "8172d614-0b4f-4d23-8294-785abf60b556@6",
+    "name": "Safari Cargo Box",
+    "instances": 1,
+    "lods": [
+     2108,
+     512,
+     512
+    ]
+   },
+   {
+    "id": "44340777-16ea-4cf4-8dcc-e1156ef88cca",
+    "approved": 4,
+    "revision": 5,
+    "key": "44340777-16ea-4cf4-8dcc-e1156ef88cca@5",
+    "name": "Safari Checkpoint Gate",
+    "instances": 1,
+    "lods": [
+     1664,
+     388,
+     280
+    ]
+   },
+   {
+    "id": "4acbcd9b-d255-49a0-94f6-c8d9ef96d410",
+    "approved": 5,
+    "revision": 6,
+    "key": "4acbcd9b-d255-49a0-94f6-c8d9ef96d410@6",
+    "name": "Safari Fruit Stall",
+    "instances": 1,
+    "lods": [
+     1888,
+     220,
+     88
+    ]
+   },
+   {
+    "id": "6ee47c60-5c9b-4bd4-8c09-b9df766fa2cb",
+    "approved": 3,
+    "revision": 4,
+    "key": "6ee47c60-5c9b-4bd4-8c09-b9df766fa2cb@4",
+    "name": "Safari Golden Grass",
+    "instances": 1,
+    "lods": [
+     2186,
+     804,
+     326
+    ]
+   },
+   {
+    "id": "f563f98d-b36f-4c7c-a9c9-bba1ee6be553",
+    "approved": 4,
+    "revision": 5,
+    "key": "f563f98d-b36f-4c7c-a9c9-bba1ee6be553@5",
+    "name": "Safari Jetty Visitor",
+    "instances": 1,
+    "lods": [
+     2736,
+     320,
+     130
+    ]
+   },
+   {
+    "id": "79a834ee-cc04-4c8e-aa86-385f3d9e62b0",
+    "approved": 3,
+    "revision": 4,
+    "key": "79a834ee-cc04-4c8e-aa86-385f3d9e62b0@4",
+    "name": "Safari King Protea",
+    "instances": 1,
+    "lods": [
+     2994,
+     1604,
+     653
+    ]
+   },
+   {
+    "id": "246f8d6e-95fa-40b7-a782-e6f102633937",
+    "approved": 4,
+    "revision": 5,
+    "key": "246f8d6e-95fa-40b7-a782-e6f102633937@5",
+    "name": "Safari Lake Dinghy",
+    "instances": 1,
+    "lods": [
+     1392,
+     412,
+     412
+    ]
+   },
+   {
+    "id": "38bbd072-de19-42c8-ba6b-49d89cff1869",
+    "approved": 4,
+    "revision": 5,
+    "key": "38bbd072-de19-42c8-ba6b-49d89cff1869@5",
+    "name": "Safari River Reeds",
+    "instances": 1,
+    "lods": [
+     2794,
+     986,
+     400
+    ]
+   },
+   {
+    "id": "6d60309e-5e04-49c8-a7ee-f211d1bd76e0",
+    "approved": 4,
+    "revision": 5,
+    "key": "6d60309e-5e04-49c8-a7ee-f211d1bd76e0@5",
+    "name": "Safari Rondavel",
+    "instances": 1,
+    "lods": [
+     2432,
+     428,
+     392
+    ]
+   },
+   {
+    "id": "c16597f2-82c2-495f-ad0b-a870c54fe192",
+    "approved": 4,
+    "revision": 5,
+    "key": "c16597f2-82c2-495f-ad0b-a870c54fe192@5",
+    "name": "Safari Tunnel Brace",
+    "instances": 1,
+    "lods": [
+     1048,
+     144,
+     144
+    ]
+   },
+   {
+    "id": "8c3cedbe-b0c6-4d67-ac17-d3ea24492acf",
+    "approved": 3,
+    "revision": 5,
+    "key": "8c3cedbe-b0c6-4d67-ac17-d3ea24492acf@5",
+    "name": "Savanna Acacia",
+    "instances": 1,
+    "lods": [
+     3604,
+     714,
+     282
+    ]
+   },
+   {
+    "id": "3774f0bf-8ec0-4ff2-93dd-1eb7936ce1e6",
+    "approved": 3,
+    "revision": 4,
+    "key": "3774f0bf-8ec0-4ff2-93dd-1eb7936ce1e6@4",
+    "name": "Savanna Acacia Overlook",
+    "instances": 1,
+    "lods": [
+     2164,
+     224,
+     224
+    ]
+   },
+   {
+    "id": "f44853ec-17a4-46f2-a52b-0e535cccce83",
+    "approved": 4,
+    "revision": 5,
+    "key": "f44853ec-17a4-46f2-a52b-0e535cccce83@5",
+    "name": "Savanna Bull Elephant",
+    "instances": 1,
+    "lods": [
+     4220,
+     679,
+     655
+    ]
+   },
+   {
+    "id": "2178e938-9a50-49f9-9858-5a0cdb190487",
+    "approved": 4,
+    "revision": 5,
+    "key": "2178e938-9a50-49f9-9858-5a0cdb190487@5",
+    "name": "Savanna Lake Islet",
+    "instances": 1,
+    "lods": [
+     3048,
+     610,
+     612
+    ]
+   },
+   {
+    "id": "4cd9a63f-4035-4cc6-b7f1-6d3865f8e02c",
+    "approved": 4,
+    "revision": 5,
+    "key": "4cd9a63f-4035-4cc6-b7f1-6d3865f8e02c@5",
+    "name": "Savanna Lion",
+    "instances": 1,
+    "lods": [
+     3788,
+     518,
+     518
+    ]
+   },
+   {
+    "id": "8c5c494d-12db-4d8e-82c2-f1726e84767a",
+    "approved": 4,
+    "revision": 5,
+    "key": "8c5c494d-12db-4d8e-82c2-f1726e84767a@5",
+    "name": "Savanna Lodge",
+    "instances": 1,
+    "lods": [
+     1612,
+     268,
+     268
+    ]
+   },
+   {
+    "id": "2e4f969b-e3a4-4d80-b1c0-68c34df17181",
+    "approved": 5,
+    "revision": 6,
+    "key": "2e4f969b-e3a4-4d80-b1c0-68c34df17181@6",
+    "name": "Savanna Lookout",
+    "instances": 1,
+    "lods": [
+     1844,
+     406,
+     214
+    ]
+   },
+   {
+    "id": "03cd64ec-548e-4368-ab49-b191581ebbd2",
+    "approved": 4,
+    "revision": 5,
+    "key": "03cd64ec-548e-4368-ab49-b191581ebbd2@5",
+    "name": "Savanna Ochre Scrub",
+    "instances": 1,
+    "lods": [
+     2760,
+     500,
+     500
+    ]
+   },
+   {
+    "id": "054ffc40-4dd8-4b1f-9a54-9217a76c05e6",
+    "approved": 4,
+    "revision": 5,
+    "key": "054ffc40-4dd8-4b1f-9a54-9217a76c05e6@5",
+    "name": "Savanna Reed Canopy",
+    "instances": 1,
+    "lods": [
+     3128,
+     802,
+     562
+    ]
+   },
+   {
+    "id": "4bdabc33-4a0c-480e-b5c9-12472b4c251b",
+    "approved": 4,
+    "revision": 5,
+    "key": "4bdabc33-4a0c-480e-b5c9-12472b4c251b@5",
+    "name": "Savanna Shallow Ford",
+    "instances": 1,
+    "lods": [
+     3100,
+     1072,
+     436
+    ]
+   },
+   {
+    "id": "124c0c1f-095b-4ba7-ac34-5daaa7c30b30",
+    "approved": 4,
+    "revision": 6,
+    "key": "124c0c1f-095b-4ba7-ac34-5daaa7c30b30@6",
+    "name": "Savanna Spear Grass",
+    "instances": 1,
+    "lods": [
+     1732,
+     630,
+     256
+    ]
+   },
+   {
+    "id": "53454624-7260-4107-b82b-1d25d3763bfd",
+    "approved": 4,
+    "revision": 5,
+    "key": "53454624-7260-4107-b82b-1d25d3763bfd@5",
+    "name": "Savanna Split Reed Fence",
+    "instances": 1,
+    "lods": [
+     1656,
+     452,
+     184
+    ]
+   },
+   {
+    "id": "0f357c63-d4e7-4c85-aaa6-48b5e9809a93",
+    "approved": 4,
+    "revision": 5,
+    "key": "0f357c63-d4e7-4c85-aaa6-48b5e9809a93@5",
+    "name": "Savanna Trail Reflector",
+    "instances": 1,
+    "lods": [
+     724,
+     140,
+     56
+    ]
+   },
+   {
+    "id": "686068fc-1f5a-489b-95e6-3e052765f75d",
+    "approved": 4,
+    "revision": 5,
+    "key": "686068fc-1f5a-489b-95e6-3e052765f75d@5",
+    "name": "Savanna Zebra",
+    "instances": 1,
+    "lods": [
+     4040,
+     720,
+     720
+    ]
+   },
+   {
+    "id": "7599528d-ee5c-49d4-a5e9-75aae4183e93",
+    "approved": 4,
+    "revision": 5,
+    "key": "7599528d-ee5c-49d4-a5e9-75aae4183e93@5",
+    "name": "Table Mountain Ridge",
+    "instances": 1,
+    "lods": [
+     3128,
+     722,
+     724
+    ]
+   },
+   {
+    "id": "d87c3915-c863-4069-be20-0c09ee09c85c",
+    "approved": 4,
+    "revision": 5,
+    "key": "d87c3915-c863-4069-be20-0c09ee09c85c@5",
+    "name": "Waterhole Hippo",
+    "instances": 1,
+    "lods": [
+     3064,
+     728,
+     728
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

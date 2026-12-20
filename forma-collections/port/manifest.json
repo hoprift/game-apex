@@ -1,0 +1,642 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-port",
+  "name": "Apex Rush / port / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-port"
+ },
+ "source": {
+  "world": "apex-props-port",
+  "revision": 2,
+  "worldHash": "8c8a4ae8167baa31bfb472d00dedb6532f1dc17e562c6813f711e8363f931419"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59,
+   0,
+   -4.682758594381398
+  ],
+  "max": [
+   59,
+   10.000609347033924,
+   48.21699999272823
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "8c8a4ae8167baa31bfb472d00dedb6532f1dc17e562c6813f711e8363f931419",
+  "world.glb": "3adb4d275c4a93cb65dbed99455c019f74364ec88b0633c9aa18ed873600bb7e",
+  "props.glb": "2cb1c0e7d9dda163095becfc795441b8219291573d086aa2aaff42d3c16209c4",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 100812,
+  "drawCalls": 42,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 42
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "2dbb0234-8e4e-4419-93e7-e206560090f0",
+    "approved": 4,
+    "revision": 5,
+    "key": "2dbb0234-8e4e-4419-93e7-e206560090f0@5",
+    "name": "Dock 07 Lift Header",
+    "instances": 1,
+    "lods": [
+     2112,
+     128,
+     128
+    ]
+   },
+   {
+    "id": "2e5e6e79-4a70-4ba3-93e2-5c1f0df1ae86",
+    "approved": 5,
+    "revision": 6,
+    "key": "2e5e6e79-4a70-4ba3-93e2-5c1f0df1ae86@6",
+    "name": "Dock Banded Freight",
+    "instances": 1,
+    "lods": [
+     2744,
+     488,
+     198
+    ]
+   },
+   {
+    "id": "b8eebe22-e110-46e4-a85a-009debfc5ab6",
+    "approved": 4,
+    "revision": 5,
+    "key": "b8eebe22-e110-46e4-a85a-009debfc5ab6@5",
+    "name": "Dock Breakaway Stack",
+    "instances": 1,
+    "lods": [
+     3644,
+     222,
+     90
+    ]
+   },
+   {
+    "id": "1a41efc0-6f79-4559-8071-11751ef9eb53",
+    "approved": 4,
+    "revision": 5,
+    "key": "1a41efc0-6f79-4559-8071-11751ef9eb53@5",
+    "name": "Dock Bypass Cargo Pier",
+    "instances": 1,
+    "lods": [
+     3692,
+     810,
+     684
+    ]
+   },
+   {
+    "id": "ba041424-5d1d-4660-9e47-1d7384c4cdf8",
+    "approved": 4,
+    "revision": 5,
+    "key": "ba041424-5d1d-4660-9e47-1d7384c4cdf8@5",
+    "name": "Dock Cantilever Crane",
+    "instances": 1,
+    "lods": [
+     1256,
+     288,
+     116
+    ]
+   },
+   {
+    "id": "15f691fa-e8d5-48f9-953a-5b0d18a58139",
+    "approved": 5,
+    "revision": 6,
+    "key": "15f691fa-e8d5-48f9-953a-5b0d18a58139@6",
+    "name": "Dock Cargo Forklift",
+    "instances": 1,
+    "lods": [
+     2780,
+     620,
+     624
+    ]
+   },
+   {
+    "id": "984e8c64-32d4-41de-8369-acb4d63e76e2",
+    "approved": 5,
+    "revision": 6,
+    "key": "984e8c64-32d4-41de-8369-acb4d63e76e2@6",
+    "name": "Dock Cold Store",
+    "instances": 1,
+    "lods": [
+     2616,
+     336,
+     136
+    ]
+   },
+   {
+    "id": "1ca4e47d-915b-4c3f-a708-2ff640366829",
+    "approved": 4,
+    "revision": 5,
+    "key": "1ca4e47d-915b-4c3f-a708-2ff640366829@5",
+    "name": "Dock Crane Pier",
+    "instances": 1,
+    "lods": [
+     2840,
+     298,
+     120
+    ]
+   },
+   {
+    "id": "d18ea266-ba44-4ce8-a5be-66b03262fa9d",
+    "approved": 4,
+    "revision": 5,
+    "key": "d18ea266-ba44-4ce8-a5be-66b03262fa9d@5",
+    "name": "Dock Customs Bay",
+    "instances": 1,
+    "lods": [
+     2176,
+     612,
+     348
+    ]
+   },
+   {
+    "id": "88890bf0-19ae-4394-b720-1594f0be3d5e",
+    "approved": 4,
+    "revision": 5,
+    "key": "88890bf0-19ae-4394-b720-1594f0be3d5e@5",
+    "name": "Dock Express Viaduct",
+    "instances": 1,
+    "lods": [
+     1880,
+     200,
+     80
+    ]
+   },
+   {
+    "id": "3a652a20-a08d-4724-a6f8-53f23138ef02",
+    "approved": 4,
+    "revision": 5,
+    "key": "3a652a20-a08d-4724-a6f8-53f23138ef02@5",
+    "name": "Dock Floating Crane",
+    "instances": 1,
+    "lods": [
+     2284,
+     692,
+     328
+    ]
+   },
+   {
+    "id": "a9e06e1d-170d-41fe-9511-a2f8d0daa8d0",
+    "approved": 4,
+    "revision": 5,
+    "key": "a9e06e1d-170d-41fe-9511-a2f8d0daa8d0@5",
+    "name": "Dock Freight Container",
+    "instances": 1,
+    "lods": [
+     2876,
+     584,
+     388
+    ]
+   },
+   {
+    "id": "143176fb-d651-42ea-9737-f5667e582e51",
+    "approved": 4,
+    "revision": 5,
+    "key": "143176fb-d651-42ea-9737-f5667e582e51@5",
+    "name": "Dock Lane Stop",
+    "instances": 1,
+    "lods": [
+     2160,
+     564,
+     230
+    ]
+   },
+   {
+    "id": "dd0a8e74-335b-40fd-b4c5-966b82759ee5",
+    "approved": 4,
+    "revision": 5,
+    "key": "dd0a8e74-335b-40fd-b4c5-966b82759ee5@5",
+    "name": "Dock Lattice Girder",
+    "instances": 1,
+    "lods": [
+     1864,
+     626,
+     254
+    ]
+   },
+   {
+    "id": "55605d18-424e-49dc-bf0d-552b04fffee8",
+    "approved": 4,
+    "revision": 5,
+    "key": "55605d18-424e-49dc-bf0d-552b04fffee8@5",
+    "name": "Dock Lift Crash Rail",
+    "instances": 1,
+    "lods": [
+     2340,
+     908,
+     392
+    ]
+   },
+   {
+    "id": "ab6ff1e5-a0fb-4fcc-a798-d909f6a68a01",
+    "approved": 5,
+    "revision": 6,
+    "key": "ab6ff1e5-a0fb-4fcc-a798-d909f6a68a01@6",
+    "name": "Dock Lift Operator Cab",
+    "instances": 1,
+    "lods": [
+     1832,
+     318,
+     280
+    ]
+   },
+   {
+    "id": "9a86122f-01a2-44f9-b724-c11fd8b87e95",
+    "approved": 5,
+    "revision": 6,
+    "key": "9a86122f-01a2-44f9-b724-c11fd8b87e95@6",
+    "name": "Dock Lift Tower",
+    "instances": 1,
+    "lods": [
+     804,
+     136,
+     54
+    ]
+   },
+   {
+    "id": "20fe63c0-0f23-4399-b3b7-b56800d385f3",
+    "approved": 5,
+    "revision": 6,
+    "key": "20fe63c0-0f23-4399-b3b7-b56800d385f3@6",
+    "name": "Dock Night Offices",
+    "instances": 1,
+    "lods": [
+     3316,
+     974,
+     396
+    ]
+   },
+   {
+    "id": "d9734fcc-2b3b-443f-9dd8-ae9e695263b2",
+    "approved": 4,
+    "revision": 5,
+    "key": "d9734fcc-2b3b-443f-9dd8-ae9e695263b2@5",
+    "name": "Dock Overhead Crane Beam",
+    "instances": 1,
+    "lods": [
+     1360,
+     328,
+     324
+    ]
+   },
+   {
+    "id": "56bfc106-d411-45a4-8867-adca29387b4c",
+    "approved": 4,
+    "revision": 5,
+    "key": "56bfc106-d411-45a4-8867-adca29387b4c@5",
+    "name": "Dock Parcel Conveyor",
+    "instances": 1,
+    "lods": [
+     3932,
+     1184,
+     482
+    ]
+   },
+   {
+    "id": "7ca05782-6095-4f74-b96f-ef5565784c52",
+    "approved": 4,
+    "revision": 5,
+    "key": "7ca05782-6095-4f74-b96f-ef5565784c52@5",
+    "name": "Dock Parcel Picker",
+    "instances": 1,
+    "lods": [
+     2688,
+     390,
+     390
+    ]
+   },
+   {
+    "id": "f000e5ec-dac8-4450-aa6f-4f8f4bcf9e3e",
+    "approved": 5,
+    "revision": 6,
+    "key": "f000e5ec-dac8-4450-aa6f-4f8f4bcf9e3e@6",
+    "name": "Dock Pipe Trestle",
+    "instances": 1,
+    "lods": [
+     1984,
+     576,
+     234
+    ]
+   },
+   {
+    "id": "48e24b82-2b93-4aed-909d-662933873267",
+    "approved": 4,
+    "revision": 5,
+    "key": "48e24b82-2b93-4aed-909d-662933873267@5",
+    "name": "Dock Rail Terminal",
+    "instances": 1,
+    "lods": [
+     2484,
+     692,
+     282
+    ]
+   },
+   {
+    "id": "100071be-817e-4e09-8cdb-e4398d51ec2d",
+    "approved": 3,
+    "revision": 4,
+    "key": "100071be-817e-4e09-8cdb-e4398d51ec2d@4",
+    "name": "Dock Tank Farm",
+    "instances": 1,
+    "lods": [
+     1496,
+     152,
+     61
+    ]
+   },
+   {
+    "id": "cc655635-7cb9-4475-820b-7dd2d0bdac24",
+    "approved": 4,
+    "revision": 5,
+    "key": "cc655635-7cb9-4475-820b-7dd2d0bdac24@5",
+    "name": "Dock Transfer Crane",
+    "instances": 1,
+    "lods": [
+     1888,
+     596,
+     242
+    ]
+   },
+   {
+    "id": "36893036-12c2-4644-a320-bea187c956fc",
+    "approved": 4,
+    "revision": 5,
+    "key": "36893036-12c2-4644-a320-bea187c956fc@5",
+    "name": "Dock Warning Deck",
+    "instances": 1,
+    "lods": [
+     2984,
+     958,
+     480
+    ]
+   },
+   {
+    "id": "3cffcc40-0727-48f4-949d-61c246f31f11",
+    "approved": 5,
+    "revision": 6,
+    "key": "3cffcc40-0727-48f4-949d-61c246f31f11@6",
+    "name": "Dock Yard Freight Block",
+    "instances": 1,
+    "lods": [
+     4144,
+     932,
+     380
+    ]
+   },
+   {
+    "id": "92c9a10a-7e97-408c-9af3-5c5e6cd5f101",
+    "approved": 5,
+    "revision": 6,
+    "key": "92c9a10a-7e97-408c-9af3-5c5e6cd5f101@6",
+    "name": "Docklands Cargo Overpass",
+    "instances": 1,
+    "lods": [
+     2992,
+     812,
+     352
+    ]
+   },
+   {
+    "id": "ffb18c44-dc47-477e-bbbd-7afe90af710c",
+    "approved": 4,
+    "revision": 5,
+    "key": "ffb18c44-dc47-477e-bbbd-7afe90af710c@5",
+    "name": "Docklands Elevated Commuter",
+    "instances": 1,
+    "lods": [
+     2472,
+     660,
+     276
+    ]
+   },
+   {
+    "id": "b0b24aad-9cbd-4c75-b3db-54081d55c6ae",
+    "approved": 4,
+    "revision": 5,
+    "key": "b0b24aad-9cbd-4c75-b3db-54081d55c6ae@5",
+    "name": "Docklands Metro Coach",
+    "instances": 1,
+    "lods": [
+     4016,
+     588,
+     588
+    ]
+   },
+   {
+    "id": "52bff7c8-9ee8-4e5f-b7ef-7cda94899727",
+    "approved": 4,
+    "revision": 5,
+    "key": "52bff7c8-9ee8-4e5f-b7ef-7cda94899727@5",
+    "name": "Docklands Platform Edge",
+    "instances": 1,
+    "lods": [
+     2108,
+     122,
+     72
+    ]
+   },
+   {
+    "id": "1ae2869f-994b-490d-acd1-a01453ae0067",
+    "approved": 5,
+    "revision": 6,
+    "key": "1ae2869f-994b-490d-acd1-a01453ae0067@6",
+    "name": "Harbour Container Ship",
+    "instances": 1,
+    "lods": [
+     2712,
+     488,
+     488
+    ]
+   },
+   {
+    "id": "bd297aca-29e5-41ed-ae60-1700ee285ab9",
+    "approved": 5,
+    "revision": 6,
+    "key": "bd297aca-29e5-41ed-ae60-1700ee285ab9@6",
+    "name": "Metro Cut Retaining Wall",
+    "instances": 1,
+    "lods": [
+     2024,
+     478,
+     324
+    ]
+   },
+   {
+    "id": "fd1d35e1-d8bb-40fb-ab87-bd2d77cb6fd2",
+    "approved": 4,
+    "revision": 5,
+    "key": "fd1d35e1-d8bb-40fb-ab87-bd2d77cb6fd2@5",
+    "name": "Midnight Harbour Highrise",
+    "instances": 1,
+    "lods": [
+     1740,
+     470,
+     300
+    ]
+   },
+   {
+    "id": "dc400498-766c-4616-8128-cc202fd77004",
+    "approved": 4,
+    "revision": 5,
+    "key": "dc400498-766c-4616-8128-cc202fd77004@5",
+    "name": "Port Cargo Box",
+    "instances": 1,
+    "lods": [
+     1732,
+     400,
+     400
+    ]
+   },
+   {
+    "id": "92177571-98de-41e2-95d0-8c104b03b39c",
+    "approved": 4,
+    "revision": 5,
+    "key": "92177571-98de-41e2-95d0-8c104b03b39c@5",
+    "name": "Port Crane Trolley",
+    "instances": 1,
+    "lods": [
+     2780,
+     816,
+     816
+    ]
+   },
+   {
+    "id": "9983cbc1-bbe2-491e-a212-e9cfd657c4e9",
+    "approved": 5,
+    "revision": 6,
+    "key": "9983cbc1-bbe2-491e-a212-e9cfd657c4e9@6",
+    "name": "Port Cut Gallery",
+    "instances": 1,
+    "lods": [
+     1464,
+     396,
+     176
+    ]
+   },
+   {
+    "id": "1db8c382-0742-4a92-acc1-7e48b4d0338e",
+    "approved": 4,
+    "revision": 5,
+    "key": "1db8c382-0742-4a92-acc1-7e48b4d0338e@5",
+    "name": "Port Inspection Arm",
+    "instances": 1,
+    "lods": [
+     1880,
+     168,
+     68
+    ]
+   },
+   {
+    "id": "55a359ce-2787-454d-9920-e226fda020d7",
+    "approved": 4,
+    "revision": 5,
+    "key": "55a359ce-2787-454d-9920-e226fda020d7@5",
+    "name": "Port Mast Light",
+    "instances": 1,
+    "lods": [
+     2424,
+     726,
+     296
+    ]
+   },
+   {
+    "id": "e09eab0b-f25e-447a-a3fe-7bd1a747a798",
+    "approved": 5,
+    "revision": 6,
+    "key": "e09eab0b-f25e-447a-a3fe-7bd1a747a798@6",
+    "name": "Port Pilot Launch",
+    "instances": 1,
+    "lods": [
+     3676,
+     887,
+     879
+    ]
+   },
+   {
+    "id": "109aaa83-2134-4d18-a49a-ca71baee0814",
+    "approved": 4,
+    "revision": 5,
+    "key": "109aaa83-2134-4d18-a49a-ca71baee0814@5",
+    "name": "Quay Rubber Fender",
+    "instances": 1,
+    "lods": [
+     1032,
+     104,
+     60
+    ]
+   },
+   {
+    "id": "6673ed67-ba9c-4cb6-aea9-4e24589e888a",
+    "approved": 4,
+    "revision": 5,
+    "key": "6673ed67-ba9c-4cb6-aea9-4e24589e888a@5",
+    "name": "Quay Two Platform Marker",
+    "instances": 1,
+    "lods": [
+     1584,
+     518,
+     216
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

@@ -1,0 +1,447 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-pirate",
+  "name": "Apex Rush / pirate / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-pirate"
+ },
+ "source": {
+  "world": "apex-props-pirate",
+  "revision": 2,
+  "worldHash": "19b2f276a06c981a39da56c041a9e010a90bde2ab27391a82e6f46eb3140c170"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -56.24499988555908,
+   0,
+   -4.054253861389398
+  ],
+  "max": [
+   58.74022685064094,
+   10.00133705884442,
+   29.000150569289545
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "19b2f276a06c981a39da56c041a9e010a90bde2ab27391a82e6f46eb3140c170",
+  "world.glb": "e35483f5a5cfb50dd1869c9ecaf634c1e3b0f0b31bfbeb924446c20df0e25797",
+  "props.glb": "f8158c779c8a56d32a0be095119f40102b12a45b56d7b5bbf2c77b989898c505",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 54676,
+  "drawCalls": 27,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 27
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "37f6a9e7-4aab-4091-8f8b-f1bba5fd2e2a",
+    "approved": 4,
+    "revision": 5,
+    "key": "37f6a9e7-4aab-4091-8f8b-f1bba5fd2e2a@5",
+    "name": "Harbour Gull",
+    "instances": 1,
+    "lods": [
+     3080,
+     680,
+     680
+    ]
+   },
+   {
+    "id": "8f3ea42b-2df3-4b8e-9399-b2ca9044f8c5",
+    "approved": 3,
+    "revision": 5,
+    "key": "8f3ea42b-2df3-4b8e-9399-b2ca9044f8c5@5",
+    "name": "Cove Bush Palm",
+    "instances": 1,
+    "lods": [
+     1372,
+     394,
+     394
+    ]
+   },
+   {
+    "id": "0231952b-3f36-4efc-829f-0f2b0864a1ad",
+    "approved": 4,
+    "revision": 5,
+    "key": "0231952b-3f36-4efc-829f-0f2b0864a1ad@5",
+    "name": "Cove Prism Cluster",
+    "instances": 1,
+    "lods": [
+     2196,
+     666,
+     458
+    ]
+   },
+   {
+    "id": "d29769a0-e41e-4994-9a7b-45a69bd9d46c",
+    "approved": 3,
+    "revision": 4,
+    "key": "d29769a0-e41e-4994-9a7b-45a69bd9d46c@4",
+    "name": "Dockside Sling Load",
+    "instances": 1,
+    "lods": [
+     1888,
+     522,
+     212
+    ]
+   },
+   {
+    "id": "1192039b-ccbb-4efd-915d-995a19e62886",
+    "approved": 5,
+    "revision": 6,
+    "key": "1192039b-ccbb-4efd-915d-995a19e62886@6",
+    "name": "Fort Sea Wall",
+    "instances": 1,
+    "lods": [
+     2196,
+     572,
+     233
+    ]
+   },
+   {
+    "id": "139bd936-3e75-4ded-9e3e-296241822725",
+    "approved": 3,
+    "revision": 4,
+    "key": "139bd936-3e75-4ded-9e3e-296241822725@4",
+    "name": "Galleon Bulwark",
+    "instances": 1,
+    "lods": [
+     1788,
+     296,
+     296
+    ]
+   },
+   {
+    "id": "91bef49e-417f-4b30-8e49-4b4e187116c9",
+    "approved": 4,
+    "revision": 5,
+    "key": "91bef49e-417f-4b30-8e49-4b4e187116c9@5",
+    "name": "Galleon Keel Section",
+    "instances": 1,
+    "lods": [
+     912,
+     258,
+     104
+    ]
+   },
+   {
+    "id": "961d90e8-f35d-4f0d-b267-23206a01070f",
+    "approved": 3,
+    "revision": 4,
+    "key": "961d90e8-f35d-4f0d-b267-23206a01070f@4",
+    "name": "Galleon Lookout Basket",
+    "instances": 1,
+    "lods": [
+     1792,
+     548,
+     311
+    ]
+   },
+   {
+    "id": "7bd5c223-9c31-496f-9e73-9baeb940957e",
+    "approved": 3,
+    "revision": 4,
+    "key": "7bd5c223-9c31-496f-9e73-9baeb940957e@4",
+    "name": "Grotto Crystal Outcrop",
+    "instances": 1,
+    "lods": [
+     896,
+     206,
+     94
+    ]
+   },
+   {
+    "id": "c426964c-f024-40d4-97a6-c4792d289142",
+    "approved": 4,
+    "revision": 5,
+    "key": "c426964c-f024-40d4-97a6-c4792d289142@5",
+    "name": "Grotto Doubloon Chest",
+    "instances": 1,
+    "lods": [
+     4988,
+     1476,
+     1160
+    ]
+   },
+   {
+    "id": "1c362237-92bc-4f20-8632-5e90009a192c",
+    "approved": 3,
+    "revision": 4,
+    "key": "1c362237-92bc-4f20-8632-5e90009a192c@4",
+    "name": "Grotto Stalactites",
+    "instances": 1,
+    "lods": [
+     1272,
+     478,
+     478
+    ]
+   },
+   {
+    "id": "628c8811-c2a8-4e14-b4b5-a57b8369e51a",
+    "approved": 4,
+    "revision": 5,
+    "key": "628c8811-c2a8-4e14-b4b5-a57b8369e51a@5",
+    "name": "Headland Court Gate",
+    "instances": 1,
+    "lods": [
+     1236,
+     208,
+     208
+    ]
+   },
+   {
+    "id": "1993eff5-0960-4835-afee-8b609595d5b8",
+    "approved": 3,
+    "revision": 5,
+    "key": "1993eff5-0960-4835-afee-8b609595d5b8@5",
+    "name": "Headland Lighthouse",
+    "instances": 1,
+    "lods": [
+     2096,
+     608,
+     608
+    ]
+   },
+   {
+    "id": "7c809be1-13e2-4213-9b6a-944ef48ba2ef",
+    "approved": 5,
+    "revision": 6,
+    "key": "7c809be1-13e2-4213-9b6a-944ef48ba2ef@6",
+    "name": "Headland Round Tower",
+    "instances": 1,
+    "lods": [
+     2160,
+     584,
+     364
+    ]
+   },
+   {
+    "id": "accbe669-0f5f-4995-abd7-b4341b06ea7b",
+    "approved": 5,
+    "revision": 6,
+    "key": "accbe669-0f5f-4995-abd7-b4341b06ea7b@6",
+    "name": "Lagoon Merchant Ship",
+    "instances": 1,
+    "lods": [
+     3700,
+     542,
+     304
+    ]
+   },
+   {
+    "id": "df00b994-3ed4-47e6-95c4-6b80ec40244d",
+    "approved": 5,
+    "revision": 6,
+    "key": "df00b994-3ed4-47e6-95c4-6b80ec40244d@6",
+    "name": "Muster Court Wall",
+    "instances": 1,
+    "lods": [
+     1772,
+     628,
+     256
+    ]
+   },
+   {
+    "id": "a515ca7e-7137-449a-aa0f-0273a33b2224",
+    "approved": 5,
+    "revision": 6,
+    "key": "a515ca7e-7137-449a-aa0f-0273a33b2224@6",
+    "name": "Pirate Barrel",
+    "instances": 1,
+    "lods": [
+     2736,
+     702,
+     285
+    ]
+   },
+   {
+    "id": "3c9c5284-fab8-491c-8b9c-86f1ec40bf13",
+    "approved": 4,
+    "revision": 5,
+    "key": "3c9c5284-fab8-491c-8b9c-86f1ec40bf13@5",
+    "name": "Quay Fruit Counter",
+    "instances": 1,
+    "lods": [
+     2748,
+     408,
+     148
+    ]
+   },
+   {
+    "id": "b78ae8cc-716d-4fb8-9cdf-87aaeba36fb6",
+    "approved": 5,
+    "revision": 6,
+    "key": "b78ae8cc-716d-4fb8-9cdf-87aaeba36fb6@6",
+    "name": "Quay Hoist Carriage",
+    "instances": 1,
+    "lods": [
+     2268,
+     380,
+     370
+    ]
+   },
+   {
+    "id": "53788eae-6c58-4568-bf58-0da0db5d071a",
+    "approved": 4,
+    "revision": 5,
+    "key": "53788eae-6c58-4568-bf58-0da0db5d071a@5",
+    "name": "Quay Merchant House",
+    "instances": 1,
+    "lods": [
+     1636,
+     232,
+     124
+    ]
+   },
+   {
+    "id": "3e33d42d-f3ef-40de-8f5c-3451fb800ff7",
+    "approved": 4,
+    "revision": 5,
+    "key": "3e33d42d-f3ef-40de-8f5c-3451fb800ff7@5",
+    "name": "Quay Timber Hoist",
+    "instances": 1,
+    "lods": [
+     948,
+     108,
+     100
+    ]
+   },
+   {
+    "id": "830cfd95-98da-4006-8ec2-538558f7ca4c",
+    "approved": 4,
+    "revision": 5,
+    "key": "830cfd95-98da-4006-8ec2-538558f7ca4c@5",
+    "name": "Quay Trader",
+    "instances": 1,
+    "lods": [
+     2464,
+     347,
+     140
+    ]
+   },
+   {
+    "id": "740bd3f8-cc84-45b7-93bd-b6ff220f8ec8",
+    "approved": 5,
+    "revision": 6,
+    "key": "740bd3f8-cc84-45b7-93bd-b6ff220f8ec8@6",
+    "name": "Red Stripe Topsail",
+    "instances": 1,
+    "lods": [
+     1056,
+     248,
+     248
+    ]
+   },
+   {
+    "id": "18c6d52d-667b-4749-ac19-4ff3a64b2471",
+    "approved": 4,
+    "revision": 5,
+    "key": "18c6d52d-667b-4749-ac19-4ff3a64b2471@5",
+    "name": "Shipwreck Rib Hull",
+    "instances": 1,
+    "lods": [
+     2560,
+     370,
+     150
+    ]
+   },
+   {
+    "id": "970d0f87-b38d-4bb4-a238-ab49472b5e3a",
+    "approved": 5,
+    "revision": 6,
+    "key": "970d0f87-b38d-4bb4-a238-ab49472b5e3a@6",
+    "name": "Shipyard Keel Cradle",
+    "instances": 1,
+    "lods": [
+     1108,
+     200,
+     80
+    ]
+   },
+   {
+    "id": "52447b6d-7974-4ede-ba14-c0e02ddbde20",
+    "approved": 4,
+    "revision": 5,
+    "key": "52447b6d-7974-4ede-ba14-c0e02ddbde20@5",
+    "name": "Warehouse Wharf Steps",
+    "instances": 1,
+    "lods": [
+     1096,
+     324,
+     132
+    ]
+   },
+   {
+    "id": "30c12004-6f4b-4b93-a4a0-463cd2c80fb0",
+    "approved": 5,
+    "revision": 6,
+    "key": "30c12004-6f4b-4b93-a4a0-463cd2c80fb0@6",
+    "name": "Wharf Goods Warehouse",
+    "instances": 1,
+    "lods": [
+     2712,
+     752,
+     752
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

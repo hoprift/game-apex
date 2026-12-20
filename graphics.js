@@ -1,3 +1,4 @@
+import {raceEnvironment} from './race-environment.js'
 import * as T from 'three'
 import {graphicsProfile,shadowClock,detailScale} from '@kern/runtime'
 
@@ -23,7 +24,8 @@ export function shadowBudget(enabled,scale){
  return enabled?scale>=.75:scale>=.95
 }
 
-export function raceGraphics(renderer,scene,camera,sun,player){
+export function raceGraphics(renderer,scene,camera,sun,player,ambient){
+ const environment=raceEnvironment(sun,ambient)
  const probe=skyProbe(),seen=new WeakMap()
  const rim=new T.PointLight(0xff7540,0,7)
  scene.add(rim,sun.target)
@@ -39,6 +41,10 @@ export function raceGraphics(renderer,scene,camera,sun,player){
  let profile,terrain,baseFog,asphalt=[]
  const offset=new T.Vector3()
  function configure(name,landscape){
+  const style=environment.apply(landscape.userData.course,name,landscape)
+  const radius=name==='medium'?19:style.shadowRange||19
+  Object.assign(shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,far:110+radius})
+  shadow.camera.updateProjectionMatrix()
   const q=graphicsProfile(name)
   if(terrain!==landscape){
    for(const {lit,base} of asphalt){
@@ -48,22 +54,24 @@ export function raceGraphics(renderer,scene,camera,sun,player){
    terrain=landscape
    baseFog=scene.fog.density
    probe.paint(scene.fog.color)
-   offset.copy(sun.position).normalize().multiplyScalar(44)
+   offset.copy(sun.position).normalize()
    asphalt=[]
    landscape.traverse(m=>{
     if(m.userData.asphalt){
      const base=m.material
      const lit=new T.MeshPhongMaterial({map:base.map,side:T.DoubleSide,shininess:50,specular:0x11131b})
+     environment.surface(lit)
      asphalt.push({m,base,lit})
     }
     if(m.userData.detail)m.castShadow=true
    })
   }
+  offset.setLength(Math.max(44,radius+11))
   delete terrain.userData.wet
   profile=q
-  scene.fog.density=baseFog*q.haze
+  scene.fog.density=baseFog*style.haze
   camera.userData.detail=q.detail
-  const size=Math.min(q.shadow,3072,renderer.capabilities.maxTextureSize)
+  const size=Math.min(style.shadowSize,3072,renderer.capabilities.maxTextureSize)
   if(size!==shadow.mapSize.x){
    shadow.dispose();shadow.map=null
    shadow.mapSize.setScalar(size||512)
@@ -105,6 +113,7 @@ export function raceGraphics(renderer,scene,camera,sun,player){
  }
  function update(dt,driver,bots,wet,braking=false,focus=player.position){
   if(!profile)return
+  environment.tick(driver.time??0)
   vehicle(player)
   if(!sun.castShadow&&bots.length){
    camera.updateMatrixWorld()
@@ -143,5 +152,5 @@ export function raceGraphics(renderer,scene,camera,sun,player){
    }
   }
  }
- return {configure,adapt,update,restore}
+ return {configure,adapt,update,restore,direct:environment.direct,get style(){return environment.profile}}
 }

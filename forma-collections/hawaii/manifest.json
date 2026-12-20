@@ -1,0 +1,382 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-hawaii",
+  "name": "Apex Rush / hawaii / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-hawaii"
+ },
+ "source": {
+  "world": "apex-props-hawaii",
+  "revision": 2,
+  "worldHash": "4e815394589a701a29b79dc02a9d9275b91ccadb1279c6652b6392ba6717c6a8"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -58.999999921829975,
+   0,
+   -4.203394889831543
+  ],
+  "max": [
+   58.17500019073486,
+   10.003515586999185,
+   26.23721146583557
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "4e815394589a701a29b79dc02a9d9275b91ccadb1279c6652b6392ba6717c6a8",
+  "world.glb": "6706495a3929efa55dd7988f054a137da0eac8ee8b8c61ac65b08832d8409ad9",
+  "props.glb": "5f91ea6c664cc30e6448856ceaee38711aa933ed0a848d4356a8e248766aa999",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 43516,
+  "drawCalls": 22,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 22
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "5cee9d0c-40e1-4998-9ec4-03851441abbe",
+    "approved": 4,
+    "revision": 5,
+    "key": "5cee9d0c-40e1-4998-9ec4-03851441abbe@5",
+    "name": "Breakers Beach Veranda",
+    "instances": 1,
+    "lods": [
+     2820,
+     44,
+     18
+    ]
+   },
+   {
+    "id": "2c38c118-15ae-44bb-b667-a64e84c185af",
+    "approved": 3,
+    "revision": 4,
+    "key": "2c38c118-15ae-44bb-b667-a64e84c185af@4",
+    "name": "Breakers Blue Whale",
+    "instances": 1,
+    "lods": [
+     2220,
+     392,
+     392
+    ]
+   },
+   {
+    "id": "ffae523e-f0cf-45bb-a755-88a945863885",
+    "approved": 4,
+    "revision": 5,
+    "key": "ffae523e-f0cf-45bb-a755-88a945863885@5",
+    "name": "Breakers Board Stand",
+    "instances": 1,
+    "lods": [
+     1124,
+     236,
+     96
+    ]
+   },
+   {
+    "id": "ae8f5623-2be0-4f21-bd6f-b77bd26cd96d",
+    "approved": 4,
+    "revision": 5,
+    "key": "ae8f5623-2be0-4f21-bd6f-b77bd26cd96d@5",
+    "name": "Breakers Canoe Rack",
+    "instances": 1,
+    "lods": [
+     1448,
+     220,
+     204
+    ]
+   },
+   {
+    "id": "b20e0aa6-fd56-4187-a8ac-220483955ac7",
+    "approved": 5,
+    "revision": 6,
+    "key": "b20e0aa6-fd56-4187-a8ac-220483955ac7@6",
+    "name": "Breakers Canoe Shed",
+    "instances": 1,
+    "lods": [
+     2588,
+     368,
+     260
+    ]
+   },
+   {
+    "id": "a66f898b-ea38-4c16-a2a7-8de139cc515d",
+    "approved": 3,
+    "revision": 4,
+    "key": "a66f898b-ea38-4c16-a2a7-8de139cc515d@4",
+    "name": "Breakers Cliff Falls",
+    "instances": 1,
+    "lods": [
+     4812,
+     2166,
+     2166
+    ]
+   },
+   {
+    "id": "9fd3915f-74dd-4e30-aa6a-3bb8fda4daf5",
+    "approved": 4,
+    "revision": 5,
+    "key": "9fd3915f-74dd-4e30-aa6a-3bb8fda4daf5@5",
+    "name": "Breakers Dolphin",
+    "instances": 1,
+    "lods": [
+     2772,
+     452,
+     452
+    ]
+   },
+   {
+    "id": "dee4bbf3-5198-4e06-9145-ef81f538db12",
+    "approved": 3,
+    "revision": 5,
+    "key": "dee4bbf3-5198-4e06-9145-ef81f538db12@5",
+    "name": "Breakers Hillside Broadleaf",
+    "instances": 1,
+    "lods": [
+     2264,
+     258,
+     240
+    ]
+   },
+   {
+    "id": "f3bfab08-4c41-4574-b7f3-eaa587bf5cda",
+    "approved": 4,
+    "revision": 5,
+    "key": "f3bfab08-4c41-4574-b7f3-eaa587bf5cda@5",
+    "name": "Breakers Offshore Reef",
+    "instances": 1,
+    "lods": [
+     1580,
+     502,
+     502
+    ]
+   },
+   {
+    "id": "89a03d81-a4eb-44aa-9672-1fa4f7a7c776",
+    "approved": 4,
+    "revision": 5,
+    "key": "89a03d81-a4eb-44aa-9672-1fa4f7a7c776@5",
+    "name": "Breakers Pier Rail",
+    "instances": 1,
+    "lods": [
+     1164,
+     230,
+     100
+    ]
+   },
+   {
+    "id": "95b345d5-d75c-413b-b289-39fa79e532dd",
+    "approved": 4,
+    "revision": 5,
+    "key": "95b345d5-d75c-413b-b289-39fa79e532dd@5",
+    "name": "Breakers Plank Deck",
+    "instances": 1,
+    "lods": [
+     1804,
+     692,
+     692
+    ]
+   },
+   {
+    "id": "0cc3fae9-521a-4ed6-80f7-ca4eef71a0d8",
+    "approved": 4,
+    "revision": 5,
+    "key": "0cc3fae9-521a-4ed6-80f7-ca4eef71a0d8@5",
+    "name": "Breakers Racing Catamaran",
+    "instances": 1,
+    "lods": [
+     956,
+     200,
+     200
+    ]
+   },
+   {
+    "id": "ce9a1651-42e7-4087-b3f5-f73b3a729cfc",
+    "approved": 4,
+    "revision": 5,
+    "key": "ce9a1651-42e7-4087-b3f5-f73b3a729cfc@5",
+    "name": "Breakers Stilt Platform",
+    "instances": 1,
+    "lods": [
+     2340,
+     316,
+     128
+    ]
+   },
+   {
+    "id": "8e1078b6-e0e9-445d-9db0-59686871338b",
+    "approved": 5,
+    "revision": 6,
+    "key": "8e1078b6-e0e9-445d-9db0-59686871338b@6",
+    "name": "Breakers Surf Hut",
+    "instances": 1,
+    "lods": [
+     2060,
+     190,
+     76
+    ]
+   },
+   {
+    "id": "c5eebf31-8a8c-4b6c-9b3a-27b43e96feae",
+    "approved": 4,
+    "revision": 5,
+    "key": "c5eebf31-8a8c-4b6c-9b3a-27b43e96feae@5",
+    "name": "Breakers Surfboard Screen",
+    "instances": 1,
+    "lods": [
+     996,
+     252,
+     102
+    ]
+   },
+   {
+    "id": "9286fdfb-df14-4c74-8fa1-3abff3f61d0f",
+    "approved": 4,
+    "revision": 5,
+    "key": "9286fdfb-df14-4c74-8fa1-3abff3f61d0f@5",
+    "name": "Coast Surfboard",
+    "instances": 1,
+    "lods": [
+     636,
+     146,
+     146
+    ]
+   },
+   {
+    "id": "b462f268-7c95-4d6c-815d-620e258af816",
+    "approved": 4,
+    "revision": 5,
+    "key": "b462f268-7c95-4d6c-815d-620e258af816@5",
+    "name": "Hawaii Beach Cottage",
+    "instances": 1,
+    "lods": [
+     1892,
+     182,
+     76
+    ]
+   },
+   {
+    "id": "25eb9ad2-6dbd-4350-b596-48d09ec6e80d",
+    "approved": 5,
+    "revision": 6,
+    "key": "25eb9ad2-6dbd-4350-b596-48d09ec6e80d@6",
+    "name": "Hawaii Fruit Crate",
+    "instances": 1,
+    "lods": [
+     4016,
+     772,
+     772
+    ]
+   },
+   {
+    "id": "c150e559-378f-419b-93ac-ea70bab242f7",
+    "approved": 4,
+    "revision": 5,
+    "key": "c150e559-378f-419b-93ac-ea70bab242f7@5",
+    "name": "Lagoon Floatplane",
+    "instances": 1,
+    "lods": [
+     1520,
+     220,
+     220
+    ]
+   },
+   {
+    "id": "65a46bd0-01c1-47ee-b77c-0bf10a1ae29b",
+    "approved": 4,
+    "revision": 5,
+    "key": "65a46bd0-01c1-47ee-b77c-0bf10a1ae29b@5",
+    "name": "Surf Pier Finger Dock",
+    "instances": 1,
+    "lods": [
+     1448,
+     452,
+     184
+    ]
+   },
+   {
+    "id": "64014cc2-ee10-4835-bc20-cd3581a6a7ce",
+    "approved": 4,
+    "revision": 5,
+    "key": "64014cc2-ee10-4835-bc20-cd3581a6a7ce@5",
+    "name": "Surf Pier Outrigger",
+    "instances": 1,
+    "lods": [
+     1060,
+     192,
+     78
+    ]
+   },
+   {
+    "id": "713ff048-84d7-4b7b-a9c6-4fb8fc46a8cf",
+    "approved": 4,
+    "revision": 5,
+    "key": "713ff048-84d7-4b7b-a9c6-4fb8fc46a8cf@5",
+    "name": "Surf Pier Race Flag",
+    "instances": 1,
+    "lods": [
+     1996,
+     132,
+     70
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

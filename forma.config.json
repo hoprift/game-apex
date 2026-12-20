@@ -1,0 +1,293 @@
+{
+  "format": "forma.project",
+  "projectId": "apex-rush",
+  "name": "Apex Rush",
+  "runtime": {
+    "supportedPackVersions": [
+      2
+    ]
+  },
+  "maps": [
+    {
+      "id": "riviera",
+      "world": {
+        "id": "apex-riviera",
+        "revision": 2
+      },
+      "pack": "forma-environments/riviera"
+    },
+    {
+      "id": "lagoon",
+      "world": {
+        "id": "apex-lagoon",
+        "revision": 2
+      },
+      "pack": "forma-environments/lagoon"
+    },
+    {
+      "id": "sunset",
+      "world": {
+        "id": "apex-sunset",
+        "revision": 2
+      },
+      "pack": "forma-environments/sunset"
+    },
+    {
+      "id": "glacier",
+      "world": {
+        "id": "apex-glacier",
+        "revision": 2
+      },
+      "pack": "forma-environments/glacier"
+    },
+    {
+      "id": "neon",
+      "world": {
+        "id": "apex-neon",
+        "revision": 2
+      },
+      "pack": "forma-environments/neon"
+    },
+    {
+      "id": "desert",
+      "world": {
+        "id": "apex-desert",
+        "revision": 2
+      },
+      "pack": "forma-environments/desert"
+    },
+    {
+      "id": "daylight",
+      "world": {
+        "id": "apex-daylight",
+        "revision": 2
+      },
+      "pack": "forma-environments/daylight"
+    },
+    {
+      "id": "props-coast2",
+      "name": "Models / coast2",
+      "world": {
+        "id": "apex-props-coast2",
+        "revision": 2
+      },
+      "pack": "forma-collections/coast2"
+    },
+    {
+      "id": "props-alpine",
+      "name": "Models / alpine",
+      "world": {
+        "id": "apex-props-alpine",
+        "revision": 2
+      },
+      "pack": "forma-collections/alpine"
+    },
+    {
+      "id": "props-mesa",
+      "name": "Models / mesa",
+      "world": {
+        "id": "apex-props-mesa",
+        "revision": 2
+      },
+      "pack": "forma-collections/mesa"
+    },
+    {
+      "id": "props-port",
+      "name": "Models / port",
+      "world": {
+        "id": "apex-props-port",
+        "revision": 2
+      },
+      "pack": "forma-collections/port"
+    },
+    {
+      "id": "props-dubai",
+      "name": "Models / dubai",
+      "world": {
+        "id": "apex-props-dubai",
+        "revision": 2
+      },
+      "pack": "forma-collections/dubai"
+    },
+    {
+      "id": "props-sakura",
+      "name": "Models / sakura",
+      "world": {
+        "id": "apex-props-sakura",
+        "revision": 2
+      },
+      "pack": "forma-collections/sakura"
+    },
+    {
+      "id": "props-lava",
+      "name": "Models / lava",
+      "world": {
+        "id": "apex-props-lava",
+        "revision": 2
+      },
+      "pack": "forma-collections/lava"
+    },
+    {
+      "id": "props-hawaii",
+      "name": "Models / hawaii",
+      "world": {
+        "id": "apex-props-hawaii",
+        "revision": 2
+      },
+      "pack": "forma-collections/hawaii"
+    },
+    {
+      "id": "props-savanna",
+      "name": "Models / savanna",
+      "world": {
+        "id": "apex-props-savanna",
+        "revision": 2
+      },
+      "pack": "forma-collections/savanna"
+    },
+    {
+      "id": "props-moon",
+      "name": "Models / moon",
+      "world": {
+        "id": "apex-props-moon",
+        "revision": 2
+      },
+      "pack": "forma-collections/moon"
+    },
+    {
+      "id": "props-sole",
+      "name": "Models / sole",
+      "world": {
+        "id": "apex-props-sole",
+        "revision": 2
+      },
+      "pack": "forma-collections/sole"
+    },
+    {
+      "id": "props-santorini",
+      "name": "Models / santorini",
+      "world": {
+        "id": "apex-props-santorini",
+        "revision": 2
+      },
+      "pack": "forma-collections/santorini"
+    },
+    {
+      "id": "props-vegas",
+      "name": "Models / vegas",
+      "world": {
+        "id": "apex-props-vegas",
+        "revision": 2
+      },
+      "pack": "forma-collections/vegas"
+    },
+    {
+      "id": "props-jungle",
+      "name": "Models / jungle",
+      "world": {
+        "id": "apex-props-jungle",
+        "revision": 2
+      },
+      "pack": "forma-collections/jungle"
+    },
+    {
+      "id": "props-atlantis",
+      "name": "Models / atlantis",
+      "world": {
+        "id": "apex-props-atlantis",
+        "revision": 2
+      },
+      "pack": "forma-collections/atlantis"
+    },
+    {
+      "id": "props-pirate",
+      "name": "Models / pirate",
+      "world": {
+        "id": "apex-props-pirate",
+        "revision": 2
+      },
+      "pack": "forma-collections/pirate"
+    },
+    {
+      "id": "props-factory",
+      "name": "Models / factory",
+      "world": {
+        "id": "apex-props-factory",
+        "revision": 2
+      },
+      "pack": "forma-collections/factory"
+    },
+    {
+      "id": "props-medieval",
+      "name": "Models / medieval",
+      "world": {
+        "id": "apex-props-medieval",
+        "revision": 2
+      },
+      "pack": "forma-collections/medieval"
+    },
+    {
+      "id": "props-leipzig",
+      "name": "Models / leipzig",
+      "world": {
+        "id": "apex-props-leipzig",
+        "revision": 2
+      },
+      "pack": "forma-collections/leipzig"
+    },
+    {
+      "id": "props-rio",
+      "name": "Models / rio",
+      "world": {
+        "id": "apex-props-rio",
+        "revision": 2
+      },
+      "pack": "forma-collections/rio"
+    },
+    {
+      "id": "props-cairo",
+      "name": "Models / cairo",
+      "world": {
+        "id": "apex-props-cairo",
+        "revision": 2
+      },
+      "pack": "forma-collections/cairo"
+    },
+    {
+      "id": "props-specials",
+      "name": "Models / specials",
+      "world": {
+        "id": "apex-props-specials",
+        "revision": 2
+      },
+      "pack": "forma-collections/specials"
+    },
+    {
+      "id": "props-fleet",
+      "name": "Models / fleet",
+      "world": {
+        "id": "apex-props-fleet",
+        "revision": 3
+      },
+      "pack": "forma-collections/fleet"
+    },
+    {
+      "id": "props-lobby",
+      "name": "Models / lobby",
+      "world": {
+        "id": "apex-props-lobby",
+        "revision": 2
+      },
+      "pack": "forma-collections/lobby"
+    },
+    {
+      "id": "props-workshop",
+      "name": "Models / workshop",
+      "world": {
+        "id": "apex-props-workshop",
+        "revision": 2
+      },
+      "pack": "forma-collections/workshop"
+    }
+  ]
+}

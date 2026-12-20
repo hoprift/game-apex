@@ -1,0 +1,486 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-medieval",
+  "name": "Apex Rush / medieval / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-medieval"
+ },
+ "source": {
+  "world": "apex-props-medieval",
+  "revision": 2,
+  "worldHash": "f3dfd32919403f38e00a0ab97febcc6377e2f363bf96187f01ac4265638166c7"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -56.297844886779785,
+   0,
+   -5.000000099119824
+  ],
+  "max": [
+   54.81700015068054,
+   10.000187448794476,
+   28.9999999527884
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "f3dfd32919403f38e00a0ab97febcc6377e2f363bf96187f01ac4265638166c7",
+  "world.glb": "7b780b3bb4ef61a18f496b2a300cb3a6158d7e23586ff65e8a1806bc30662210",
+  "props.glb": "df49f473b3aee5b4ab05db194c30d79cc048b570a00c90498a33e40ed7fa9e2e",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 68684,
+  "drawCalls": 30,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 30
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "cc4ee050-eab1-4def-9950-ff63dab18316",
+    "approved": 4,
+    "revision": 5,
+    "key": "cc4ee050-eab1-4def-9950-ff63dab18316@5",
+    "name": "Canal Timber Span",
+    "instances": 1,
+    "lods": [
+     2264,
+     414,
+     168
+    ]
+   },
+   {
+    "id": "71fcafc4-c758-44ad-b4e1-91a08b670eaf",
+    "approved": 4,
+    "revision": 5,
+    "key": "71fcafc4-c758-44ad-b4e1-91a08b670eaf@5",
+    "name": "Castle Battlement Crown",
+    "instances": 1,
+    "lods": [
+     2608,
+     616,
+     250
+    ]
+   },
+   {
+    "id": "e5007774-f6ff-41be-9153-8b242424c58a",
+    "approved": 4,
+    "revision": 5,
+    "key": "e5007774-f6ff-41be-9153-8b242424c58a@5",
+    "name": "Castle Draft Horse",
+    "instances": 1,
+    "lods": [
+     3028,
+     384,
+     384
+    ]
+   },
+   {
+    "id": "a7cc383b-d02a-407e-91f5-1b77f42d58eb",
+    "approved": 4,
+    "revision": 5,
+    "key": "a7cc383b-d02a-407e-91f5-1b77f42d58eb@5",
+    "name": "Castle Pennant Spire",
+    "instances": 1,
+    "lods": [
+     2020,
+     786,
+     786
+    ]
+   },
+   {
+    "id": "4ed8b299-46ae-4e2f-88c2-550e157a399e",
+    "approved": 4,
+    "revision": 5,
+    "key": "4ed8b299-46ae-4e2f-88c2-550e157a399e@5",
+    "name": "Castle Rampart",
+    "instances": 1,
+    "lods": [
+     1656,
+     400,
+     162
+    ]
+   },
+   {
+    "id": "c9db9305-221c-4932-b262-258d395ff55e",
+    "approved": 4,
+    "revision": 5,
+    "key": "c9db9305-221c-4932-b262-258d395ff55e@5",
+    "name": "Castle Woodland Spruce",
+    "instances": 1,
+    "lods": [
+     4740,
+     426,
+     174
+    ]
+   },
+   {
+    "id": "94f7504e-e966-43a4-886e-0782827bce9c",
+    "approved": 4,
+    "revision": 5,
+    "key": "94f7504e-e966-43a4-886e-0782827bce9c@5",
+    "name": "Guild Arcade",
+    "instances": 1,
+    "lods": [
+     1144,
+     224,
+     164
+    ]
+   },
+   {
+    "id": "d483e0ea-5ced-4e5f-b6d0-f0f7bc156b92",
+    "approved": 4,
+    "revision": 5,
+    "key": "d483e0ea-5ced-4e5f-b6d0-f0f7bc156b92@5",
+    "name": "Guild Town Hall",
+    "instances": 1,
+    "lods": [
+     1632,
+     444,
+     262
+    ]
+   },
+   {
+    "id": "762dec2b-aecc-47c8-984f-d577fdc20d71",
+    "approved": 4,
+    "revision": 5,
+    "key": "762dec2b-aecc-47c8-984f-d577fdc20d71@5",
+    "name": "Hamlet Cottage",
+    "instances": 1,
+    "lods": [
+     1848,
+     332,
+     332
+    ]
+   },
+   {
+    "id": "2cb67718-210d-4b77-9793-83863334dc73",
+    "approved": 4,
+    "revision": 5,
+    "key": "2cb67718-210d-4b77-9793-83863334dc73@5",
+    "name": "Harvest Sheaves",
+    "instances": 1,
+    "lods": [
+     3616,
+     776,
+     509
+    ]
+   },
+   {
+    "id": "d989464f-c63c-4626-b792-8ca341432d22",
+    "approved": 5,
+    "revision": 6,
+    "key": "d989464f-c63c-4626-b792-8ca341432d22@6",
+    "name": "Jousting Gallery",
+    "instances": 1,
+    "lods": [
+     1508,
+     490,
+     198
+    ]
+   },
+   {
+    "id": "be8ef784-974d-4046-99e9-97038e6718c0",
+    "approved": 4,
+    "revision": 5,
+    "key": "be8ef784-974d-4046-99e9-97038e6718c0@5",
+    "name": "Jousting Pennant",
+    "instances": 1,
+    "lods": [
+     1800,
+     126,
+     128
+    ]
+   },
+   {
+    "id": "d5fa061b-f63c-43af-a608-d672da3d192d",
+    "approved": 4,
+    "revision": 5,
+    "key": "d5fa061b-f63c-43af-a608-d672da3d192d@5",
+    "name": "Jousting Pony Rider",
+    "instances": 1,
+    "lods": [
+     2408,
+     476,
+     476
+    ]
+   },
+   {
+    "id": "3d984ae6-004c-4bd7-8874-5195283fac7d",
+    "approved": 5,
+    "revision": 6,
+    "key": "3d984ae6-004c-4bd7-8874-5195283fac7d@6",
+    "name": "Keep Candle Crown",
+    "instances": 1,
+    "lods": [
+     4244,
+     790,
+     787
+    ]
+   },
+   {
+    "id": "d9abc5fc-be05-4206-9986-6d0cdd79d093",
+    "approved": 5,
+    "revision": 6,
+    "key": "d9abc5fc-be05-4206-9986-6d0cdd79d093@6",
+    "name": "Keep Gatehouse",
+    "instances": 1,
+    "lods": [
+     1344,
+     362,
+     196
+    ]
+   },
+   {
+    "id": "c81a1b21-dc2f-4ffb-bdd7-77ca5020d33f",
+    "approved": 4,
+    "revision": 5,
+    "key": "c81a1b21-dc2f-4ffb-bdd7-77ca5020d33f@5",
+    "name": "Keep Lancet Window",
+    "instances": 1,
+    "lods": [
+     796,
+     170,
+     170
+    ]
+   },
+   {
+    "id": "454ce48a-c856-4df1-9fb6-a9a7a14f89df",
+    "approved": 4,
+    "revision": 5,
+    "key": "454ce48a-c856-4df1-9fb6-a9a7a14f89df@5",
+    "name": "Keep Portcullis",
+    "instances": 1,
+    "lods": [
+     2320,
+     698,
+     430
+    ]
+   },
+   {
+    "id": "5e83619e-f998-4176-890e-0ad3064e811e",
+    "approved": 4,
+    "revision": 5,
+    "key": "5e83619e-f998-4176-890e-0ad3064e811e@5",
+    "name": "Keep Rib Vault",
+    "instances": 1,
+    "lods": [
+     1316,
+     334,
+     136
+    ]
+   },
+   {
+    "id": "fe84d10e-f5b0-4e58-addc-f4eb8b3e1400",
+    "approved": 5,
+    "revision": 6,
+    "key": "fe84d10e-f5b0-4e58-addc-f4eb8b3e1400@6",
+    "name": "Keep Sconce",
+    "instances": 1,
+    "lods": [
+     1240,
+     250,
+     210
+    ]
+   },
+   {
+    "id": "79e53ce8-9ea8-45f0-916f-f065311e1847",
+    "approved": 6,
+    "revision": 8,
+    "key": "79e53ce8-9ea8-45f0-916f-f065311e1847@8",
+    "name": "Medieval Barrel",
+    "instances": 1,
+    "lods": [
+     3500,
+     855,
+     348
+    ]
+   },
+   {
+    "id": "3149cd45-bda4-4f44-8249-6377a6b25fc4",
+    "approved": 4,
+    "revision": 5,
+    "key": "3149cd45-bda4-4f44-8249-6377a6b25fc4@5",
+    "name": "Millrace Paddle Wheel",
+    "instances": 1,
+    "lods": [
+     3128,
+     394,
+     160
+    ]
+   },
+   {
+    "id": "029bb1c0-34eb-47c6-9239-4bbdf0aeb266",
+    "approved": 4,
+    "revision": 5,
+    "key": "029bb1c0-34eb-47c6-9239-4bbdf0aeb266@5",
+    "name": "Millrace Water Channel",
+    "instances": 1,
+    "lods": [
+     1740,
+     76,
+     64
+    ]
+   },
+   {
+    "id": "1bb0c2f4-71c6-40ab-8941-0b44f7de4445",
+    "approved": 5,
+    "revision": 6,
+    "key": "1bb0c2f4-71c6-40ab-8941-0b44f7de4445@6",
+    "name": "Old Town Apple Booth",
+    "instances": 1,
+    "lods": [
+     2948,
+     608,
+     266
+    ]
+   },
+   {
+    "id": "ea56a566-9ee5-4931-8eeb-685f32ab7cf9",
+    "approved": 4,
+    "revision": 5,
+    "key": "ea56a566-9ee5-4931-8eeb-685f32ab7cf9@5",
+    "name": "Rampart Store Cottage",
+    "instances": 1,
+    "lods": [
+     1920,
+     222,
+     90
+    ]
+   },
+   {
+    "id": "59a6d03e-b507-4028-b53b-8d9001c81c7e",
+    "approved": 3,
+    "revision": 4,
+    "key": "59a6d03e-b507-4028-b53b-8d9001c81c7e@4",
+    "name": "River Timber Mill",
+    "instances": 1,
+    "lods": [
+     1340,
+     334,
+     136
+    ]
+   },
+   {
+    "id": "114d7d3b-b644-4619-920a-737ddbd958d8",
+    "approved": 3,
+    "revision": 4,
+    "key": "114d7d3b-b644-4619-920a-737ddbd958d8@4",
+    "name": "Sawmill Loading Bay",
+    "instances": 1,
+    "lods": [
+     980,
+     152,
+     104
+    ]
+   },
+   {
+    "id": "dce2421d-9052-4697-8ab3-0f5cca52c74f",
+    "approved": 4,
+    "revision": 5,
+    "key": "dce2421d-9052-4697-8ab3-0f5cca52c74f@5",
+    "name": "Sawmill Log Rack",
+    "instances": 1,
+    "lods": [
+     2332,
+     482,
+     306
+    ]
+   },
+   {
+    "id": "e61a8e94-f313-46ba-9790-a0d98e0d7237",
+    "approved": 3,
+    "revision": 4,
+    "key": "e61a8e94-f313-46ba-9790-a0d98e0d7237@4",
+    "name": "Sawmill Timber Shed",
+    "instances": 1,
+    "lods": [
+     1264,
+     120,
+     48
+    ]
+   },
+   {
+    "id": "837edbb0-f7ad-401f-9a52-902be8723ccf",
+    "approved": 4,
+    "revision": 5,
+    "key": "837edbb0-f7ad-401f-9a52-902be8723ccf@5",
+    "name": "Summit Dragon",
+    "instances": 1,
+    "lods": [
+     4084,
+     994,
+     994
+    ]
+   },
+   {
+    "id": "0faede29-b95f-4f04-b786-3aa855729cda",
+    "approved": 5,
+    "revision": 6,
+    "key": "0faede29-b95f-4f04-b786-3aa855729cda@6",
+    "name": "Village Hay Wagon",
+    "instances": 1,
+    "lods": [
+     3916,
+     1440,
+     1440
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

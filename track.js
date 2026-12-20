@@ -92,21 +92,9 @@ export function world(scene){
  const wind={value:0}
  if(course.zone!==15&&course.id!=='savanna'&&course.water!=null){
   const sea=box(scene,course.water,425,theme?-3.25:-2.3,0,2000,.5,2000)
-  if(course.id==='dubai')sea.material.onBeforeCompile=shader=>{
-   shader.uniforms.wind=wind
-   shader.vertexShader='varying vec2 bay;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-    #include <begin_vertex>
-    bay=position.xz;
-   `)
-   shader.fragmentShader='uniform float wind; varying vec2 bay;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-    #include <color_fragment>
-    float drift=sin(bay.x*.074+bay.y*.13+wind*.4);
-    float swell=sin(bay.y*.28+sin(bay.x*.18)+wind*.65+drift*2.);
-    float ripple=sin(bay.y*2.7+bay.x*.4+swell*3.+wind*1.6)+sin(bay.x*.86-bay.y*1.9-wind+3.*drift);
-    float glint=smoothstep(1.78,1.99,ripple)*smoothstep(-.4,.95,drift)*(1.-smoothstep(.2,1.6,fwidth(bay.y)));
-    diffuseColor.rgb=mix(vec3(.006,.22,.33),diffuseColor.rgb,.56+.22*swell+.08*ripple);
-    diffuseColor.rgb+=glint*vec3(.31,.28,.19);
-   `)
+  if(!['mesa','lava'].includes(course.id)){
+   sea.material.userData.surface='sea'
+   scene.userData.seaLevel=sea.position.y+.25
   }
  }
  // The terrain follows the road elevation, then drops to the water.

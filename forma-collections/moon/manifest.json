@@ -1,0 +1,369 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-moon",
+  "name": "Apex Rush / moon / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-moon"
+ },
+ "source": {
+  "world": "apex-props-moon",
+  "revision": 2,
+  "worldHash": "9dbbc27c5b3c76bea7708465928e28d883b670b960029f20552afc1abbe6dbd2"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59,
+   0,
+   -5
+  ],
+  "max": [
+   58.99936190850429,
+   10.001954294164447,
+   28.5
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "9dbbc27c5b3c76bea7708465928e28d883b670b960029f20552afc1abbe6dbd2",
+  "world.glb": "bc0c68659de61dae72a528c03528729571d0d02b578a3b50c59aee9bea34573b",
+  "props.glb": "bbdddb5431338a853bf2b45a7814cf6898a4a55a2ac0d8934de9606c6fdcaa5b",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 39312,
+  "drawCalls": 21,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 21
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "67650d29-8dff-4e83-92fb-c75a442e84c5",
+    "approved": 4,
+    "revision": 5,
+    "key": "67650d29-8dff-4e83-92fb-c75a442e84c5@5",
+    "name": "Lunar Hydroponics",
+    "instances": 1,
+    "lods": [
+     2272,
+     540,
+     193
+    ]
+   },
+   {
+    "id": "b621d842-a14b-45ab-af06-8fad1eca9845",
+    "approved": 4,
+    "revision": 5,
+    "key": "b621d842-a14b-45ab-af06-8fad1eca9845@5",
+    "name": "Lunar Solar Observatory",
+    "instances": 1,
+    "lods": [
+     2344,
+     436,
+     238
+    ]
+   },
+   {
+    "id": "ff40e54f-7f59-4309-ad15-81f109446237",
+    "approved": 5,
+    "revision": 6,
+    "key": "ff40e54f-7f59-4309-ad15-81f109446237@6",
+    "name": "Lunar Surface Rover",
+    "instances": 1,
+    "lods": [
+     3928,
+     1004,
+     408
+    ]
+   },
+   {
+    "id": "2360a319-02d3-4b86-9454-77de81b86956",
+    "approved": 4,
+    "revision": 5,
+    "key": "2360a319-02d3-4b86-9454-77de81b86956@5",
+    "name": "Lunar Tank Station",
+    "instances": 1,
+    "lods": [
+     2528,
+     626,
+     428
+    ]
+   },
+   {
+    "id": "376e1542-6386-4402-92f9-67146d928928",
+    "approved": 4,
+    "revision": 5,
+    "key": "376e1542-6386-4402-92f9-67146d928928@5",
+    "name": "Lunar Transfer Span",
+    "instances": 1,
+    "lods": [
+     1000,
+     284,
+     116
+    ]
+   },
+   {
+    "id": "6a56242f-a71e-49cc-96d5-9b8f6e653bca",
+    "approved": 4,
+    "revision": 5,
+    "key": "6a56242f-a71e-49cc-96d5-9b8f6e653bca@5",
+    "name": "Lunar Transit Pod",
+    "instances": 1,
+    "lods": [
+     864,
+     216,
+     88
+    ]
+   },
+   {
+    "id": "67db70ff-fb9d-44a9-9425-7266885f60c4",
+    "approved": 5,
+    "revision": 6,
+    "key": "67db70ff-fb9d-44a9-9425-7266885f60c4@6",
+    "name": "Moon Case",
+    "instances": 1,
+    "lods": [
+     2156,
+     436,
+     436
+    ]
+   },
+   {
+    "id": "a5999bab-bf38-489b-81e1-e438a07a9b7f",
+    "approved": 4,
+    "revision": 5,
+    "key": "a5999bab-bf38-489b-81e1-e438a07a9b7f@5",
+    "name": "Moon Lab Airlock",
+    "instances": 1,
+    "lods": [
+     1000,
+     236,
+     96
+    ]
+   },
+   {
+    "id": "176c1699-9e90-4455-a798-3409603a831d",
+    "approved": 4,
+    "revision": 5,
+    "key": "176c1699-9e90-4455-a798-3409603a831d@5",
+    "name": "Moon Landing Pod",
+    "instances": 1,
+    "lods": [
+     3016,
+     654,
+     258
+    ]
+   },
+   {
+    "id": "31381294-0e0b-42e2-95cb-22522175f4ad",
+    "approved": 5,
+    "revision": 6,
+    "key": "31381294-0e0b-42e2-95cb-22522175f4ad@6",
+    "name": "Moon Maglev Gallery",
+    "instances": 1,
+    "lods": [
+     1232,
+     84,
+     76
+    ]
+   },
+   {
+    "id": "19315ade-2907-4bd8-b919-f38911fae59c",
+    "approved": 4,
+    "revision": 5,
+    "key": "19315ade-2907-4bd8-b919-f38911fae59c@5",
+    "name": "Moon Retracting Deck",
+    "instances": 1,
+    "lods": [
+     1052,
+     50,
+     20
+    ]
+   },
+   {
+    "id": "f4d3c701-544d-4083-a108-14e60d21f032",
+    "approved": 3,
+    "revision": 4,
+    "key": "f4d3c701-544d-4083-a108-14e60d21f032@4",
+    "name": "Orbit Bypass Loop",
+    "instances": 1,
+    "lods": [
+     1552,
+     318,
+     268
+    ]
+   },
+   {
+    "id": "59dd0198-963d-41bf-b20a-88a4cd29c3d4",
+    "approved": 4,
+    "revision": 5,
+    "key": "59dd0198-963d-41bf-b20a-88a4cd29c3d4@5",
+    "name": "Orbit Drift Slab",
+    "instances": 1,
+    "lods": [
+     564,
+     104,
+     64
+    ]
+   },
+   {
+    "id": "825a45ce-e8dc-44c4-8ecc-d4ced25b7734",
+    "approved": 4,
+    "revision": 5,
+    "key": "825a45ce-e8dc-44c4-8ecc-d4ced25b7734@5",
+    "name": "Orbit Fork Cantilever",
+    "instances": 1,
+    "lods": [
+     940,
+     216,
+     216
+    ]
+   },
+   {
+    "id": "dec37605-f664-42af-b6ee-be2419590757",
+    "approved": 3,
+    "revision": 4,
+    "key": "dec37605-f664-42af-b6ee-be2419590757@4",
+    "name": "Orbit Launch Dais",
+    "instances": 1,
+    "lods": [
+     1616,
+     496,
+     202
+    ]
+   },
+   {
+    "id": "01483306-96f0-49c7-8325-ffab56246b93",
+    "approved": 4,
+    "revision": 5,
+    "key": "01483306-96f0-49c7-8325-ffab56246b93@5",
+    "name": "Orbit Launch Vehicle",
+    "instances": 1,
+    "lods": [
+     3508,
+     533,
+     268
+    ]
+   },
+   {
+    "id": "834d2e60-1d54-4545-b614-7e5aef08bba9",
+    "approved": 5,
+    "revision": 6,
+    "key": "834d2e60-1d54-4545-b614-7e5aef08bba9@6",
+    "name": "Orbit Research Satellite",
+    "instances": 1,
+    "lods": [
+     1424,
+     447,
+     181
+    ]
+   },
+   {
+    "id": "217abc50-e98c-45d9-a30c-c3b3053483be",
+    "approved": 4,
+    "revision": 5,
+    "key": "217abc50-e98c-45d9-a30c-c3b3053483be@5",
+    "name": "Orbit Service Arch",
+    "instances": 1,
+    "lods": [
+     1048,
+     272,
+     176
+    ]
+   },
+   {
+    "id": "575415e1-feda-4848-a38e-f7adea78440b",
+    "approved": 4,
+    "revision": 5,
+    "key": "575415e1-feda-4848-a38e-f7adea78440b@5",
+    "name": "Orbit Service Mast",
+    "instances": 1,
+    "lods": [
+     2080,
+     496,
+     202
+    ]
+   },
+   {
+    "id": "df5f0fa6-ab39-409f-8746-2999a6e26f97",
+    "approved": 5,
+    "revision": 6,
+    "key": "df5f0fa6-ab39-409f-8746-2999a6e26f97@6",
+    "name": "Orbit Signal Dome",
+    "instances": 1,
+    "lods": [
+     3860,
+     415,
+     308
+    ]
+   },
+   {
+    "id": "e131412c-2232-4508-b65f-d0679d27829a",
+    "approved": 5,
+    "revision": 6,
+    "key": "e131412c-2232-4508-b65f-d0679d27829a@6",
+    "name": "Orbit Solar Tracker",
+    "instances": 1,
+    "lods": [
+     1328,
+     140,
+     56
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

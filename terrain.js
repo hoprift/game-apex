@@ -176,6 +176,9 @@ export function landscape(scene,placeModel){
   color.toArray(colors,3*i)
  }
  const ground=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
+ ground.userData.surface='land'
+ if(course.id==='cairo')scene.userData.seaLevel=nileLevel
+ if(course.id==='savanna')scene.userData.seaLevel=waterLevel
  if(course.id==='cairo')cairoPaving(ground)
  for(let z=0;z<nz-1;z+=40)for(let x=0;x<nx-1;x+=40){
   const pos=[],rgb=[],idx=[]

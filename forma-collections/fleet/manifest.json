@@ -1,0 +1,408 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-fleet",
+  "name": "Apex Rush / fleet / Props",
+  "revision": 3
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-fleet"
+ },
+ "source": {
+  "world": "apex-props-fleet",
+  "revision": 3,
+  "worldHash": "be814c8ce7254c92f3a94ecf0b526ffd073da61835808af24221962428450010"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -55.26320004463196,
+   0,
+   -2.2849998474121094
+  ],
+  "max": [
+   54.81999999284744,
+   2.567070245742798,
+   26.403199911117554
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "be814c8ce7254c92f3a94ecf0b526ffd073da61835808af24221962428450010",
+  "world.glb": "ed6d889d1a8b6e4f7d5b00638f3a4a4e5e87d99eb3680ad73bcc3d08371ea02e",
+  "props.glb": "20f425f17a4681efff74d59ab3e5abf3c99f02d74a751e54ac797ef1c5486479",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 47700,
+  "drawCalls": 24,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 24
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "7fb4c341-7592-4bc9-9fb9-5a64bd7fb579",
+    "approved": 2,
+    "revision": 3,
+    "key": "7fb4c341-7592-4bc9-9fb9-5a64bd7fb579@3",
+    "name": "Alpine Rally Hatch",
+    "instances": 1,
+    "lods": [
+     3428,
+     2836,
+     2832
+    ]
+   },
+   {
+    "id": "81dc6610-97f6-483a-92e3-24ff4407a27b",
+    "approved": 1,
+    "revision": 2,
+    "key": "81dc6610-97f6-483a-92e3-24ff4407a27b@2",
+    "name": "Apex Club Roll Cage",
+    "instances": 1,
+    "lods": [
+     1600,
+     864,
+     352
+    ]
+   },
+   {
+    "id": "8589fc8d-ccda-4063-8c73-d67ef146eeda",
+    "approved": 2,
+    "revision": 3,
+    "key": "8589fc8d-ccda-4063-8c73-d67ef146eeda@3",
+    "name": "Apex GT Coupe",
+    "instances": 1,
+    "lods": [
+     3148,
+     2284,
+     2282
+    ]
+   },
+   {
+    "id": "a5902bdb-771e-4ce3-9103-be3a508eda6b",
+    "approved": 2,
+    "revision": 4,
+    "key": "a5902bdb-771e-4ce3-9103-be3a508eda6b@4",
+    "name": "Breakers Surf Van",
+    "instances": 1,
+    "lods": [
+     3132,
+     1920,
+     1918
+    ]
+   },
+   {
+    "id": "a8d68db1-385a-477e-a23c-d039d1461245",
+    "approved": 1,
+    "revision": 2,
+    "key": "a8d68db1-385a-477e-a23c-d039d1461245@2",
+    "name": "GT Twin Plane Wing",
+    "instances": 1,
+    "lods": [
+     676,
+     380,
+     380
+    ]
+   },
+   {
+    "id": "d25bfc45-8039-4b12-bb49-73ba40d1f0c9",
+    "approved": 1,
+    "revision": 2,
+    "key": "d25bfc45-8039-4b12-bb49-73ba40d1f0c9@2",
+    "name": "Garage Aero Wheel",
+    "instances": 1,
+    "lods": [
+     1644,
+     1115,
+     1114
+    ]
+   },
+   {
+    "id": "7d83dd11-b281-4ae7-8728-725d8ee5b9cb",
+    "approved": 1,
+    "revision": 2,
+    "key": "7d83dd11-b281-4ae7-8728-725d8ee5b9cb@2",
+    "name": "Garage Classic Wheel",
+    "instances": 1,
+    "lods": [
+     1560,
+     1043,
+     1042
+    ]
+   },
+   {
+    "id": "87c2f5cf-6253-4d6a-bf76-c6b71dc3f8f3",
+    "approved": 1,
+    "revision": 2,
+    "key": "87c2f5cf-6253-4d6a-bf76-c6b71dc3f8f3@2",
+    "name": "Garage Cross Wheel",
+    "instances": 1,
+    "lods": [
+     1548,
+     1031,
+     1030
+    ]
+   },
+   {
+    "id": "8424a549-91b7-43ca-9d70-e8e940639f32",
+    "approved": 1,
+    "revision": 2,
+    "key": "8424a549-91b7-43ca-9d70-e8e940639f32@2",
+    "name": "Garage LM Wheel",
+    "instances": 1,
+    "lods": [
+     1980,
+     1303,
+     1302
+    ]
+   },
+   {
+    "id": "4281b409-8850-4f83-9295-416c28593ffb",
+    "approved": 1,
+    "revision": 2,
+    "key": "4281b409-8850-4f83-9295-416c28593ffb@2",
+    "name": "Garage Mesh Wheel",
+    "instances": 1,
+    "lods": [
+     2004,
+     1359,
+     1358
+    ]
+   },
+   {
+    "id": "1ae083b9-d316-4d4b-8b6c-7a61cc2791ee",
+    "approved": 1,
+    "revision": 2,
+    "key": "1ae083b9-d316-4d4b-8b6c-7a61cc2791ee@2",
+    "name": "Garage Rally Wheel",
+    "instances": 1,
+    "lods": [
+     1660,
+     1143,
+     1142
+    ]
+   },
+   {
+    "id": "5f65e59c-55cd-45e3-b73b-c47e18345e0b",
+    "approved": 1,
+    "revision": 2,
+    "key": "5f65e59c-55cd-45e3-b73b-c47e18345e0b@2",
+    "name": "Garage Split Wheel",
+    "instances": 1,
+    "lods": [
+     1660,
+     1143,
+     1142
+    ]
+   },
+   {
+    "id": "7bdb30f0-9fd3-48e8-89c0-b4d9fb9b4bda",
+    "approved": 1,
+    "revision": 2,
+    "key": "7bdb30f0-9fd3-48e8-89c0-b4d9fb9b4bda@2",
+    "name": "Garage Turbo Wheel",
+    "instances": 1,
+    "lods": [
+     1740,
+     1223,
+     1222
+    ]
+   },
+   {
+    "id": "3c0e99f0-18c8-4136-992d-374b68b9bbf7",
+    "approved": 2,
+    "revision": 3,
+    "key": "3c0e99f0-18c8-4136-992d-374b68b9bbf7@3",
+    "name": "Mesa Sport Pickup",
+    "instances": 1,
+    "lods": [
+     3100,
+     1928,
+     1926
+    ]
+   },
+   {
+    "id": "f6aa2cec-612f-4d21-a25a-66c03ebf9f56",
+    "approved": 1,
+    "revision": 2,
+    "key": "f6aa2cec-612f-4d21-a25a-66c03ebf9f56@2",
+    "name": "Muscle Bonnet Scoop",
+    "instances": 1,
+    "lods": [
+     716,
+     386,
+     156
+    ]
+   },
+   {
+    "id": "a0bc0cdc-d74f-4254-b4d9-9f398b26bd1b",
+    "approved": 2,
+    "revision": 3,
+    "key": "a0bc0cdc-d74f-4254-b4d9-9f398b26bd1b@3",
+    "name": "Pulse Hypercar",
+    "instances": 1,
+    "lods": [
+     2684,
+     1468,
+     1468
+    ]
+   },
+   {
+    "id": "07c6af65-6937-4835-8003-7ca2d67f32cb",
+    "approved": 1,
+    "revision": 2,
+    "key": "07c6af65-6937-4835-8003-7ca2d67f32cb@2",
+    "name": "Rally Quad Light Bar",
+    "instances": 1,
+    "lods": [
+     1116,
+     292,
+     292
+    ]
+   },
+   {
+    "id": "1bbcc54f-65ab-48ea-be4e-d111d2673cbe",
+    "approved": 2,
+    "revision": 3,
+    "key": "1bbcc54f-65ab-48ea-be4e-d111d2673cbe@3",
+    "name": "Riviera Roadster",
+    "instances": 1,
+    "lods": [
+     4012,
+     3592,
+     3592
+    ]
+   },
+   {
+    "id": "bbc8988e-0f9d-4878-881e-924075c05ac5",
+    "approved": 1,
+    "revision": 2,
+    "key": "bbc8988e-0f9d-4878-881e-924075c05ac5@2",
+    "name": "Roadster Bucket Seat",
+    "instances": 1,
+    "lods": [
+     592,
+     318,
+     130
+    ]
+   },
+   {
+    "id": "841cb28f-647f-4754-9d74-90b03097f9c4",
+    "approved": 1,
+    "revision": 2,
+    "key": "841cb28f-647f-4754-9d74-90b03097f9c4@2",
+    "name": "Roadster Roll Hoops",
+    "instances": 1,
+    "lods": [
+     1100,
+     454,
+     184
+    ]
+   },
+   {
+    "id": "14321374-7d69-4ca9-a725-c62d95e9292b",
+    "approved": 1,
+    "revision": 2,
+    "key": "14321374-7d69-4ca9-a725-c62d95e9292b@2",
+    "name": "Roadster Sport Steering",
+    "instances": 1,
+    "lods": [
+     864,
+     466,
+     326
+    ]
+   },
+   {
+    "id": "65e789fe-432d-448c-88a2-f476fb591ae9",
+    "approved": 2,
+    "revision": 3,
+    "key": "65e789fe-432d-448c-88a2-f476fb591ae9@3",
+    "name": "Safari Overlander",
+    "instances": 1,
+    "lods": [
+     3644,
+     2686,
+     2684
+    ]
+   },
+   {
+    "id": "537f4ba0-a816-4bac-88ff-9537b9ef7074",
+    "approved": 1,
+    "revision": 2,
+    "key": "537f4ba0-a816-4bac-88ff-9537b9ef7074@2",
+    "name": "Seven Fin Diffuser",
+    "instances": 1,
+    "lods": [
+     652,
+     222,
+     90
+    ]
+   },
+   {
+    "id": "74974627-cad8-4ced-87a8-24171cba7e3d",
+    "approved": 2,
+    "revision": 3,
+    "key": "74974627-cad8-4ced-87a8-24171cba7e3d@3",
+    "name": "V8 Muscle Fastback",
+    "instances": 1,
+    "lods": [
+     3440,
+     3220,
+     3220
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

@@ -1,0 +1,278 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-workshop",
+  "name": "Apex Rush / workshop / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-workshop"
+ },
+ "source": {
+  "world": "apex-props-workshop",
+  "revision": 2,
+  "worldHash": "fda161e999cff855b4b881719e9828ac27a86f7062fc7d20611e5b0cbc671350"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -57.270400047302246,
+   0,
+   -4
+  ],
+  "max": [
+   54.557401180267334,
+   8,
+   12.578499972820282
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "fda161e999cff855b4b881719e9828ac27a86f7062fc7d20611e5b0cbc671350",
+  "world.glb": "c43433e4169e727fdeb64cf3ecce6aa805dbf84a7a004f63baba1682774d46f0",
+  "props.glb": "5ff40dd4aadbb95911842ab6d27ad89de3dee75dc1b9b88a28db32dfd4812a39",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 22076,
+  "drawCalls": 14,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 14
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "b15f0ac9-fc19-4a6d-a013-7c67860e4f73",
+    "approved": 4,
+    "revision": 5,
+    "key": "b15f0ac9-fc19-4a6d-a013-7c67860e4f73@5",
+    "name": "Pit Box Sign",
+    "instances": 1,
+    "lods": [
+     1020,
+     222,
+     164
+    ]
+   },
+   {
+    "id": "92de34ad-1148-4ed0-aee5-49710ddb1531",
+    "approved": 5,
+    "revision": 6,
+    "key": "92de34ad-1148-4ed0-aee5-49710ddb1531@6",
+    "name": "Pit Drawer Chest",
+    "instances": 1,
+    "lods": [
+     2556,
+     446,
+     182
+    ]
+   },
+   {
+    "id": "64f913ee-0e89-4a78-9474-e865526aa148",
+    "approved": 4,
+    "revision": 5,
+    "key": "64f913ee-0e89-4a78-9474-e865526aa148@5",
+    "name": "Pit Epoxy Floor Section",
+    "instances": 1,
+    "lods": [
+     1572,
+     588,
+     240
+    ]
+   },
+   {
+    "id": "995645d8-e86b-45a3-ba45-3b819d42c222",
+    "approved": 4,
+    "revision": 5,
+    "key": "995645d8-e86b-45a3-ba45-3b819d42c222@5",
+    "name": "Pit Inspection Light",
+    "instances": 1,
+    "lods": [
+     796,
+     170,
+     68
+    ]
+   },
+   {
+    "id": "67a2b5c7-a8a2-48cb-bcf8-fde6252503ed",
+    "approved": 4,
+    "revision": 5,
+    "key": "67a2b5c7-a8a2-48cb-bcf8-fde6252503ed@5",
+    "name": "Pit Light Truss",
+    "instances": 1,
+    "lods": [
+     1796,
+     1124,
+     1124
+    ]
+   },
+   {
+    "id": "8b99541f-5fc1-4ad1-8307-e14bc32d6f15",
+    "approved": 4,
+    "revision": 5,
+    "key": "8b99541f-5fc1-4ad1-8307-e14bc32d6f15@5",
+    "name": "Pit Overhead LED Batten",
+    "instances": 1,
+    "lods": [
+     832,
+     164,
+     66
+    ]
+   },
+   {
+    "id": "bd63b687-7621-43e4-a669-ff928ec934a0",
+    "approved": 3,
+    "revision": 4,
+    "key": "bd63b687-7621-43e4-a669-ff928ec934a0@4",
+    "name": "Pit Roller Door",
+    "instances": 1,
+    "lods": [
+     1556,
+     408,
+     408
+    ]
+   },
+   {
+    "id": "461a1f02-418a-47fc-9d0b-f033b6ae8dd4",
+    "approved": 4,
+    "revision": 5,
+    "key": "461a1f02-418a-47fc-9d0b-f033b6ae8dd4@5",
+    "name": "Pit Service Bay",
+    "instances": 1,
+    "lods": [
+     1428,
+     460,
+     260
+    ]
+   },
+   {
+    "id": "7a2ca98b-12bf-483c-83ae-6c359c7e3972",
+    "approved": 4,
+    "revision": 5,
+    "key": "7a2ca98b-12bf-483c-83ae-6c359c7e3972@5",
+    "name": "Pit Sidewall Bay",
+    "instances": 1,
+    "lods": [
+     1068,
+     264,
+     144
+    ]
+   },
+   {
+    "id": "4de6e8e7-ffec-432e-9aa3-a6083a3c1d85",
+    "approved": 3,
+    "revision": 4,
+    "key": "4de6e8e7-ffec-432e-9aa3-a6083a3c1d85@4",
+    "name": "Pit Single Slick",
+    "instances": 1,
+    "lods": [
+     1356,
+     472,
+     192
+    ]
+   },
+   {
+    "id": "2e9c2d8d-45b4-4180-a382-dfb7d2524fc2",
+    "approved": 4,
+    "revision": 5,
+    "key": "2e9c2d8d-45b4-4180-a382-dfb7d2524fc2@5",
+    "name": "Pit Slick Stack",
+    "instances": 1,
+    "lods": [
+     3576,
+     1372,
+     558
+    ]
+   },
+   {
+    "id": "cf55c685-50ca-48f8-a2b1-dd7dd7f9bf73",
+    "approved": 4,
+    "revision": 5,
+    "key": "cf55c685-50ca-48f8-a2b1-dd7dd7f9bf73@5",
+    "name": "Pit Strip Light Post",
+    "instances": 1,
+    "lods": [
+     764,
+     52,
+     52
+    ]
+   },
+   {
+    "id": "a90209ec-3776-4b26-ae16-a37c25184cf5",
+    "approved": 4,
+    "revision": 5,
+    "key": "a90209ec-3776-4b26-ae16-a37c25184cf5@5",
+    "name": "Pit Tool Board",
+    "instances": 1,
+    "lods": [
+     2444,
+     628,
+     444
+    ]
+   },
+   {
+    "id": "ccabb8f1-d482-49eb-8006-aec045147474",
+    "approved": 4,
+    "revision": 5,
+    "key": "ccabb8f1-d482-49eb-8006-aec045147474@5",
+    "name": "Pit Window Bank",
+    "instances": 1,
+    "lods": [
+     1312,
+     176,
+     84
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

@@ -1,0 +1,434 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-jungle",
+  "name": "Apex Rush / jungle / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-jungle"
+ },
+ "source": {
+  "world": "apex-props-jungle",
+  "revision": 2,
+  "worldHash": "6dc08280503caa48679cfd254aa78c0634943d5d1f1dfa1815857515372b1aeb"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -56.25321888412017,
+   0,
+   -3.5019674014635864
+  ],
+  "max": [
+   59.00000009489297,
+   10.000578832800159,
+   27.095838179780866
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "6dc08280503caa48679cfd254aa78c0634943d5d1f1dfa1815857515372b1aeb",
+  "world.glb": "3e9aa141767e10a53d755a1a99f67f0672e590d9d5ce58ffd492df67965eeb18",
+  "props.glb": "99ecb32f5c26ca0653f180c229a7369bb47c6b6db21a086a5b05fcca60c9d73d",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 66016,
+  "drawCalls": 26,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 26
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "869e43a3-51b2-4112-a1cd-98adf9e33caa",
+    "approved": 4,
+    "revision": 5,
+    "key": "869e43a3-51b2-4112-a1cd-98adf9e33caa@5",
+    "name": "Angkor Processional Pier",
+    "instances": 1,
+    "lods": [
+     844,
+     200,
+     80
+    ]
+   },
+   {
+    "id": "b52ffd09-b3cc-487e-b479-a99ca46bdf6e",
+    "approved": 4,
+    "revision": 5,
+    "key": "b52ffd09-b3cc-487e-b479-a99ca46bdf6e@5",
+    "name": "Angkor Sanctuary",
+    "instances": 1,
+    "lods": [
+     2592,
+     132,
+     132
+    ]
+   },
+   {
+    "id": "fcd4b744-a100-4a0f-a943-967617a7e8f4",
+    "approved": 4,
+    "revision": 5,
+    "key": "fcd4b744-a100-4a0f-a943-967617a7e8f4@5",
+    "name": "Angkor Vine Lintel",
+    "instances": 1,
+    "lods": [
+     2208,
+     306,
+     306
+    ]
+   },
+   {
+    "id": "c656d40a-f25f-44fd-9a09-596721d6339c",
+    "approved": 4,
+    "revision": 5,
+    "key": "c656d40a-f25f-44fd-9a09-596721d6339c@5",
+    "name": "Bamboo Bridge Post",
+    "instances": 1,
+    "lods": [
+     2764,
+     502,
+     468
+    ]
+   },
+   {
+    "id": "9f9a3600-7f15-46b5-bda8-87ef7b33cc64",
+    "approved": 4,
+    "revision": 5,
+    "key": "9f9a3600-7f15-46b5-bda8-87ef7b33cc64@5",
+    "name": "Banyan Living Arch",
+    "instances": 1,
+    "lods": [
+     4008,
+     594,
+     594
+    ]
+   },
+   {
+    "id": "a0217195-7d9e-4aba-92ad-fa5a9ed2ffdc",
+    "approved": 4,
+    "revision": 5,
+    "key": "a0217195-7d9e-4aba-92ad-fa5a9ed2ffdc@5",
+    "name": "Canal Bamboo Wheel",
+    "instances": 1,
+    "lods": [
+     2944,
+     548,
+     222
+    ]
+   },
+   {
+    "id": "cc53362d-1671-4482-9801-b761f281ad25",
+    "approved": 5,
+    "revision": 6,
+    "key": "cc53362d-1671-4482-9801-b761f281ad25@6",
+    "name": "Canal Fruit Display",
+    "instances": 1,
+    "lods": [
+     2392,
+     180,
+     180
+    ]
+   },
+   {
+    "id": "3febc524-a472-4cdb-a953-3b82e73a9266",
+    "approved": 5,
+    "revision": 6,
+    "key": "3febc524-a472-4cdb-a953-3b82e73a9266@6",
+    "name": "Canal Lime Cargo",
+    "instances": 1,
+    "lods": [
+     4340,
+     852,
+     852
+    ]
+   },
+   {
+    "id": "14118960-da04-489e-95ec-6e8fbd26a536",
+    "approved": 4,
+    "revision": 6,
+    "key": "14118960-da04-489e-95ec-6e8fbd26a536@6",
+    "name": "Canal Lobster Claw Plant",
+    "instances": 1,
+    "lods": [
+     2332,
+     260,
+     260
+    ]
+   },
+   {
+    "id": "a83a053b-7d99-4e51-8c09-f749823e0d4f",
+    "approved": 4,
+    "revision": 5,
+    "key": "a83a053b-7d99-4e51-8c09-f749823e0d4f@5",
+    "name": "Canal Mill Spillway",
+    "instances": 1,
+    "lods": [
+     1128,
+     324,
+     202
+    ]
+   },
+   {
+    "id": "ca8b8335-d123-433c-8403-e451f0323312",
+    "approved": 5,
+    "revision": 6,
+    "key": "ca8b8335-d123-433c-8403-e451f0323312@6",
+    "name": "Canal Produce Canoe",
+    "instances": 1,
+    "lods": [
+     1468,
+     264,
+     172
+    ]
+   },
+   {
+    "id": "0029352b-3dd1-4080-8439-f0ea533c3507",
+    "approved": 3,
+    "revision": 4,
+    "key": "0029352b-3dd1-4080-8439-f0ea533c3507@4",
+    "name": "Canal Scarlet Macaw",
+    "instances": 1,
+    "lods": [
+     2380,
+     472,
+     472
+    ]
+   },
+   {
+    "id": "486311be-f93e-4529-afd9-1e01e242979e",
+    "approved": 4,
+    "revision": 5,
+    "key": "486311be-f93e-4529-afd9-1e01e242979e@5",
+    "name": "Canal Stilt House",
+    "instances": 1,
+    "lods": [
+     1728,
+     140,
+     56
+    ]
+   },
+   {
+    "id": "6fb35085-983c-49fd-bb45-e8f79c147d79",
+    "approved": 4,
+    "revision": 5,
+    "key": "6fb35085-983c-49fd-bb45-e8f79c147d79@5",
+    "name": "Canal Torch",
+    "instances": 1,
+    "lods": [
+     1124,
+     210,
+     206
+    ]
+   },
+   {
+    "id": "3ad7b38a-20d9-4a32-85e4-8c023c772766",
+    "approved": 5,
+    "revision": 6,
+    "key": "3ad7b38a-20d9-4a32-85e4-8c023c772766@6",
+    "name": "Exchange Store Hut",
+    "instances": 1,
+    "lods": [
+     3600,
+     384,
+     236
+    ]
+   },
+   {
+    "id": "804b11e8-69aa-46b4-99ed-fcaf5c0afa2a",
+    "approved": 5,
+    "revision": 6,
+    "key": "804b11e8-69aa-46b4-99ed-fcaf5c0afa2a@6",
+    "name": "Floating Market Canopy",
+    "instances": 1,
+    "lods": [
+     2404,
+     126,
+     80
+    ]
+   },
+   {
+    "id": "ead3f57b-8352-4956-9301-203faa1bf67f",
+    "approved": 4,
+    "revision": 5,
+    "key": "ead3f57b-8352-4956-9301-203faa1bf67f@5",
+    "name": "Floating Market Vendor",
+    "instances": 1,
+    "lods": [
+     1824,
+     286,
+     286
+    ]
+   },
+   {
+    "id": "3cb0ee4d-271d-4790-b12a-56b328e35fbf",
+    "approved": 5,
+    "revision": 6,
+    "key": "3cb0ee4d-271d-4790-b12a-56b328e35fbf@6",
+    "name": "Fruit Exchange Lamp",
+    "instances": 1,
+    "lods": [
+     2360,
+     787,
+     302
+    ]
+   },
+   {
+    "id": "814245ca-3430-42f4-bc05-f5b0daca9d41",
+    "approved": 5,
+    "revision": 6,
+    "key": "814245ca-3430-42f4-bc05-f5b0daca9d41@6",
+    "name": "Hanging Jungle Vines",
+    "instances": 1,
+    "lods": [
+     2268,
+     254,
+     103
+    ]
+   },
+   {
+    "id": "50d2668b-2744-4a2d-b523-e7d1bd7b39f9",
+    "approved": 4,
+    "revision": 5,
+    "key": "50d2668b-2744-4a2d-b523-e7d1bd7b39f9@5",
+    "name": "Jungle Elephant",
+    "instances": 1,
+    "lods": [
+     4712,
+     606,
+     242
+    ]
+   },
+   {
+    "id": "a31a445e-929e-48b0-b4b9-30fddb799ab7",
+    "approved": 5,
+    "revision": 6,
+    "key": "a31a445e-929e-48b0-b4b9-30fddb799ab7@6",
+    "name": "Jungle Fruit Crate",
+    "instances": 1,
+    "lods": [
+     4032,
+     688,
+     688
+    ]
+   },
+   {
+    "id": "8f336bbe-6b60-44d3-9a65-6239c0c109ba",
+    "approved": 5,
+    "revision": 6,
+    "key": "8f336bbe-6b60-44d3-9a65-6239c0c109ba@6",
+    "name": "Jungle Fruit Exchange",
+    "instances": 1,
+    "lods": [
+     3016,
+     320,
+     320
+    ]
+   },
+   {
+    "id": "b6d7ca1f-3e0f-4c7a-ad9a-b21ac9b2dae0",
+    "approved": 3,
+    "revision": 4,
+    "key": "b6d7ca1f-3e0f-4c7a-ad9a-b21ac9b2dae0@4",
+    "name": "Karst Moss Spire",
+    "instances": 1,
+    "lods": [
+     1352,
+     426,
+     374
+    ]
+   },
+   {
+    "id": "f8e686cf-15c5-4a56-852a-a20b4fc9c8fb",
+    "approved": 3,
+    "revision": 4,
+    "key": "f8e686cf-15c5-4a56-852a-a20b4fc9c8fb@4",
+    "name": "River Banyan",
+    "instances": 1,
+    "lods": [
+     4064,
+     878,
+     586
+    ]
+   },
+   {
+    "id": "ae48e45d-86f8-4dbb-a718-9f558cf9cd6a",
+    "approved": 4,
+    "revision": 5,
+    "key": "ae48e45d-86f8-4dbb-a718-9f558cf9cd6a@5",
+    "name": "Temple Guardian Mask",
+    "instances": 1,
+    "lods": [
+     1680,
+     252,
+     252
+    ]
+   },
+   {
+    "id": "c78fb473-fe65-4b11-94fb-246dce0f873b",
+    "approved": 3,
+    "revision": 4,
+    "key": "c78fb473-fe65-4b11-94fb-246dce0f873b@4",
+    "name": "Tropical Spring Falls",
+    "instances": 1,
+    "lods": [
+     2452,
+     308,
+     308
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

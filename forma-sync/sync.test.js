@@ -44,6 +44,17 @@ const data = read(new URL('./sole.json', import.meta.url))
 for (const course of courses) test(course + ' package', () => {
   const data = read(new URL('./' + course + '.json', import.meta.url))
   assert.deepEqual(Object.keys(data), [...models[course]].sort())
+  const map=read(new URL('../forma.config.json',import.meta.url)).maps.find(m=>m.id==='props-'+course)
+  assert.ok(map)
+  const world=read(new URL('../'+map.pack+'/world.json',import.meta.url))
+  assert.equal(world.id,map.world.id)
+  assert.equal(world.revision,map.world.revision)
+  assert.equal(world.props.length,Object.keys(data).length)
+  for(const p of world.props){
+    const model=data[p.name]
+    assert.ok(model,p.name)
+    assert.deepEqual(p.ref,{asset:model.id,mode:'pinned',revision:model.revision})
+  }
   assert.equal(new Set(Object.values(data).map(a => a.id)).size, Object.keys(data).length)
   for (const {revision, lods} of Object.values(data)) {
     assert.ok(Number.isInteger(revision) && revision > 0)

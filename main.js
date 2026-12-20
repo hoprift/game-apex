@@ -80,7 +80,7 @@ await Promise.all([prepareForma('fleet'),prepareForma('lobby')])
 const player=car(0xf30935,true)
 const lobby=createLobby(player,(move,start)=>sound?cues?.emote(move,start):undefined)
 scene.add(player)
-const visuals=raceGraphics(renderer,scene,camera,sun,player)
+const visuals=raceGraphics(renderer,scene,camera,sun,player,ambient)
 const sparks=driftSparks(player)
 const fleet=[]
 function ensureFleet(count){
@@ -124,6 +124,7 @@ function buildWorld(){
   resources.forEach(r=>r.dispose())
  }
  landscape=new T.Group()
+ landscape.userData.course=course.id
  landscape.matrixAutoUpdate=false
  scene.add(landscape)
  const night=course.zone===4||course.zone===13
@@ -132,8 +133,6 @@ function buildWorld(){
  scene.fog.color.setHex(course.fog)
  scene.fog.density=['savanna','cairo'].includes(course.id)?.00158:course.id==='rio'?.00185:['sole','leipzig','dubai'].includes(course.id)?.00235:course.zone===10?.0031:.0046
  ambient.color.setHex(night?0xa9b8ff:0xffffff)
- sun.color.setHex(course.zone===10?0xf5f8ff:night?0xff96c2:course.zone===7?0xff7458:course.zone===5?0xffdfae:course.zone===1?0xfffaff:0xffcab1)
- sun.intensity=night?1.35:2.1
  sun.position.set(-5,9,-6)
  ambient.groundColor.setHex(0x98bbee);ambient.intensity=1.65
  if(course.id==='rio')sunset(sun,ambient)
@@ -142,7 +141,7 @@ function buildWorld(){
  sky=paint(landscape)
  visuals.configure(prefs.graphics,landscape)
  // Start compilation during course selection, before the countdown.
- const selection=graphicsProfile(prefs.graphics).bloom?scene:player
+ const selection=visuals.style.bloom?scene:player
  if(selection===player)renderer.compileAsync(landscape,camera,scene).catch(error=>console.warn('Track warmup',error))
  renderer.compileAsync(selection,camera,scene).catch(error=>console.warn('Course warmup',error))
  builtCourse=course;builtAssets=assets;builtSpecials=specials
@@ -836,7 +835,7 @@ function render(dt){
  if(course.zone===0){
   const night=nightfall(driver.time)
   scene.fog.color.setHex(course.fog).lerp(nightFog,night)
-  sun.intensity=2.1-1.6*night
+  sun.intensity=(2.1-1.6*night)*visuals.style.sunIntensity
   ambient.color.setHex(0xffffff).lerp(nightAmbient,night)
  }
  const reaction=mode==='race'||mode==='replay'||mode==='paused'
@@ -886,9 +885,10 @@ function render(dt){
  audio?.update(driver,bots,driver.gear===-1?(controls.has('s')||controls.brake)&&!controls.has('w'):driver.prevGas>0,mode,sound,rank,replay)
  visuals.update(dt,driver,bots,roadFinish(driver)==='wet',mode==='race'&&(keys.has('s')||controls.brake>0),flying?camera.position:player.position)
  try{
-  if(mode==='race')drawSpeed(scene,camera,driver,graphicsProfile(prefs.graphics).bloom,prefs.graphics!=='low',prefs.streaks&&!reducedMotion.matches)
+  visuals.direct.value=mode!=='race'||!visuals.style.ao
+  if(mode==='race')drawSpeed(scene,camera,driver,visuals.style.bloom,prefs.graphics!=='low',prefs.streaks&&!reducedMotion.matches,visuals.style)
   else renderer.render(scene,camera)
- }finally{visuals.restore()}
+ }finally{visuals.direct.value=true;visuals.restore()}
  if(mode==='intro'&&!online&&goAt===undefined)goAt=performance.now()+introMs+countdownMs
  if(online&&(mode==='race'||mode==='count'))drawNames()
 }

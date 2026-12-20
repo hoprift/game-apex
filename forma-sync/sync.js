@@ -27,7 +27,8 @@ async function generator() {
   const loader = register({namespace: 'racing-sole'})
   const load = file => loader.import('./' + file, pathToFileURL(join(studio, 'package.json')).href)
   try {
-    const {optimized, dispose} = await load('quality.ts')
+    const {dispose} = await load('quality.ts')
+    const {optimized} = await load('src/game/racing-lod.ts')
     const {entry} = await load('catalog.ts')
     const {assetMeta} = await load('src/core/meta.ts')
     return {optimized, dispose, entry, assetMeta}
@@ -36,7 +37,28 @@ async function generator() {
   }
 }
 
+// A synchronized prop collection pins the recipes used to generate all
+// three racing LODs, including animated subassemblies. Standalone test
+// libraries and courses without a collection keep their approval workflow.
+function collectionPins(library, course) {
+  if (!paths || resolve(library) !== resolve(paths.library)) return
+  const config = optional(join(directory,'../forma.config.json'))
+  const map = config && JSON.parse(config).maps.find(m => m.id === 'props-'+course)
+  if (!map) return
+  const world = JSON.parse(read(join(directory,'..',map.pack,'world.json')))
+  if (world.id !== map.world.id || world.revision !== map.world.revision)
+    throw Error('Stale Forma collection for '+course)
+  const pins = new Map()
+  for (const {ref} of world.props) {
+    if (ref?.mode !== 'pinned' || !Number.isInteger(ref.revision) || pins.has(ref.asset))
+      throw Error('Invalid Forma pin for '+course)
+    pins.set(ref.asset, ref.revision)
+  }
+  return pins
+}
+
 function plan(library, assetMeta, course) {
+  const pins = collectionPins(library, course)
   const legacy = JSON.parse(read(join(directory, 'legacy.json')))
   const selected = new Map()
   for (const [name, id] of candidates(library, course)) {
@@ -44,10 +66,12 @@ function plan(library, assetMeta, course) {
     const meta = raw === undefined ? {id} : assetMeta.parse(JSON.parse(raw))
     if (meta.id !== id) throw Error('Wrong metadata for ' + name)
     const baseline = legacy[name]?.id === id ? legacy[name].revision : undefined
-    const approved = Object.hasOwn(meta.courseApprovals ?? {}, course) ? meta.courseApprovals[course] : meta.approvedRevision
+    if (pins && !pins.has(id)) throw Error('Missing Forma pin for '+name)
+    const approved = pins ? pins.get(id) : Object.hasOwn(meta.courseApprovals ?? {}, course) ? meta.courseApprovals[course] : meta.approvedRevision
     const revision = approved ?? baseline
     if (revision) selected.set(name, {id, revision, baseline, approved: !!approved})
   }
+  if (pins && pins.size !== selected.size) throw Error("Unexpected Forma pin for "+course)
   return selected
 }
 

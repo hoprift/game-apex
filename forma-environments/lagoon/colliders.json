@@ -1,0 +1,25 @@
+{
+ "units": "m",
+ "up": "y",
+ "note": "c = centre, s = full size (box, cylinder), yaw around +y, tilt around local x before yaw (radians). convex: points in world space. heightfield/trimesh: terrain (see terrain/manifest.json).",
+ "colliders": [
+  {
+   "id": "col1",
+   "src": "ground",
+   "shape": "box",
+   "c": [
+    0,
+    -0.1,
+    0
+   ],
+   "s": [
+    160,
+    0.2,
+    160
+   ],
+   "yaw": 0,
+   "trigger": false,
+   "level": 0
+  }
+ ]
+}

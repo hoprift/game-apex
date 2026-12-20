@@ -1,0 +1,447 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-atlantis",
+  "name": "Apex Rush / atlantis / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-atlantis"
+ },
+ "source": {
+  "world": "apex-props-atlantis",
+  "revision": 2,
+  "worldHash": "a52af7b0c5a5adabda1fdee0d72fffe9a44a7753fdc0b217b27954345f4ea2f5"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -55.49795008025323,
+   0,
+   -3.2982011933908733
+  ],
+  "max": [
+   58.58615176766653,
+   10.001872795807474,
+   26.245814561843872
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "a52af7b0c5a5adabda1fdee0d72fffe9a44a7753fdc0b217b27954345f4ea2f5",
+  "world.glb": "1b956d4c882f6d8387ee573046430dfa79ba0c5cae6a5cf88910ec1092908fca",
+  "props.glb": "e0c975eab86473e1c0ec0dc11ad75af124fb7116e52e61c022df02bb4626aaf5",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 59534,
+  "drawCalls": 27,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 27
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "dcff0cca-5d17-49ab-949c-8ecaf525b6a4",
+    "approved": 4,
+    "revision": 5,
+    "key": "dcff0cca-5d17-49ab-949c-8ecaf525b6a4@5",
+    "name": "Amber Shoal Fish",
+    "instances": 1,
+    "lods": [
+     2740,
+     416,
+     416
+    ]
+   },
+   {
+    "id": "7899b284-06de-49ab-85d9-cc5904d388ac",
+    "approved": 4,
+    "revision": 5,
+    "key": "7899b284-06de-49ab-85d9-cc5904d388ac@5",
+    "name": "Atlantis Avenue Beacon",
+    "instances": 1,
+    "lods": [
+     1488,
+     360,
+     360
+    ]
+   },
+   {
+    "id": "1274bb87-0944-4415-86f5-b99fb13c7754",
+    "approved": 4,
+    "revision": 5,
+    "key": "1274bb87-0944-4415-86f5-b99fb13c7754@5",
+    "name": "Atlantis Fluted Column",
+    "instances": 1,
+    "lods": [
+     2896,
+     716,
+     716
+    ]
+   },
+   {
+    "id": "a8caacd4-3b46-46a0-b29b-a74110996d86",
+    "approved": 4,
+    "revision": 5,
+    "key": "a8caacd4-3b46-46a0-b29b-a74110996d86@5",
+    "name": "Atlantis Gallery Marker",
+    "instances": 1,
+    "lods": [
+     1440,
+     508,
+     508
+    ]
+   },
+   {
+    "id": "6121b484-3b23-4671-960b-c18fbc15f951",
+    "approved": 5,
+    "revision": 6,
+    "key": "6121b484-3b23-4671-960b-c18fbc15f951@6",
+    "name": "Atlantis Jar",
+    "instances": 1,
+    "lods": [
+     3366,
+     1182,
+     480
+    ]
+   },
+   {
+    "id": "a0a78aa1-2900-4f58-b698-8a967b73e932",
+    "approved": 4,
+    "revision": 5,
+    "key": "a0a78aa1-2900-4f58-b698-8a967b73e932@5",
+    "name": "Atlantis Liner Drum Row",
+    "instances": 1,
+    "lods": [
+     2428,
+     394,
+     230
+    ]
+   },
+   {
+    "id": "5850574c-9f4f-495a-a238-d3600f64e5f0",
+    "approved": 4,
+    "revision": 5,
+    "key": "5850574c-9f4f-495a-a238-d3600f64e5f0@5",
+    "name": "Atlantis Liner Funnel",
+    "instances": 1,
+    "lods": [
+     1144,
+     468,
+     468
+    ]
+   },
+   {
+    "id": "3a14715f-9a3d-411a-bd8d-339a8b1d7576",
+    "approved": 5,
+    "revision": 6,
+    "key": "3a14715f-9a3d-411a-bd8d-339a8b1d7576@6",
+    "name": "Atlantis Liner Lifeboat",
+    "instances": 1,
+    "lods": [
+     1188,
+     228,
+     228
+    ]
+   },
+   {
+    "id": "75d545d9-9ce6-4435-bb9e-6551e2a69f85",
+    "approved": 3,
+    "revision": 4,
+    "key": "75d545d9-9ce6-4435-bb9e-6551e2a69f85@4",
+    "name": "Atlantis Liner Light Beam",
+    "instances": 1,
+    "lods": [
+     1368,
+     302,
+     122
+    ]
+   },
+   {
+    "id": "1102077e-d9fe-4375-9b77-4d1ffa0e9f3d",
+    "approved": 3,
+    "revision": 4,
+    "key": "1102077e-d9fe-4375-9b77-4d1ffa0e9f3d@4",
+    "name": "Atlantis Liner Porthole",
+    "instances": 1,
+    "lods": [
+     1200,
+     232,
+     232
+    ]
+   },
+   {
+    "id": "02917037-4b28-4b9b-b9d5-4ff4a4647dd0",
+    "approved": 3,
+    "revision": 4,
+    "key": "02917037-4b28-4b9b-b9d5-4ff4a4647dd0@4",
+    "name": "Atlantis Liner Rib",
+    "instances": 1,
+    "lods": [
+     504,
+     124,
+     50
+    ]
+   },
+   {
+    "id": "7d867380-6c43-4f0b-8051-1db05666dfb1",
+    "approved": 5,
+    "revision": 6,
+    "key": "7d867380-6c43-4f0b-8051-1db05666dfb1@6",
+    "name": "Atlantis Palace Colonnade",
+    "instances": 1,
+    "lods": [
+     2580,
+     1020,
+     416
+    ]
+   },
+   {
+    "id": "b0d2c835-9995-470f-a4b8-ffc19efe3706",
+    "approved": 4,
+    "revision": 5,
+    "key": "b0d2c835-9995-470f-a4b8-ffc19efe3706@5",
+    "name": "Atlantis Pearl Shrine",
+    "instances": 1,
+    "lods": [
+     2832,
+     522,
+     522
+    ]
+   },
+   {
+    "id": "0e062be9-b112-4032-9959-0b7feec19f00",
+    "approved": 4,
+    "revision": 5,
+    "key": "0e062be9-b112-4032-9959-0b7feec19f00@5",
+    "name": "Atlantis Pressure Lock",
+    "instances": 1,
+    "lods": [
+     912,
+     100,
+     100
+    ]
+   },
+   {
+    "id": "df860b4d-e4af-4eb6-96e5-2713ba6c653f",
+    "approved": 4,
+    "revision": 5,
+    "key": "df860b4d-e4af-4eb6-96e5-2713ba6c653f@5",
+    "name": "Atlantis Processional Steps",
+    "instances": 1,
+    "lods": [
+     976,
+     284,
+     116
+    ]
+   },
+   {
+    "id": "8281b2c6-ebc1-4653-8ff1-8ceb7da11fd6",
+    "approved": 4,
+    "revision": 5,
+    "key": "8281b2c6-ebc1-4653-8ff1-8ceb7da11fd6@5",
+    "name": "Atlantis Reef Arch",
+    "instances": 1,
+    "lods": [
+     1608,
+     220,
+     88
+    ]
+   },
+   {
+    "id": "490e7012-f0c0-4521-a8c4-7e4d9b34788a",
+    "approved": 4,
+    "revision": 5,
+    "key": "490e7012-f0c0-4521-a8c4-7e4d9b34788a@5",
+    "name": "Atlantis Reef Fan",
+    "instances": 1,
+    "lods": [
+     2856,
+     486,
+     420
+    ]
+   },
+   {
+    "id": "9d504842-a0a0-4118-b476-c32cba0147ca",
+    "approved": 4,
+    "revision": 5,
+    "key": "9d504842-a0a0-4118-b476-c32cba0147ca@5",
+    "name": "Atlantis Research Drum",
+    "instances": 1,
+    "lods": [
+     2316,
+     448,
+     448
+    ]
+   },
+   {
+    "id": "db046db3-6095-4329-b9c6-dfba9079a84d",
+    "approved": 4,
+    "revision": 5,
+    "key": "db046db3-6095-4329-b9c6-dfba9079a84d@5",
+    "name": "Atlantis Seal Wheel",
+    "instances": 1,
+    "lods": [
+     2672,
+     570,
+     232
+    ]
+   },
+   {
+    "id": "82fdea78-63a9-4d90-96c9-7e477d9502db",
+    "approved": 3,
+    "revision": 4,
+    "key": "82fdea78-63a9-4d90-96c9-7e477d9502db@4",
+    "name": "Atlantis Shell Palace",
+    "instances": 1,
+    "lods": [
+     3012,
+     466,
+     190
+    ]
+   },
+   {
+    "id": "3ca08bac-31e6-40b1-96b4-411348a939ab",
+    "approved": 5,
+    "revision": 6,
+    "key": "3ca08bac-31e6-40b1-96b4-411348a939ab@6",
+    "name": "Atlantis Survey Sub",
+    "instances": 1,
+    "lods": [
+     2880,
+     682,
+     682
+    ]
+   },
+   {
+    "id": "0e85b556-7e11-453b-aaa9-c75b2623e0d7",
+    "approved": 4,
+    "revision": 5,
+    "key": "0e85b556-7e11-453b-aaa9-c75b2623e0d7@5",
+    "name": "Atlantis Transfer Tube",
+    "instances": 1,
+    "lods": [
+     1056,
+     300,
+     192
+    ]
+   },
+   {
+    "id": "09fe1bdd-9694-4098-954d-261cfcfd5698",
+    "approved": 4,
+    "revision": 5,
+    "key": "09fe1bdd-9694-4098-954d-261cfcfd5698@5",
+    "name": "Atlantis Upper Cabin Bay",
+    "instances": 1,
+    "lods": [
+     1032,
+     146,
+     58
+    ]
+   },
+   {
+    "id": "9236ec01-ff88-4a3f-b2cf-17c17a19aed0",
+    "approved": 4,
+    "revision": 5,
+    "key": "9236ec01-ff88-4a3f-b2cf-17c17a19aed0@5",
+    "name": "Grotto Kraken",
+    "instances": 1,
+    "lods": [
+     4900,
+     950,
+     386
+    ]
+   },
+   {
+    "id": "0af22dd7-90d8-4901-b404-d482ec8a0715",
+    "approved": 4,
+    "revision": 6,
+    "key": "0af22dd7-90d8-4901-b404-d482ec8a0715@6",
+    "name": "Ivory Tip Coral",
+    "instances": 1,
+    "lods": [
+     4200,
+     1748,
+     712
+    ]
+   },
+   {
+    "id": "9eb9df5f-8de5-47f1-97dd-788fc07fb876",
+    "approved": 4,
+    "revision": 5,
+    "key": "9eb9df5f-8de5-47f1-97dd-788fc07fb876@5",
+    "name": "Lagoon Manta",
+    "instances": 1,
+    "lods": [
+     3800,
+     473,
+     469
+    ]
+   },
+   {
+    "id": "65682639-b5fb-4e1a-93fd-9e5ca2b1b194",
+    "approved": 3,
+    "revision": 4,
+    "key": "65682639-b5fb-4e1a-93fd-9e5ca2b1b194@4",
+    "name": "Reef Shark",
+    "instances": 1,
+    "lods": [
+     2140,
+     418,
+     418
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

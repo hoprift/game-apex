@@ -1,0 +1,909 @@
+Paket;Modell;Forma-ID;Revision;LOD0;LOD1;LOD2
+cairo;Cairo Bunting;fb9d5c4e-9392-4110-a471-9acd8aac699d;4;1524;428;175
+cairo;Cairo Cafe;066ef299-0702-49f2-a8c5-35d0c25670e7;5;3632;1204;490
+cairo;Cairo Carpet Shop;a36d3d9c-b129-4002-8077-3c6c0715bac1;5;4728;1542;628
+cairo;Cairo Citadel Mosque;1d67119f-c701-47b2-9905-c1813d6ece98;5;3284;746;303
+cairo;Cairo Clay Jars;256eb148-03c8-4d79-83f4-bbb9d79d8c3b;4;1536;764;308
+cairo;Cairo Date Palm;6b348fd2-1dff-4dc4-b09c-12c2982a083f;3;1380;572;233
+cairo;Cairo Desert Falcon;d4cfacd0-02b1-4e8d-afb1-65f0ec134cd3;3;1744;288;117
+cairo;Cairo Desert Grass;0d129f8a-a214-4cb4-8d4e-b123049309a7;3;672;362;146
+cairo;Cairo Desert Pavilion;48b2802b-e17c-4a8d-9b08-5ef851a6e0ba;5;2816;756;308
+cairo;Cairo Desert Rover;806ee517-1470-4eba-817a-742e91122ef0;5;3588;1000;406
+cairo;Cairo Desert Standard;c3db034f-47e2-4a45-bb0f-ca3aad85b6fa;5;1072;142;58
+cairo;Cairo Dovecote;5d847ff4-3e09-42b9-b1da-60728cde08d1;4;4660;2454;999
+cairo;Cairo Downtown;50861c6d-39d8-4ab7-b8ab-6d1ff669fb27;4;4204;1452;592
+cairo;Cairo Dromedary;e2338573-617e-4430-961f-7c0944d38b9f;4;4792;1081;430
+cairo;Cairo Felucca;c38fbf32-287b-471b-bdbf-f46ac7fcbd2e;4;744;298;117
+cairo;Cairo Fishing Jetty;d0b3533a-fba9-453d-95d1-c607d43ec542;4;4924;1171;472
+cairo;Cairo Fishing Skiff;c644047b-0742-43b1-b309-4fe21c40f79d;4;3572;806;326
+cairo;Cairo Giza Pyramid;0e734ea0-bd19-4196-9d1a-61dfb1767e41;4;728;268;110
+cairo;Cairo Great Sphinx;ccaf9271-0f62-431a-94f3-d7d7a200a547;4;4624;1858;756
+cairo;Cairo Lantern;61ba39a7-3430-4731-82b1-f6889d6e67e7;4;1040;210;85
+cairo;Cairo Lotus;2618071b-8b61-422f-a376-4e38264aa522;4;3004;1036;416
+cairo;Cairo Lotus Gate;df98299d-0295-4855-ac52-1ae7da6190fe;4;4532;1426;580
+cairo;Cairo Metro;b9399bfd-b007-4024-9224-b6d3e75d7ad9;4;2164;614;250
+cairo;Cairo Metro Pier;affd3410-4151-4950-8cd6-f00b14c9f818;4;384;102;42
+cairo;Cairo Nile Angler;0151a12a-90cb-45ba-b205-b9f100615a0e;5;2268;539;213
+cairo;Cairo Nile Fig;0ea92adb-2ea7-46b3-8469-9785f0fc63b4;3;2140;378;154
+cairo;Cairo Nile Heron;244a4b2d-6a77-4dea-bb66-3b2688d55856;4;3036;666;260
+cairo;Cairo Nile Houseboat;b1b96b2e-8ff6-4012-bf95-21930b9bbe97;5;3444;1547;629
+cairo;Cairo Nubian House;711d4cf2-1e96-48c9-8eca-45d7794bb2fc;4;2884;764;310
+cairo;Cairo Oasis Spring;4fc2e528-101e-4a4d-8944-87e2e2ae49c2;4;2208;638;260
+cairo;Cairo Obelisk;f873c260-528a-4e46-a1db-8d3db00f401e;4;1300;460;186
+cairo;Cairo Palm Planter;983e1530-1f81-4fd6-be6e-cfc22c02399b;3;1576;473;192
+cairo;Cairo Papyrus;39bc4a39-bfb9-450e-b19e-0aa7fe6aacc6;4;1652;438;177
+cairo;Cairo Pigeon;2b6666f0-cb33-4b5f-a45c-380dfa2ab398;3;1840;344;140
+cairo;Cairo Reed Bed;53008d45-551b-4f3d-a98a-ddccc6577f8b;4;2900;964;392
+cairo;Cairo Rope Barrier;78ba5e08-dd71-4439-8bfa-5bd7807fb8be;4;876;122;50
+cairo;Cairo Rug;b6f7b8a0-12bc-419b-9401-0a6e3242e11e;4;802;432;176
+cairo;Cairo Ruined Wall;74cb1bc6-b83f-44e8-9feb-0089954ed6f6;4;2480;1218;496
+cairo;Cairo Sandstone Stack;719c5a15-2ce3-4a2d-bee2-3720e9db307d;4;1128;396;88
+cairo;Cairo Spectator;33b683d5-8164-407c-99bc-3d9cdd10b2da;4;1904;386;157
+cairo;Cairo Spice Stall;b4845e4a-1ade-4623-9c2d-f305a45590fb;5;4840;1428;1138
+cairo;Cairo Sunrise Balloon;96ea2f5d-5e71-4599-aeb3-da611ed82d9f;5;1640;678;275
+cairo;Cairo Taxi;bf3be074-5156-447a-b607-98fd3df0f080;3;2724;822;334
+cairo;Cairo Terrace;085d9f68-fe47-4c57-8d45-1ab8b8ce3758;5;2628;410;166
+cairo;Cairo Tower;357d7cdc-830a-43db-96a0-eaffedb26b08;5;4360;1515;617
+cairo;Cairo Vendor;383700d4-1356-4249-937b-4d25fa982a1c;4;2340;486;197
+cairo;Cairo Viaduct;cb4a6c84-9f1d-438d-baa7-c8aee3b21252;4;1736;660;268
+cairo;Cairo Visitors;6397387a-8162-48a8-83f6-f4ad412ad99f;4;3240;768;313
+coast2;Bay Bridge Beacon Pier;98384766-0e33-4c16-8f52-82ee64c0dd24;4;552;138;56
+coast2;Bay Bridge Leaf;5ffc24e4-d60d-4965-95aa-63a257d3a8bc;4;2664;868;352
+coast2;Bay Bridge Side Beam;d7576678-4f37-4206-b152-ab7f4e9357e8;3;800;414;168
+coast2;Bay Hotel Exit Beam;7bbf6748-8b55-41b6-bcfc-2f96a13e0183;4;1616;596;242
+coast2;Bay Jump Abutment;6cff0aea-c52f-4e63-8bf2-437f6a051c7c;4;600;168;88
+coast2;Coast Agave;f73cd7e2-54cc-4752-9d00-8baf575a32ec;3;590;200;200
+coast2;Coast Aquarium Tunnel;38bace76-ac16-4de6-8377-177cf493d7a7;4;1668;680;276
+coast2;Coast Banner Plane;536948c7-856e-41f9-b789-64f67b78bfe9;5;1456;336;134
+coast2;Coast Bougainvillea Apricot;efab4a2d-c4cd-46b0-82cf-e90781021ce0;3;1420;766;312
+coast2;Coast Bougainvillea Rosa;42d9becf-8c8d-4b82-a265-1e2f339cbe68;3;1420;766;312
+coast2;Coast Boulevard Planter;77ca5483-bf36-479f-9603-03ea8226272b;3;992;96;76
+coast2;Coast Bypass Hotel Bay;43c05976-3bf2-48c3-b99e-8fdd987a1aa6;5;1476;536;218
+coast2;Coast Cabana;632beb5c-64d9-46ce-bebd-fc1a81354012;5;1528;482;196
+coast2;Coast Cafe Set;1658aeda-3822-46a1-99e6-a1e388b2a4c7;5;1816;570;232
+coast2;Coast Club Gallery;98da4838-8a01-4120-9c79-88305dbf8200;3;564;200;80
+coast2;Coast Club Locker;3cdfda76-ee78-4338-8596-a3e2e559b5b9;4;1480;246;100
+coast2;Coast Coral Fins;9e1e1d5d-0fc3-4844-89b3-bd10b012c132;4;1660;628;256
+coast2;Coast Dancer Azure;a6ce50e3-70a1-4f89-be5f-b32a57bb3a0e;4;2836;600;270
+coast2;Coast Dancer Berry;c21cd7d7-6266-402a-aedf-6e170df50012;4;2684;580;262
+coast2;Coast Dancer Lime;be8f54a0-33da-4ddc-84c8-548aae884cb6;5;1300;346;166
+coast2;Coast Dancer Mango;82bb565b-fc05-4b08-ad6b-77c124d20acd;4;2684;580;262
+coast2;Coast Day Sailer;0224144f-5440-43b8-b9fc-22f18eab8109;5;2316;693;278
+coast2;Coast Dolphin;c453d0c9-eb95-46ad-b2f7-c566e0631d30;4;2908;533;216
+coast2;Coast Drum Hotel;46cdb20f-e282-409e-9487-acd81fb83ca3;5;2444;934;380
+coast2;Coast Festival Deck;4d311269-2b9f-4f28-b692-62cef753f774;3;208;76;64
+coast2;Coast Festival Lights;841d9176-bf6e-4b61-9ff0-e45979cf8295;5;1868;720;292
+coast2;Coast Flight Banner;9c68cb30-cb2a-4ec0-bd0d-8fe2d6d627a2;4;2428;706;286
+coast2;Coast Fuel Plaza;3a221883-3489-41fe-8ed1-f7697934ab34;4;1604;640;260
+coast2;Coast Fuel Pump;f5b274aa-cc1f-4ce3-b701-a7adecf64dec;4;1372;240;98
+coast2;Coast Gas Pylon;092f5092-1130-4157-a7ca-b3645de0511d;4;1132;402;164
+coast2;Coast Hotel Porte Cochere;f1d2b2ce-f1d5-44b3-ac2e-fd8c78e98ba5;5;1008;358;146
+coast2;Coast Jet Rider;47350d69-c98d-43fb-b831-a36bbb8830ad;4;1316;264;94
+coast2;Coast Jet Ski;6702cadf-75a4-4b86-92f6-985bf430c807;4;1420;310;126
+coast2;Coast Lap Pool;d6fda092-5589-4913-a383-926cfe4db5a5;5;1552;747;300
+coast2;Coast Lowrider Cherry;5c6cf143-4bbe-4166-a925-ee3eef14eb87;4;2628;778;316
+coast2;Coast Lowrider Honey;e810a89c-b9f2-4064-97d2-bf2b11471980;4;2672;786;318
+coast2;Coast Lowrider Lagoon;f8a7cbd8-fbd0-4720-851c-12508fe50c37;4;2672;786;318
+coast2;Coast Lowrider Mint;9ac84134-8b1c-4ac0-bbdd-fb490b8555af;4;2628;778;316
+coast2;Coast Lowrider Sunset;ec0ccf4e-9f34-4838-8086-dde543a2edea;4;2628;778;316
+coast2;Coast Lowrider Violet;400cd0bd-313b-4746-b5d4-a3238f9d67b2;4;2672;786;318
+coast2;Coast Mint Apartment Block;2b7bf352-b7e5-4aed-aee1-6f55233d20d5;4;1624;530;216
+coast2;Coast Ocean Coral;3042d2b5-6100-4f8f-abdc-b57e586c4882;5;3216;1136;484
+coast2;Coast Ocean Drive Sign;a2b76e76-b655-48b1-993f-cd2bfc621823;4;1480;590;240
+coast2;Coast Ocean Lagoon;8352ec04-e0d0-4b9a-8244-df34eb1db602;5;4080;1398;568
+coast2;Coast Ocean Lilac;ccf24a92-76f2-44ac-89bd-d351b0237fe6;5;3756;1228;500
+coast2;Coast Ocean Mango;d0d43629-71ad-4247-9eb0-add48e2aea2e;5;2588;840;342
+coast2;Coast Ocean Palm;aa049d3f-7278-4b46-b33a-6b0bcb37d440;5;2176;600;266
+coast2;Coast Ocean Pearl;d2a10d3f-a4fc-4cdf-9f88-29f8bd30772e;5;3080;1002;408
+coast2;Coast Ocean Rose;18f0ef57-72b5-4e4c-a61d-b093739b0336;5;2584;760;332
+coast2;Coast Ocean Sun;036785c6-b23e-4adc-8352-926900c56912;5;3272;1058;430
+coast2;Coast Party Yacht;5af32c03-86dd-4d25-932b-d811ab8cd26b;5;3260;871;352
+coast2;Coast Pearl Rotunda;103c1575-5be5-4f2d-bd00-9a7eab743777;4;1796;571;232
+coast2;Coast Pool Lounger;810f152a-6b6d-4a5c-9850-601568d60e41;3;568;180;72
+coast2;Coast Promenade Light;f4cd39e0-fb9a-4bd4-aba3-e114ab6c1a6c;4;792;174;70
+coast2;Coast Promenade Parasol;f621ac92-7c1f-4ab6-9a0f-e4aec46b24de;3;1872;655;267
+coast2;Coast Ribbon Apartments;b30482d6-f456-451c-9d08-16c4f996ad9f;5;2428;284;132
+coast2;Coast Sea Spray;0929cb89-9825-470a-902f-754495cfd2ba;4;480;120;120
+coast2;Coast Service Shelter;11317f2b-fef5-4340-ab74-f55da4949915;5;896;72;28
+coast2;Coast Skytrain;9686c8b1-ab22-4009-9d52-6982e6d473dd;4;1780;510;208
+coast2;Coast Skytrain Beam;5299bf66-d400-4269-a037-26c8a86cd25d;3;512;206;84
+coast2;Coast Skytrain Pier;4559f211-cf10-4eab-9384-62706a966492;4;404;96;38
+coast2;Coast Speaker Stack;99e1dbdd-70ee-42cf-8211-ba9053dd39e6;4;2140;490;198
+coast2;Coast Terrace Hotel;ea213f60-7b38-4825-bc7b-6436bab6f19d;4;1196;420;170
+coast2;Coast Triple Terrace;91ad7f77-b1d8-405e-b64d-06f61b29fdc5;5;1932;316;128
+coast2;Coast Twin Motorboat;c1125963-b75e-4153-b914-b3f2dfab44ac;4;1568;394;158
+coast2;Coast Water Jet;ea216eb5-4bc1-44d2-bee5-c8c468e42dcb;4;1258;369;147
+coast2;Neon Coast Cooler;3b29ecf0-52db-47bc-b3d3-0d51aa8e8ec1;5;1812;650;264
+coast2;Neon Coast Light Tower;c8f7b505-adc9-431e-a193-e160261aff05;5;2764;1062;432
+coast2;Vegas Neon Corner Light;288e084b-bac5-4283-97e0-6d9e3aa645a3;3;544;128;52
+alpine;Alpine Chalet Chimney;4cf84531-ddb7-41bc-b0e0-f2b0178509ad;5;932;228;92
+alpine;Alpine Ice Blocks;fa43b680-cded-49eb-a492-aa73daeeecc2;4;760;272;110
+alpine;Alpine Lift Cabin;e50d2842-af46-4fec-b6c3-f5f26edc51fa;5;1272;452;184
+alpine;Alpine Lift Terminal;a055316e-dc16-4201-b5f5-f95af9e57557;4;1984;536;218
+alpine;Alpine Rail Fence;210b894a-e6f8-4ba7-a17b-b01f4d79c0cb;4;2204;678;276
+alpine;Alpine Snow Rocks;2476c191-7a46-4f73-9e3b-1cd7b72e1198;3;940;506;206
+alpine;Chalet Balcony;b4697925-7f51-4f87-93aa-c48da45f7bb4;5;1260;472;192
+alpine;Chalet Ribbon Window;370a171e-6980-40ca-9dbc-7c1933d5b07a;4;872;348;142
+alpine;Glacier Avalanche Ball;55785a76-40dd-4ac0-9ceb-6b89792b0d06;4;1520;380;380
+alpine;Glacier Breakaway Ice;d14e7623-9ccb-4cd5-b29d-43d326712a4b;3;756;408;166
+alpine;Glacier Bypass Ridge;732f5c60-333a-490b-a206-a07fa244ac2a;3;592;354;130
+alpine;Glacier Chalet Roof;2769921a-f574-4480-8728-a1f4c905dbb4;5;1032;332;134
+alpine;Glacier Crystal Spire;cf0507bf-bdd1-47df-8933-436d79049788;4;628;240;98
+alpine;Glacier Downhill Racer;f625cefc-cb16-43cd-854e-754a24f333d3;4;2248;629;255
+alpine;Glacier Gallery Bay;3b8ba409-b244-4caf-a3d5-14d89f3c29b6;5;728;228;92
+alpine;Glacier Pendant Ice;a6dc6146-e511-47dc-8435-5ec2523704d4;3;564;304;124
+alpine;Glacier Snow Cabin;95d70363-339c-4487-8234-fd68f73193b3;5;2084;250;102
+alpine;Glacier Snow Fir;5e41186c-265e-4988-80fd-54f16bcfdb44;4;3520;550;224
+alpine;Glacier Snowplow;e6fdef38-e951-413e-a3dc-1525d3df82f1;5;2548;710;288
+alpine;Glacier Timber Chalet;4a767dda-c598-47bd-ae3f-1bf567dd25c1;5;1684;546;222
+mesa;Copper Mine Cage;71cbb80e-face-4d99-b56a-b5714190f2f1;4;1284;420;170
+mesa;Copper Mine Headframe;7fd2f106-f094-4d62-8077-3617224c4543;4;1796;536;218
+mesa;Express Y Viaduct;7b95607b-d914-4f8f-af31-f81904a9945b;4;1624;530;216
+mesa;Mesa Barrel;80aa98fc-393b-4aeb-9f42-7587bdc927b4;6;2172;1042;425
+mesa;Mesa Boxcar;252ad6b9-9ceb-4cd8-ad2d-5121b4bb6a7c;4;2348;870;354
+mesa;Mesa Breakaway Fence;8b4dabbd-17f3-4e1a-98c7-e0c385a24c55;4;1580;680;276
+mesa;Mesa Bypass Timber Truss;ec88bee4-d6f9-495a-8c69-40623884a569;4;1804;610;248
+mesa;Mesa Canyon Bridge Bluff;a004fbf8-09e2-4ad6-a505-d4417b5ec074;3;1160;626;254
+mesa;Mesa Chestnut Horse;e2763096-3643-4af5-8b33-4864e01bceea;4;3056;1018;412
+mesa;Mesa Copper Saloon;d49999ed-e9e8-4936-8218-f10e78685993;4;4348;1362;554
+mesa;Mesa Crossing Signal;b904e3a7-cbab-47bc-a28b-e9442d0290ab;4;1640;280;274
+mesa;Mesa Diesel Engine;36fc25e3-d59e-40a0-a789-cf439b0134c9;5;3220;796;324
+mesa;Mesa Flowering Cactus;ec7986ad-4c1a-4f39-a760-da53560ce167;4;3080;1662;676
+mesa;Mesa Frontier Bank;da6bd4fc-8e36-45ff-896e-af97ed808f88;4;2876;948;386
+mesa;Mesa General Store;08dd650e-aae2-422f-af61-e1b3acfa7d25;5;2824;1022;416
+mesa;Mesa Highline Freight Van;0b7e4336-3ebb-4baa-a9fe-f5846ec9fa7c;5;2536;582;236
+mesa;Mesa Highline Lead Car;3b32736a-249e-438c-ac65-8a2d6ee7edb8;3;1556;476;194
+mesa;Mesa Hitching Rail;3ae938b1-98b2-4472-819d-5fa91087346c;4;1572;460;186
+mesa;Mesa Layered Bluff;f2fb05ba-caf9-4717-945d-62d85acd5b8e;4;1752;492;200
+mesa;Mesa Miners Cottage;a36a585c-9008-4c89-a7a2-6035ebd2cabe;5;1704;142;58
+mesa;Mesa Ore Bunker;b5c3dc6b-d1dd-4351-ba8d-d9fb2e9ca7ce;3;780;304;124
+mesa;Mesa Ore Silo;fddf0bdd-ddd0-4950-90d9-de7cb18d4fcc;3;1096;586;586
+mesa;Mesa Ore Trolley;880e1948-1c0c-47ad-9676-b1b55e7a57e7;4;2992;962;392
+mesa;Mesa Painted Escarpment;cb3ab65a-c803-4f5e-ac9f-0d4daef0fce0;4;760;410;166
+mesa;Mesa Post House;50394533-e740-4f0f-a34e-82739ab0e973;5;2732;922;374
+mesa;Mesa Prairie Water Tower;c12c78f4-a8f0-4482-91bc-d6014490ae60;5;1632;616;250
+mesa;Mesa Rail Gantry;bcd1a913-47ee-4f3f-b26e-39dacbb5ff53;4;1596;498;202
+mesa;Mesa Rain Drum;056a0a48-5f76-4401-9c37-e18d348d1cc0;4;1220;399;160
+mesa;Mesa Red Scree;86269ffd-b76a-4e68-bbdc-f11adf778a47;3;496;266;108
+mesa;Mesa Rope Bridge Beacon;0b9f421e-6ec9-42c9-93ea-4ef8236a0df6;4;660;200;80
+mesa;Mesa Rope Truss;dda21c3f-645f-481d-88ab-bc72032a00fb;4;1876;614;250
+mesa;Mesa Sandstone Hoodoo;fad5f253-d916-49b2-8811-70b945347983;4;1816;428;160
+mesa;Mesa Sheriff Office;0da2f15b-194f-42c2-b284-d75dd147f6d1;5;3272;1152;468
+mesa;Mesa Soaring Vulture;ccf06510-2efe-4e05-90ee-73fa3a613443;4;2948;521;210
+mesa;Mesa Split Plank;b025d668-9e92-4989-adf8-47761b3eee52;4;1108;464;188
+mesa;Mesa Split Rock;fe9c9117-0997-4d72-b949-0f516e68c752;4;1080;496;202
+mesa;Mesa Sunset Hotel;63fe9fbb-c923-47ba-8cb0-d6259e201dd9;5;4100;1366;556
+mesa;Mesa Track Panel;ff41655e-d3f1-4413-aef0-97772593cd41;4;1344;518;210
+mesa;Mesa Tumbleweed;07870853-e5f4-4377-9d69-e617e06ae61b;4;3672;1982;795
+mesa;Mesa Unloading Shelter;9de865af-f2f0-47e0-a7fa-66bc04786a43;5;1224;224;90
+mesa;Red Mesa Table Butte;c9a8e18a-99e1-4287-b6a0-697d2adb2b1c;4;2508;504;204
+port;Dock 07 Lift Header;2dbb0234-8e4e-4419-93e7-e206560090f0;4;1904;750;306
+port;Dock Banded Freight;2e5e6e79-4a70-4ba3-93e2-5c1f0df1ae86;5;2648;488;198
+port;Dock Breakaway Stack;b8eebe22-e110-46e4-a85a-009debfc5ab6;4;3788;826;336
+port;Dock Bypass Cargo Pier;1a41efc0-6f79-4559-8071-11751ef9eb53;4;3244;810;330
+port;Dock Cantilever Crane;ba041424-5d1d-4660-9e47-1d7384c4cdf8;4;952;288;116
+port;Dock Cargo Forklift;15f691fa-e8d5-48f9-953a-5b0d18a58139;5;2412;584;238
+port;Dock Cold Store;984e8c64-32d4-41de-8369-acb4d63e76e2;5;1824;336;136
+port;Dock Crane Pier;1ca4e47d-915b-4c3f-a708-2ff640366829;4;2560;768;312
+port;Dock Customs Bay;d18ea266-ba44-4ce8-a5be-66b03262fa9d;4;2048;612;248
+port;Dock Express Viaduct;88890bf0-19ae-4394-b720-1594f0be3d5e;4;1752;582;236
+port;Dock Floating Crane;3a652a20-a08d-4724-a6f8-53f23138ef02;4;1940;692;282
+port;Dock Freight Container;a9e06e1d-170d-41fe-9511-a2f8d0daa8d0;4;2908;584;238
+port;Dock Lane Stop;143176fb-d651-42ea-9737-f5667e582e51;4;1720;564;230
+port;Dock Lattice Girder;dd0a8e74-335b-40fd-b4c5-966b82759ee5;4;1576;626;254
+port;Dock Lift Crash Rail;55605d18-424e-49dc-bf0d-552b04fffee8;4;2100;908;369
+port;Dock Lift Operator Cab;ab6ff1e5-a0fb-4fcc-a798-d909f6a68a01;5;1600;318;130
+port;Dock Lift Tower;9a86122f-01a2-44f9-b724-c11fd8b87e95;5;724;234;94
+port;Dock Night Offices;20fe63c0-0f23-4399-b3b7-b56800d385f3;5;2476;974;396
+port;Dock Overhead Crane Beam;d9734fcc-2b3b-443f-9dd8-ae9e695263b2;4;928;284;114
+port;Dock Parcel Conveyor;56bfc106-d411-45a4-8867-adca29387b4c;4;3724;1184;482
+port;Dock Parcel Picker;7ca05782-6095-4f74-b96f-ef5565784c52;4;1976;626;254
+port;Dock Pipe Trestle;f000e5ec-dac8-4450-aa6f-4f8f4bcf9e3e;5;1652;576;234
+port;Dock Rail Terminal;48e24b82-2b93-4aed-909d-662933873267;4;2276;692;282
+port;Dock Tank Farm;100071be-817e-4e09-8cdb-e4398d51ec2d;3;1080;374;153
+port;Dock Transfer Crane;cc655635-7cb9-4475-820b-7dd2d0bdac24;4;1776;596;242
+port;Dock Warning Deck;36893036-12c2-4644-a320-bea187c956fc;4;2768;958;390
+port;Dock Yard Freight Block;3cffcc40-0727-48f4-949d-61c246f31f11;5;4080;932;380
+port;Docklands Cargo Overpass;92c9a10a-7e97-408c-9af3-5c5e6cd5f101;5;2736;812;330
+port;Docklands Elevated Commuter;ffb18c44-dc47-477e-bbbd-7afe90af710c;4;2312;660;268
+port;Docklands Metro Coach;b0b24aad-9cbd-4c75-b3db-54081d55c6ae;4;3136;734;298
+port;Docklands Platform Edge;52bff7c8-9ee8-4e5f-b7ef-7cda94899727;4;1836;732;298
+port;Harbour Container Ship;1ae2869f-994b-490d-acd1-a01453ae0067;5;2496;698;284
+port;Metro Cut Retaining Wall;bd297aca-29e5-41ed-ae60-1700ee285ab9;5;1504;560;228
+port;Midnight Harbour Highrise;fd1d35e1-d8bb-40fb-ab87-bd2d77cb6fd2;4;1460;470;190
+port;Port Cargo Box;dc400498-766c-4616-8128-cc202fd77004;4;1508;364;148
+port;Port Crane Trolley;92177571-98de-41e2-95d0-8c104b03b39c;4;2120;664;270
+port;Port Cut Gallery;9983cbc1-bbe2-491e-a212-e9cfd657c4e9;5;1152;396;160
+port;Port Inspection Arm;1db8c382-0742-4a92-acc1-7e48b4d0338e;4;1656;530;216
+port;Port Mast Light;55a359ce-2787-454d-9920-e226fda020d7;4;1852;726;296
+port;Port Pilot Launch;e09eab0b-f25e-447a-a3fe-7bd1a747a798;5;2580;821;332
+port;Quay Rubber Fender;109aaa83-2134-4d18-a49a-ca71baee0814;4;896;266;108
+port;Quay Two Platform Marker;6673ed67-ba9c-4cb6-aea9-4e24589e888a;4;1312;518;210
+dubai;Cairo Bunting;fb9d5c4e-9392-4110-a471-9acd8aac699d;4;1524;428;175
+dubai;Cairo Cafe;066ef299-0702-49f2-a8c5-35d0c25670e7;5;3632;1204;490
+dubai;Cairo Carpet Shop;a36d3d9c-b129-4002-8077-3c6c0715bac1;5;4728;1542;628
+dubai;Cairo Clay Jars;256eb148-03c8-4d79-83f4-bbb9d79d8c3b;4;1536;764;308
+dubai;Cairo Date Palm;6b348fd2-1dff-4dc4-b09c-12c2982a083f;3;1380;572;233
+dubai;Cairo Desert Standard;c3db034f-47e2-4a45-bb0f-ca3aad85b6fa;5;1072;142;58
+dubai;Cairo Dromedary;e2338573-617e-4430-961f-7c0944d38b9f;4;4792;1081;430
+dubai;Cairo Lantern;61ba39a7-3430-4731-82b1-f6889d6e67e7;4;1040;210;85
+dubai;Cairo Palm Planter;983e1530-1f81-4fd6-be6e-cfc22c02399b;3;1576;473;192
+dubai;Cairo Pigeon;2b6666f0-cb33-4b5f-a45c-380dfa2ab398;3;1840;344;140
+dubai;Cairo Rope Barrier;78ba5e08-dd71-4439-8bfa-5bd7807fb8be;4;876;122;50
+dubai;Cairo Spectator;33b683d5-8164-407c-99bc-3d9cdd10b2da;4;1904;386;157
+dubai;Cairo Spice Stall;b4845e4a-1ade-4623-9c2d-f305a45590fb;5;4840;1428;1138
+dubai;Cairo Sunrise Balloon;96ea2f5d-5e71-4599-aeb3-da611ed82d9f;5;1640;678;275
+dubai;Cairo Taxi;bf3be074-5156-447a-b607-98fd3df0f080;3;2724;822;334
+dubai;Cairo Vendor;383700d4-1356-4249-937b-4d25fa982a1c;4;2340;486;197
+dubai;Cairo Visitors;6397387a-8162-48a8-83f6-f4ad412ad99f;4;3240;768;313
+dubai;Clara Regatta Buoy;6b6f735b-9e5f-4db3-bc15-34c516075007;4;1080;561;226
+dubai;Coast Banner Plane;536948c7-856e-41f9-b789-64f67b78bfe9;5;1456;336;134
+dubai;Coast Bougainvillea Apricot;efab4a2d-c4cd-46b0-82cf-e90781021ce0;3;1420;766;312
+dubai;Coast Bougainvillea Rosa;42d9becf-8c8d-4b82-a265-1e2f339cbe68;3;1420;766;312
+dubai;Coast Cafe Set;1658aeda-3822-46a1-99e6-a1e388b2a4c7;5;1816;570;232
+dubai;Coast Dancer Azure;a6ce50e3-70a1-4f89-be5f-b32a57bb3a0e;4;2836;600;270
+dubai;Coast Dancer Berry;c21cd7d7-6266-402a-aedf-6e170df50012;4;2684;580;262
+dubai;Coast Day Sailer;0224144f-5440-43b8-b9fc-22f18eab8109;5;2316;693;278
+dubai;Coast Festival Deck;4d311269-2b9f-4f28-b692-62cef753f774;3;208;76;64
+dubai;Coast Festival Lights;841d9176-bf6e-4b61-9ff0-e45979cf8295;5;1868;720;292
+dubai;Coast Party Yacht;5af32c03-86dd-4d25-932b-d811ab8cd26b;5;3260;871;352
+dubai;Coast Promenade Light;f4cd39e0-fb9a-4bd4-aba3-e114ab6c1a6c;4;792;174;70
+dubai;Coast Speaker Stack;99e1dbdd-70ee-42cf-8211-ba9053dd39e6;4;2140;490;198
+dubai;Coast Twin Motorboat;c1125963-b75e-4153-b914-b3f2dfab44ac;4;1568;394;158
+dubai;Coast Water Jet;ea216eb5-4bc1-44d2-bee5-c8c468e42dcb;4;1258;369;147
+dubai;Creek Courtyard Villa;9187ce23-c43d-45ef-b6ca-3480692aad9f;5;1644;196;80
+dubai;Creek Island Platform;a1442754-eb0f-461c-96f8-51e8035ac22f;4;1104;440;178
+dubai;Dock Banded Freight;2e5e6e79-4a70-4ba3-93e2-5c1f0df1ae86;5;2648;488;198
+dubai;Dock Cargo Forklift;15f691fa-e8d5-48f9-953a-5b0d18a58139;5;2412;584;238
+dubai;Dubai Arrivals Concourse;52f08b0e-77a0-4470-88fc-02f6ed383e4b;3;980;356;144
+dubai;Dubai Avenue Palm;af298628-2d6e-4e2e-930a-5c6d5aaa7c05;3;1236;624;254
+dubai;Dubai Boarding Bridge;29b73b95-36a7-4723-a30d-26d208256985;4;1488;456;186
+dubai;Dubai Boulevard Shade;6e2312ea-d9d4-47b7-9657-d19bc876bafc;4;1656;530;216
+dubai;Dubai Broadcast Spire;70eb06ea-4dfa-4662-a2aa-69fe83af03dd;4;1156;232;94
+dubai;Dubai Case;1e14ca76-2641-453b-a2a4-f75c1414f3ee;5;2196;485;198
+dubai;Dubai Creek Ferry;c93e78e8-6e58-4c56-8b10-462c0c15e21a;6;1800;496;202
+dubai;Dubai Frame;4447a18a-8428-4357-a215-e9945fb13022;4;4464;1632;664
+dubai;Dubai Museum of the Future;3c2d74f5-d4bb-4b4d-9dbb-6f49e984794e;4;4816;2600;1059
+dubai;Dubai Office Crown;434c415e-4ced-4782-bb7e-383e1d65199c;5;1660;166;66
+dubai;Dubai Palm Jumeirah;ccdbc1d0-6355-4540-a598-1cd8811b09d1;5;4500;2430;988
+dubai;Dubai Passenger Jet;7ea1e920-7bf8-47db-abec-adc7a6b819c1;4;2104;756;308
+dubai;Dubai Runway Bent;f1a30ef9-cd5a-4af1-b582-b18a4ba56b2e;4;580;174;70
+dubai;Dubai Sail Resort;4b404283-4bff-46cd-89fd-0f879da72322;5;2448;400;162
+dubai;Dubai Sky Lobby;de6f3c96-3972-4e3c-b91d-e3b0dafce81b;4;2020;640;260
+dubai;Dubai Spiral Pinnacle;9581dde3-5076-4c33-8d10-21686e371a4c;4;4808;1428;579
+dubai;Dune Souk Canvas Roof;2158d107-fe2c-4cd4-81ae-cce4144f0cac;3;1444;398;162
+dubai;Dune Souk Spice Counter;8ec415ed-30ea-448b-b01c-55ca527b13ba;5;2324;526;214
+dubai;Harbour Gull;37f6a9e7-4aab-4091-8f8b-f1bba5fd2e2a;4;2600;432;176
+dubai;Leipzig Boulevard Compact;64f52bfe-09fc-4ede-8185-b26c5bcb67a5;4;2356;632;256
+dubai;Leipzig Traffic Cone;4a2cec22-cd30-4d3e-8074-568cb93f44e1;5;1148;466;189
+dubai;Messe Cheering Visitor;faac9b36-d0c9-40d5-acf8-19fb54f368fb;4;2680;578;234
+dubai;Port Mast Light;55a359ce-2787-454d-9920-e226fda020d7;4;1852;726;296
+dubai;Rio Bus Passenger;7e01d9b1-cf7c-43b5-87cd-9216f93e23ce;4;2440;508;206
+dubai;Rio Flower Bed;71a8b922-33eb-42f0-853a-973f062a1974;5;4280;2242;912
+dubai;Rio Fruit Crate;e41b94f0-2ce3-4325-8015-3a781d64c895;5;3776;564;230
+dubai;Rio Juice Kiosk;ae7ce9b1-6f5d-4885-839e-2b66a57aea4e;4;1984;656;266
+dubai;Rio Promenade Bench;dc34905f-60a7-4d95-b877-1b790a64515b;5;2128;482;196
+dubai;Rio Promenade Blossom Tree;ead12e4d-fe16-496b-b393-f1fde9b7f5a9;3;2524;260;106
+dubai;Rio Shrub Pot;21aa8fed-9ed6-4511-bdec-a7dbd5d5583d;5;3206;1665;678
+dubai;Rio Taxi;7284dd6e-7809-44f5-8887-15ae40f6bb80;4;3308;922;374
+dubai;Rio Taxi Bay;2e924560-ef2b-46da-96c6-bf13cc660a3a;5;740;260;106
+dubai;Rio Ticket Queue;7c2e5da8-7074-4bd7-bfc9-f3511b3dc469;4;3088;928;378
+dubai;Sky Lobby Approach Deck;6a6adeaa-098e-4c32-9d90-44db608dc3f7;4;1644;628;256
+dubai;Sole Produce Cart;c1208e3f-0af3-4c58-b45d-0e40d1cb4d75;4;4532;706;286
+dubai;Sole Scooter Courier;2fe22fdf-b645-4512-8cb7-0d39be8eba21;3;2504;648;264
+dubai;Strip Taxi Sedan;1ccaff46-3cb3-4ff0-b8d6-d02e7401dc37;4;2484;702;286
+sakura;Old Town Tram;c8d645a3-a1fe-415f-888c-7dc5bbc67446;5;3184;768;312
+sakura;Sakura Bamboo Grove;655f2f6a-0a35-4dde-8505-25c7efbfc177;4;2160;690;280
+sakura;Sakura Blossom Tree;8c8117aa-6053-4ca8-812e-a7f8129946d9;4;4654;352;142
+sakura;Sakura Breakaway Shoji;77c68f8b-43ba-4cd2-8ab7-8fc09509205e;4;1056;466;190
+sakura;Sakura Bridge Lantern;d039c801-a5f1-4ac8-bfe0-1ab75c5818a7;5;2860;124;96
+sakura;Sakura Bullet Cab;4e5f3119-bd26-43e0-a3cd-a1ca2f460553;4;1964;542;220
+sakura;Sakura Covered Fork Gate;85706966-fe6d-4a2a-94e9-1cf63a0c2458;3;696;216;88
+sakura;Sakura Festival Lantern Cable;dbccd909-5cfc-4f91-bca9-820f014642a4;3;3252;1270;516
+sakura;Sakura Five Tier Pagoda;7b75ebfc-5df2-44ed-8366-b30935f5d6cf;5;2476;852;346
+sakura;Sakura Fruit Crate;c0156e74-d89d-4e92-b3f8-e8062bae55ff;5;3776;564;230
+sakura;Sakura Lantern Row Shop;58580500-ed53-49b9-a11d-a42740e282ed;5;2772;1023;416
+sakura;Sakura Lantern Torii;6a7b87bf-e2a8-4461-9f1f-d5524d1bb4f8;3;1804;442;178
+sakura;Sakura Lattice Screen;6f5b8aae-fbac-4dc1-ae43-b2a66921ff7b;4;660;226;92
+sakura;Sakura Merchant Hall;134addfb-c7a8-4ab2-b1e4-225367dfe844;5;2384;980;398
+sakura;Sakura Pagoda Eaves;49f93485-52d6-4f04-91d8-89e06267df37;5;1284;476;194
+sakura;Sakura Pavilion Lantern;82e58ac4-8d96-4b55-b006-d47dbe6984ff;4;1540;576;234
+sakura;Sakura Pond Koi;321a841d-7755-43ad-90c4-9515f0f69536;4;2856;502;198
+sakura;Sakura Pond Rock;e9ac1d7a-4091-4563-9530-880fa77fdf09;3;372;200;80
+sakura;Sakura Shrine Window;2761d976-cacf-4290-8d49-9d5ecd24a3ea;4;844;378;154
+sakura;Sakura Sky Lantern;4756cfd1-94c2-4a3c-aea2-493bb9047c24;4;1950;759;308
+sakura;Sakura Spring Basin;e80bd9aa-4231-42fd-bead-caad734fe810;4;4924;1226;496
+sakura;Sakura Street Beacon;7db257fc-bf03-4bcb-b541-d5e5449fbc76;3;528;224;224
+sakura;Sakura Tea Bench;2502b134-7d17-450f-8026-e15a60a936a0;3;688;146;58
+sakura;Sakura Tea Pavilion;366c08d1-570a-420c-8886-e5e49bc40749;5;2136;758;308
+sakura;Sakura Vermilion Gate;edbad041-9722-4725-8e55-467af567c630;4;3348;78;32
+sakura;Sakura Water Lily;c2e344f0-d87d-49ab-8588-ee4005ca7511;4;1860;454;122
+sakura;Tram Wire Mast;50dd2b8c-0498-4247-815e-26b4d5e209d0;5;1500;420;170
+lava;Caldera Basalt Chimneys;69556560-0e89-493e-9cbc-81fe7c029b5d;4;1264;501;200
+lava;Caldera Cave Light Rib;e7eedce1-902f-403d-b767-f3ac91870c41;4;760;184;74
+lava;Caldera Drop Piston;98725606-c744-4b00-be89-8c2c5929153f;4;1104;318;130
+lava;Caldera Ember Monolith;447031fa-cd2b-40e2-81b9-b4ea25f06513;4;1376;698;285
+lava;Caldera Ember Rock;689576dc-05be-42e2-851d-cb7ce4e2d643;3;1224;660;268
+lava;Caldera Fracture Screen;cb446e3c-9c70-4266-b017-c53fea58596e;4;1080;324;132
+lava;Caldera Junction Elbow;df1d513c-301e-44d3-bd06-b4ac99e0ba16;4;744;272;110
+lava;Caldera Lava Vent;5bdca0b5-1ed7-40ec-8d53-ea084c6578f9;4;2380;620;170
+lava;Caldera Pipe Saddle;09bdf2cd-c55e-4b4b-9ad6-b9137b342516;4;580;122;50
+lava;Caldera Rift Edge;84723d8b-e612-4a83-a882-5e5cd1b7904a;3;492;168;62
+lava;Caldera Service Viaduct;ea337600-968d-4879-bcb5-7f4115e0f1ff;4;776;232;94
+lava;Caldera Summit Volcano;ad08c949-7fdb-4cb0-97b7-7c76746dff52;4;2756;850;346
+lava;Caldera Turbine Hall;ade450f4-619b-424b-9dc0-e24bc4b108b6;5;2072;332;134
+lava;Geothermal Condenser;0be49a17-eccb-4bf1-ad3f-d0f0bfb40df2;4;1800;677;275
+lava;Geothermal Surge Tank;a594c0c3-8768-4a68-8c3c-c0ac47f7440d;4;1468;594;242
+lava;Geothermal Twin Pipe;cd8b1c8b-d75c-49e4-8e36-fbf3b196baa8;4;1712;526;214
+lava;Lava Ore Crate;c8bf6b62-47a8-410b-aaf4-051a178f8b65;5;2584;478;194
+lava;Smelter Chimney;4bdd9bd7-dda9-42be-b228-5fb256fc060e;5;1740;382;154
+lava;Smelter Return Pipe;763e3063-f050-4dab-9e43-fdcebb209276;5;916;156;62
+lava;Smelter Thermal Stanchion;99f86ffa-516d-4fa9-ab37-8cdf37731c80;4;640;172;70
+hawaii;Breakers Beach Veranda;5cee9d0c-40e1-4998-9ec4-03851441abbe;4;2668;778;316
+hawaii;Breakers Blue Whale;2c38c118-15ae-44bb-b667-a64e84c185af;3;2040;356;144
+hawaii;Breakers Board Stand;ffae523e-f0cf-45bb-a755-88a945863885;4;780;236;96
+hawaii;Breakers Canoe Rack;ae8f5623-2be0-4f21-bd6f-b77bd26cd96d;4;1224;220;88
+hawaii;Breakers Canoe Shed;b20e0aa6-fd56-4187-a8ac-220483955ac7;5;2508;368;150
+hawaii;Breakers Cliff Falls;a66f898b-ea38-4c16-a2a7-8de139cc515d;3;4404;1468;598
+hawaii;Breakers Dolphin;9fd3915f-74dd-4e30-aa6a-3bb8fda4daf5;4;2700;420;170
+hawaii;Breakers Hillside Broadleaf;dee4bbf3-5198-4e06-9145-ef81f538db12;3;2216;258;240
+hawaii;Breakers Offshore Reef;f3bfab08-4c41-4574-b7f3-eaa587bf5cda;4;1460;334;136
+hawaii;Breakers Pier Rail;89a03d81-a4eb-44aa-9672-1fa4f7a7c776;4;732;230;94
+hawaii;Breakers Plank Deck;95b345d5-d75c-413b-b289-39fa79e532dd;4;1676;510;208
+hawaii;Breakers Racing Catamaran;0cc3fae9-521a-4ed6-80f7-ca4eef71a0d8;4;704;228;92
+hawaii;Breakers Stilt Platform;ce9a1651-42e7-4087-b3f5-f73b3a729cfc;4;2204;670;272
+hawaii;Breakers Surf Hut;8e1078b6-e0e9-445d-9db0-59686871338b;5;1516;190;76
+hawaii;Breakers Surfboard Screen;c5eebf31-8a8c-4b6c-9b3a-27b43e96feae;4;756;252;102
+hawaii;Coast Surfboard;9286fdfb-df14-4c74-8fa1-3abff3f61d0f;4;484;122;50
+hawaii;Hawaii Beach Cottage;b462f268-7c95-4d6c-815d-620e258af816;4;1684;182;74
+hawaii;Hawaii Fruit Crate;25eb9ad2-6dbd-4350-b596-48d09ec6e80d;5;3760;608;248
+hawaii;Lagoon Floatplane;c150e559-378f-419b-93ac-ea70bab242f7;4;1440;358;146
+hawaii;Surf Pier Finger Dock;65a46bd0-01c1-47ee-b77c-0bf10a1ae29b;4;1288;452;184
+hawaii;Surf Pier Outrigger;64014cc2-ee10-4835-bc20-cd3581a6a7ce;4;756;192;78
+hawaii;Surf Pier Race Flag;713ff048-84d7-4b7b-a9c6-4fb8fc46a8cf;4;1612;464;274
+savanna;Acacia Giraffe;b7354965-6577-4043-ba55-795249663383;4;4484;898;364
+savanna;African Fish Eagle;95791539-8cc9-4024-9dc7-b8ebc71f4597;3;2028;381;154
+savanna;Kalahari Springbok;db4f7186-06eb-441e-81c7-790e8c1b10fe;4;3404;693;278
+savanna;Lagoon Flamingo;1efa54fe-65f7-497e-9a99-94f826ce2cab;4;3180;614;244
+savanna;Lake Jetty Section;cb633059-0f78-4408-b62d-bb994b4c2609;4;1304;250;102
+savanna;Safari Aloe;0294359e-3f0b-46e3-a37f-5a16d2d63376;4;2570;1366;547
+savanna;Safari Cargo Box;8172d614-0b4f-4d23-8294-785abf60b556;5;1948;428;174
+savanna;Safari Checkpoint Gate;44340777-16ea-4cf4-8dcc-e1156ef88cca;4;1232;388;158
+savanna;Safari Fruit Stall;4acbcd9b-d255-49a0-94f6-c8d9ef96d410;5;1736;544;220
+savanna;Safari Golden Grass;6ee47c60-5c9b-4bd4-8c09-b9df766fa2cb;3;1530;804;326
+savanna;Safari Jetty Visitor;f563f98d-b36f-4c7c-a9c9-bba1ee6be553;4;2408;460;186
+savanna;Safari King Protea;79a834ee-cc04-4c8e-aa86-385f3d9e62b0;3;2994;1616;657
+savanna;Safari Lake Dinghy;246f8d6e-95fa-40b7-a782-e6f102633937;4;1192;374;152
+savanna;Safari River Reeds;38bbd072-de19-42c8-ba6b-49d89cff1869;4;2266;986;400
+savanna;Safari Rondavel;6d60309e-5e04-49c8-a7ee-f211d1bd76e0;4;1640;616;250
+savanna;Safari Tunnel Brace;c16597f2-82c2-495f-ad0b-a870c54fe192;4;864;246;100
+savanna;Savanna Acacia;8c3cedbe-b0c6-4d67-ac17-d3ea24492acf;3;3604;714;282
+savanna;Savanna Acacia Overlook;3774f0bf-8ec0-4ff2-93dd-1eb7936ce1e6;3;2148;170;68
+savanna;Savanna Bull Elephant;f44853ec-17a4-46f2-a52b-0e535cccce83;4;3628;802;324
+savanna;Savanna Lake Islet;2178e938-9a50-49f9-9858-5a0cdb190487;4;2952;604;246
+savanna;Savanna Lion;4cd9a63f-4035-4cc6-b7f1-6d3865f8e02c;4;3484;722;290
+savanna;Savanna Lodge;8c5c494d-12db-4d8e-82c2-f1726e84767a;4;1452;174;70
+savanna;Savanna Lookout;2e4f969b-e3a4-4d80-b1c0-68c34df17181;5;1628;406;165
+savanna;Savanna Ochre Scrub;03cd64ec-548e-4368-ab49-b191581ebbd2;4;2340;488;216
+savanna;Savanna Reed Canopy;054ffc40-4dd8-4b1f-9a54-9217a76c05e6;4;3008;802;562
+savanna;Savanna Shallow Ford;4bdabc33-4a0c-480e-b5c9-12472b4c251b;4;2940;1072;436
+savanna;Savanna Spear Grass;124c0c1f-095b-4ba7-ac34-5daaa7c30b30;4;1588;630;256
+savanna;Savanna Split Reed Fence;53454624-7260-4107-b82b-1d25d3763bfd;4;1224;452;184
+savanna;Savanna Trail Reflector;0f357c63-d4e7-4c85-aaa6-48b5e9809a93;4;588;140;56
+savanna;Savanna Zebra;686068fc-1f5a-489b-95e6-3e052765f75d;4;3368;641;260
+savanna;Table Mountain Ridge;7599528d-ee5c-49d4-a5e9-75aae4183e93;4;2648;802;326
+savanna;Waterhole Hippo;d87c3915-c863-4069-be20-0c09ee09c85c;4;2760;496;202
+moon;Lunar Hydroponics;67650d29-8dff-4e83-92fb-c75a442e84c5;4;2136;850;346
+moon;Lunar Solar Observatory;b621d842-a14b-45ab-af06-8fad1eca9845;4;2208;436;176
+moon;Lunar Surface Rover;ff40e54f-7f59-4309-ad15-81f109446237;5;3560;1004;408
+moon;Lunar Tank Station;2360a319-02d3-4b86-9454-77de81b86956;4;2240;690;280
+moon;Lunar Transfer Span;376e1542-6386-4402-92f9-67146d928928;4;848;284;116
+moon;Lunar Transit Pod;6a56242f-a71e-49cc-96d5-9b8f6e653bca;4;736;216;88
+moon;Moon Case;67db70ff-fb9d-44a9-9425-7266885f60c4;5;2196;485;198
+moon;Moon Lab Airlock;a5999bab-bf38-489b-81e1-e438a07a9b7f;4;792;236;96
+moon;Moon Landing Pod;176c1699-9e90-4455-a798-3409603a831d;4;2184;822;328
+moon;Moon Maglev Gallery;31381294-0e0b-42e2-95cb-22522175f4ad;5;760;84;34
+moon;Moon Retracting Deck;19315ade-2907-4bd8-b919-f38911fae59c;4;876;248;100
+moon;Orbit Bypass Loop;f4d3c701-544d-4083-a108-14e60d21f032;3;1104;318;130
+moon;Orbit Drift Slab;59dd0198-963d-41bf-b20a-88a4cd29c3d4;4;452;104;42
+moon;Orbit Fork Cantilever;825a45ce-e8dc-44c4-8ecc-d4ced25b7734;4;796;238;96
+moon;Orbit Launch Dais;dec37605-f664-42af-b6ee-be2419590757;3;1480;496;202
+moon;Orbit Launch Vehicle;01483306-96f0-49c7-8325-ffab56246b93;4;2836;942;384
+moon;Orbit Research Satellite;834d2e60-1d54-4545-b614-7e5aef08bba9;5;1240;447;181
+moon;Orbit Service Arch;217abc50-e98c-45d9-a30c-c3b3053483be;4;920;272;110
+moon;Orbit Service Mast;575415e1-feda-4848-a38e-f7adea78440b;4;1624;496;202
+moon;Orbit Signal Dome;df5f0fa6-ab39-409f-8746-2999a6e26f97;5;2996;415;169
+moon;Orbit Solar Tracker;e131412c-2232-4508-b65f-d0679d27829a;5;908;346;140
+sole;Mercato Entrance Lettering;ce15ec6c-0305-40eb-976b-e6215cd95135;4;2572;230;94
+sole;Mercato Hanging Lantern;84abf237-e63a-4b50-ada2-c838ed1832bc;3;1852;766;296
+sole;Mercato Produce Counter;7020f443-1fe7-4d31-b6a6-e2d871e6e6f8;4;3260;608;247
+sole;Mercato Roof Truss;433f36fa-20f2-40e9-ba5a-fec6b9b01f27;3;1388;118;48
+sole;Mesa Steam Engine;3d3b1920-3f7f-4bff-a85b-ae9133ffe880;4;3284;608;246
+sole;Mesa Trestle Pier;aeae9a84-1302-4cc0-ad5e-f851a63e3116;4;2172;280;114
+sole;Orchard Tractor;8ae42f6d-4da3-4cbf-b693-b9917e3eac2e;3;2580;680;277
+sole;Sole Aerial Tram;81588a28-4067-4096-b0db-8b61482869fb;4;2180;176;72
+sole;Sole Cable Tower;2a2fa2cd-5b9b-4a23-bf1e-43e6cdd42298;3;1676;216;88
+sole;Sole Cafe Set;0568cdf7-f0f1-4929-a2a5-de3e522f46ad;5;3208;526;214
+sole;Sole Farm Cypress;4f4b8334-200d-4f80-8921-1b13aa6215a8;4;4600;308;96
+sole;Sole Festival Fountain;25f2382d-efb4-4bb8-90c1-ed795b110431;4;4688;904;366
+sole;Sole Flower Box;3571c151-3b93-4701-91bb-8b9789e6bbd6;5;4592;426;174
+sole;Sole Fruit Crate;e58ecac5-cb22-4069-814b-86dc48c54d00;5;3860;564;230
+sole;Sole Hillside Parapet;1bfdeaaf-e9ea-4d44-aaa9-3d66f2a33c48;3;1068;58;44
+sole;Sole Lower Arcade;4ba0e36a-55e1-459a-8c1e-dbe0fc289791;3;2216;180;72
+sole;Sole Outskirts Apartments;95019173-de2b-43cb-a29a-2601ad829c8c;4;4740;974;396
+sole;Sole Pass Rockfall;76e551ed-9a6f-4970-a6e5-4f8e9ed1596a;3;2100;180;70
+sole;Sole Piazza Bench;a6912822-3d3f-4ed6-8aee-8588af4b205c;5;4504;304;124
+sole;Sole Piazza Bollard;7f8d07d2-6ce6-488d-a9b3-bd0f39d495be;3;656;52;24
+sole;Sole Piazza Lamp;86a048e8-2173-46e8-b1f9-38fbe833a7dd;4;3502;414;167
+sole;Sole Plaza Lift;dab82e1e-28be-44a9-81fb-3ff9ac02c77b;3;1456;226;92
+sole;Sole Produce Cart;c1208e3f-0af3-4c58-b45d-0e40d1cb4d75;4;4532;706;286
+sole;Sole Road Chevron;1e3bee55-9289-4c7b-8c7e-b97dd13ed25d;5;624;128;52
+sole;Sole Scooter;97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed;4;4242;689;279
+sole;Sole Scooter Courier;2fe22fdf-b645-4512-8cb7-0d39be8eba21;3;2504;648;264
+sole;Sole Summit Campanile;7ecbc029-6b78-47f2-b299-d7db9442a6d7;4;2444;287;117
+sole;Sole Terracotta Villa;ac32c321-4f77-4299-a60b-0221394581af;4;4928;370;150
+sole;Sole Tricolore Pennants;129d4549-50a1-4c28-96b5-3df0dc951025;3;1196;146;58
+sole;Sole Valley Station;d2fa44ac-17cc-49e0-919b-da776a3034a5;4;4216;414;168
+sole;Sole Vineyard Row;ca5b6fe7-be40-425b-b930-78b3efc1a564;3;3060;248;100
+santorini;Aegean Bell;31f98776-2870-4135-82a6-5e08de8f4bca;5;1516;648;259
+santorini;Aegean Chapel;7968a274-7df5-4888-9233-cae4a2fe3c19;5;2912;414;158
+santorini;Aegean Ferry Quay;84d29810-de9b-4d56-b069-9e508627de07;5;4224;394;160
+santorini;Aegean Fishing Tavern;a21c36a3-9afa-43a4-aece-279af1d2cf4b;4;3024;564;230
+santorini;Assyrtiko Storehouse;8f8a557d-dc90-414f-ac58-a91b45177796;5;1476;224;90
+santorini;Assyrtiko Vine Passage;6fc3a986-23ea-457a-9362-dd6a3d6c007c;4;4476;308;124
+santorini;Assyrtiko Wine Cask;e90a0708-e082-4c81-81a6-3e30abbc46d6;3;968;392;158
+santorini;Caldera Cable Car;9830d29b-b36a-449e-b641-7be020ac4cfa;5;2544;582;236
+santorini;Caldera Cable Pavilion;d63fde5e-9e71-46e8-aa69-4e59fbf7302b;5;2140;358;146
+santorini;Caldera Cypress;7fe06ed5-d83e-4716-8eed-1605d0db4dd8;4;2600;180;48
+santorini;Caldera Quay Shelter;6fa2e301-4162-45aa-b032-46241a868f46;4;1708;472;192
+santorini;Cyclades Roof House;f71b7df3-ad52-482d-ad50-3a934480a7c9;5;1708;226;92
+santorini;Cyclades Shutter;7797b49c-9ae3-4efd-ab44-7f0fa4c266cb;4;1296;418;170
+santorini;Oia Alley Stairs;576005ac-b267-41ac-9d18-5add5d579262;4;2960;1082;440
+santorini;Oia Bell Arcade;3e314980-6b79-4d57-9dfb-bf79f493ce8a;3;712;223;90
+santorini;Oia Blossom Post;6e31510d-ccb4-4164-a204-51c9df054aa2;3;2096;1062;432
+santorini;Oia Blue Door;e1a0c595-9827-4a24-9592-25e6bbdb12e9;5;1548;504;204
+santorini;Oia Bougainvillea;247c6c12-1957-4b4b-b3c6-0058e8b3e3c5;3;3412;1842;750
+santorini;Oia Eight Sail Rotor;7251ecf3-063b-4f9c-8b41-b0afd0605d2a;4;1940;382;154
+santorini;Oia Floral Gateway;aad098df-2eaf-4162-bd68-e5119f3c8128;4;2824;208;84
+santorini;Oia Harbour Sloop;0925f2ea-4f0b-48b8-8571-07a2589188f0;5;1404;398;160
+santorini;Oia Hillside Bakery;ff76cf49-f4c2-422a-a74d-4c12f1c5a3c2;5;2568;262;106
+santorini;Oia Narrow Timber Pier;49d753cd-0f9d-4a8e-8aeb-b3a5f5a5463d;3;1028;316;128
+santorini;Oia Produce Stand;1227142d-0e11-4e26-8564-3ad0102ed0c4;4;2188;731;298
+santorini;Plaka Blue Cafe Chair;65bd5f66-1a70-472d-b775-0912e62d6c78;4;840;246;100
+santorini;Plaka Cafe Patron;d85f91d2-6e87-430e-8f0e-fff27f6a7ede;4;1756;364;148
+santorini;Plaka Parasol Table;4af1f2a5-89fc-4d4d-adc5-4492f95ca10f;3;2328;597;243
+santorini;Santorini Island Ferry;6d8ca805-3683-4d44-a3a9-d93366b0d583;5;2400;698;284
+santorini;Santorini Jar;f5550b09-2a98-4ef0-943a-088914fbc295;5;2470;1104;450
+santorini;Santorini Olive;d7acb67f-485b-4633-a715-7d06904d5a50;4;4704;606;246
+santorini;Santorini Saffron Canopy;70aa49ac-1bba-4fb7-a69f-d55d7ff3d33e;4;2344;1132;1132
+santorini;Volcanic Vineyard Wall;37312d66-3218-470d-95aa-2c18e2a42bfc;4;2728;1368;556
+vegas;Brass Lounge Table;4fa80bc5-f9db-43ee-8d80-6c358b43b90f;3;1208;340;138
+vegas;Casino Velvet Stool;36e1a977-56f6-4c33-a641-f1e00167c09e;5;1332;546;204
+vegas;Drive In Roof Sign;085e3acd-cf61-4eb1-b374-087f477ee6e1;5;2388;840;342
+vegas;Emerald Gaming Table;121a6b4f-0641-4b27-96c6-07b2e0b91b77;5;3892;848;345
+vegas;Grand Hotel Pendant;5c11679a-2ba0-4738-a507-82221cecbf13;5;1760;722;293
+vegas;Hotel Lounge Sofa;4cb6dc51-dec5-43cb-87d1-3f2164652386;4;964;334;134
+vegas;Neon Supper Counter;79014d31-a8dd-4438-bb0e-d4d66ee28cca;3;2432;712;290
+vegas;Strip Amphitheatre;79dd1810-7855-48d8-afce-57f8e21b25af;4;824;272;110
+vegas;Strip Casino Ceiling;c6010c96-cb6f-4420-a7f0-4364cbfa6863;4;640;194;78
+vegas;Strip Casino Column;761f060b-287f-4f85-8af0-c79793be4346;5;1352;534;215
+vegas;Strip Check In Desk;bcd7395a-c5e7-4795-b806-f84230eb15e0;4;716;240;98
+vegas;Strip Cinema Parking Pad;3265ac70-89f0-4ff2-8e7a-8bb93bfd890e;3;380;136;54
+vegas;Strip Fan Palm;92928d44-13ac-478c-864f-63edcff5e821;3;1200;648;264
+vegas;Strip Food Market Canopy;e766fa88-bbed-4f81-8df4-4bbeb7ca4776;5;1272;478;194
+vegas;Strip Fountain Terrace;b948e2d3-0712-4233-a6ce-205a415d5c4b;4;2212;892;362
+vegas;Strip Gaming Arcade;bccf5fd5-405f-4f88-98a2-8234d4ef06ab;5;1088;212;86
+vegas;Strip Grand Hotel Arcade;34e97a05-aea0-44bf-afce-80276f046451;4;1104;238;96
+vegas;Strip Jackpot Portal;0cb42462-ee26-47ac-8bce-21bf1fea2fc6;4;2232;616;250
+vegas;Strip Monorail Coach;9295490e-b783-4c00-a20c-a9eaa9dafa75;5;2264;504;204
+vegas;Strip Monorail Deck;28fb0359-0181-4dc1-bc70-50f22ba70e0e;4;996;468;190
+vegas;Strip Monorail Pier;f9ddbf93-68b5-4318-b2be-e7c291464e46;4;520;124;50
+vegas;Strip Monorail Station;be582a39-9d1c-4907-8e98-512fe7ae68ac;5;1840;750;306
+vegas;Strip Night Market Sign;34fdbcb1-1949-4ab3-b1ca-e2c25b91eac2;4;2048;708;288
+vegas;Strip Parking Stack;a4b3f39b-bcf0-4c29-a34c-213410ef67ba;5;2668;472;192
+vegas;Strip Pyramid Hotel;ca163d07-b448-4835-b7e6-7a6ed8922d5a;5;1164;420;169
+vegas;Strip Rose Needle Hotel;2d43cb04-de33-4d17-b06f-ff766c26630a;4;1576;634;258
+vegas;Strip Show Guest;25faf544-f2a3-4998-8f8a-b6b534aecaad;4;1556;308;124
+vegas;Strip Sunset Cinema;a6545a80-c1d0-4205-aeb8-09d787fa1485;4;1272;406;164
+vegas;Strip Sunset Sphere;1582e377-0810-4b41-b278-9c161b66639c;4;2244;1168;476
+vegas;Strip Taxi Beacon;95674b9c-9648-4703-a33d-58964c03f7a5;5;2340;554;226
+vegas;Strip Taxi Sedan;1ccaff46-3cb3-4ff0-b8d6-d02e7401dc37;4;2484;702;286
+vegas;Strip Triple Seven;113febfc-11fc-4e0b-8ee7-b3fba3112464;5;1852;720;292
+vegas;Strip Valet Canopy;4593df01-c969-42e7-9287-f9172d22b9a8;4;2688;1068;1068
+vegas;Strip Valet Coupe;536d0a9f-3372-49e7-b5af-dc4ebbc88c4f;4;1448;436;176
+vegas;Strip Valet Fascia;f339c640-e7c0-48c5-8b34-aae6de01bbf3;4;2772;476;194
+vegas;Strip Violet Rotunda;e6859be5-7272-49c1-92b8-96372616faa5;4;1788;676;274
+vegas;Vegas Chip Stack;d59a7a40-acb4-4e29-92dc-268625514857;6;2284;958;256
+jungle;Angkor Processional Pier;869e43a3-51b2-4112-a1cd-98adf9e33caa;4;756;200;80
+jungle;Angkor Sanctuary;b52ffd09-b3cc-487e-b479-a99ca46bdf6e;4;2536;730;296
+jungle;Angkor Vine Lintel;fcd4b744-a100-4a0f-a943-967617a7e8f4;4;2080;236;96
+jungle;Bamboo Bridge Post;c656d40a-f25f-44fd-9a09-596721d6339c;4;2152;606;244
+jungle;Banyan Living Arch;9f9a3600-7f15-46b5-bda8-87ef7b33cc64;4;3720;486;198
+jungle;Canal Bamboo Wheel;a0217195-7d9e-4aba-92ad-fa5a9ed2ffdc;4;3000;548;222
+jungle;Canal Fruit Display;cc53362d-1671-4482-9801-b761f281ad25;5;2024;514;208
+jungle;Canal Lime Cargo;3febc524-a472-4cdb-a953-3b82e73a9266;5;3876;650;264
+jungle;Canal Lobster Claw Plant;14118960-da04-489e-95ec-6e8fbd26a536;4;2080;216;88
+jungle;Canal Mill Spillway;a83a053b-7d99-4e51-8c09-f749823e0d4f;4;1008;324;132
+jungle;Canal Produce Canoe;ca8b8335-d123-433c-8403-e451f0323312;5;1324;264;108
+jungle;Canal Scarlet Macaw;0029352b-3dd1-4080-8439-f0ea533c3507;3;1840;344;140
+jungle;Canal Stilt House;486311be-f93e-4529-afd9-1e01e242979e;4;1440;140;56
+jungle;Canal Torch;6fb35085-983c-49fd-bb45-e8f79c147d79;4;796;166;64
+jungle;Exchange Store Hut;3ad7b38a-20d9-4a32-85e4-8c023c772766;5;2736;384;156
+jungle;Floating Market Canopy;804b11e8-69aa-46b4-99ed-fcaf5c0afa2a;5;1876;654;484
+jungle;Floating Market Vendor;ead3f57b-8352-4956-9301-203faa1bf67f;4;1816;388;157
+jungle;Fruit Exchange Lamp;3cb0ee4d-271d-4790-b12a-56b328e35fbf;5;1720;787;302
+jungle;Hanging Jungle Vines;814245ca-3430-42f4-bc05-f5b0daca9d41;5;2192;481;196
+jungle;Jungle Elephant;50d2668b-2744-4a2d-b523-e7d1bd7b39f9;4;4232;606;242
+jungle;Jungle Fruit Crate;a31a445e-929e-48b0-b4b9-30fddb799ab7;5;3776;564;230
+jungle;Jungle Fruit Exchange;8f336bbe-6b60-44d3-9a65-6239c0c109ba;5;2944;303;123
+jungle;Karst Moss Spire;b6d7ca1f-3e0f-4c7a-ad9a-b21ac9b2dae0;3;992;534;218
+jungle;River Banyan;f8e686cf-15c5-4a56-852a-a20b4fc9c8fb;3;3988;878;340
+jungle;Temple Guardian Mask;ae48e45d-86f8-4dbb-a718-9f558cf9cd6a;4;1120;344;140
+jungle;Tropical Spring Falls;c78fb473-fe65-4b11-94fb-246dce0f873b;3;2356;388;158
+atlantis;Amber Shoal Fish;dcff0cca-5d17-49ab-949c-8ecaf525b6a4;4;2376;374;152
+atlantis;Atlantis Avenue Beacon;7899b284-06de-49ab-85d9-cc5904d388ac;4;1116;434;176
+atlantis;Atlantis Fluted Column;1274bb87-0944-4415-86f5-b99fb13c7754;4;2400;816;332
+atlantis;Atlantis Gallery Marker;a8caacd4-3b46-46a0-b29b-a74110996d86;4;1092;428;174
+atlantis;Atlantis Jar;6121b484-3b23-4671-960b-c18fbc15f951;5;2998;1182;480
+atlantis;Atlantis Liner Drum Row;a0a78aa1-2900-4f58-b698-8a967b73e932;4;1844;524;212
+atlantis;Atlantis Liner Funnel;5850574c-9f4f-495a-a238-d3600f64e5f0;4;952;284;116
+atlantis;Atlantis Liner Lifeboat;3a14715f-9a3d-411a-bd8d-339a8b1d7576;5;988;186;76
+atlantis;Atlantis Liner Light Beam;75d545d9-9ce6-4435-bb9e-6551e2a69f85;3;1264;302;122
+atlantis;Atlantis Liner Porthole;1102077e-d9fe-4375-9b77-4d1ffa0e9f3d;3;1104;336;134
+atlantis;Atlantis Liner Rib;02917037-4b28-4b9b-b9d5-4ff4a4647dd0;3;472;124;50
+atlantis;Atlantis Palace Colonnade;7d867380-6c43-4f0b-8051-1db05666dfb1;5;2476;1020;416
+atlantis;Atlantis Pearl Shrine;b0d2c835-9995-470f-a4b8-ffc19efe3706;4;2136;728;284
+atlantis;Atlantis Pressure Lock;0e062be9-b112-4032-9959-0b7feec19f00;4;840;246;100
+atlantis;Atlantis Processional Steps;df860b4d-e4af-4eb6-96e5-2713ba6c653f;4;912;284;116
+atlantis;Atlantis Reef Arch;8281b2c6-ebc1-4653-8ff1-8ceb7da11fd6;4;1496;220;88
+atlantis;Atlantis Reef Fan;490e7012-f0c0-4521-a8c4-7e4d9b34788a;4;2680;582;236
+atlantis;Atlantis Research Drum;9d504842-a0a0-4118-b476-c32cba0147ca;4;1696;290;118
+atlantis;Atlantis Seal Wheel;db046db3-6095-4329-b9c6-dfba9079a84d;4;2224;570;232
+atlantis;Atlantis Shell Palace;82fdea78-63a9-4d90-96c9-7e477d9502db;3;2724;898;365
+atlantis;Atlantis Survey Sub;3ca08bac-31e6-40b1-96b4-411348a939ab;5;2368;598;243
+atlantis;Atlantis Transfer Tube;0e85b556-7e11-453b-aaa9-c75b2623e0d7;4;788;300;122
+atlantis;Atlantis Upper Cabin Bay;09fe1bdd-9694-4098-954d-261cfcfd5698;4;968;288;116
+atlantis;Grotto Kraken;9236ec01-ff88-4a3f-b2cf-17c17a19aed0;4;4720;1220;497
+atlantis;Ivory Tip Coral;0af22dd7-90d8-4901-b404-d482ec8a0715;4;3840;1878;764
+atlantis;Lagoon Manta;9eb9df5f-8de5-47f1-97dd-788fc07fb876;4;3320;626;252
+atlantis;Reef Shark;65682639-b5fb-4e1a-93fd-9e5ca2b1b194;3;1832;340;138
+pirate;Cove Bush Palm;8f3ea42b-2df3-4b8e-9399-b2ca9044f8c5;3;1372;546;222
+pirate;Cove Prism Cluster;0231952b-3f36-4efc-829f-0f2b0864a1ad;4;1836;796;324
+pirate;Dockside Sling Load;d29769a0-e41e-4994-9a7b-45a69bd9d46c;3;1680;522;212
+pirate;Fort Sea Wall;1192039b-ccbb-4efd-915d-995a19e62886;5;1468;610;248
+pirate;Galleon Bulwark;139bd936-3e75-4ded-9e3e-296241822725;3;1484;438;176
+pirate;Galleon Keel Section;91bef49e-417f-4b30-8e49-4b4e187116c9;4;768;258;104
+pirate;Galleon Lookout Basket;961d90e8-f35d-4f0d-b267-23206a01070f;3;1656;548;190
+pirate;Grotto Crystal Outcrop;7bd5c223-9c31-496f-9e73-9baeb940957e;3;576;206;84
+pirate;Grotto Doubloon Chest;c426964c-f024-40d4-97a6-c4792d289142;4;4868;1560;635
+pirate;Grotto Stalactites;1c362237-92bc-4f20-8632-5e90009a192c;3;912;492;200
+pirate;Harbour Gull;37f6a9e7-4aab-4091-8f8b-f1bba5fd2e2a;4;2600;432;176
+pirate;Headland Court Gate;628c8811-c2a8-4e14-b4b5-a57b8369e51a;4;940;290;118
+pirate;Headland Lighthouse;1993eff5-0960-4835-afee-8b609595d5b8;3;2000;628;238
+pirate;Headland Round Tower;7c809be1-13e2-4213-9b6a-944ef48ba2ef;5;1480;584;237
+pirate;Lagoon Merchant Ship;accbe669-0f5f-4995-abd7-b4341b06ea7b;5;3636;978;385
+pirate;Muster Court Wall;df00b994-3ed4-47e6-95c4-6b80ec40244d;5;1468;628;256
+pirate;Pirate Barrel;a515ca7e-7137-449a-aa0f-0273a33b2224;5;2376;1036;422
+pirate;Quay Fruit Counter;3c9c5284-fab8-491c-8b9c-86f1ec40bf13;4;2588;572;232
+pirate;Quay Hoist Carriage;b78ae8cc-716d-4fb8-9cdf-87aaeba36fb6;5;1844;380;154
+pirate;Quay Merchant House;53788eae-6c58-4568-bf58-0da0db5d071a;4;1412;340;150
+pirate;Quay Timber Hoist;3e33d42d-f3ef-40de-8f5c-3451fb800ff7;4;796;238;97
+pirate;Quay Trader;830cfd95-98da-4006-8ec2-538558f7ca4c;4;2112;440;179
+pirate;Red Stripe Topsail;740bd3f8-cc84-45b7-93bd-b6ff220f8ec8;5;928;323;128
+pirate;Shipwreck Rib Hull;18c6d52d-667b-4749-ac19-4ff3a64b2471;4;2256;370;150
+pirate;Shipyard Keel Cradle;970d0f87-b38d-4bb4-a238-ab49472b5e3a;5;1076;200;80
+pirate;Warehouse Wharf Steps;52447b6d-7974-4ede-ba14-c0e02ddbde20;4;984;324;132
+pirate;Wharf Goods Warehouse;30c12004-6f4b-4b93-a4a0-463cd2c80fb0;5;2056;678;276
+factory;Assembly Line Coupe;5db2295e-7cd3-43a3-bc79-201397efac9d;3;3152;854;348
+factory;Carrier Line Viaduct Pier;5929a1b7-f6e1-40b7-ae15-036c4678cb26;4;648;158;72
+factory;Factory Assembly Hall Bay;8e782b99-3368-4bbb-949a-7338776c8140;5;1236;272;110
+factory;Factory Auto Carrier;04e43447-ef37-4228-bbe3-8bb1fd7745ca;4;1984;608;248
+factory;Factory Carrier Track;8afaf13d-3a2e-449b-8fd9-6a109066e8de;3;644;226;92
+factory;Factory Catenary Mast;02546bbf-9ee7-4aa1-97ff-a14da2e03e89;4;1080;176;72
+factory;Factory Freight Terminal;6078f14f-567e-408c-b6af-821510e0d030;4;2260;486;198
+factory;Factory Inspection Hoop;77ebd0ec-b5bb-4558-9b19-2e5ddadfbfb9;3;888;253;103
+factory;Factory Lift Truck;a2387e72-47fb-4b52-9a55-0aff001de847;4;2972;818;332
+factory;Factory Machine Room;6849f418-309c-42ed-bc5b-d4e6d8f5942a;3;932;278;112
+factory;Factory Outbound Lift Hall;8f0ee883-77f5-4ff2-ab88-fea0ee0e8069;5;2748;580;236
+factory;Factory Paint Curtain Gate;f4975e61-dafd-4383-8a1f-9788cad4e9b4;4;1392;456;184
+factory;Factory Paint Tin;6636b8c3-9575-490a-9e2f-24622df31ae8;4;1568;556;220
+factory;Factory Powder Silo;841145fd-c406-44c6-aa17-8a181a3edbf7;3;1636;568;230
+factory;Factory Press Gallery;585fbe40-3588-4fde-b6d0-130a7b36de9f;4;484;116;46
+factory;Factory Roller Belt;3aa1bd3d-9181-4248-859c-c89b6ceda9bd;3;3348;1072;436
+factory;Factory Sawtooth Works;8f99e126-235e-4ff1-8f1a-406188c6fc6f;4;3376;1122;456
+factory;Factory Siding Gantry;ba3504ba-3d4d-4246-ad10-e9152065aa94;3;880;250;102
+factory;Factory Spray Booth Wall;f273e680-b4f1-418c-8ab4-4519e7d0b242;4;932;156;64
+factory;Factory Striped Stack;ae8ed254-9e02-4b5a-94c9-5e84ad8d9d02;4;4320;1247;506
+factory;Factory Transfer Skywalk;056f1959-a9dd-476c-a818-533e1d631345;3;1544;660;268
+factory;Factory Vehicle Pallet;4fbb2ba0-51a1-483a-b54f-4cacdba9703e;3;708;208;84
+factory;Factory West Rail Shed;85bb1c69-a046-4f49-a717-413cb99a6e28;3;808;246;100
+factory;Factory Yard Bin;a37bf7ef-4a14-447a-ac17-3cf61867626b;4;1032;348;142
+factory;Factory Yard Bridge Crane;04e6a2e7-8001-44a8-8d0f-1c057b184bdf;4;1848;276;112
+factory;Lift Truck Pallet Load;c97d7812-bf36-416c-832b-42b261b86518;5;1284;234;94
+factory;Optical Inspection Rail;a80dc7b3-0c10-4fea-bb57-7755eb65b361;4;1356;424;172
+factory;Paint Cell Ceiling Rail;c30c96f9-9def-4ad4-8625-117bed78be65;3;656;180;72
+factory;Paint Cell Robot;48bba18f-ff72-4f2a-b118-3f31f8c2b675;4;1956;619;248
+factory;Press Line Crossbeam;b558a587-0a41-406c-b47c-1fa7bcbdfe64;3;968;262;106
+factory;Press Lower Platen;555cd312-cd2c-4b33-a3d3-e582b5de63c0;3;1280;432;175
+factory;Press Moving Die;897c3308-0f05-42b6-83cd-ad201d733a4f;4;1104;366;148
+factory;West Gate Loaded Carrier;d017d3e7-db9b-4e46-bb33-b6a10dcb4488;5;3808;1140;464
+medieval;Canal Timber Span;cc4ee050-eab1-4def-9950-ff63dab18316;4;1976;756;308
+medieval;Castle Battlement Crown;71fcafc4-c758-44ad-b4e1-91a08b670eaf;4;1856;616;250
+medieval;Castle Draft Horse;e5007774-f6ff-41be-9153-8b242424c58a;4;2892;574;234
+medieval;Castle Pennant Spire;a7cc383b-d02a-407e-91f5-1b77f42d58eb;4;1828;699;430
+medieval;Castle Rampart;4ed8b299-46ae-4e2f-88c2-550e157a399e;4;1384;400;162
+medieval;Castle Woodland Spruce;c9db9305-221c-4932-b262-258d395ff55e;4;3480;426;174
+medieval;Guild Arcade;94f7504e-e966-43a4-886e-0782827bce9c;4;672;224;90
+medieval;Guild Town Hall;d483e0ea-5ced-4e5f-b6d0-f0f7bc156b92;4;1376;444;180
+medieval;Hamlet Cottage;762dec2b-aecc-47c8-984f-d577fdc20d71;4;1800;574;234
+medieval;Harvest Sheaves;2cb67718-210d-4b77-9793-83863334dc73;4;2824;776;316
+medieval;Jousting Gallery;d989464f-c63c-4626-b792-8ca341432d22;5;1356;490;198
+medieval;Jousting Pennant;be8ef784-974d-4046-99e9-97038e6718c0;4;1312;420;244
+medieval;Jousting Pony Rider;d5fa061b-f63c-43af-a608-d672da3d192d;4;2144;420;169
+medieval;Keep Candle Crown;3d984ae6-004c-4bd7-8874-5195283fac7d;5;4248;1446;581
+medieval;Keep Gatehouse;d9abc5fc-be05-4206-9986-6d0cdd79d093;5;1088;362;146
+medieval;Keep Lancet Window;c81a1b21-dc2f-4ffb-bdd7-77ca5020d33f;4;476;222;90
+medieval;Keep Portcullis;454ce48a-c856-4df1-9fb6-a9a7a14f89df;4;2064;698;284
+medieval;Keep Rib Vault;5e83619e-f998-4176-890e-0ad3064e811e;4;972;334;136
+medieval;Keep Sconce;fe84d10e-f5b0-4e58-addc-f4eb8b3e1400;5;776;250;101
+medieval;Medieval Barrel;79e53ce8-9ea8-45f0-916f-f065311e1847;6;3076;1288;525
+medieval;Millrace Paddle Wheel;3149cd45-bda4-4f44-8249-6377a6b25fc4;4;2696;790;322
+medieval;Millrace Water Channel;029bb1c0-34eb-47c6-9239-4bbdf0aeb266;4;1180;394;160
+medieval;Old Town Apple Booth;1bb0c2f4-71c6-40ab-8941-0b44f7de4445;5;2852;708;288
+medieval;Rampart Store Cottage;ea56a566-9ee5-4931-8eeb-685f32ab7cf9;4;1736;222;90
+medieval;River Timber Mill;59a6d03e-b507-4028-b53b-8d9001c81c7e;3;1164;334;136
+medieval;Sawmill Loading Bay;114d7d3b-b644-4619-920a-737ddbd958d8;3;572;152;62
+medieval;Sawmill Log Rack;dce2421d-9052-4697-8ab3-0f5cca52c74f;4;2240;768;311
+medieval;Sawmill Timber Shed;e61a8e94-f313-46ba-9790-a0d98e0d7237;3;1168;354;144
+medieval;Summit Dragon;837edbb0-f7ad-401f-9a52-902be8723ccf;4;3664;843;327
+medieval;Village Hay Wagon;0faede29-b95f-4f04-b786-3aa855729cda;5;3396;1190;480
+leipzig;Arena Mown Pitch;48ee07f9-fb0c-4998-850c-50b46d3aab5e;4;1060;520;214
+leipzig;Arena Player Tunnel;fddff781-d934-4bf2-88c8-0f53cd59fcc2;4;1004;300;122
+leipzig;Arena Twin Floodlight Pylon;783bdb13-069d-4e69-99e6-9a5782972290;4;2192;976;396
+leipzig;Augustusplatz Bike Shelter;bef3c4dd-4817-4c5f-9b1f-ab66f7a50105;4;1616;698;284
+leipzig;Augustusplatz City Bike;fa3e20a8-a72d-4d68-9d4a-a57899aeee74;5;2016;720;268
+leipzig;Augustusplatz Granite Seat;3eb0d48e-9b38-43d7-bad0-f16f2c18bf4c;3;1424;440;178
+leipzig;Augustusplatz Plaza Sign;1696c47b-0eed-409d-97f3-dfe3c8773a86;4;736;176;72
+leipzig;Augustusplatz Rose Bed;87a297ff-1aab-4e00-aa7e-e93331497309;3;4964;2436;992
+leipzig;Augustusplatz Visitor;d4e5fb5c-0af2-40a8-a274-1f249b34f728;4;2628;526;214
+leipzig;Bandstand Pipe Organ;e736cdc8-edb3-4ca3-a342-4c5ec07b71e2;5;3608;1100;448
+leipzig;Bandstand Speaker;5199e2a8-a2ad-44bd-8961-3dc3bac86a8b;4;2624;614;256
+leipzig;Boulevard Bronze Finial;f1f831b0-cceb-47be-8af5-0e25c200eda6;4;584;186;78
+leipzig;Boulevard Cantilever Bench;9ec3345c-e25e-410e-b916-7c2c68fe7293;4;928;224;90
+leipzig;Boulevard Marigold Border;20ac558a-1ebb-4afc-8624-9630cb98128d;3;3880;2094;852
+leipzig;Clara Bank Sedges;954f7ac9-c545-4298-9774-5f41ffd6ece5;4;1204;454;184
+leipzig;Clara Boathouse Nameboard;65522fcf-c733-4435-b170-85ad38c0ce9a;4;2176;344;140
+leipzig;Clara Bridge Finial;7172588d-cadf-431f-9097-5445a0633f6f;3;556;141;58
+leipzig;Clara Fair Pennants;38ea4ca2-351e-4230-bfd4-59c292c987e0;4;2116;606;246
+leipzig;Clara Fair Visitor;88b20e9a-8274-4125-8b5d-7ce6b9945209;4;2808;550;224
+leipzig;Clara Festival Balloon;8efddd84-5454-4343-aad2-0cc52d833e36;3;1478;560;227
+leipzig;Clara Floating Landing;433ef2dd-4d48-4a90-ab06-99c378af1d0a;4;1568;396;160
+leipzig;Clara Flower Ribbon;2e2336ba-370f-48bd-8606-6be038b99bc5;4;3784;2026;824
+leipzig;Clara Gate Lodge;4ce7cb41-9c0b-45e2-9227-af8cc43224b6;5;1424;202;82
+leipzig;Clara Gilded Entrance;fea48e95-1715-4c04-b27c-45fe08b4cf68;4;1536;522;212
+leipzig;Clara Lake Double;ce658260-6456-4cfe-9492-f9104bfb57d8;4;892;274;110
+leipzig;Clara Lake Sailboat;6db95312-2889-499b-9af3-6392d258c35b;5;1528;454;185
+leipzig;Clara Lakeside Pier;d93cfe0f-4c23-4bd0-a694-ca13c6d4ffc3;4;2964;994;404
+leipzig;Clara Music Pavilion;29c4652a-9261-480d-ae09-7615a691e736;4;2584;757;308
+leipzig;Clara Ornamental Tree;7a15735b-5cb2-477d-bfc0-e833bc4119a9;3;1824;226;92
+leipzig;Clara Park Lantern;072b201f-e963-4f0a-b7e6-82c978658fb1;4;716;168;68
+leipzig;Clara Regatta Buoy;6b6f735b-9e5f-4db3-bc15-34c516075007;4;1080;561;226
+leipzig;Clara Rental Canoe;ef39e736-798c-4e9d-9807-cab621826a34;5;1032;194;78
+leipzig;Clara Rose Topiary;f9495622-e1d5-435c-b47c-5a9b29b904b7;3;3120;254;96
+leipzig;Clara Timber Boathouse;cd74f9e0-99c2-40b1-9889-48359fb37de3;4;1888;488;198
+leipzig;Cycle Hire Terminal;83f1499e-157d-494e-af89-0c285161fec5;4;748;200;80
+leipzig;Elster Brick Warehouse;b042be44-b75a-4ac5-804e-6e979c346c5a;4;2768;612;248
+leipzig;Elster Canal Banner;1e2d5ec9-5013-4ca1-aaa6-0ac564607c22;5;912;182;74
+leipzig;Elster Canal Lighter;2507e91c-ea01-44aa-966f-cd2ec78b2177;4;1760;396;160
+leipzig;Elster Launch Ramp Deck;903a388e-93ab-40d3-80b2-c69d81f76c9c;4;1612;472;192
+leipzig;Elster Passenger Launch;716b756d-6fc2-4e6d-9c9a-f1594e050b2e;4;2156;696;284
+leipzig;Elster Quay Post;31be6d96-b8cd-44ba-9ad8-688b250389ca;3;720;228;92
+leipzig;Elster Racing Four;603f54a1-7bb9-4254-9757-0121d30ed349;5;1040;332;134
+leipzig;Elster Red Handrail;dabb789b-868a-4483-b038-59ccd59efaf9;3;660;192;78
+leipzig;Elster Tram Crossing;b12adc2e-7286-40ee-98b3-2e063500fd43;4;2176;1140;464
+leipzig;Elster Viaduct Bearing;bd960564-cb07-4167-843c-27ca19804068;3;412;100;40
+leipzig;Elsterkai Timber Landing;efc9e8a4-f476-4727-909d-44b4e28b264f;4;1816;582;236
+leipzig;Elsterkai Warehouse Crest;1a793d46-8446-42bc-abde-9724a9537103;4;1716;614;250
+leipzig;Gewandhaus Cornice Sign;3010767c-6b1f-4bf7-a6c1-37a561f63522;4;1072;318;130
+leipzig;Leipzig Articulated Tram;c4f826a0-4bd6-448b-86f5-a7981dc4427f;4;3428;986;402
+leipzig;Leipzig Battle Monument;9dfc46d7-2dcf-4182-a47b-08dff332201c;3;2076;692;282
+leipzig;Leipzig Boulevard Compact;64f52bfe-09fc-4ede-8185-b26c5bcb67a5;4;2356;632;256
+leipzig;Leipzig Boulevard Lantern;3dd2e6dc-8abc-4d37-83c2-9d94164e68cc;4;908;216;88
+leipzig;Leipzig Cafe Pair;74667234-736a-4b64-83cd-ef73a4a5e67e;5;1608;522;212
+leipzig;Leipzig Central Train Hall;db8fa3b8-7101-49b5-b9da-c0c66ee766a9;4;4312;610;250
+leipzig;Leipzig City Tower;f369db20-3d36-420c-8f1d-53268c154fab;4;1144;498;202
+leipzig;Leipzig Corner Flag;71fcf0b3-641b-4a70-99a1-f5fbbc64c317;4;996;330;178
+leipzig;Leipzig Double Decker;b170d32e-99fe-46b1-9bb7-faf84cf5b241;4;2528;828;337
+leipzig;Leipzig Double M Pylon;c20590a5-1801-4eac-aade-8b7c11b8c75d;4;1176;366;148
+leipzig;Leipzig Flower Stall;618f739f-56d7-4fb0-aaf8-546586f767ca;4;3272;964;392
+leipzig;Leipzig Formal Parterre;45208ce2-7501-4d01-9014-905fb506c4f9;4;1144;478;194
+leipzig;Leipzig Fruit Kiosk;795864a5-d5a3-4a90-bb77-ede680bb3d1d;4;1004;334;136
+leipzig;Leipzig Garden Terrace;9dc7d55e-9cc1-4d42-a90f-3fd5a13500e4;4;1472;136;60
+leipzig;Leipzig Gewandhaus;9d2de5e6-c1db-4f27-bce3-1891ba3e1028;3;2512;802;294
+leipzig;Leipzig HBF Rail Sign;0c28a8e7-e2c8-4e41-9423-4be990e62d9a;4;1164;326;132
+leipzig;Leipzig Inlaid Tramway;00292bb1-44e9-4fef-808c-efee1ae65f70;5;1340;394;160
+leipzig;Leipzig Lecture Wing;64d97280-acfa-4764-ba9a-82278d53315f;3;1016;324;132
+leipzig;Leipzig Lime Walk Arbor;db3f2875-6465-475f-9584-e591a2725a07;3;1232;226;92
+leipzig;Leipzig Market Arcade;d503f713-3d25-4734-abde-b4db70aad397;4;716;264;108
+leipzig;Leipzig Opera;e0540e8c-c3d7-4d1e-a9e7-de8b804ec951;5;3068;948;386
+leipzig;Leipzig Park Bench;3e3a6c30-a63d-4ab8-92eb-d9a204c0cecd;5;1880;426;174
+leipzig;Leipzig Paulinum;48a0bb1d-c10b-4dd3-a611-2531d78cefc3;4;2608;772;314
+leipzig;Leipzig Regional Coach;a5a41458-c4e7-47d5-916e-eb517ddfd92c;4;3040;708;288
+leipzig;Leipzig Street Lantern;4a780b23-b81a-4d68-8bd3-c4f2628f17b1;4;744;170;68
+leipzig;Leipzig Street Lime;524fc6b2-2357-4c84-b9bb-3f54f438b30a;3;1696;212;100
+leipzig;Leipzig Traffic Cone;4a2cec22-cd30-4d3e-8074-568cb93f44e1;5;1148;466;189
+leipzig;Leipzig Tram Shelter;c788e03e-97bd-463f-b689-a1f2d67a6090;5;1964;316;128
+leipzig;Leipzig Tram Stop Sign;1742f5f2-29e2-4e4e-bc55-5098580d7403;4;1148;274;111
+leipzig;Leipzig Wilhelminian Block;9fffd4d2-0224-4ef7-a315-eb0a95d8c95f;4;2412;800;326
+leipzig;Leipzig Zebra Crossing;8beacb43-b5dd-4208-9f4a-2921b51bd064;4;300;162;66
+leipzig;Maedler Passage Entrance;89942007-7de7-4257-a64b-57c51f4a9bdd;3;872;262;106
+leipzig;Mende Bronze Hippocamp;c470b01a-f075-4dba-8d64-7838bb472d10;4;1936;356;144
+leipzig;Mende Obelisk;3fabeb02-7953-4722-a5dd-a5f7f2cf5059;4;1052;378;154
+leipzig;Mende Quatrefoil Pool;f5747ba0-04c9-4989-9f4b-f7cc2c123205;4;2460;1068;434
+leipzig;Messe Cheering Visitor;faac9b36-d0c9-40d5-acf8-19fb54f368fb;4;2680;578;234
+leipzig;Messe Entrance Bay;c435ab66-50e6-47c1-abcb-f714282104ec;5;1200;100;40
+leipzig;Messe Glass Hall;0bb9df74-7d5d-494f-96a2-4584872ff45a;5;1216;116;72
+leipzig;Messe Light Portal;28af7e9a-133e-48cf-8c86-d3f01fe350fd;3;528;128;52
+leipzig;Monument Bronze Portal;8fff4e3e-74ea-4976-a787-3e0279649ed7;4;1292;490;199
+leipzig;Monument Exhibition Hall;77ebab2c-e74d-4914-a8a5-e5dd904922f9;5;1344;224;90
+leipzig;Monument Garden Visitors;df478668-30a1-4f1d-8ac2-41dfdd504bdd;4;2444;672;274
+leipzig;Monument Grand Stair;2fae17c9-238c-4e76-b2f9-86d214c0f025;4;2444;800;326
+leipzig;Monument Michael Relief;b1cee556-ea8d-439b-8c08-25049574251c;4;1008;304;123
+leipzig;Monument Reflecting Pool;705819bf-5b6c-47c1-b883-cd0fe7921403;4;2020;382;154
+leipzig;Monument Stair Sphinx;44f46095-1ef5-4609-bd51-d7562c1cea1c;4;1728;272;110
+leipzig;Monument Stone Procession;f27cdd7b-0bb7-40ca-a548-1eff3dc615db;5;3068;616;250
+leipzig;Old Town Hall Clocktower;ef464492-9358-4f47-b3c0-adf7a41a9a4f;5;2240;256;102
+leipzig;Old Town Hall Frontage;11cf702a-0e75-43e0-b1ee-694b939c2e2b;3;1156;156;64
+leipzig;Opera Bistro Chair;b804a5bf-ceb9-4844-b36e-263239cd6ac0;4;828;248;100
+leipzig;Opera Bistro Table;b8576ee3-50fe-4498-b706-6c60dfc02db5;4;1140;450;179
+leipzig;Opera Coffee Cup;66422c18-4e49-4fd2-809b-162b446338bd;4;892;426;174
+leipzig;Opera Leipzig Nameplate;8aa462c1-70aa-489b-a27d-e2bb21118a2f;4;2192;336;136
+leipzig;Opera Terrace Parasol;77d5cf18-38ea-4e32-a9bf-9e3858f663f2;4;1268;396;160
+leipzig;Panorama Portico;8774771b-8462-4937-81db-c37ef0188568;3;1312;414;168
+leipzig;Panorama Restaurant Header;d7a17fb3-bfce-4e7b-bc77-5d29cc4997d7;4;1116;300;122
+leipzig;Park Brass Trumpet;9ef77a64-7cdb-40d5-98a2-7d039c12ff2c;5;1576;526;214
+leipzig;Passage Chandelier;242084a8-1f16-46f3-9f9a-0c266eb52a39;4;2504;626;254
+leipzig;Passage Shopfront;aca4de0b-0644-4877-803b-4f770bfc0930;3;1536;164;66
+leipzig;Passage Wall Lantern;62012a48-44f7-43af-b304-640cf5521833;4;852;338;138
+leipzig;Paulinum Entrance Lettering;92ee173e-35e8-4349-bd4e-f15f656c69d9;4;1568;276;112
+leipzig;Riverside Fair Tent;f69a4848-c281-4ca3-bc54-6b400f99d7c9;3;1472;486;198
+leipzig;Saxon Arcade House;a9500f00-e856-4bef-b564-5fd363b0d824;4;2664;424;172
+leipzig;Saxon Market Awning;a5b2ffe6-ecc2-41a3-be64-871768b30011;4;736;320;320
+leipzig;Saxon Street Bunting;dd1f3d72-640a-43f2-9f78-f5ac434a71a4;4;1960;680;276
+rio;Arara Parade Float;3afc8f82-8034-4b2d-8443-8089931e3952;4;2944;972;396
+rio;Copacabana Beach Towel;410d18a4-a748-4939-bfa2-ad11c326813a;4;592;318;130
+rio;Copacabana Parasol;de37f624-8a26-4429-a8f8-7a2a2ea3cba8;5;1212;182;74
+rio;Copacabana Wave Paving;3dfb226a-ad06-4844-be97-5d170f87e58c;4;1020;550;224
+rio;Corcovado Cristo;4f365644-1fea-4c49-ad52-4c5e23fa411f;4;1696;565;229
+rio;Favela Hillside House;8327f229-b0cb-498e-9b91-69fc64c52115;4;3472;210;86
+rio;Favela Laundry;0ece19a2-9db7-4df7-a795-29be15a3d1e8;4;1596;428;174
+rio;Favela Roof Cistern;b211d927-f8b8-4e83-a629-e12482ddbd2b;4;1212;547;204
+rio;Guanabara Twin Sail;176a9fc1-1714-4e92-aa8f-e33806008b87;5;1344;426;171
+rio;Rio Arena Blue Bleachers;36b54da1-f504-47c5-bdc5-36d439c480a7;3;1052;342;138
+rio;Rio Arena Brazil Flag;4def4fc5-b453-43ef-8ab1-c74335e125cd;4;1384;438;178
+rio;Rio Arena Fan Palm;b86cf764-14ef-4134-a035-779e50e4eb88;3;1356;480;196
+rio;Rio Arena Golden Football;db0913b5-7a6b-466b-8e4b-fe4e544b2bc8;3;1568;548;223
+rio;Rio Arena Grove Tree;d50fdd07-24ce-4110-8860-7e54e9bf8f35;3;2216;246;188
+rio;Rio Arena Shade Canopy;48733409-69e3-41ae-9593-e8e27964b375;4;1616;716;484
+rio;Rio Banner Lamp;fa8c3ba7-0f63-4aa0-b1cb-56f4bfc10fd4;5;1648;560;228
+rio;Rio Bateria Drummer;fe22d222-9926-498a-8255-cf9c13149354;4;3212;735;286
+rio;Rio Beach Chair;f2ab665c-af8b-4b49-bd1b-a639b4b33c64;5;904;210;86
+rio;Rio Beach Table;b3ed3f73-9570-4a38-926e-848aae6e4f1d;6;2480;571;233
+rio;Rio Blue Gold Macaw;72b3b17e-2185-4d13-b7b1-2a4be1e6f0ee;3;4518;312;126
+rio;Rio Brick Lofts;ebcdf215-b86e-4f27-aa83-b7886499daf9;4;2148;744;302
+rio;Rio Bus Passenger;7e01d9b1-cf7c-43b5-87cd-9216f93e23ce;4;2440;508;206
+rio;Rio Bus Stop;9751485b-aa56-4dc0-8ab0-97068ead1efe;5;1692;650;234
+rio;Rio Canopy Door;256d0aa5-969d-45ea-a265-e6fee661a3cf;5;1140;518;518
+rio;Rio Channel Bloom Shrub;6968503f-fb35-42ab-847b-80c670a6585e;3;1620;200;44
+rio;Rio Channel Boulder;198721aa-8bb9-498e-8df7-8a3a2341cf57;4;1760;524;136
+rio;Rio Coconut Palm;fcc7aa54-b795-4805-ad22-ed036fd022fa;4;4260;348;142
+rio;Rio Coral Fins;16ad1eea-9b5d-499c-a083-32c2b73299c7;4;2480;906;368
+rio;Rio Deco Palace;0a07c586-3864-4ff3-8ba2-1628b1aec067;5;2756;580;236
+rio;Rio Festival Cantilever;4ce158d5-08f0-4a56-8703-227fafcd7d6f;3;476;162;66
+rio;Rio Festival Line;db1da371-ebc8-40b6-9d10-781223638f94;4;1404;368;150
+rio;Rio Flamboyant;8183c0cc-a1e4-46db-8bea-5bb701ec4722;3;4836;807;328
+rio;Rio Flower Bed;71a8b922-33eb-42f0-853a-973f062a1974;5;4280;2242;912
+rio;Rio Fruit Crate;e41b94f0-2ce3-4325-8015-3a781d64c895;5;3776;564;230
+rio;Rio Futsal Boundary Wall;9ad55c1d-5f63-4664-b3fa-1e0e907f7b41;4;1104;456;186
+rio;Rio Futsal Court;1b6f44e3-faf7-4b34-b8de-255f2048d0b5;5;872;318;110
+rio;Rio Futsal Goal;c93eb5e4-2fe5-441e-96da-18dd26b0f543;5;2012;486;198
+rio;Rio Golden Ipe;dd8a11db-610b-442f-ad2f-005946917522;4;4836;807;328
+rio;Rio Hanging Gardens;e829b5cd-41d2-4f37-8850-df7fcaad8e22;4;3720;332;134
+rio;Rio Heliconia;8bc3548e-7d8e-42cd-9a20-05bf1df8f172;3;2240;1144;466
+rio;Rio Hillside Steps;e245ae42-ca5a-4ace-9b53-5f8dd550bcba;4;704;206;84
+rio;Rio Juice Kiosk;ae7ce9b1-6f5d-4885-839e-2b66a57aea4e;4;1984;656;266
+rio;Rio Lookout Floral Hedge;cf6ffe2c-9a44-431e-aaa8-d2b1d89cbfc7;4;3312;198;80
+rio;Rio Lookout Rock Portal;265973a8-75ba-4ce3-a25d-3b0097cc028e;3;848;424;172
+rio;Rio Match Ball;61b4c5df-a349-466b-ba1c-bb9cb7a7a0ac;4;1556;558;226
+rio;Rio Open Arena;2233fc5d-36a0-4e37-a96d-bd4741919529;4;4076;1406;460
+rio;Rio Panorama Spire;2fe40b2a-f2dd-40a5-9aa8-c05c64206514;3;2776;712;290
+rio;Rio Passista;9e63f578-ab27-43dc-ac33-44d84006d881;4;2772;584;238
+rio;Rio Promenade Bench;dc34905f-60a7-4d95-b877-1b790a64515b;5;2128;482;196
+rio;Rio Promenade Blossom Tree;ead12e4d-fe16-496b-b393-f1fde9b7f5a9;3;2524;260;106
+rio;Rio Quaresmeira;baf2fc58-d7ee-493b-98f3-1a1c17df403a;3;4836;817;330
+rio;Rio Sail Tower;91afcbaa-c18e-4895-bc9f-4f8b504026a1;5;2404;330;134
+rio;Rio Shrub Pot;21aa8fed-9ed6-4511-bdec-a7dbd5d5583d;5;3206;1665;678
+rio;Rio Side Street Block;4cb1d820-6edf-4c3e-b626-385090652ac0;4;1648;440;178
+rio;Rio Stadium Hedge Planter;852edeef-cb67-449b-9bb2-3a36de28b648;4;2564;160;60
+rio;Rio Stadium Ticket Gate;9ba5a161-830d-41d4-9037-b9388746a88e;5;1432;478;194
+rio;Rio Taxi;7284dd6e-7809-44f5-8887-15ae40f6bb80;4;3308;922;374
+rio;Rio Taxi Bay;2e924560-ef2b-46da-96c6-bf13cc660a3a;5;740;260;106
+rio;Rio Ticket Queue;7c2e5da8-7074-4bd7-bfc9-f3511b3dc469;4;3088;928;378
+rio;Rio Twin Link;bb9fa273-d4df-4c32-ba2a-a235b2d9c352;4;1556;562;228
+rio;Rio Varanda Bay;dce61b8a-0f7e-4f59-b394-55ba5101d4f2;3;900;330;134
+rio;Samba Lantern Strand;320868f0-264a-4131-b4bb-7d857cbc4d48;4;2252;480;196
+rio;Samba Parade Bleachers;4fe0bf01-1e54-4c06-a9e9-32020cafc1ec;4;1904;596;242
+rio;Sol Parade Float;50d551ec-31bf-4be0-8044-5ca52059db4d;4;2688;898;366
+rio;Sugarloaf Gondola;cd5d347d-5168-4e72-8703-1184fa4c3e37;4;1444;468;190
+rio;Tijuca Abutment;da8478dc-ab6b-49d5-8451-a7cf9e5e2fc4;3;376;132;54
+rio;Tijuca Bridge Deck;1905afdf-6a4d-48fc-b20a-500f96a4f337;4;660;252;102
+rio;Tijuca Liana Tree;5cd8e3ab-6c65-47f4-9e16-eddd1ca9f4e9;3;3660;776;300
+rio;Tijuca Moss Rocks;e95deb9b-6b2c-473a-85eb-7c0ad7371981;3;792;434;174
+rio;Urca Cable Station;85332ef0-5d0b-4509-ab60-50f7dcbe112f;5;1420;542;220
+specials;Arcade Bonus Star;b6025ce6-49b3-4132-ba99-007dd81d0d7c;4;548;108;108
+specials;Arcade Bounce Ball;0fa1fb76-10a2-4114-b486-92db0380fb68;3;752;329;134
+specials;Arcade Comet Pickup;58f4e48b-c6a4-486d-943b-7b312086e8fc;4;1304;617;251
+specials;Arcade Mystery Cube;7e4917b8-8c67-40ca-8149-8859308fe799;4;1492;434;174
+specials;Arcade Paint Splash;e1a955ab-77f5-451f-a1a0-260e3dad5277;4;1060;506;206
+specials;Arcade Time Bubble;9cb4cf8c-7cb5-4222-a175-99bb6fe3f95d;4;1344;572;232
+specials;Circuit Boost Pad;b995ef53-6a8b-4b4c-8f23-29a0ebbf87ef;4;384;206;84
+specials;Circuit Finish Gantry;62ec27ef-3521-421a-9419-c429d9e2efb6;3;1960;764;310
+specials;Circuit Marshal;ea72f61e-eb8b-4954-b34d-415c39012940;4;2564;518;210
+specials;Circuit Pickup Crystal;b5b01ada-7dae-42c2-b1a1-91af7d93658b;4;536;246;100
+specials;Circuit Pickup Halo;f7b5202f-4779-4c19-88ea-b6af61ff0d66;3;632;236;95
+specials;Circuit Sector Portal;57f4fc55-0416-493d-bf62-4d6d4cab5462;3;1140;390;158
+specials;Circuit Slow Pad;7b58687d-6c81-4d3a-bbb1-14460202c8f8;4;384;206;84
+specials;Circuit Tunnel Section;1e54f350-6756-4834-a593-a9703815aa58;3;724;200;80
+specials;Express Lane Gate;f39ceb6a-6197-41b7-bdf1-e56a0f1c347a;5;664;236;96
+specials;Express Mint Divider;c2bc2102-aa78-4d99-a92c-b21c122af658;3;476;100;40
+specials;Express Rail Coach;ca12a2be-9935-4f98-9982-400fe8b83639;5;3152;760;308
+specials;Fork Direction Arrow;244ad2ff-31e8-46f8-8b3b-d73ef14786d4;4;64;34;28
+specials;Grandstand Fan;f47173b6-3c3c-438d-beb6-4e903d808f7f;4;2432;496;202
+specials;Home Straight Bleachers;0c313a79-0995-4515-b737-0d16f89a8f0c;5;1880;772;314
+specials;Podium Runner Up;d7bbbce3-c404-4156-893f-41e1c1fa8954;4;928;276;112
+specials;Podium Third Place;7a3ee7a1-9159-4468-8926-ecca878b3dd1;4;916;270;110
+specials;Podium Winner;f555e777-5f5b-4602-80ed-365630d7fb63;4;904;262;106
+specials;Race Barricade;db03b3c8-0578-410d-aa1e-28c6ab1d037a;3;1328;392;160
+specials;Riviera Balloon;887ea0b5-804c-4c9a-826b-c32cbe7c48ad;4;1544;634;257
+specials;Shortcut Edge Beacon;e64bd164-3aa8-4d8a-949b-3e152f511c59;3;300;80;36
+specials;Trackside Camera;cadcce7e-5f07-48fd-a2dd-4e61bac965b1;3;656;194;78
+fleet;Alpine Rally Hatch;7fb4c341-7592-4bc9-9fb9-5a64bd7fb579;2;2428;1312;538
+fleet;Apex Club Roll Cage;81dc6610-97f6-483a-92e3-24ff4407a27b;1;1288;695;281
+fleet;Apex GT Coupe;8589fc8d-ccda-4063-8c73-d67ef146eeda;2;2052;1108;452
+fleet;Breakers Surf Van;a5902bdb-771e-4ce3-9103-be3a508eda6b;2;2144;1158;476
+fleet;GT Twin Plane Wing;a8d68db1-385a-477e-a23c-d039d1461245;1;340;182;72
+fleet;Garage Aero Wheel;d25bfc45-8039-4b12-bb49-73ba40d1f0c9;1;1356;742;297
+fleet;Garage Classic Wheel;7d83dd11-b281-4ae7-8728-725d8ee5b9cb;1;1272;696;263
+fleet;Garage Cross Wheel;87c2f5cf-6253-4d6a-bf76-c6b71dc3f8f3;1;1260;690;263
+fleet;Garage LM Wheel;8424a549-91b7-43ca-9d70-e8e940639f32;1;1692;924;371
+fleet;Garage Mesh Wheel;4281b409-8850-4f83-9295-416c28593ffb;1;1716;938;361
+fleet;Garage Rally Wheel;1ae083b9-d316-4d4b-8b6c-7a61cc2791ee;1;1372;751;291
+fleet;Garage Split Wheel;5f65e59c-55cd-45e3-b73b-c47e18345e0b;1;1372;750;285
+fleet;Garage Turbo Wheel;7bdb30f0-9fd3-48e8-89c0-b4d9fb9b4bda;1;1452;794;311
+fleet;Mesa Sport Pickup;3c0e99f0-18c8-4136-992d-374b68b9bbf7;2;2016;1088;446
+fleet;Muscle Bonnet Scoop;f6aa2cec-612f-4d21-a25a-66c03ebf9f56;1;188;108;40
+fleet;Pulse Hypercar;a0bc0cdc-d74f-4254-b4d9-9f398b26bd1b;2;1696;914;370
+fleet;Rally Quad Light Bar;07c6af65-6937-4835-8003-7ca2d67f32cb;1;588;316;128
+fleet;Riviera Roadster;1bbcc54f-65ab-48ea-be4e-d111d2673cbe;2;2392;1286;525
+fleet;Roadster Bucket Seat;bbc8988e-0f9d-4878-881e-924075c05ac5;1;208;144;50
+fleet;Roadster Roll Hoops;841cb28f-647f-4754-9d74-90b03097f9c4;1;1004;542;220
+fleet;Roadster Sport Steering;14321374-7d69-4ca9-a725-c62d95e9292b;1;544;292;118
+fleet;Safari Overlander;65e789fe-432d-448c-88a2-f476fb591ae9;2;2576;1390;572
+fleet;Seven Fin Diffuser;537f4ba0-a816-4bac-88ff-9537b9ef7074;1;412;222;90
+fleet;V8 Muscle Fastback;74974627-cad8-4ced-87a8-24171cba7e3d;2;2340;1264;514
+lobby;Apex Grid Apron;7bd93aee-82f5-4bf0-82ee-92e57d7f9b86;2;12;6;4
+lobby;Apex Launch Plinth;b9b8db8b-fe83-451d-b833-5b5cc61be4c2;2;1044;518;228
+workshop;Pit Box Sign;b15f0ac9-fc19-4a6d-a013-7c67860e4f73;4;844;222;90
+workshop;Pit Drawer Chest;92de34ad-1148-4ed0-aee5-49710ddb1531;5;2300;446;182
+workshop;Pit Epoxy Floor Section;64f913ee-0e89-4a78-9474-e865526aa148;4;1092;588;240
+workshop;Pit Inspection Light;995645d8-e86b-45a3-ba45-3b819d42c222;4;508;170;68
+workshop;Pit Light Truss;67a2b5c7-a8a2-48cb-bcf8-fde6252503ed;4;1556;718;292
+workshop;Pit Overhead LED Batten;8b99541f-5fc1-4ad1-8307-e14bc32d6f15;4;624;164;66
+workshop;Pit Roller Door;bd63b687-7621-43e4-a669-ff928ec934a0;3;1332;554;226
+workshop;Pit Service Bay;461a1f02-418a-47fc-9d0b-f033b6ae8dd4;4;1140;460;186
+workshop;Pit Sidewall Bay;7a2ca98b-12bf-483c-83ae-6c359c7e3972;4;956;264;108
+workshop;Pit Single Slick;4de6e8e7-ffec-432e-9aa3-a6083a3c1d85;3;1196;472;192
+workshop;Pit Slick Stack;2e9c2d8d-45b4-4180-a382-dfb7d2524fc2;4;3176;1372;558
+workshop;Pit Strip Light Post;cf55c685-50ca-48f8-a2b1-dd7dd7f9bf73;4;588;178;72
+workshop;Pit Tool Board;a90209ec-3776-4b26-ae16-a37c25184cf5;4;2252;628;256
+workshop;Pit Window Bank;ccabb8f1-d482-49eb-8006-aec045147474;4;992;354;144

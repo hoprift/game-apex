@@ -27,7 +27,19 @@ Das Spiel sucht zuerst in `../forma`, dann in `../agent-threejs-os`. Der Dev-Ser
 
 ## Auswahl und Freigabe
 
-Die Datei `models.json` nennt die Modelle pro Strecke einschließlich benötigter Ersatzteile. Die Tabellen in `library/Racing-*.md` liefern die zugehörigen IDs. Neue Props zusammen mit der Platzierung in die Modellliste aufnehmen. Freigegebene Revisionen vorhandener IDs kommen automatisch über den Sync. Unbenutzte Varianten und ähnlich benannte Objekte anderer Strecken bleiben in Forma.
+Die Datei `models.json` nennt die Modelle pro Strecke einschließlich benötigter Ersatzteile. Die Tabellen in `library/Racing-*.md` liefern die zugehörigen IDs. Neue Props zusammen mit der Platzierung in die Modellliste aufnehmen. Die Revision je ID steht in der gepinnten Forma-Sammlung der Strecke. Unbenutzte Varianten und ähnlich benannte Objekte anderer Strecken bleiben in Forma.
+
+Für alle 25 Pakete ist die jeweilige Sammlung aus `forma-collections/<id>/world.json`
+maßgeblich. Die Rasterpositionen dienen der Prüfung in Forma. Racing übernimmt
+daraus die gepinnten Rezeptreferenzen. Die Fahrbahn und die vorhandenen
+Instanztransformationen bleiben unabhängig von der Anordnung im Studio.
+Nach einer Modelländerung die Sammlung in Forma aktualisieren, mit
+`world_performance` messen, über `game_diff` prüfen und mit `game_sync` samt
+`expectedPinned` synchronisieren. Anschließend `npm run forma:sync` ausführen.
+Die getrennten Fahrzeugteile und Animationsgruppen werden aus der so
+gepinnten Revision erzeugt. Eine fehlende oder falsche Revision stoppt den Export.
+
+### Bibliotheken ohne Sammlung
 
 Wie beim Forma-Export mit `@approved` bestimmt `meta/<id>.json` über
 `approvedRevision` die exakte Revisionsdatei. Neuere Entwürfe bleiben außen vor.
@@ -45,8 +57,9 @@ Umbenennung und nur bei geänderten Bytes.
 ## Geometrie
 
 Jeder exakte Modellname führt zu `{id, revision, lods}`. Die drei Einträge
-in `lods` entsprechen LOD 0, 1 und 2. Sie stammen aus Formas `quality.ts`
-über `optimized`, derselben Funktion wie vor dem GLB-Export. Jedes Level
+in `lods` entsprechen LOD 0, 1 und 2. Der Racing-Export in Forma
+(`src/game/racing-lod.ts`) behält die Nahgeometrie bei und verwendet
+`quality.ts` zur Vereinfachung der beiden Fernmodelle. Jedes Level
 enthält flache Arrays `position` (XYZ in Metern, Y oben, Minimum Y = 0),
 `color` (lineares RGB von 0 bis 1) und `index` (Dreiecke). Identische
 Positionen mit identischer Farbe teilen einen Index. Werte sind auf fünf

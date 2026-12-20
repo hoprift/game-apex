@@ -1,0 +1,1565 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-leipzig",
+  "name": "Apex Rush / leipzig / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-leipzig"
+ },
+ "source": {
+  "world": "apex-props-leipzig",
+  "revision": 2,
+  "worldHash": "73085c277c8a94885ca1650e5332148f489ff048a611aca23a201cddc42c8430"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59.00039902037965,
+   0,
+   -5
+  ],
+  "max": [
+   59.00053174710834,
+   10.003016837958043,
+   135.5824999809265
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "73085c277c8a94885ca1650e5332148f489ff048a611aca23a201cddc42c8430",
+  "world.glb": "0239369b8aac092ae5d97d753faea39dd34514931f114c0fd5c2ff69d8ff2d2e",
+  "props.glb": "b5079b52309470bae9a8c8be2c69c9219bad043392c367f2259b62470903a986",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 233142,
+  "drawCalls": 113,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 113
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "6b6f735b-9e5f-4db3-bc15-34c516075007",
+    "approved": 4,
+    "revision": 6,
+    "key": "6b6f735b-9e5f-4db3-bc15-34c516075007@6",
+    "name": "Clara Regatta Buoy",
+    "instances": 1,
+    "lods": [
+     1216,
+     758,
+     756
+    ]
+   },
+   {
+    "id": "64f52bfe-09fc-4ede-8185-b26c5bcb67a5",
+    "approved": 4,
+    "revision": 5,
+    "key": "64f52bfe-09fc-4ede-8185-b26c5bcb67a5@5",
+    "name": "Leipzig Boulevard Compact",
+    "instances": 1,
+    "lods": [
+     2820,
+     508,
+     508
+    ]
+   },
+   {
+    "id": "4a2cec22-cd30-4d3e-8074-568cb93f44e1",
+    "approved": 5,
+    "revision": 6,
+    "key": "4a2cec22-cd30-4d3e-8074-568cb93f44e1@6",
+    "name": "Leipzig Traffic Cone",
+    "instances": 1,
+    "lods": [
+     1556,
+     333,
+     137
+    ]
+   },
+   {
+    "id": "faac9b36-d0c9-40d5-acf8-19fb54f368fb",
+    "approved": 4,
+    "revision": 5,
+    "key": "faac9b36-d0c9-40d5-acf8-19fb54f368fb@5",
+    "name": "Messe Cheering Visitor",
+    "instances": 1,
+    "lods": [
+     2824,
+     566,
+     562
+    ]
+   },
+   {
+    "id": "48ee07f9-fb0c-4998-850c-50b46d3aab5e",
+    "approved": 4,
+    "revision": 5,
+    "key": "48ee07f9-fb0c-4998-850c-50b46d3aab5e@5",
+    "name": "Arena Mown Pitch",
+    "instances": 1,
+    "lods": [
+     1396,
+     520,
+     360
+    ]
+   },
+   {
+    "id": "fddff781-d934-4bf2-88c8-0f53cd59fcc2",
+    "approved": 4,
+    "revision": 5,
+    "key": "fddff781-d934-4bf2-88c8-0f53cd59fcc2@5",
+    "name": "Arena Player Tunnel",
+    "instances": 1,
+    "lods": [
+     1076,
+     300,
+     212
+    ]
+   },
+   {
+    "id": "783bdb13-069d-4e69-99e6-9a5782972290",
+    "approved": 4,
+    "revision": 5,
+    "key": "783bdb13-069d-4e69-99e6-9a5782972290@5",
+    "name": "Arena Twin Floodlight Pylon",
+    "instances": 1,
+    "lods": [
+     2400,
+     748,
+     616
+    ]
+   },
+   {
+    "id": "bef3c4dd-4817-4c5f-9b1f-ab66f7a50105",
+    "approved": 4,
+    "revision": 5,
+    "key": "bef3c4dd-4817-4c5f-9b1f-ab66f7a50105@5",
+    "name": "Augustusplatz Bike Shelter",
+    "instances": 1,
+    "lods": [
+     1928,
+     428,
+     428
+    ]
+   },
+   {
+    "id": "fa3e20a8-a72d-4d68-9d4a-a57899aeee74",
+    "approved": 5,
+    "revision": 6,
+    "key": "fa3e20a8-a72d-4d68-9d4a-a57899aeee74@6",
+    "name": "Augustusplatz City Bike",
+    "instances": 1,
+    "lods": [
+     2896,
+     832,
+     832
+    ]
+   },
+   {
+    "id": "3eb0d48e-9b38-43d7-bad0-f16f2c18bf4c",
+    "approved": 3,
+    "revision": 4,
+    "key": "3eb0d48e-9b38-43d7-bad0-f16f2c18bf4c@4",
+    "name": "Augustusplatz Granite Seat",
+    "instances": 1,
+    "lods": [
+     1552,
+     440,
+     184
+    ]
+   },
+   {
+    "id": "1696c47b-0eed-409d-97f3-dfe3c8773a86",
+    "approved": 4,
+    "revision": 5,
+    "key": "1696c47b-0eed-409d-97f3-dfe3c8773a86@5",
+    "name": "Augustusplatz Plaza Sign",
+    "instances": 1,
+    "lods": [
+     896,
+     68,
+     60
+    ]
+   },
+   {
+    "id": "87a297ff-1aab-4e00-aa7e-e93331497309",
+    "approved": 3,
+    "revision": 4,
+    "key": "87a297ff-1aab-4e00-aa7e-e93331497309@4",
+    "name": "Augustusplatz Rose Bed",
+    "instances": 1,
+    "lods": [
+     4972,
+     2544,
+     2536
+    ]
+   },
+   {
+    "id": "d4e5fb5c-0af2-40a8-a274-1f249b34f728",
+    "approved": 4,
+    "revision": 5,
+    "key": "d4e5fb5c-0af2-40a8-a274-1f249b34f728@5",
+    "name": "Augustusplatz Visitor",
+    "instances": 1,
+    "lods": [
+     2796,
+     442,
+     436
+    ]
+   },
+   {
+    "id": "e736cdc8-edb3-4ca3-a342-4c5ec07b71e2",
+    "approved": 5,
+    "revision": 6,
+    "key": "e736cdc8-edb3-4ca3-a342-4c5ec07b71e2@6",
+    "name": "Bandstand Pipe Organ",
+    "instances": 1,
+    "lods": [
+     4056,
+     568,
+     408
+    ]
+   },
+   {
+    "id": "5199e2a8-a2ad-44bd-8961-3dc3bac86a8b",
+    "approved": 4,
+    "revision": 5,
+    "key": "5199e2a8-a2ad-44bd-8961-3dc3bac86a8b@5",
+    "name": "Bandstand Speaker",
+    "instances": 1,
+    "lods": [
+     3120,
+     488,
+     488
+    ]
+   },
+   {
+    "id": "f1f831b0-cceb-47be-8af5-0e25c200eda6",
+    "approved": 4,
+    "revision": 5,
+    "key": "f1f831b0-cceb-47be-8af5-0e25c200eda6@5",
+    "name": "Boulevard Bronze Finial",
+    "instances": 1,
+    "lods": [
+     856,
+     156,
+     156
+    ]
+   },
+   {
+    "id": "9ec3345c-e25e-410e-b916-7c2c68fe7293",
+    "approved": 4,
+    "revision": 5,
+    "key": "9ec3345c-e25e-410e-b916-7c2c68fe7293@5",
+    "name": "Boulevard Cantilever Bench",
+    "instances": 1,
+    "lods": [
+     1088,
+     224,
+     144
+    ]
+   },
+   {
+    "id": "20ac558a-1ebb-4afc-8624-9630cb98128d",
+    "approved": 3,
+    "revision": 4,
+    "key": "20ac558a-1ebb-4afc-8624-9630cb98128d@4",
+    "name": "Boulevard Marigold Border",
+    "instances": 1,
+    "lods": [
+     4720,
+     1976,
+     1104
+    ]
+   },
+   {
+    "id": "954f7ac9-c545-4298-9774-5f41ffd6ece5",
+    "approved": 4,
+    "revision": 5,
+    "key": "954f7ac9-c545-4298-9774-5f41ffd6ece5@5",
+    "name": "Clara Bank Sedges",
+    "instances": 1,
+    "lods": [
+     1348,
+     454,
+     184
+    ]
+   },
+   {
+    "id": "65522fcf-c733-4435-b170-85ad38c0ce9a",
+    "approved": 4,
+    "revision": 5,
+    "key": "65522fcf-c733-4435-b170-85ad38c0ce9a@5",
+    "name": "Clara Boathouse Nameboard",
+    "instances": 1,
+    "lods": [
+     2320,
+     570,
+     570
+    ]
+   },
+   {
+    "id": "7172588d-cadf-431f-9097-5445a0633f6f",
+    "approved": 3,
+    "revision": 4,
+    "key": "7172588d-cadf-431f-9097-5445a0633f6f@4",
+    "name": "Clara Bridge Finial",
+    "instances": 1,
+    "lods": [
+     804,
+     180,
+     180
+    ]
+   },
+   {
+    "id": "38ea4ca2-351e-4230-bfd4-59c292c987e0",
+    "approved": 4,
+    "revision": 5,
+    "key": "38ea4ca2-351e-4230-bfd4-59c292c987e0@5",
+    "name": "Clara Fair Pennants",
+    "instances": 1,
+    "lods": [
+     3204,
+     618,
+     618
+    ]
+   },
+   {
+    "id": "88b20e9a-8274-4125-8b5d-7ce6b9945209",
+    "approved": 4,
+    "revision": 5,
+    "key": "88b20e9a-8274-4125-8b5d-7ce6b9945209@5",
+    "name": "Clara Fair Visitor",
+    "instances": 1,
+    "lods": [
+     3136,
+     524,
+     524
+    ]
+   },
+   {
+    "id": "8efddd84-5454-4343-aad2-0cc52d833e36",
+    "approved": 3,
+    "revision": 4,
+    "key": "8efddd84-5454-4343-aad2-0cc52d833e36@4",
+    "name": "Clara Festival Balloon",
+    "instances": 1,
+    "lods": [
+     1886,
+     383,
+     156
+    ]
+   },
+   {
+    "id": "433ef2dd-4d48-4a90-ab06-99c378af1d0a",
+    "approved": 4,
+    "revision": 5,
+    "key": "433ef2dd-4d48-4a90-ab06-99c378af1d0a@5",
+    "name": "Clara Floating Landing",
+    "instances": 1,
+    "lods": [
+     1968,
+     396,
+     160
+    ]
+   },
+   {
+    "id": "2e2336ba-370f-48bd-8606-6be038b99bc5",
+    "approved": 4,
+    "revision": 5,
+    "key": "2e2336ba-370f-48bd-8606-6be038b99bc5@5",
+    "name": "Clara Flower Ribbon",
+    "instances": 1,
+    "lods": [
+     4512,
+     1658,
+     968
+    ]
+   },
+   {
+    "id": "4ce7cb41-9c0b-45e2-9227-af8cc43224b6",
+    "approved": 5,
+    "revision": 6,
+    "key": "4ce7cb41-9c0b-45e2-9227-af8cc43224b6@6",
+    "name": "Clara Gate Lodge",
+    "instances": 1,
+    "lods": [
+     1536,
+     244,
+     244
+    ]
+   },
+   {
+    "id": "fea48e95-1715-4c04-b27c-45fe08b4cf68",
+    "approved": 4,
+    "revision": 5,
+    "key": "fea48e95-1715-4c04-b27c-45fe08b4cf68@5",
+    "name": "Clara Gilded Entrance",
+    "instances": 1,
+    "lods": [
+     2008,
+     580,
+     580
+    ]
+   },
+   {
+    "id": "ce658260-6456-4cfe-9492-f9104bfb57d8",
+    "approved": 4,
+    "revision": 5,
+    "key": "ce658260-6456-4cfe-9492-f9104bfb57d8@5",
+    "name": "Clara Lake Double",
+    "instances": 1,
+    "lods": [
+     1132,
+     274,
+     216
+    ]
+   },
+   {
+    "id": "6db95312-2889-499b-9af3-6392d258c35b",
+    "approved": 5,
+    "revision": 6,
+    "key": "6db95312-2889-499b-9af3-6392d258c35b@6",
+    "name": "Clara Lake Sailboat",
+    "instances": 1,
+    "lods": [
+     2140,
+     468,
+     468
+    ]
+   },
+   {
+    "id": "d93cfe0f-4c23-4bd0-a694-ca13c6d4ffc3",
+    "approved": 4,
+    "revision": 5,
+    "key": "d93cfe0f-4c23-4bd0-a694-ca13c6d4ffc3@5",
+    "name": "Clara Lakeside Pier",
+    "instances": 1,
+    "lods": [
+     3292,
+     994,
+     636
+    ]
+   },
+   {
+    "id": "29c4652a-9261-480d-ae09-7615a691e736",
+    "approved": 4,
+    "revision": 5,
+    "key": "29c4652a-9261-480d-ae09-7615a691e736@5",
+    "name": "Clara Music Pavilion",
+    "instances": 1,
+    "lods": [
+     2872,
+     650,
+     278
+    ]
+   },
+   {
+    "id": "7a15735b-5cb2-477d-bfc0-e833bc4119a9",
+    "approved": 3,
+    "revision": 4,
+    "key": "7a15735b-5cb2-477d-bfc0-e833bc4119a9@4",
+    "name": "Clara Ornamental Tree",
+    "instances": 1,
+    "lods": [
+     1856,
+     226,
+     92
+    ]
+   },
+   {
+    "id": "072b201f-e963-4f0a-b7e6-82c978658fb1",
+    "approved": 4,
+    "revision": 5,
+    "key": "072b201f-e963-4f0a-b7e6-82c978658fb1@5",
+    "name": "Clara Park Lantern",
+    "instances": 1,
+    "lods": [
+     1108,
+     168,
+     160
+    ]
+   },
+   {
+    "id": "ef39e736-798c-4e9d-9807-cab621826a34",
+    "approved": 5,
+    "revision": 6,
+    "key": "ef39e736-798c-4e9d-9807-cab621826a34@6",
+    "name": "Clara Rental Canoe",
+    "instances": 1,
+    "lods": [
+     1240,
+     194,
+     78
+    ]
+   },
+   {
+    "id": "f9495622-e1d5-435c-b47c-5a9b29b904b7",
+    "approved": 3,
+    "revision": 4,
+    "key": "f9495622-e1d5-435c-b47c-5a9b29b904b7@4",
+    "name": "Clara Rose Topiary",
+    "instances": 1,
+    "lods": [
+     3240,
+     440,
+     440
+    ]
+   },
+   {
+    "id": "cd74f9e0-99c2-40b1-9889-48359fb37de3",
+    "approved": 4,
+    "revision": 5,
+    "key": "cd74f9e0-99c2-40b1-9889-48359fb37de3@5",
+    "name": "Clara Timber Boathouse",
+    "instances": 1,
+    "lods": [
+     2008,
+     488,
+     198
+    ]
+   },
+   {
+    "id": "83f1499e-157d-494e-af89-0c285161fec5",
+    "approved": 4,
+    "revision": 5,
+    "key": "83f1499e-157d-494e-af89-0c285161fec5@5",
+    "name": "Cycle Hire Terminal",
+    "instances": 1,
+    "lods": [
+     1020,
+     200,
+     168
+    ]
+   },
+   {
+    "id": "b042be44-b75a-4ac5-804e-6e979c346c5a",
+    "approved": 4,
+    "revision": 5,
+    "key": "b042be44-b75a-4ac5-804e-6e979c346c5a@5",
+    "name": "Elster Brick Warehouse",
+    "instances": 1,
+    "lods": [
+     3304,
+     612,
+     248
+    ]
+   },
+   {
+    "id": "1e2d5ec9-5013-4ca1-aaa6-0ac564607c22",
+    "approved": 5,
+    "revision": 6,
+    "key": "1e2d5ec9-5013-4ca1-aaa6-0ac564607c22@6",
+    "name": "Elster Canal Banner",
+    "instances": 1,
+    "lods": [
+     1420,
+     182,
+     74
+    ]
+   },
+   {
+    "id": "2507e91c-ea01-44aa-966f-cd2ec78b2177",
+    "approved": 4,
+    "revision": 5,
+    "key": "2507e91c-ea01-44aa-966f-cd2ec78b2177@5",
+    "name": "Elster Canal Lighter",
+    "instances": 1,
+    "lods": [
+     2040,
+     396,
+     160
+    ]
+   },
+   {
+    "id": "903a388e-93ab-40d3-80b2-c69d81f76c9c",
+    "approved": 4,
+    "revision": 5,
+    "key": "903a388e-93ab-40d3-80b2-c69d81f76c9c@5",
+    "name": "Elster Launch Ramp Deck",
+    "instances": 1,
+    "lods": [
+     1972,
+     472,
+     192
+    ]
+   },
+   {
+    "id": "716b756d-6fc2-4e6d-9c9a-f1594e050b2e",
+    "approved": 4,
+    "revision": 5,
+    "key": "716b756d-6fc2-4e6d-9c9a-f1594e050b2e@5",
+    "name": "Elster Passenger Launch",
+    "instances": 1,
+    "lods": [
+     2836,
+     628,
+     628
+    ]
+   },
+   {
+    "id": "31be6d96-b8cd-44ba-9ad8-688b250389ca",
+    "approved": 3,
+    "revision": 4,
+    "key": "31be6d96-b8cd-44ba-9ad8-688b250389ca@4",
+    "name": "Elster Quay Post",
+    "instances": 1,
+    "lods": [
+     988,
+     228,
+     92
+    ]
+   },
+   {
+    "id": "603f54a1-7bb9-4254-9757-0121d30ed349",
+    "approved": 5,
+    "revision": 6,
+    "key": "603f54a1-7bb9-4254-9757-0121d30ed349@6",
+    "name": "Elster Racing Four",
+    "instances": 1,
+    "lods": [
+     1360,
+     426,
+     426
+    ]
+   },
+   {
+    "id": "dabb789b-868a-4483-b038-59ccd59efaf9",
+    "approved": 3,
+    "revision": 4,
+    "key": "dabb789b-868a-4483-b038-59ccd59efaf9@4",
+    "name": "Elster Red Handrail",
+    "instances": 1,
+    "lods": [
+     1060,
+     192,
+     78
+    ]
+   },
+   {
+    "id": "b12adc2e-7286-40ee-98b3-2e063500fd43",
+    "approved": 4,
+    "revision": 5,
+    "key": "b12adc2e-7286-40ee-98b3-2e063500fd43@5",
+    "name": "Elster Tram Crossing",
+    "instances": 1,
+    "lods": [
+     2688,
+     1140,
+     464
+    ]
+   },
+   {
+    "id": "bd960564-cb07-4167-843c-27ca19804068",
+    "approved": 3,
+    "revision": 4,
+    "key": "bd960564-cb07-4167-843c-27ca19804068@4",
+    "name": "Elster Viaduct Bearing",
+    "instances": 1,
+    "lods": [
+     644,
+     104,
+     104
+    ]
+   },
+   {
+    "id": "efc9e8a4-f476-4727-909d-44b4e28b264f",
+    "approved": 4,
+    "revision": 5,
+    "key": "efc9e8a4-f476-4727-909d-44b4e28b264f@5",
+    "name": "Elsterkai Timber Landing",
+    "instances": 1,
+    "lods": [
+     2128,
+     206,
+     84
+    ]
+   },
+   {
+    "id": "1a793d46-8446-42bc-abde-9724a9537103",
+    "approved": 4,
+    "revision": 5,
+    "key": "1a793d46-8446-42bc-abde-9724a9537103@5",
+    "name": "Elsterkai Warehouse Crest",
+    "instances": 1,
+    "lods": [
+     1956,
+     188,
+     188
+    ]
+   },
+   {
+    "id": "3010767c-6b1f-4bf7-a6c1-37a561f63522",
+    "approved": 4,
+    "revision": 5,
+    "key": "3010767c-6b1f-4bf7-a6c1-37a561f63522@5",
+    "name": "Gewandhaus Cornice Sign",
+    "instances": 1,
+    "lods": [
+     1408,
+     318,
+     204
+    ]
+   },
+   {
+    "id": "c4f826a0-4bd6-448b-86f5-a7981dc4427f",
+    "approved": 4,
+    "revision": 5,
+    "key": "c4f826a0-4bd6-448b-86f5-a7981dc4427f@5",
+    "name": "Leipzig Articulated Tram",
+    "instances": 1,
+    "lods": [
+     3988,
+     986,
+     402
+    ]
+   },
+   {
+    "id": "9dfc46d7-2dcf-4182-a47b-08dff332201c",
+    "approved": 3,
+    "revision": 4,
+    "key": "9dfc46d7-2dcf-4182-a47b-08dff332201c@4",
+    "name": "Leipzig Battle Monument",
+    "instances": 1,
+    "lods": [
+     2260,
+     692,
+     282
+    ]
+   },
+   {
+    "id": "3dd2e6dc-8abc-4d37-83c2-9d94164e68cc",
+    "approved": 4,
+    "revision": 5,
+    "key": "3dd2e6dc-8abc-4d37-83c2-9d94164e68cc@5",
+    "name": "Leipzig Boulevard Lantern",
+    "instances": 1,
+    "lods": [
+     1288,
+     216,
+     88
+    ]
+   },
+   {
+    "id": "74667234-736a-4b64-83cd-ef73a4a5e67e",
+    "approved": 5,
+    "revision": 6,
+    "key": "74667234-736a-4b64-83cd-ef73a4a5e67e@6",
+    "name": "Leipzig Cafe Pair",
+    "instances": 1,
+    "lods": [
+     2056,
+     416,
+     168
+    ]
+   },
+   {
+    "id": "db8fa3b8-7101-49b5-b9da-c0c66ee766a9",
+    "approved": 4,
+    "revision": 5,
+    "key": "db8fa3b8-7101-49b5-b9da-c0c66ee766a9@5",
+    "name": "Leipzig Central Train Hall",
+    "instances": 1,
+    "lods": [
+     4808,
+     610,
+     280
+    ]
+   },
+   {
+    "id": "f369db20-3d36-420c-8f1d-53268c154fab",
+    "approved": 4,
+    "revision": 5,
+    "key": "f369db20-3d36-420c-8f1d-53268c154fab@5",
+    "name": "Leipzig City Tower",
+    "instances": 1,
+    "lods": [
+     1520,
+     866,
+     866
+    ]
+   },
+   {
+    "id": "71fcf0b3-641b-4a70-99a1-f5fbbc64c317",
+    "approved": 4,
+    "revision": 5,
+    "key": "71fcf0b3-641b-4a70-99a1-f5fbbc64c317@5",
+    "name": "Leipzig Corner Flag",
+    "instances": 1,
+    "lods": [
+     1340,
+     86,
+     86
+    ]
+   },
+   {
+    "id": "b170d32e-99fe-46b1-9bb7-faf84cf5b241",
+    "approved": 4,
+    "revision": 5,
+    "key": "b170d32e-99fe-46b1-9bb7-faf84cf5b241@5",
+    "name": "Leipzig Double Decker",
+    "instances": 1,
+    "lods": [
+     2760,
+     570,
+     232
+    ]
+   },
+   {
+    "id": "c20590a5-1801-4eac-aade-8b7c11b8c75d",
+    "approved": 4,
+    "revision": 5,
+    "key": "c20590a5-1801-4eac-aade-8b7c11b8c75d@5",
+    "name": "Leipzig Double M Pylon",
+    "instances": 1,
+    "lods": [
+     1408,
+     366,
+     148
+    ]
+   },
+   {
+    "id": "618f739f-56d7-4fb0-aaf8-546586f767ca",
+    "approved": 4,
+    "revision": 5,
+    "key": "618f739f-56d7-4fb0-aaf8-546586f767ca@5",
+    "name": "Leipzig Flower Stall",
+    "instances": 1,
+    "lods": [
+     3344,
+     570,
+     448
+    ]
+   },
+   {
+    "id": "45208ce2-7501-4d01-9014-905fb506c4f9",
+    "approved": 4,
+    "revision": 5,
+    "key": "45208ce2-7501-4d01-9014-905fb506c4f9@5",
+    "name": "Leipzig Formal Parterre",
+    "instances": 1,
+    "lods": [
+     1352,
+     72,
+     20
+    ]
+   },
+   {
+    "id": "795864a5-d5a3-4a90-bb77-ede680bb3d1d",
+    "approved": 4,
+    "revision": 5,
+    "key": "795864a5-d5a3-4a90-bb77-ede680bb3d1d@5",
+    "name": "Leipzig Fruit Kiosk",
+    "instances": 1,
+    "lods": [
+     1060,
+     388,
+     388
+    ]
+   },
+   {
+    "id": "9dc7d55e-9cc1-4d42-a90f-3fd5a13500e4",
+    "approved": 4,
+    "revision": 5,
+    "key": "9dc7d55e-9cc1-4d42-a90f-3fd5a13500e4@5",
+    "name": "Leipzig Garden Terrace",
+    "instances": 1,
+    "lods": [
+     1512,
+     136,
+     136
+    ]
+   },
+   {
+    "id": "9d2de5e6-c1db-4f27-bce3-1891ba3e1028",
+    "approved": 3,
+    "revision": 4,
+    "key": "9d2de5e6-c1db-4f27-bce3-1891ba3e1028@4",
+    "name": "Leipzig Gewandhaus",
+    "instances": 1,
+    "lods": [
+     2752,
+     524,
+     212
+    ]
+   },
+   {
+    "id": "0c28a8e7-e2c8-4e41-9423-4be990e62d9a",
+    "approved": 4,
+    "revision": 5,
+    "key": "0c28a8e7-e2c8-4e41-9423-4be990e62d9a@5",
+    "name": "Leipzig HBF Rail Sign",
+    "instances": 1,
+    "lods": [
+     1436,
+     326,
+     132
+    ]
+   },
+   {
+    "id": "00292bb1-44e9-4fef-808c-efee1ae65f70",
+    "approved": 5,
+    "revision": 6,
+    "key": "00292bb1-44e9-4fef-808c-efee1ae65f70@6",
+    "name": "Leipzig Inlaid Tramway",
+    "instances": 1,
+    "lods": [
+     1508,
+     394,
+     160
+    ]
+   },
+   {
+    "id": "64d97280-acfa-4764-ba9a-82278d53315f",
+    "approved": 3,
+    "revision": 4,
+    "key": "64d97280-acfa-4764-ba9a-82278d53315f@4",
+    "name": "Leipzig Lecture Wing",
+    "instances": 1,
+    "lods": [
+     1232,
+     324,
+     132
+    ]
+   },
+   {
+    "id": "db3f2875-6465-475f-9584-e591a2725a07",
+    "approved": 3,
+    "revision": 4,
+    "key": "db3f2875-6465-475f-9584-e591a2725a07@4",
+    "name": "Leipzig Lime Walk Arbor",
+    "instances": 1,
+    "lods": [
+     1480,
+     226,
+     92
+    ]
+   },
+   {
+    "id": "d503f713-3d25-4734-abde-b4db70aad397",
+    "approved": 4,
+    "revision": 5,
+    "key": "d503f713-3d25-4734-abde-b4db70aad397@5",
+    "name": "Leipzig Market Arcade",
+    "instances": 1,
+    "lods": [
+     1012,
+     264,
+     108
+    ]
+   },
+   {
+    "id": "e0540e8c-c3d7-4d1e-a9e7-de8b804ec951",
+    "approved": 5,
+    "revision": 6,
+    "key": "e0540e8c-c3d7-4d1e-a9e7-de8b804ec951@6",
+    "name": "Leipzig Opera",
+    "instances": 1,
+    "lods": [
+     3468,
+     392,
+     160
+    ]
+   },
+   {
+    "id": "3e3a6c30-a63d-4ab8-92eb-d9a204c0cecd",
+    "approved": 5,
+    "revision": 6,
+    "key": "3e3a6c30-a63d-4ab8-92eb-d9a204c0cecd@6",
+    "name": "Leipzig Park Bench",
+    "instances": 1,
+    "lods": [
+     1984,
+     426,
+     174
+    ]
+   },
+   {
+    "id": "48a0bb1d-c10b-4dd3-a611-2531d78cefc3",
+    "approved": 4,
+    "revision": 5,
+    "key": "48a0bb1d-c10b-4dd3-a611-2531d78cefc3@5",
+    "name": "Leipzig Paulinum",
+    "instances": 1,
+    "lods": [
+     2960,
+     772,
+     314
+    ]
+   },
+   {
+    "id": "a5a41458-c4e7-47d5-916e-eb517ddfd92c",
+    "approved": 4,
+    "revision": 5,
+    "key": "a5a41458-c4e7-47d5-916e-eb517ddfd92c@5",
+    "name": "Leipzig Regional Coach",
+    "instances": 1,
+    "lods": [
+     3776,
+     548,
+     546
+    ]
+   },
+   {
+    "id": "4a780b23-b81a-4d68-8bd3-c4f2628f17b1",
+    "approved": 4,
+    "revision": 5,
+    "key": "4a780b23-b81a-4d68-8bd3-c4f2628f17b1@5",
+    "name": "Leipzig Street Lantern",
+    "instances": 1,
+    "lods": [
+     1196,
+     192,
+     192
+    ]
+   },
+   {
+    "id": "524fc6b2-2357-4c84-b9bb-3f54f438b30a",
+    "approved": 3,
+    "revision": 5,
+    "key": "524fc6b2-2357-4c84-b9bb-3f54f438b30a@5",
+    "name": "Leipzig Street Lime",
+    "instances": 1,
+    "lods": [
+     1868,
+     212,
+     100
+    ]
+   },
+   {
+    "id": "c788e03e-97bd-463f-b689-a1f2d67a6090",
+    "approved": 5,
+    "revision": 6,
+    "key": "c788e03e-97bd-463f-b689-a1f2d67a6090@6",
+    "name": "Leipzig Tram Shelter",
+    "instances": 1,
+    "lods": [
+     2076,
+     316,
+     128
+    ]
+   },
+   {
+    "id": "1742f5f2-29e2-4e4e-bc55-5098580d7403",
+    "approved": 4,
+    "revision": 5,
+    "key": "1742f5f2-29e2-4e4e-bc55-5098580d7403@5",
+    "name": "Leipzig Tram Stop Sign",
+    "instances": 1,
+    "lods": [
+     1132,
+     224,
+     224
+    ]
+   },
+   {
+    "id": "9fffd4d2-0224-4ef7-a315-eb0a95d8c95f",
+    "approved": 4,
+    "revision": 5,
+    "key": "9fffd4d2-0224-4ef7-a315-eb0a95d8c95f@5",
+    "name": "Leipzig Wilhelminian Block",
+    "instances": 1,
+    "lods": [
+     2676,
+     516,
+     436
+    ]
+   },
+   {
+    "id": "8beacb43-b5dd-4208-9f4a-2921b51bd064",
+    "approved": 4,
+    "revision": 5,
+    "key": "8beacb43-b5dd-4208-9f4a-2921b51bd064@5",
+    "name": "Leipzig Zebra Crossing",
+    "instances": 1,
+    "lods": [
+     700,
+     162,
+     80
+    ]
+   },
+   {
+    "id": "89942007-7de7-4257-a64b-57c51f4a9bdd",
+    "approved": 3,
+    "revision": 4,
+    "key": "89942007-7de7-4257-a64b-57c51f4a9bdd@4",
+    "name": "Maedler Passage Entrance",
+    "instances": 1,
+    "lods": [
+     1080,
+     262,
+     116
+    ]
+   },
+   {
+    "id": "c470b01a-f075-4dba-8d64-7838bb472d10",
+    "approved": 4,
+    "revision": 5,
+    "key": "c470b01a-f075-4dba-8d64-7838bb472d10@5",
+    "name": "Mende Bronze Hippocamp",
+    "instances": 1,
+    "lods": [
+     2008,
+     270,
+     266
+    ]
+   },
+   {
+    "id": "3fabeb02-7953-4722-a5dd-a5f7f2cf5059",
+    "approved": 4,
+    "revision": 5,
+    "key": "3fabeb02-7953-4722-a5dd-a5f7f2cf5059@5",
+    "name": "Mende Obelisk",
+    "instances": 1,
+    "lods": [
+     1324,
+     378,
+     154
+    ]
+   },
+   {
+    "id": "f5747ba0-04c9-4989-9f4b-f7cc2c123205",
+    "approved": 4,
+    "revision": 5,
+    "key": "f5747ba0-04c9-4989-9f4b-f7cc2c123205@5",
+    "name": "Mende Quatrefoil Pool",
+    "instances": 1,
+    "lods": [
+     3252,
+     1820,
+     1820
+    ]
+   },
+   {
+    "id": "c435ab66-50e6-47c1-abcb-f714282104ec",
+    "approved": 5,
+    "revision": 6,
+    "key": "c435ab66-50e6-47c1-abcb-f714282104ec@6",
+    "name": "Messe Entrance Bay",
+    "instances": 1,
+    "lods": [
+     1448,
+     100,
+     40
+    ]
+   },
+   {
+    "id": "0bb9df74-7d5d-494f-96a2-4584872ff45a",
+    "approved": 5,
+    "revision": 6,
+    "key": "0bb9df74-7d5d-494f-96a2-4584872ff45a@6",
+    "name": "Messe Glass Hall",
+    "instances": 1,
+    "lods": [
+     1656,
+     116,
+     72
+    ]
+   },
+   {
+    "id": "28af7e9a-133e-48cf-8c86-d3f01fe350fd",
+    "approved": 3,
+    "revision": 4,
+    "key": "28af7e9a-133e-48cf-8c86-d3f01fe350fd@4",
+    "name": "Messe Light Portal",
+    "instances": 1,
+    "lods": [
+     720,
+     128,
+     52
+    ]
+   },
+   {
+    "id": "8fff4e3e-74ea-4976-a787-3e0279649ed7",
+    "approved": 4,
+    "revision": 5,
+    "key": "8fff4e3e-74ea-4976-a787-3e0279649ed7@5",
+    "name": "Monument Bronze Portal",
+    "instances": 1,
+    "lods": [
+     1356,
+     508,
+     508
+    ]
+   },
+   {
+    "id": "77ebab2c-e74d-4914-a8a5-e5dd904922f9",
+    "approved": 5,
+    "revision": 6,
+    "key": "77ebab2c-e74d-4914-a8a5-e5dd904922f9@6",
+    "name": "Monument Exhibition Hall",
+    "instances": 1,
+    "lods": [
+     1656,
+     224,
+     144
+    ]
+   },
+   {
+    "id": "df478668-30a1-4f1d-8ac2-41dfdd504bdd",
+    "approved": 4,
+    "revision": 5,
+    "key": "df478668-30a1-4f1d-8ac2-41dfdd504bdd@5",
+    "name": "Monument Garden Visitors",
+    "instances": 1,
+    "lods": [
+     2980,
+     466,
+     428
+    ]
+   },
+   {
+    "id": "2fae17c9-238c-4e76-b2f9-86d214c0f025",
+    "approved": 4,
+    "revision": 5,
+    "key": "2fae17c9-238c-4e76-b2f9-86d214c0f025@5",
+    "name": "Monument Grand Stair",
+    "instances": 1,
+    "lods": [
+     2676,
+     800,
+     326
+    ]
+   },
+   {
+    "id": "b1cee556-ea8d-439b-8c08-25049574251c",
+    "approved": 4,
+    "revision": 5,
+    "key": "b1cee556-ea8d-439b-8c08-25049574251c@5",
+    "name": "Monument Michael Relief",
+    "instances": 1,
+    "lods": [
+     1240,
+     472,
+     472
+    ]
+   },
+   {
+    "id": "705819bf-5b6c-47c1-b883-cd0fe7921403",
+    "approved": 4,
+    "revision": 5,
+    "key": "705819bf-5b6c-47c1-b883-cd0fe7921403@5",
+    "name": "Monument Reflecting Pool",
+    "instances": 1,
+    "lods": [
+     2500,
+     382,
+     236
+    ]
+   },
+   {
+    "id": "44f46095-1ef5-4609-bd51-d7562c1cea1c",
+    "approved": 4,
+    "revision": 5,
+    "key": "44f46095-1ef5-4609-bd51-d7562c1cea1c@5",
+    "name": "Monument Stair Sphinx",
+    "instances": 1,
+    "lods": [
+     1792,
+     316,
+     316
+    ]
+   },
+   {
+    "id": "f27cdd7b-0bb7-40ca-a548-1eff3dc615db",
+    "approved": 5,
+    "revision": 6,
+    "key": "f27cdd7b-0bb7-40ca-a548-1eff3dc615db@6",
+    "name": "Monument Stone Procession",
+    "instances": 1,
+    "lods": [
+     3108,
+     616,
+     250
+    ]
+   },
+   {
+    "id": "ef464492-9358-4f47-b3c0-adf7a41a9a4f",
+    "approved": 5,
+    "revision": 6,
+    "key": "ef464492-9358-4f47-b3c0-adf7a41a9a4f@6",
+    "name": "Old Town Hall Clocktower",
+    "instances": 1,
+    "lods": [
+     3336,
+     256,
+     102
+    ]
+   },
+   {
+    "id": "11cf702a-0e75-43e0-b1ee-694b939c2e2b",
+    "approved": 3,
+    "revision": 4,
+    "key": "11cf702a-0e75-43e0-b1ee-694b939c2e2b@4",
+    "name": "Old Town Hall Frontage",
+    "instances": 1,
+    "lods": [
+     1636,
+     156,
+     64
+    ]
+   },
+   {
+    "id": "b804a5bf-ceb9-4844-b36e-263239cd6ac0",
+    "approved": 4,
+    "revision": 5,
+    "key": "b804a5bf-ceb9-4844-b36e-263239cd6ac0@5",
+    "name": "Opera Bistro Chair",
+    "instances": 1,
+    "lods": [
+     1188,
+     248,
+     184
+    ]
+   },
+   {
+    "id": "b8576ee3-50fe-4498-b706-6c60dfc02db5",
+    "approved": 4,
+    "revision": 5,
+    "key": "b8576ee3-50fe-4498-b706-6c60dfc02db5@5",
+    "name": "Opera Bistro Table",
+    "instances": 1,
+    "lods": [
+     1660,
+     439,
+     439
+    ]
+   },
+   {
+    "id": "66422c18-4e49-4fd2-809b-162b446338bd",
+    "approved": 4,
+    "revision": 5,
+    "key": "66422c18-4e49-4fd2-809b-162b446338bd@5",
+    "name": "Opera Coffee Cup",
+    "instances": 1,
+    "lods": [
+     1268,
+     426,
+     332
+    ]
+   },
+   {
+    "id": "8aa462c1-70aa-489b-a27d-e2bb21118a2f",
+    "approved": 4,
+    "revision": 5,
+    "key": "8aa462c1-70aa-489b-a27d-e2bb21118a2f@5",
+    "name": "Opera Leipzig Nameplate",
+    "instances": 1,
+    "lods": [
+     2336,
+     336,
+     136
+    ]
+   },
+   {
+    "id": "77d5cf18-38ea-4e32-a9bf-9e3858f663f2",
+    "approved": 4,
+    "revision": 5,
+    "key": "77d5cf18-38ea-4e32-a9bf-9e3858f663f2@5",
+    "name": "Opera Terrace Parasol",
+    "instances": 1,
+    "lods": [
+     1716,
+     340,
+     290
+    ]
+   },
+   {
+    "id": "8774771b-8462-4937-81db-c37ef0188568",
+    "approved": 3,
+    "revision": 4,
+    "key": "8774771b-8462-4937-81db-c37ef0188568@4",
+    "name": "Panorama Portico",
+    "instances": 1,
+    "lods": [
+     1608,
+     414,
+     168
+    ]
+   },
+   {
+    "id": "d7a17fb3-bfce-4e7b-bc77-5d29cc4997d7",
+    "approved": 4,
+    "revision": 5,
+    "key": "d7a17fb3-bfce-4e7b-bc77-5d29cc4997d7@5",
+    "name": "Panorama Restaurant Header",
+    "instances": 1,
+    "lods": [
+     1404,
+     300,
+     260
+    ]
+   },
+   {
+    "id": "9ef77a64-7cdb-40d5-98a2-7d039c12ff2c",
+    "approved": 5,
+    "revision": 6,
+    "key": "9ef77a64-7cdb-40d5-98a2-7d039c12ff2c@6",
+    "name": "Park Brass Trumpet",
+    "instances": 1,
+    "lods": [
+     2056,
+     526,
+     249
+    ]
+   },
+   {
+    "id": "242084a8-1f16-46f3-9f9a-0c266eb52a39",
+    "approved": 4,
+    "revision": 5,
+    "key": "242084a8-1f16-46f3-9f9a-0c266eb52a39@5",
+    "name": "Passage Chandelier",
+    "instances": 1,
+    "lods": [
+     3708,
+     626,
+     254
+    ]
+   },
+   {
+    "id": "aca4de0b-0644-4877-803b-4f770bfc0930",
+    "approved": 3,
+    "revision": 4,
+    "key": "aca4de0b-0644-4877-803b-4f770bfc0930@4",
+    "name": "Passage Shopfront",
+    "instances": 1,
+    "lods": [
+     1828,
+     164,
+     66
+    ]
+   },
+   {
+    "id": "62012a48-44f7-43af-b304-640cf5521833",
+    "approved": 4,
+    "revision": 5,
+    "key": "62012a48-44f7-43af-b304-640cf5521833@5",
+    "name": "Passage Wall Lantern",
+    "instances": 1,
+    "lods": [
+     1352,
+     248,
+     248
+    ]
+   },
+   {
+    "id": "92ee173e-35e8-4349-bd4e-f15f656c69d9",
+    "approved": 4,
+    "revision": 5,
+    "key": "92ee173e-35e8-4349-bd4e-f15f656c69d9@5",
+    "name": "Paulinum Entrance Lettering",
+    "instances": 1,
+    "lods": [
+     1696,
+     276,
+     160
+    ]
+   },
+   {
+    "id": "f69a4848-c281-4ca3-bc54-6b400f99d7c9",
+    "approved": 3,
+    "revision": 4,
+    "key": "f69a4848-c281-4ca3-bc54-6b400f99d7c9@4",
+    "name": "Riverside Fair Tent",
+    "instances": 1,
+    "lods": [
+     1592,
+     400,
+     400
+    ]
+   },
+   {
+    "id": "a9500f00-e856-4bef-b564-5fd363b0d824",
+    "approved": 4,
+    "revision": 5,
+    "key": "a9500f00-e856-4bef-b564-5fd363b0d824@5",
+    "name": "Saxon Arcade House",
+    "instances": 1,
+    "lods": [
+     3496,
+     424,
+     172
+    ]
+   },
+   {
+    "id": "a5b2ffe6-ecc2-41a3-be64-871768b30011",
+    "approved": 4,
+    "revision": 5,
+    "key": "a5b2ffe6-ecc2-41a3-be64-871768b30011@5",
+    "name": "Saxon Market Awning",
+    "instances": 1,
+    "lods": [
+     1072,
+     170,
+     168
+    ]
+   },
+   {
+    "id": "dd1f3d72-640a-43f2-9f78-f5ac434a71a4",
+    "approved": 4,
+    "revision": 5,
+    "key": "dd1f3d72-640a-43f2-9f78-f5ac434a71a4@5",
+    "name": "Saxon Street Bunting",
+    "instances": 1,
+    "lods": [
+     2840,
+     1066,
+     1066
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

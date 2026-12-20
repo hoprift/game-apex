@@ -23,7 +23,7 @@
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/orbitron": "^5.3.1",
-    "@kern/runtime": "file:vendor/kern-runtime-0.37.0.tgz",
+    "@kern/runtime": "file:vendor/kern-runtime-0.38.0.tgz",
     "@vercel/functions": "^4.0.4",
     "rolldown": "1.4.0",
     "three": "^0.187.0",

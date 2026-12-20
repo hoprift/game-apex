@@ -1,0 +1,993 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-coast2",
+  "name": "Apex Rush / coast2 / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-coast2"
+ },
+ "source": {
+  "world": "apex-props-coast2",
+  "revision": 2,
+  "worldHash": "5c6d47e4d78b167ea278120014a1133a218684e733015f22d205a1d59d093e29"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59,
+   0,
+   -5.000000099861185
+  ],
+  "max": [
+   59,
+   10.001766147898204,
+   75.0546989440918
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "5c6d47e4d78b167ea278120014a1133a218684e733015f22d205a1d59d093e29",
+  "world.glb": "4c3ecabc557394de0226c7ef39ca5d2fa6e8c66f482676cb5d0eecba85b2dd0d",
+  "props.glb": "488eb12d8174d979a4c894d04307655a7b38d9df25e8a5a77815d2be3558824e",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 146372,
+  "drawCalls": 69,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 69
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "98384766-0e33-4c16-8f52-82ee64c0dd24",
+    "approved": 4,
+    "revision": 5,
+    "key": "98384766-0e33-4c16-8f52-82ee64c0dd24@5",
+    "name": "Bay Bridge Beacon Pier",
+    "instances": 1,
+    "lods": [
+     808,
+     138,
+     56
+    ]
+   },
+   {
+    "id": "5ffc24e4-d60d-4965-95aa-63a257d3a8bc",
+    "approved": 4,
+    "revision": 5,
+    "key": "5ffc24e4-d60d-4965-95aa-63a257d3a8bc@5",
+    "name": "Bay Bridge Leaf",
+    "instances": 1,
+    "lods": [
+     3072,
+     320,
+     320
+    ]
+   },
+   {
+    "id": "d7576678-4f37-4206-b152-ab7f4e9357e8",
+    "approved": 3,
+    "revision": 4,
+    "key": "d7576678-4f37-4206-b152-ab7f4e9357e8@4",
+    "name": "Bay Bridge Side Beam",
+    "instances": 1,
+    "lods": [
+     1008,
+     414,
+     168
+    ]
+   },
+   {
+    "id": "7bbf6748-8b55-41b6-bcfc-2f96a13e0183",
+    "approved": 4,
+    "revision": 5,
+    "key": "7bbf6748-8b55-41b6-bcfc-2f96a13e0183@5",
+    "name": "Bay Hotel Exit Beam",
+    "instances": 1,
+    "lods": [
+     2016,
+     80,
+     80
+    ]
+   },
+   {
+    "id": "6cff0aea-c52f-4e63-8bf2-437f6a051c7c",
+    "approved": 4,
+    "revision": 5,
+    "key": "6cff0aea-c52f-4e63-8bf2-437f6a051c7c@5",
+    "name": "Bay Jump Abutment",
+    "instances": 1,
+    "lods": [
+     888,
+     168,
+     88
+    ]
+   },
+   {
+    "id": "f73cd7e2-54cc-4752-9d00-8baf575a32ec",
+    "approved": 3,
+    "revision": 5,
+    "key": "f73cd7e2-54cc-4752-9d00-8baf575a32ec@5",
+    "name": "Coast Agave",
+    "instances": 1,
+    "lods": [
+     590,
+     200,
+     200
+    ]
+   },
+   {
+    "id": "38bace76-ac16-4de6-8377-177cf493d7a7",
+    "approved": 4,
+    "revision": 5,
+    "key": "38bace76-ac16-4de6-8377-177cf493d7a7@5",
+    "name": "Coast Aquarium Tunnel",
+    "instances": 1,
+    "lods": [
+     1804,
+     186,
+     76
+    ]
+   },
+   {
+    "id": "536948c7-856e-41f9-b789-64f67b78bfe9",
+    "approved": 5,
+    "revision": 6,
+    "key": "536948c7-856e-41f9-b789-64f67b78bfe9@6",
+    "name": "Coast Banner Plane",
+    "instances": 1,
+    "lods": [
+     1568,
+     534,
+     218
+    ]
+   },
+   {
+    "id": "efab4a2d-c4cd-46b0-82cf-e90781021ce0",
+    "approved": 3,
+    "revision": 4,
+    "key": "efab4a2d-c4cd-46b0-82cf-e90781021ce0@4",
+    "name": "Coast Bougainvillea Apricot",
+    "instances": 1,
+    "lods": [
+     1660,
+     614,
+     342
+    ]
+   },
+   {
+    "id": "42d9becf-8c8d-4b82-a265-1e2f339cbe68",
+    "approved": 3,
+    "revision": 4,
+    "key": "42d9becf-8c8d-4b82-a265-1e2f339cbe68@4",
+    "name": "Coast Bougainvillea Rosa",
+    "instances": 1,
+    "lods": [
+     1660,
+     614,
+     342
+    ]
+   },
+   {
+    "id": "77ca5483-bf36-479f-9603-03ea8226272b",
+    "approved": 3,
+    "revision": 4,
+    "key": "77ca5483-bf36-479f-9603-03ea8226272b@4",
+    "name": "Coast Boulevard Planter",
+    "instances": 1,
+    "lods": [
+     1000,
+     96,
+     76
+    ]
+   },
+   {
+    "id": "43c05976-3bf2-48c3-b99e-8fdd987a1aa6",
+    "approved": 5,
+    "revision": 6,
+    "key": "43c05976-3bf2-48c3-b99e-8fdd987a1aa6@6",
+    "name": "Coast Bypass Hotel Bay",
+    "instances": 1,
+    "lods": [
+     2148,
+     536,
+     252
+    ]
+   },
+   {
+    "id": "632beb5c-64d9-46ce-bebd-fc1a81354012",
+    "approved": 5,
+    "revision": 6,
+    "key": "632beb5c-64d9-46ce-bebd-fc1a81354012@6",
+    "name": "Coast Cabana",
+    "instances": 1,
+    "lods": [
+     1956,
+     482,
+     376
+    ]
+   },
+   {
+    "id": "1658aeda-3822-46a1-99e6-a1e388b2a4c7",
+    "approved": 5,
+    "revision": 6,
+    "key": "1658aeda-3822-46a1-99e6-a1e388b2a4c7@6",
+    "name": "Coast Cafe Set",
+    "instances": 1,
+    "lods": [
+     2128,
+     462,
+     462
+    ]
+   },
+   {
+    "id": "98da4838-8a01-4120-9c79-88305dbf8200",
+    "approved": 3,
+    "revision": 4,
+    "key": "98da4838-8a01-4120-9c79-88305dbf8200@4",
+    "name": "Coast Club Gallery",
+    "instances": 1,
+    "lods": [
+     940,
+     200,
+     80
+    ]
+   },
+   {
+    "id": "3cdfda76-ee78-4338-8596-a3e2e559b5b9",
+    "approved": 4,
+    "revision": 5,
+    "key": "3cdfda76-ee78-4338-8596-a3e2e559b5b9@5",
+    "name": "Coast Club Locker",
+    "instances": 1,
+    "lods": [
+     1512,
+     246,
+     100
+    ]
+   },
+   {
+    "id": "9e1e1d5d-0fc3-4844-89b3-bd10b012c132",
+    "approved": 4,
+    "revision": 5,
+    "key": "9e1e1d5d-0fc3-4844-89b3-bd10b012c132@5",
+    "name": "Coast Coral Fins",
+    "instances": 1,
+    "lods": [
+     1828,
+     628,
+     256
+    ]
+   },
+   {
+    "id": "a6ce50e3-70a1-4f89-be5f-b32a57bb3a0e",
+    "approved": 4,
+    "revision": 5,
+    "key": "a6ce50e3-70a1-4f89-be5f-b32a57bb3a0e@5",
+    "name": "Coast Dancer Azure",
+    "instances": 1,
+    "lods": [
+     3052,
+     1198,
+     1198
+    ]
+   },
+   {
+    "id": "c21cd7d7-6266-402a-aedf-6e170df50012",
+    "approved": 4,
+    "revision": 5,
+    "key": "c21cd7d7-6266-402a-aedf-6e170df50012@5",
+    "name": "Coast Dancer Berry",
+    "instances": 1,
+    "lods": [
+     2964,
+     1004,
+     1004
+    ]
+   },
+   {
+    "id": "be8f54a0-33da-4ddc-84c8-548aae884cb6",
+    "approved": 5,
+    "revision": 6,
+    "key": "be8f54a0-33da-4ddc-84c8-548aae884cb6@6",
+    "name": "Coast Dancer Lime",
+    "instances": 1,
+    "lods": [
+     1648,
+     602,
+     244
+    ]
+   },
+   {
+    "id": "82bb565b-fc05-4b08-ad6b-77c124d20acd",
+    "approved": 4,
+    "revision": 5,
+    "key": "82bb565b-fc05-4b08-ad6b-77c124d20acd@5",
+    "name": "Coast Dancer Mango",
+    "instances": 1,
+    "lods": [
+     2964,
+     1004,
+     1004
+    ]
+   },
+   {
+    "id": "0224144f-5440-43b8-b9fc-22f18eab8109",
+    "approved": 5,
+    "revision": 7,
+    "key": "0224144f-5440-43b8-b9fc-22f18eab8109@7",
+    "name": "Coast Day Sailer",
+    "instances": 1,
+    "lods": [
+     2532,
+     381,
+     379
+    ]
+   },
+   {
+    "id": "c453d0c9-eb95-46ad-b2f7-c566e0631d30",
+    "approved": 4,
+    "revision": 5,
+    "key": "c453d0c9-eb95-46ad-b2f7-c566e0631d30@5",
+    "name": "Coast Dolphin",
+    "instances": 1,
+    "lods": [
+     3124,
+     903,
+     903
+    ]
+   },
+   {
+    "id": "46cdb20f-e282-409e-9487-acd81fb83ca3",
+    "approved": 5,
+    "revision": 6,
+    "key": "46cdb20f-e282-409e-9487-acd81fb83ca3@6",
+    "name": "Coast Drum Hotel",
+    "instances": 1,
+    "lods": [
+     2440,
+     1072,
+     1072
+    ]
+   },
+   {
+    "id": "4d311269-2b9f-4f28-b692-62cef753f774",
+    "approved": 3,
+    "revision": 4,
+    "key": "4d311269-2b9f-4f28-b692-62cef753f774@4",
+    "name": "Coast Festival Deck",
+    "instances": 1,
+    "lods": [
+     644,
+     76,
+     64
+    ]
+   },
+   {
+    "id": "841d9176-bf6e-4b61-9ff0-e45979cf8295",
+    "approved": 5,
+    "revision": 6,
+    "key": "841d9176-bf6e-4b61-9ff0-e45979cf8295@6",
+    "name": "Coast Festival Lights",
+    "instances": 1,
+    "lods": [
+     2500,
+     958,
+     958
+    ]
+   },
+   {
+    "id": "9c68cb30-cb2a-4ec0-bd0d-8fe2d6d627a2",
+    "approved": 4,
+    "revision": 5,
+    "key": "9c68cb30-cb2a-4ec0-bd0d-8fe2d6d627a2@5",
+    "name": "Coast Flight Banner",
+    "instances": 1,
+    "lods": [
+     2652,
+     706,
+     340
+    ]
+   },
+   {
+    "id": "3a221883-3489-41fe-8ed1-f7697934ab34",
+    "approved": 4,
+    "revision": 5,
+    "key": "3a221883-3489-41fe-8ed1-f7697934ab34@5",
+    "name": "Coast Fuel Plaza",
+    "instances": 1,
+    "lods": [
+     1780,
+     640,
+     260
+    ]
+   },
+   {
+    "id": "f5b274aa-cc1f-4ce3-b701-a7adecf64dec",
+    "approved": 4,
+    "revision": 5,
+    "key": "f5b274aa-cc1f-4ce3-b701-a7adecf64dec@5",
+    "name": "Coast Fuel Pump",
+    "instances": 1,
+    "lods": [
+     1672,
+     240,
+     98
+    ]
+   },
+   {
+    "id": "092f5092-1130-4157-a7ca-b3645de0511d",
+    "approved": 4,
+    "revision": 5,
+    "key": "092f5092-1130-4157-a7ca-b3645de0511d@5",
+    "name": "Coast Gas Pylon",
+    "instances": 1,
+    "lods": [
+     1292,
+     220,
+     88
+    ]
+   },
+   {
+    "id": "f1d2b2ce-f1d5-44b3-ac2e-fd8c78e98ba5",
+    "approved": 5,
+    "revision": 6,
+    "key": "f1d2b2ce-f1d5-44b3-ac2e-fd8c78e98ba5@6",
+    "name": "Coast Hotel Porte Cochere",
+    "instances": 1,
+    "lods": [
+     1208,
+     278,
+     112
+    ]
+   },
+   {
+    "id": "47350d69-c98d-43fb-b831-a36bbb8830ad",
+    "approved": 4,
+    "revision": 5,
+    "key": "47350d69-c98d-43fb-b831-a36bbb8830ad@5",
+    "name": "Coast Jet Rider",
+    "instances": 1,
+    "lods": [
+     1564,
+     244,
+     244
+    ]
+   },
+   {
+    "id": "6702cadf-75a4-4b86-92f6-985bf430c807",
+    "approved": 4,
+    "revision": 5,
+    "key": "6702cadf-75a4-4b86-92f6-985bf430c807@5",
+    "name": "Coast Jet Ski",
+    "instances": 1,
+    "lods": [
+     1780,
+     310,
+     126
+    ]
+   },
+   {
+    "id": "d6fda092-5589-4913-a383-926cfe4db5a5",
+    "approved": 5,
+    "revision": 6,
+    "key": "d6fda092-5589-4913-a383-926cfe4db5a5@6",
+    "name": "Coast Lap Pool",
+    "instances": 1,
+    "lods": [
+     1888,
+     747,
+     336
+    ]
+   },
+   {
+    "id": "5c6cf143-4bbe-4166-a925-ee3eef14eb87",
+    "approved": 4,
+    "revision": 5,
+    "key": "5c6cf143-4bbe-4166-a925-ee3eef14eb87@5",
+    "name": "Coast Lowrider Cherry",
+    "instances": 1,
+    "lods": [
+     3048,
+     1034,
+     1036
+    ]
+   },
+   {
+    "id": "e810a89c-b9f2-4064-97d2-bf2b11471980",
+    "approved": 4,
+    "revision": 5,
+    "key": "e810a89c-b9f2-4064-97d2-bf2b11471980@5",
+    "name": "Coast Lowrider Honey",
+    "instances": 1,
+    "lods": [
+     3092,
+     1030,
+     1032
+    ]
+   },
+   {
+    "id": "f8a7cbd8-fbd0-4720-851c-12508fe50c37",
+    "approved": 4,
+    "revision": 5,
+    "key": "f8a7cbd8-fbd0-4720-851c-12508fe50c37@5",
+    "name": "Coast Lowrider Lagoon",
+    "instances": 1,
+    "lods": [
+     3092,
+     1030,
+     1032
+    ]
+   },
+   {
+    "id": "9ac84134-8b1c-4ac0-bbdd-fb490b8555af",
+    "approved": 4,
+    "revision": 5,
+    "key": "9ac84134-8b1c-4ac0-bbdd-fb490b8555af@5",
+    "name": "Coast Lowrider Mint",
+    "instances": 1,
+    "lods": [
+     3048,
+     1034,
+     1036
+    ]
+   },
+   {
+    "id": "ec0ccf4e-9f34-4838-8086-dde543a2edea",
+    "approved": 4,
+    "revision": 5,
+    "key": "ec0ccf4e-9f34-4838-8086-dde543a2edea@5",
+    "name": "Coast Lowrider Sunset",
+    "instances": 1,
+    "lods": [
+     3048,
+     1034,
+     1036
+    ]
+   },
+   {
+    "id": "400cd0bd-313b-4746-b5d4-a3238f9d67b2",
+    "approved": 4,
+    "revision": 5,
+    "key": "400cd0bd-313b-4746-b5d4-a3238f9d67b2@5",
+    "name": "Coast Lowrider Violet",
+    "instances": 1,
+    "lods": [
+     3092,
+     1030,
+     1032
+    ]
+   },
+   {
+    "id": "2b7bf352-b7e5-4aed-aee1-6f55233d20d5",
+    "approved": 4,
+    "revision": 5,
+    "key": "2b7bf352-b7e5-4aed-aee1-6f55233d20d5@5",
+    "name": "Coast Mint Apartment Block",
+    "instances": 1,
+    "lods": [
+     1688,
+     410,
+     184
+    ]
+   },
+   {
+    "id": "3042d2b5-6100-4f8f-abdc-b57e586c4882",
+    "approved": 5,
+    "revision": 6,
+    "key": "3042d2b5-6100-4f8f-abdc-b57e586c4882@6",
+    "name": "Coast Ocean Coral",
+    "instances": 1,
+    "lods": [
+     3404,
+     466,
+     244
+    ]
+   },
+   {
+    "id": "a2b76e76-b655-48b1-993f-cd2bfc621823",
+    "approved": 4,
+    "revision": 5,
+    "key": "a2b76e76-b655-48b1-993f-cd2bfc621823@5",
+    "name": "Coast Ocean Drive Sign",
+    "instances": 1,
+    "lods": [
+     1784,
+     712,
+     712
+    ]
+   },
+   {
+    "id": "8352ec04-e0d0-4b9a-8244-df34eb1db602",
+    "approved": 5,
+    "revision": 6,
+    "key": "8352ec04-e0d0-4b9a-8244-df34eb1db602@6",
+    "name": "Coast Ocean Lagoon",
+    "instances": 1,
+    "lods": [
+     4860,
+     940,
+     562
+    ]
+   },
+   {
+    "id": "ccf24a92-76f2-44ac-89bd-d351b0237fe6",
+    "approved": 5,
+    "revision": 6,
+    "key": "ccf24a92-76f2-44ac-89bd-d351b0237fe6@6",
+    "name": "Coast Ocean Lilac",
+    "instances": 1,
+    "lods": [
+     4400,
+     816,
+     508
+    ]
+   },
+   {
+    "id": "d0d43629-71ad-4247-9eb0-add48e2aea2e",
+    "approved": 5,
+    "revision": 6,
+    "key": "d0d43629-71ad-4247-9eb0-add48e2aea2e@6",
+    "name": "Coast Ocean Mango",
+    "instances": 1,
+    "lods": [
+     2732,
+     480,
+     376
+    ]
+   },
+   {
+    "id": "aa049d3f-7278-4b46-b33a-6b0bcb37d440",
+    "approved": 5,
+    "revision": 6,
+    "key": "aa049d3f-7278-4b46-b33a-6b0bcb37d440@6",
+    "name": "Coast Ocean Palm",
+    "instances": 1,
+    "lods": [
+     2372,
+     280,
+     188
+    ]
+   },
+   {
+    "id": "d2a10d3f-a4fc-4cdf-9f88-29f8bd30772e",
+    "approved": 5,
+    "revision": 6,
+    "key": "d2a10d3f-a4fc-4cdf-9f88-29f8bd30772e@6",
+    "name": "Coast Ocean Pearl",
+    "instances": 1,
+    "lods": [
+     3200,
+     414,
+     168
+    ]
+   },
+   {
+    "id": "18f0ef57-72b5-4e4c-a61d-b093739b0336",
+    "approved": 5,
+    "revision": 6,
+    "key": "18f0ef57-72b5-4e4c-a61d-b093739b0336@6",
+    "name": "Coast Ocean Rose",
+    "instances": 1,
+    "lods": [
+     2700,
+     524,
+     212
+    ]
+   },
+   {
+    "id": "036785c6-b23e-4adc-8352-926900c56912",
+    "approved": 5,
+    "revision": 6,
+    "key": "036785c6-b23e-4adc-8352-926900c56912@6",
+    "name": "Coast Ocean Sun",
+    "instances": 1,
+    "lods": [
+     3780,
+     482,
+     272
+    ]
+   },
+   {
+    "id": "5af32c03-86dd-4d25-932b-d811ab8cd26b",
+    "approved": 5,
+    "revision": 6,
+    "key": "5af32c03-86dd-4d25-932b-d811ab8cd26b@6",
+    "name": "Coast Party Yacht",
+    "instances": 1,
+    "lods": [
+     3444,
+     814,
+     814
+    ]
+   },
+   {
+    "id": "103c1575-5be5-4f2d-bd00-9a7eab743777",
+    "approved": 4,
+    "revision": 5,
+    "key": "103c1575-5be5-4f2d-bd00-9a7eab743777@5",
+    "name": "Coast Pearl Rotunda",
+    "instances": 1,
+    "lods": [
+     2708,
+     571,
+     232
+    ]
+   },
+   {
+    "id": "810f152a-6b6d-4a5c-9850-601568d60e41",
+    "approved": 3,
+    "revision": 4,
+    "key": "810f152a-6b6d-4a5c-9850-601568d60e41@4",
+    "name": "Coast Pool Lounger",
+    "instances": 1,
+    "lods": [
+     816,
+     180,
+     154
+    ]
+   },
+   {
+    "id": "f4cd39e0-fb9a-4bd4-aba3-e114ab6c1a6c",
+    "approved": 4,
+    "revision": 5,
+    "key": "f4cd39e0-fb9a-4bd4-aba3-e114ab6c1a6c@5",
+    "name": "Coast Promenade Light",
+    "instances": 1,
+    "lods": [
+     1140,
+     174,
+     70
+    ]
+   },
+   {
+    "id": "f621ac92-7c1f-4ab6-9a0f-e4aec46b24de",
+    "approved": 3,
+    "revision": 4,
+    "key": "f621ac92-7c1f-4ab6-9a0f-e4aec46b24de@4",
+    "name": "Coast Promenade Parasol",
+    "instances": 1,
+    "lods": [
+     2432,
+     613,
+     249
+    ]
+   },
+   {
+    "id": "b30482d6-f456-451c-9d08-16c4f996ad9f",
+    "approved": 5,
+    "revision": 6,
+    "key": "b30482d6-f456-451c-9d08-16c4f996ad9f@6",
+    "name": "Coast Ribbon Apartments",
+    "instances": 1,
+    "lods": [
+     2836,
+     284,
+     132
+    ]
+   },
+   {
+    "id": "0929cb89-9825-470a-902f-754495cfd2ba",
+    "approved": 4,
+    "revision": 5,
+    "key": "0929cb89-9825-470a-902f-754495cfd2ba@5",
+    "name": "Coast Sea Spray",
+    "instances": 1,
+    "lods": [
+     840,
+     120,
+     120
+    ]
+   },
+   {
+    "id": "11317f2b-fef5-4340-ab74-f55da4949915",
+    "approved": 5,
+    "revision": 6,
+    "key": "11317f2b-fef5-4340-ab74-f55da4949915@6",
+    "name": "Coast Service Shelter",
+    "instances": 1,
+    "lods": [
+     1224,
+     72,
+     50
+    ]
+   },
+   {
+    "id": "9686c8b1-ab22-4009-9d52-6982e6d473dd",
+    "approved": 4,
+    "revision": 5,
+    "key": "9686c8b1-ab22-4009-9d52-6982e6d473dd@5",
+    "name": "Coast Skytrain",
+    "instances": 1,
+    "lods": [
+     2172,
+     510,
+     208
+    ]
+   },
+   {
+    "id": "5299bf66-d400-4269-a037-26c8a86cd25d",
+    "approved": 3,
+    "revision": 4,
+    "key": "5299bf66-d400-4269-a037-26c8a86cd25d@4",
+    "name": "Coast Skytrain Beam",
+    "instances": 1,
+    "lods": [
+     736,
+     206,
+     84
+    ]
+   },
+   {
+    "id": "4559f211-cf10-4eab-9384-62706a966492",
+    "approved": 4,
+    "revision": 5,
+    "key": "4559f211-cf10-4eab-9384-62706a966492@5",
+    "name": "Coast Skytrain Pier",
+    "instances": 1,
+    "lods": [
+     668,
+     96,
+     38
+    ]
+   },
+   {
+    "id": "99e1dbdd-70ee-42cf-8211-ba9053dd39e6",
+    "approved": 4,
+    "revision": 5,
+    "key": "99e1dbdd-70ee-42cf-8211-ba9053dd39e6@5",
+    "name": "Coast Speaker Stack",
+    "instances": 1,
+    "lods": [
+     2492,
+     490,
+     450
+    ]
+   },
+   {
+    "id": "ea213f60-7b38-4825-bc7b-6436bab6f19d",
+    "approved": 4,
+    "revision": 5,
+    "key": "ea213f60-7b38-4825-bc7b-6436bab6f19d@5",
+    "name": "Coast Terrace Hotel",
+    "instances": 1,
+    "lods": [
+     1252,
+     420,
+     170
+    ]
+   },
+   {
+    "id": "91ad7f77-b1d8-405e-b64d-06f61b29fdc5",
+    "approved": 5,
+    "revision": 6,
+    "key": "91ad7f77-b1d8-405e-b64d-06f61b29fdc5@6",
+    "name": "Coast Triple Terrace",
+    "instances": 1,
+    "lods": [
+     2052,
+     316,
+     128
+    ]
+   },
+   {
+    "id": "c1125963-b75e-4153-b914-b3f2dfab44ac",
+    "approved": 4,
+    "revision": 5,
+    "key": "c1125963-b75e-4153-b914-b3f2dfab44ac@5",
+    "name": "Coast Twin Motorboat",
+    "instances": 1,
+    "lods": [
+     2160,
+     252,
+     102
+    ]
+   },
+   {
+    "id": "ea216eb5-4bc1-44d2-bee5-c8c468e42dcb",
+    "approved": 4,
+    "revision": 5,
+    "key": "ea216eb5-4bc1-44d2-bee5-c8c468e42dcb@5",
+    "name": "Coast Water Jet",
+    "instances": 1,
+    "lods": [
+     1826,
+     274,
+     269
+    ]
+   },
+   {
+    "id": "3b29ecf0-52db-47bc-b3d3-0d51aa8e8ec1",
+    "approved": 5,
+    "revision": 6,
+    "key": "3b29ecf0-52db-47bc-b3d3-0d51aa8e8ec1@6",
+    "name": "Neon Coast Cooler",
+    "instances": 1,
+    "lods": [
+     1972,
+     650,
+     368
+    ]
+   },
+   {
+    "id": "c8f7b505-adc9-431e-a193-e160261aff05",
+    "approved": 5,
+    "revision": 6,
+    "key": "c8f7b505-adc9-431e-a193-e160261aff05@6",
+    "name": "Neon Coast Light Tower",
+    "instances": 1,
+    "lods": [
+     3172,
+     1426,
+     1426
+    ]
+   },
+   {
+    "id": "288e084b-bac5-4283-97e0-6d9e3aa645a3",
+    "approved": 3,
+    "revision": 4,
+    "key": "288e084b-bac5-4283-97e0-6d9e3aa645a3@4",
+    "name": "Vegas Neon Corner Light",
+    "instances": 1,
+    "lods": [
+     800,
+     128,
+     52
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

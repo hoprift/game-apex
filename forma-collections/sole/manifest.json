@@ -1,0 +1,499 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-sole",
+  "name": "Apex Rush / sole / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-sole"
+ },
+ "source": {
+  "world": "apex-props-sole",
+  "revision": 2,
+  "worldHash": "fa375e3b4c3a81b6e7611d0931c6458557dcc63c74ded550d740fc76ad920cd1"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -57.770963191986084,
+   0,
+   -3.571500062942505
+  ],
+  "max": [
+   58.25581377606059,
+   10.001425052586276,
+   37.31225001811981
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "fa375e3b4c3a81b6e7611d0931c6458557dcc63c74ded550d740fc76ad920cd1",
+  "world.glb": "fa96a8c218613278ec92362ee78151badb7efd761013cc36fac7bff608373fda",
+  "props.glb": "6e94784e9e922525bcac1a19f7d8e7769bbae4757bb612b7a606b6d76f4fe7d7",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 97536,
+  "drawCalls": 31,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 31
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75",
+    "approved": 4,
+    "revision": 6,
+    "key": "c1208e3f-0af3-4c58-b45d-0e40d1cb4d75@6",
+    "name": "Sole Produce Cart",
+    "instances": 1,
+    "lods": [
+     4772,
+     816,
+     814
+    ]
+   },
+   {
+    "id": "2fe22fdf-b645-4512-8cb7-0d39be8eba21",
+    "approved": 3,
+    "revision": 4,
+    "key": "2fe22fdf-b645-4512-8cb7-0d39be8eba21@4",
+    "name": "Sole Scooter Courier",
+    "instances": 1,
+    "lods": [
+     2632,
+     648,
+     480
+    ]
+   },
+   {
+    "id": "ce15ec6c-0305-40eb-976b-e6215cd95135",
+    "approved": 4,
+    "revision": 5,
+    "key": "ce15ec6c-0305-40eb-976b-e6215cd95135@5",
+    "name": "Mercato Entrance Lettering",
+    "instances": 1,
+    "lods": [
+     2684,
+     230,
+     168
+    ]
+   },
+   {
+    "id": "84abf237-e63a-4b50-ada2-c838ed1832bc",
+    "approved": 3,
+    "revision": 4,
+    "key": "84abf237-e63a-4b50-ada2-c838ed1832bc@4",
+    "name": "Mercato Hanging Lantern",
+    "instances": 1,
+    "lods": [
+     2724,
+     766,
+     622
+    ]
+   },
+   {
+    "id": "7020f443-1fe7-4d31-b6a6-e2d871e6e6f8",
+    "approved": 4,
+    "revision": 5,
+    "key": "7020f443-1fe7-4d31-b6a6-e2d871e6e6f8@5",
+    "name": "Mercato Produce Counter",
+    "instances": 1,
+    "lods": [
+     3364,
+     640,
+     640
+    ]
+   },
+   {
+    "id": "433f36fa-20f2-40e9-ba5a-fec6b9b01f27",
+    "approved": 3,
+    "revision": 4,
+    "key": "433f36fa-20f2-40e9-ba5a-fec6b9b01f27@4",
+    "name": "Mercato Roof Truss",
+    "instances": 1,
+    "lods": [
+     1404,
+     180,
+     180
+    ]
+   },
+   {
+    "id": "3d3b1920-3f7f-4bff-a85b-ae9133ffe880",
+    "approved": 4,
+    "revision": 5,
+    "key": "3d3b1920-3f7f-4bff-a85b-ae9133ffe880@5",
+    "name": "Mesa Steam Engine",
+    "instances": 1,
+    "lods": [
+     3812,
+     548,
+     223
+    ]
+   },
+   {
+    "id": "aeae9a84-1302-4cc0-ad5e-f851a63e3116",
+    "approved": 4,
+    "revision": 5,
+    "key": "aeae9a84-1302-4cc0-ad5e-f851a63e3116@5",
+    "name": "Mesa Trestle Pier",
+    "instances": 1,
+    "lods": [
+     2212,
+     280,
+     114
+    ]
+   },
+   {
+    "id": "8ae42f6d-4da3-4cbf-b693-b9917e3eac2e",
+    "approved": 3,
+    "revision": 4,
+    "key": "8ae42f6d-4da3-4cbf-b693-b9917e3eac2e@4",
+    "name": "Orchard Tractor",
+    "instances": 1,
+    "lods": [
+     2892,
+     764,
+     762
+    ]
+   },
+   {
+    "id": "81588a28-4067-4096-b0db-8b61482869fb",
+    "approved": 4,
+    "revision": 5,
+    "key": "81588a28-4067-4096-b0db-8b61482869fb@5",
+    "name": "Sole Aerial Tram",
+    "instances": 1,
+    "lods": [
+     2660,
+     180,
+     172
+    ]
+   },
+   {
+    "id": "2a2fa2cd-5b9b-4a23-bf1e-43e6cdd42298",
+    "approved": 3,
+    "revision": 4,
+    "key": "2a2fa2cd-5b9b-4a23-bf1e-43e6cdd42298@4",
+    "name": "Sole Cable Tower",
+    "instances": 1,
+    "lods": [
+     1732,
+     216,
+     88
+    ]
+   },
+   {
+    "id": "0568cdf7-f0f1-4929-a2a5-de3e522f46ad",
+    "approved": 5,
+    "revision": 7,
+    "key": "0568cdf7-f0f1-4929-a2a5-de3e522f46ad@7",
+    "name": "Sole Cafe Set",
+    "instances": 1,
+    "lods": [
+     3832,
+     483,
+     455
+    ]
+   },
+   {
+    "id": "4f4b8334-200d-4f80-8921-1b13aa6215a8",
+    "approved": 4,
+    "revision": 6,
+    "key": "4f4b8334-200d-4f80-8921-1b13aa6215a8@6",
+    "name": "Sole Farm Cypress",
+    "instances": 1,
+    "lods": [
+     4660,
+     312,
+     310
+    ]
+   },
+   {
+    "id": "25f2382d-efb4-4bb8-90c1-ed795b110431",
+    "approved": 4,
+    "revision": 5,
+    "key": "25f2382d-efb4-4bb8-90c1-ed795b110431@5",
+    "name": "Sole Festival Fountain",
+    "instances": 1,
+    "lods": [
+     4960,
+     642,
+     642
+    ]
+   },
+   {
+    "id": "3571c151-3b93-4701-91bb-8b9789e6bbd6",
+    "approved": 5,
+    "revision": 6,
+    "key": "3571c151-3b93-4701-91bb-8b9789e6bbd6@6",
+    "name": "Sole Flower Box",
+    "instances": 1,
+    "lods": [
+     4624,
+     426,
+     312
+    ]
+   },
+   {
+    "id": "e58ecac5-cb22-4069-814b-86dc48c54d00",
+    "approved": 5,
+    "revision": 7,
+    "key": "e58ecac5-cb22-4069-814b-86dc48c54d00@7",
+    "name": "Sole Fruit Crate",
+    "instances": 1,
+    "lods": [
+     4148,
+     688,
+     688
+    ]
+   },
+   {
+    "id": "1bfdeaaf-e9ea-4d44-aaa9-3d66f2a33c48",
+    "approved": 3,
+    "revision": 4,
+    "key": "1bfdeaaf-e9ea-4d44-aaa9-3d66f2a33c48@4",
+    "name": "Sole Hillside Parapet",
+    "instances": 1,
+    "lods": [
+     1180,
+     58,
+     44
+    ]
+   },
+   {
+    "id": "4ba0e36a-55e1-459a-8c1e-dbe0fc289791",
+    "approved": 3,
+    "revision": 4,
+    "key": "4ba0e36a-55e1-459a-8c1e-dbe0fc289791@4",
+    "name": "Sole Lower Arcade",
+    "instances": 1,
+    "lods": [
+     2632,
+     180,
+     72
+    ]
+   },
+   {
+    "id": "95019173-de2b-43cb-a29a-2601ad829c8c",
+    "approved": 4,
+    "revision": 5,
+    "key": "95019173-de2b-43cb-a29a-2601ad829c8c@5",
+    "name": "Sole Outskirts Apartments",
+    "instances": 1,
+    "lods": [
+     4932,
+     974,
+     872
+    ]
+   },
+   {
+    "id": "76e551ed-9a6f-4970-a6e5-4f8e9ed1596a",
+    "approved": 3,
+    "revision": 4,
+    "key": "76e551ed-9a6f-4970-a6e5-4f8e9ed1596a@4",
+    "name": "Sole Pass Rockfall",
+    "instances": 1,
+    "lods": [
+     2352,
+     180,
+     180
+    ]
+   },
+   {
+    "id": "a6912822-3d3f-4ed6-8aee-8588af4b205c",
+    "approved": 5,
+    "revision": 7,
+    "key": "a6912822-3d3f-4ed6-8aee-8588af4b205c@7",
+    "name": "Sole Piazza Bench",
+    "instances": 1,
+    "lods": [
+     4632,
+     304,
+     124
+    ]
+   },
+   {
+    "id": "7f8d07d2-6ce6-488d-a9b3-bd0f39d495be",
+    "approved": 3,
+    "revision": 4,
+    "key": "7f8d07d2-6ce6-488d-a9b3-bd0f39d495be@4",
+    "name": "Sole Piazza Bollard",
+    "instances": 1,
+    "lods": [
+     624,
+     52,
+     24
+    ]
+   },
+   {
+    "id": "86a048e8-2173-46e8-b1f9-38fbe833a7dd",
+    "approved": 4,
+    "revision": 6,
+    "key": "86a048e8-2173-46e8-b1f9-38fbe833a7dd@6",
+    "name": "Sole Piazza Lamp",
+    "instances": 1,
+    "lods": [
+     4022,
+     414,
+     167
+    ]
+   },
+   {
+    "id": "dab82e1e-28be-44a9-81fb-3ff9ac02c77b",
+    "approved": 3,
+    "revision": 4,
+    "key": "dab82e1e-28be-44a9-81fb-3ff9ac02c77b@4",
+    "name": "Sole Plaza Lift",
+    "instances": 1,
+    "lods": [
+     1664,
+     232,
+     232
+    ]
+   },
+   {
+    "id": "1e3bee55-9289-4c7b-8c7e-b97dd13ed25d",
+    "approved": 5,
+    "revision": 6,
+    "key": "1e3bee55-9289-4c7b-8c7e-b97dd13ed25d@6",
+    "name": "Sole Road Chevron",
+    "instances": 1,
+    "lods": [
+     680,
+     128,
+     52
+    ]
+   },
+   {
+    "id": "97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed",
+    "approved": 4,
+    "revision": 6,
+    "key": "97b4ac0a-39e8-4a58-916e-cd2c1b3eb2ed@6",
+    "name": "Sole Scooter",
+    "instances": 1,
+    "lods": [
+     4538,
+     842,
+     836
+    ]
+   },
+   {
+    "id": "7ecbc029-6b78-47f2-b299-d7db9442a6d7",
+    "approved": 4,
+    "revision": 5,
+    "key": "7ecbc029-6b78-47f2-b299-d7db9442a6d7@5",
+    "name": "Sole Summit Campanile",
+    "instances": 1,
+    "lods": [
+     2396,
+     287,
+     117
+    ]
+   },
+   {
+    "id": "ac32c321-4f77-4299-a60b-0221394581af",
+    "approved": 4,
+    "revision": 5,
+    "key": "ac32c321-4f77-4299-a60b-0221394581af@5",
+    "name": "Sole Terracotta Villa",
+    "instances": 1,
+    "lods": [
+     4976,
+     370,
+     304
+    ]
+   },
+   {
+    "id": "129d4549-50a1-4c28-96b5-3df0dc951025",
+    "approved": 3,
+    "revision": 5,
+    "key": "129d4549-50a1-4c28-96b5-3df0dc951025@5",
+    "name": "Sole Tricolore Pennants",
+    "instances": 1,
+    "lods": [
+     1600,
+     190,
+     186
+    ]
+   },
+   {
+    "id": "d2fa44ac-17cc-49e0-919b-da776a3034a5",
+    "approved": 4,
+    "revision": 5,
+    "key": "d2fa44ac-17cc-49e0-919b-da776a3034a5@5",
+    "name": "Sole Valley Station",
+    "instances": 1,
+    "lods": [
+     4176,
+     624,
+     624
+    ]
+   },
+   {
+    "id": "ca5b6fe7-be40-425b-b930-78b3efc1a564",
+    "approved": 3,
+    "revision": 4,
+    "key": "ca5b6fe7-be40-425b-b930-78b3efc1a564@4",
+    "name": "Sole Vineyard Row",
+    "instances": 1,
+    "lods": [
+     4020,
+     460,
+     460
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

@@ -1,0 +1,24 @@
+{
+ "environment": {
+  "preset": "day",
+  "shadows": "low",
+  "fog": {
+   "enabled": true,
+   "density": 0.006
+  },
+  "style": {
+   "sunColor": "#ffa1c7",
+   "shadowColor": "#9baaff",
+   "shallowColor": "#38799c",
+   "deepColor": "#111836",
+   "sunIntensity": 0.72,
+   "fillIntensity": 1.03,
+   "wind": 0.56,
+   "exposure": 1.14,
+   "contrast": 1.035,
+   "bloom": 1
+  },
+  "presetLights": true
+ },
+ "lights": []
+}

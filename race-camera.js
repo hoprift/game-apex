@@ -1,3 +1,4 @@
+import {raceComposite} from './race-composite.js'
 import {MathUtils} from 'three'
 import {chase,mountedCamera,speedPass} from './effects.js'
 
@@ -53,12 +54,16 @@ export function raceCamera(){
 // bloom profile intact when streaks are disabled.
 export function raceSpeedPass(renderer){
  const draw=speedPass(renderer)
+ let composite
  const frame={cam:{kick:0}}
- return (scene,camera,car,bloom,enabled,streaks)=>{
+ return (scene,camera,car,bloom,enabled,streaks,style)=>{
   frame.time=car.time
   frame.v=car.v
   frame.slip=car.slip
   frame.cam.kick=streaks?car.cam.kick*(.48+.65*smoothstep(car.v,9,65)):0
-  draw(scene,camera,frame,bloom,enabled)
+  if(enabled&&style?.ao){
+   composite??=raceComposite(renderer)
+   composite(scene,camera,frame,style)
+  }else draw(scene,camera,frame,bloom,enabled)
  }
 }

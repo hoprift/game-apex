@@ -1,0 +1,525 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-factory",
+  "name": "Apex Rush / factory / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-factory"
+ },
+ "source": {
+  "world": "apex-props-factory",
+  "revision": 2,
+  "worldHash": "2a1a6620787c43644273e40639646de3871f304ed723d79956a6e8bfac9617ba"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -58.99999991402807,
+   0,
+   -5.000375678436985
+  ],
+  "max": [
+   58.999999960861516,
+   10,
+   41.000448634481835
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "2a1a6620787c43644273e40639646de3871f304ed723d79956a6e8bfac9617ba",
+  "world.glb": "2584d67995455834576c4a4d491670a9dad22e904ae851f9fd60174aba700193",
+  "props.glb": "4e147870b38e0a8e205f376f0f26026a805addefc6dca734c3a6324a4dc362e7",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 65632,
+  "drawCalls": 33,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 33
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "5db2295e-7cd3-43a3-bc79-201397efac9d",
+    "approved": 3,
+    "revision": 4,
+    "key": "5db2295e-7cd3-43a3-bc79-201397efac9d@4",
+    "name": "Assembly Line Coupe",
+    "instances": 1,
+    "lods": [
+     3792,
+     854,
+     594
+    ]
+   },
+   {
+    "id": "5929a1b7-f6e1-40b7-ae15-036c4678cb26",
+    "approved": 4,
+    "revision": 5,
+    "key": "5929a1b7-f6e1-40b7-ae15-036c4678cb26@5",
+    "name": "Carrier Line Viaduct Pier",
+    "instances": 1,
+    "lods": [
+     896,
+     168,
+     168
+    ]
+   },
+   {
+    "id": "8e782b99-3368-4bbb-949a-7338776c8140",
+    "approved": 5,
+    "revision": 6,
+    "key": "8e782b99-3368-4bbb-949a-7338776c8140@6",
+    "name": "Factory Assembly Hall Bay",
+    "instances": 1,
+    "lods": [
+     1700,
+     272,
+     136
+    ]
+   },
+   {
+    "id": "04e43447-ef37-4228-bbe3-8bb1fd7745ca",
+    "approved": 4,
+    "revision": 5,
+    "key": "04e43447-ef37-4228-bbe3-8bb1fd7745ca@5",
+    "name": "Factory Auto Carrier",
+    "instances": 1,
+    "lods": [
+     2112,
+     752,
+     752
+    ]
+   },
+   {
+    "id": "8afaf13d-3a2e-449b-8fd9-6a109066e8de",
+    "approved": 3,
+    "revision": 4,
+    "key": "8afaf13d-3a2e-449b-8fd9-6a109066e8de@4",
+    "name": "Factory Carrier Track",
+    "instances": 1,
+    "lods": [
+     1036,
+     226,
+     92
+    ]
+   },
+   {
+    "id": "02546bbf-9ee7-4aa1-97ff-a14da2e03e89",
+    "approved": 4,
+    "revision": 5,
+    "key": "02546bbf-9ee7-4aa1-97ff-a14da2e03e89@5",
+    "name": "Factory Catenary Mast",
+    "instances": 1,
+    "lods": [
+     1256,
+     176,
+     128
+    ]
+   },
+   {
+    "id": "6078f14f-567e-408c-b6af-821510e0d030",
+    "approved": 4,
+    "revision": 5,
+    "key": "6078f14f-567e-408c-b6af-821510e0d030@5",
+    "name": "Factory Freight Terminal",
+    "instances": 1,
+    "lods": [
+     2644,
+     486,
+     198
+    ]
+   },
+   {
+    "id": "77ebd0ec-b5bb-4558-9b19-2e5ddadfbfb9",
+    "approved": 3,
+    "revision": 4,
+    "key": "77ebd0ec-b5bb-4558-9b19-2e5ddadfbfb9@4",
+    "name": "Factory Inspection Hoop",
+    "instances": 1,
+    "lods": [
+     1288,
+     253,
+     136
+    ]
+   },
+   {
+    "id": "a2387e72-47fb-4b52-9a55-0aff001de847",
+    "approved": 4,
+    "revision": 5,
+    "key": "a2387e72-47fb-4b52-9a55-0aff001de847@5",
+    "name": "Factory Lift Truck",
+    "instances": 1,
+    "lods": [
+     3204,
+     418,
+     316
+    ]
+   },
+   {
+    "id": "6849f418-309c-42ed-bc5b-d4e6d8f5942a",
+    "approved": 3,
+    "revision": 4,
+    "key": "6849f418-309c-42ed-bc5b-d4e6d8f5942a@4",
+    "name": "Factory Machine Room",
+    "instances": 1,
+    "lods": [
+     1100,
+     278,
+     152
+    ]
+   },
+   {
+    "id": "8f0ee883-77f5-4ff2-ab88-fea0ee0e8069",
+    "approved": 5,
+    "revision": 6,
+    "key": "8f0ee883-77f5-4ff2-ab88-fea0ee0e8069@6",
+    "name": "Factory Outbound Lift Hall",
+    "instances": 1,
+    "lods": [
+     2972,
+     138,
+     92
+    ]
+   },
+   {
+    "id": "f4975e61-dafd-4383-8a1f-9788cad4e9b4",
+    "approved": 4,
+    "revision": 5,
+    "key": "f4975e61-dafd-4383-8a1f-9788cad4e9b4@5",
+    "name": "Factory Paint Curtain Gate",
+    "instances": 1,
+    "lods": [
+     1608,
+     188,
+     188
+    ]
+   },
+   {
+    "id": "6636b8c3-9575-490a-9e2f-24622df31ae8",
+    "approved": 4,
+    "revision": 5,
+    "key": "6636b8c3-9575-490a-9e2f-24622df31ae8@5",
+    "name": "Factory Paint Tin",
+    "instances": 1,
+    "lods": [
+     2320,
+     495,
+     491
+    ]
+   },
+   {
+    "id": "841145fd-c406-44c6-aa17-8a181a3edbf7",
+    "approved": 3,
+    "revision": 4,
+    "key": "841145fd-c406-44c6-aa17-8a181a3edbf7@4",
+    "name": "Factory Powder Silo",
+    "instances": 1,
+    "lods": [
+     1868,
+     568,
+     230
+    ]
+   },
+   {
+    "id": "585fbe40-3588-4fde-b6d0-130a7b36de9f",
+    "approved": 4,
+    "revision": 5,
+    "key": "585fbe40-3588-4fde-b6d0-130a7b36de9f@5",
+    "name": "Factory Press Gallery",
+    "instances": 1,
+    "lods": [
+     780,
+     116,
+     76
+    ]
+   },
+   {
+    "id": "3aa1bd3d-9181-4248-859c-c89b6ceda9bd",
+    "approved": 3,
+    "revision": 4,
+    "key": "3aa1bd3d-9181-4248-859c-c89b6ceda9bd@4",
+    "name": "Factory Roller Belt",
+    "instances": 1,
+    "lods": [
+     3532,
+     346,
+     140
+    ]
+   },
+   {
+    "id": "8f99e126-235e-4ff1-8f1a-406188c6fc6f",
+    "approved": 4,
+    "revision": 5,
+    "key": "8f99e126-235e-4ff1-8f1a-406188c6fc6f@5",
+    "name": "Factory Sawtooth Works",
+    "instances": 1,
+    "lods": [
+     3456,
+     1122,
+     456
+    ]
+   },
+   {
+    "id": "ba3504ba-3d4d-4246-ad10-e9152065aa94",
+    "approved": 3,
+    "revision": 4,
+    "key": "ba3504ba-3d4d-4246-ad10-e9152065aa94@4",
+    "name": "Factory Siding Gantry",
+    "instances": 1,
+    "lods": [
+     1312,
+     250,
+     172
+    ]
+   },
+   {
+    "id": "f273e680-b4f1-418c-8ab4-4519e7d0b242",
+    "approved": 4,
+    "revision": 5,
+    "key": "f273e680-b4f1-418c-8ab4-4519e7d0b242@5",
+    "name": "Factory Spray Booth Wall",
+    "instances": 1,
+    "lods": [
+     1188,
+     170,
+     170
+    ]
+   },
+   {
+    "id": "ae8ed254-9e02-4b5a-94c9-5e84ad8d9d02",
+    "approved": 4,
+    "revision": 5,
+    "key": "ae8ed254-9e02-4b5a-94c9-5e84ad8d9d02@5",
+    "name": "Factory Striped Stack",
+    "instances": 1,
+    "lods": [
+     4992,
+     564,
+     564
+    ]
+   },
+   {
+    "id": "056f1959-a9dd-476c-a818-533e1d631345",
+    "approved": 3,
+    "revision": 4,
+    "key": "056f1959-a9dd-476c-a818-533e1d631345@4",
+    "name": "Factory Transfer Skywalk",
+    "instances": 1,
+    "lods": [
+     1720,
+     660,
+     268
+    ]
+   },
+   {
+    "id": "4fbb2ba0-51a1-483a-b54f-4cacdba9703e",
+    "approved": 3,
+    "revision": 4,
+    "key": "4fbb2ba0-51a1-483a-b54f-4cacdba9703e@4",
+    "name": "Factory Vehicle Pallet",
+    "instances": 1,
+    "lods": [
+     1236,
+     208,
+     84
+    ]
+   },
+   {
+    "id": "85bb1c69-a046-4f49-a717-413cb99a6e28",
+    "approved": 3,
+    "revision": 4,
+    "key": "85bb1c69-a046-4f49-a717-413cb99a6e28@4",
+    "name": "Factory West Rail Shed",
+    "instances": 1,
+    "lods": [
+     928,
+     246,
+     100
+    ]
+   },
+   {
+    "id": "a37bf7ef-4a14-447a-ac17-3cf61867626b",
+    "approved": 4,
+    "revision": 5,
+    "key": "a37bf7ef-4a14-447a-ac17-3cf61867626b@5",
+    "name": "Factory Yard Bin",
+    "instances": 1,
+    "lods": [
+     1272,
+     348,
+     142
+    ]
+   },
+   {
+    "id": "04e6a2e7-8001-44a8-8d0f-1c057b184bdf",
+    "approved": 4,
+    "revision": 5,
+    "key": "04e6a2e7-8001-44a8-8d0f-1c057b184bdf@5",
+    "name": "Factory Yard Bridge Crane",
+    "instances": 1,
+    "lods": [
+     2064,
+     316,
+     316
+    ]
+   },
+   {
+    "id": "c97d7812-bf36-416c-832b-42b261b86518",
+    "approved": 5,
+    "revision": 6,
+    "key": "c97d7812-bf36-416c-832b-42b261b86518@6",
+    "name": "Lift Truck Pallet Load",
+    "instances": 1,
+    "lods": [
+     1468,
+     234,
+     148
+    ]
+   },
+   {
+    "id": "a80dc7b3-0c10-4fea-bb57-7755eb65b361",
+    "approved": 4,
+    "revision": 5,
+    "key": "a80dc7b3-0c10-4fea-bb57-7755eb65b361@5",
+    "name": "Optical Inspection Rail",
+    "instances": 1,
+    "lods": [
+     1748,
+     192,
+     188
+    ]
+   },
+   {
+    "id": "c30c96f9-9def-4ad4-8625-117bed78be65",
+    "approved": 3,
+    "revision": 4,
+    "key": "c30c96f9-9def-4ad4-8625-117bed78be65@4",
+    "name": "Paint Cell Ceiling Rail",
+    "instances": 1,
+    "lods": [
+     872,
+     180,
+     72
+    ]
+   },
+   {
+    "id": "48bba18f-ff72-4f2a-b118-3f31f8c2b675",
+    "approved": 4,
+    "revision": 5,
+    "key": "48bba18f-ff72-4f2a-b118-3f31f8c2b675@5",
+    "name": "Paint Cell Robot",
+    "instances": 1,
+    "lods": [
+     2388,
+     433,
+     383
+    ]
+   },
+   {
+    "id": "b558a587-0a41-406c-b47c-1fa7bcbdfe64",
+    "approved": 3,
+    "revision": 4,
+    "key": "b558a587-0a41-406c-b47c-1fa7bcbdfe64@4",
+    "name": "Press Line Crossbeam",
+    "instances": 1,
+    "lods": [
+     1336,
+     262,
+     106
+    ]
+   },
+   {
+    "id": "555cd312-cd2c-4b33-a3d3-e582b5de63c0",
+    "approved": 3,
+    "revision": 4,
+    "key": "555cd312-cd2c-4b33-a3d3-e582b5de63c0@4",
+    "name": "Press Lower Platen",
+    "instances": 1,
+    "lods": [
+     1848,
+     186,
+     120
+    ]
+   },
+   {
+    "id": "897c3308-0f05-42b6-83cd-ad201d733a4f",
+    "approved": 4,
+    "revision": 5,
+    "key": "897c3308-0f05-42b6-83cd-ad201d733a4f@5",
+    "name": "Press Moving Die",
+    "instances": 1,
+    "lods": [
+     1520,
+     124,
+     52
+    ]
+   },
+   {
+    "id": "d017d3e7-db9b-4e46-bb33-b6a10dcb4488",
+    "approved": 5,
+    "revision": 6,
+    "key": "d017d3e7-db9b-4e46-bb33-b6a10dcb4488@6",
+    "name": "West Gate Loaded Carrier",
+    "instances": 1,
+    "lods": [
+     4176,
+     710,
+     288
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

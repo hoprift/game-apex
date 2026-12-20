@@ -1,0 +1,447 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-specials",
+  "name": "Apex Rush / specials / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-specials"
+ },
+ "source": {
+  "world": "apex-props-specials",
+  "revision": 2,
+  "worldHash": "b6f2a8e7fe87bcfdc5785d998a68f1cd1c68c6908f25968395102fb3226b02f1"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -56.87750005722046,
+   0,
+   -2.4000000953674316
+  ],
+  "max": [
+   58.999468848109245,
+   5.152500152587891,
+   26.875499963760376
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "b6f2a8e7fe87bcfdc5785d998a68f1cd1c68c6908f25968395102fb3226b02f1",
+  "world.glb": "f6df8b9aecbce665e7ec2e7ed6f69a991702b655bbafe09e3d44e7e3cf5fc642",
+  "props.glb": "d0f2c95d02f094ec3932357df6646735e9ba83f99f419970eba1160f2d5fa583",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 39476,
+  "drawCalls": 27,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 27
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "b6025ce6-49b3-4132-ba99-007dd81d0d7c",
+    "approved": 4,
+    "revision": 5,
+    "key": "b6025ce6-49b3-4132-ba99-007dd81d0d7c@5",
+    "name": "Arcade Bonus Star",
+    "instances": 1,
+    "lods": [
+     1028,
+     108,
+     108
+    ]
+   },
+   {
+    "id": "0fa1fb76-10a2-4114-b486-92db0380fb68",
+    "approved": 3,
+    "revision": 4,
+    "key": "0fa1fb76-10a2-4114-b486-92db0380fb68@4",
+    "name": "Arcade Bounce Ball",
+    "instances": 1,
+    "lods": [
+     1216,
+     307,
+     266
+    ]
+   },
+   {
+    "id": "58f4e48b-c6a4-486d-943b-7b312086e8fc",
+    "approved": 4,
+    "revision": 5,
+    "key": "58f4e48b-c6a4-486d-943b-7b312086e8fc@5",
+    "name": "Arcade Comet Pickup",
+    "instances": 1,
+    "lods": [
+     1864,
+     400,
+     234
+    ]
+   },
+   {
+    "id": "7e4917b8-8c67-40ca-8149-8859308fe799",
+    "approved": 4,
+    "revision": 5,
+    "key": "7e4917b8-8c67-40ca-8149-8859308fe799@5",
+    "name": "Arcade Mystery Cube",
+    "instances": 1,
+    "lods": [
+     2052,
+     346,
+     200
+    ]
+   },
+   {
+    "id": "e1a955ab-77f5-451f-a1a0-260e3dad5277",
+    "approved": 4,
+    "revision": 5,
+    "key": "e1a955ab-77f5-451f-a1a0-260e3dad5277@5",
+    "name": "Arcade Paint Splash",
+    "instances": 1,
+    "lods": [
+     1572,
+     388,
+     388
+    ]
+   },
+   {
+    "id": "9cb4cf8c-7cb5-4222-a175-99bb6fe3f95d",
+    "approved": 4,
+    "revision": 5,
+    "key": "9cb4cf8c-7cb5-4222-a175-99bb6fe3f95d@5",
+    "name": "Arcade Time Bubble",
+    "instances": 1,
+    "lods": [
+     1776,
+     320,
+     236
+    ]
+   },
+   {
+    "id": "b995ef53-6a8b-4b4c-8f23-29a0ebbf87ef",
+    "approved": 4,
+    "revision": 5,
+    "key": "b995ef53-6a8b-4b4c-8f23-29a0ebbf87ef@5",
+    "name": "Circuit Boost Pad",
+    "instances": 1,
+    "lods": [
+     864,
+     206,
+     84
+    ]
+   },
+   {
+    "id": "62ec27ef-3521-421a-9419-c429d9e2efb6",
+    "approved": 3,
+    "revision": 4,
+    "key": "62ec27ef-3521-421a-9419-c429d9e2efb6@4",
+    "name": "Circuit Finish Gantry",
+    "instances": 1,
+    "lods": [
+     2200,
+     148,
+     60
+    ]
+   },
+   {
+    "id": "ea72f61e-eb8b-4954-b34d-415c39012940",
+    "approved": 4,
+    "revision": 5,
+    "key": "ea72f61e-eb8b-4954-b34d-415c39012940@5",
+    "name": "Circuit Marshal",
+    "instances": 1,
+    "lods": [
+     2684,
+     510,
+     500
+    ]
+   },
+   {
+    "id": "b5b01ada-7dae-42c2-b1a1-91af7d93658b",
+    "approved": 4,
+    "revision": 5,
+    "key": "b5b01ada-7dae-42c2-b1a1-91af7d93658b@5",
+    "name": "Circuit Pickup Crystal",
+    "instances": 1,
+    "lods": [
+     1016,
+     358,
+     358
+    ]
+   },
+   {
+    "id": "f7b5202f-4779-4c19-88ea-b6af61ff0d66",
+    "approved": 3,
+    "revision": 4,
+    "key": "f7b5202f-4779-4c19-88ea-b6af61ff0d66@4",
+    "name": "Circuit Pickup Halo",
+    "instances": 1,
+    "lods": [
+     856,
+     236,
+     95
+    ]
+   },
+   {
+    "id": "57f4fc55-0416-493d-bf62-4d6d4cab5462",
+    "approved": 3,
+    "revision": 4,
+    "key": "57f4fc55-0416-493d-bf62-4d6d4cab5462@4",
+    "name": "Circuit Sector Portal",
+    "instances": 1,
+    "lods": [
+     1476,
+     144,
+     104
+    ]
+   },
+   {
+    "id": "7b58687d-6c81-4d3a-bbb1-14460202c8f8",
+    "approved": 4,
+    "revision": 5,
+    "key": "7b58687d-6c81-4d3a-bbb1-14460202c8f8@5",
+    "name": "Circuit Slow Pad",
+    "instances": 1,
+    "lods": [
+     864,
+     206,
+     84
+    ]
+   },
+   {
+    "id": "1e54f350-6756-4834-a593-a9703815aa58",
+    "approved": 3,
+    "revision": 4,
+    "key": "1e54f350-6756-4834-a593-a9703815aa58@4",
+    "name": "Circuit Tunnel Section",
+    "instances": 1,
+    "lods": [
+     924,
+     200,
+     80
+    ]
+   },
+   {
+    "id": "f39ceb6a-6197-41b7-bdf1-e56a0f1c347a",
+    "approved": 5,
+    "revision": 6,
+    "key": "f39ceb6a-6197-41b7-bdf1-e56a0f1c347a@6",
+    "name": "Express Lane Gate",
+    "instances": 1,
+    "lods": [
+     900,
+     236,
+     96
+    ]
+   },
+   {
+    "id": "c2bc2102-aa78-4d99-a92c-b21c122af658",
+    "approved": 3,
+    "revision": 4,
+    "key": "c2bc2102-aa78-4d99-a92c-b21c122af658@4",
+    "name": "Express Mint Divider",
+    "instances": 1,
+    "lods": [
+     908,
+     100,
+     40
+    ]
+   },
+   {
+    "id": "ca12a2be-9935-4f98-9982-400fe8b83639",
+    "approved": 5,
+    "revision": 6,
+    "key": "ca12a2be-9935-4f98-9982-400fe8b83639@6",
+    "name": "Express Rail Coach",
+    "instances": 1,
+    "lods": [
+     3840,
+     796,
+     796
+    ]
+   },
+   {
+    "id": "244ad2ff-31e8-46f8-8b3b-d73ef14786d4",
+    "approved": 4,
+    "revision": 5,
+    "key": "244ad2ff-31e8-46f8-8b3b-d73ef14786d4@5",
+    "name": "Fork Direction Arrow",
+    "instances": 1,
+    "lods": [
+     68,
+     58,
+     58
+    ]
+   },
+   {
+    "id": "f47173b6-3c3c-438d-beb6-4e903d808f7f",
+    "approved": 4,
+    "revision": 5,
+    "key": "f47173b6-3c3c-438d-beb6-4e903d808f7f@5",
+    "name": "Grandstand Fan",
+    "instances": 1,
+    "lods": [
+     2608,
+     490,
+     486
+    ]
+   },
+   {
+    "id": "0c313a79-0995-4515-b737-0d16f89a8f0c",
+    "approved": 5,
+    "revision": 6,
+    "key": "0c313a79-0995-4515-b737-0d16f89a8f0c@6",
+    "name": "Home Straight Bleachers",
+    "instances": 1,
+    "lods": [
+     2000,
+     168,
+     68
+    ]
+   },
+   {
+    "id": "d7bbbce3-c404-4156-893f-41e1c1fa8954",
+    "approved": 4,
+    "revision": 5,
+    "key": "d7bbbce3-c404-4156-893f-41e1c1fa8954@5",
+    "name": "Podium Runner Up",
+    "instances": 1,
+    "lods": [
+     1224,
+     196,
+     196
+    ]
+   },
+   {
+    "id": "7a3ee7a1-9159-4468-8926-ecca878b3dd1",
+    "approved": 4,
+    "revision": 5,
+    "key": "7a3ee7a1-9159-4468-8926-ecca878b3dd1@5",
+    "name": "Podium Third Place",
+    "instances": 1,
+    "lods": [
+     1212,
+     188,
+     188
+    ]
+   },
+   {
+    "id": "f555e777-5f5b-4602-80ed-365630d7fb63",
+    "approved": 4,
+    "revision": 5,
+    "key": "f555e777-5f5b-4602-80ed-365630d7fb63@5",
+    "name": "Podium Winner",
+    "instances": 1,
+    "lods": [
+     1200,
+     188,
+     188
+    ]
+   },
+   {
+    "id": "db03b3c8-0578-410d-aa1e-28c6ab1d037a",
+    "approved": 3,
+    "revision": 4,
+    "key": "db03b3c8-0578-410d-aa1e-28c6ab1d037a@4",
+    "name": "Race Barricade",
+    "instances": 1,
+    "lods": [
+     1672,
+     280,
+     264
+    ]
+   },
+   {
+    "id": "887ea0b5-804c-4c9a-826b-c32cbe7c48ad",
+    "approved": 4,
+    "revision": 5,
+    "key": "887ea0b5-804c-4c9a-826b-c32cbe7c48ad@5",
+    "name": "Riviera Balloon",
+    "instances": 1,
+    "lods": [
+     1808,
+     400,
+     162
+    ]
+   },
+   {
+    "id": "e64bd164-3aa8-4d8a-949b-3e152f511c59",
+    "approved": 3,
+    "revision": 4,
+    "key": "e64bd164-3aa8-4d8a-949b-3e152f511c59@4",
+    "name": "Shortcut Edge Beacon",
+    "instances": 1,
+    "lods": [
+     540,
+     80,
+     36
+    ]
+   },
+   {
+    "id": "cadcce7e-5f07-48fd-a2dd-4e61bac965b1",
+    "approved": 3,
+    "revision": 4,
+    "key": "cadcce7e-5f07-48fd-a2dd-4e61bac965b1@4",
+    "name": "Trackside Camera",
+    "instances": 1,
+    "lods": [
+     1104,
+     168,
+     168
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

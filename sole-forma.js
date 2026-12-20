@@ -12,6 +12,7 @@ function model(id,name,part){
  const levels=(part??formaAssets(id)?.[name]??formaAssets('specials')?.[name])?.lods
  if(!levels?.[0]?.position?.length)return null
  const material=new T.MeshLambertMaterial({vertexColors:true,flatShading:true})
+ material.userData.surface=/ (?:Palm|Grass|Cypress|Tree|Bamboo Grove|Acacia|Shrub|Vineyard Row|Street Lime)$/.test(name)?'leaves':'prop'
  // Forma mirrors the boardwalk details with a negative scale, reversing their winding.
  if(id==='dubai'&&['Cairo Bunting','Cairo Date Palm','Cairo Palm Planter','Cairo Sunrise Balloon'].includes(name))material.side=T.DoubleSide
  if(id==='mesa'&&frontierModels.has(name))material.side=T.DoubleSide
@@ -24,6 +25,7 @@ function model(id,name,part){
   g.computeVertexNormals()
   g.computeBoundingBox()
   g.computeBoundingSphere()
+  g.userData.nearProp=position===levels[0].position
   return g
  })
  return {geometries,material}

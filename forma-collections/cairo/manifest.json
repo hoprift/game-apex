@@ -1,0 +1,720 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-cairo",
+  "name": "Apex Rush / cairo / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-cairo"
+ },
+ "source": {
+  "world": "apex-props-cairo",
+  "revision": 2,
+  "worldHash": "420041eeec403de62b94f67260c59a5643fea817a1e078a2889cb05235715caa"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59.00099126235906,
+   0,
+   -4.113204450721285
+  ],
+  "max": [
+   54.91908526420593,
+   10.002272345803,
+   53
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "420041eeec403de62b94f67260c59a5643fea817a1e078a2889cb05235715caa",
+  "world.glb": "26d956d04f87f55808c05247752e87f8beacd4c6491fedfb7268f8247d058f6e",
+  "props.glb": "2bd47d96b3993b2f0261ac757e1cc47903c7e443e1f0c460abf111e066aae94a",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 134426,
+  "drawCalls": 48,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 48
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "fb9d5c4e-9392-4110-a471-9acd8aac699d",
+    "approved": 4,
+    "revision": 5,
+    "key": "fb9d5c4e-9392-4110-a471-9acd8aac699d@5",
+    "name": "Cairo Bunting",
+    "instances": 1,
+    "lods": [
+     2036,
+     428,
+     362
+    ]
+   },
+   {
+    "id": "066ef299-0702-49f2-a8c5-35d0c25670e7",
+    "approved": 5,
+    "revision": 6,
+    "key": "066ef299-0702-49f2-a8c5-35d0c25670e7@6",
+    "name": "Cairo Cafe",
+    "instances": 1,
+    "lods": [
+     4080,
+     470,
+     466
+    ]
+   },
+   {
+    "id": "a36d3d9c-b129-4002-8077-3c6c0715bac1",
+    "approved": 5,
+    "revision": 6,
+    "key": "a36d3d9c-b129-4002-8077-3c6c0715bac1@6",
+    "name": "Cairo Carpet Shop",
+    "instances": 1,
+    "lods": [
+     5000,
+     1542,
+     628
+    ]
+   },
+   {
+    "id": "256eb148-03c8-4d79-83f4-bbb9d79d8c3b",
+    "approved": 4,
+    "revision": 5,
+    "key": "256eb148-03c8-4d79-83f4-bbb9d79d8c3b@5",
+    "name": "Cairo Clay Jars",
+    "instances": 1,
+    "lods": [
+     2216,
+     953,
+     951
+    ]
+   },
+   {
+    "id": "6b348fd2-1dff-4dc4-b09c-12c2982a083f",
+    "approved": 3,
+    "revision": 4,
+    "key": "6b348fd2-1dff-4dc4-b09c-12c2982a083f@4",
+    "name": "Cairo Date Palm",
+    "instances": 1,
+    "lods": [
+     1380,
+     572,
+     233
+    ]
+   },
+   {
+    "id": "c3db034f-47e2-4a45-bb0f-ca3aad85b6fa",
+    "approved": 5,
+    "revision": 6,
+    "key": "c3db034f-47e2-4a45-bb0f-ca3aad85b6fa@6",
+    "name": "Cairo Desert Standard",
+    "instances": 1,
+    "lods": [
+     1600,
+     204,
+     204
+    ]
+   },
+   {
+    "id": "e2338573-617e-4430-961f-7c0944d38b9f",
+    "approved": 4,
+    "revision": 5,
+    "key": "e2338573-617e-4430-961f-7c0944d38b9f@5",
+    "name": "Cairo Dromedary",
+    "instances": 1,
+    "lods": [
+     4824,
+     1224,
+     1224
+    ]
+   },
+   {
+    "id": "61ba39a7-3430-4731-82b1-f6889d6e67e7",
+    "approved": 4,
+    "revision": 5,
+    "key": "61ba39a7-3430-4731-82b1-f6889d6e67e7@5",
+    "name": "Cairo Lantern",
+    "instances": 1,
+    "lods": [
+     1408,
+     210,
+     85
+    ]
+   },
+   {
+    "id": "983e1530-1f81-4fd6-be6e-cfc22c02399b",
+    "approved": 3,
+    "revision": 4,
+    "key": "983e1530-1f81-4fd6-be6e-cfc22c02399b@4",
+    "name": "Cairo Palm Planter",
+    "instances": 1,
+    "lods": [
+     1616,
+     473,
+     192
+    ]
+   },
+   {
+    "id": "2b6666f0-cb33-4b5f-a45c-380dfa2ab398",
+    "approved": 3,
+    "revision": 4,
+    "key": "2b6666f0-cb33-4b5f-a45c-380dfa2ab398@4",
+    "name": "Cairo Pigeon",
+    "instances": 1,
+    "lods": [
+     2260,
+     572,
+     572
+    ]
+   },
+   {
+    "id": "78ba5e08-dd71-4439-8bfa-5bd7807fb8be",
+    "approved": 4,
+    "revision": 5,
+    "key": "78ba5e08-dd71-4439-8bfa-5bd7807fb8be@5",
+    "name": "Cairo Rope Barrier",
+    "instances": 1,
+    "lods": [
+     1240,
+     122,
+     102
+    ]
+   },
+   {
+    "id": "33b683d5-8164-407c-99bc-3d9cdd10b2da",
+    "approved": 4,
+    "revision": 5,
+    "key": "33b683d5-8164-407c-99bc-3d9cdd10b2da@5",
+    "name": "Cairo Spectator",
+    "instances": 1,
+    "lods": [
+     2120,
+     358,
+     356
+    ]
+   },
+   {
+    "id": "b4845e4a-1ade-4623-9c2d-f305a45590fb",
+    "approved": 5,
+    "revision": 6,
+    "key": "b4845e4a-1ade-4623-9c2d-f305a45590fb@6",
+    "name": "Cairo Spice Stall",
+    "instances": 1,
+    "lods": [
+     4904,
+     226,
+     92
+    ]
+   },
+   {
+    "id": "96ea2f5d-5e71-4599-aeb3-da611ed82d9f",
+    "approved": 5,
+    "revision": 6,
+    "key": "96ea2f5d-5e71-4599-aeb3-da611ed82d9f@6",
+    "name": "Cairo Sunrise Balloon",
+    "instances": 1,
+    "lods": [
+     2352,
+     504,
+     288
+    ]
+   },
+   {
+    "id": "bf3be074-5156-447a-b607-98fd3df0f080",
+    "approved": 3,
+    "revision": 4,
+    "key": "bf3be074-5156-447a-b607-98fd3df0f080@4",
+    "name": "Cairo Taxi",
+    "instances": 1,
+    "lods": [
+     3092,
+     688,
+     688
+    ]
+   },
+   {
+    "id": "383700d4-1356-4249-937b-4d25fa982a1c",
+    "approved": 4,
+    "revision": 5,
+    "key": "383700d4-1356-4249-937b-4d25fa982a1c@5",
+    "name": "Cairo Vendor",
+    "instances": 1,
+    "lods": [
+     2728,
+     444,
+     444
+    ]
+   },
+   {
+    "id": "6397387a-8162-48a8-83f6-f4ad412ad99f",
+    "approved": 4,
+    "revision": 5,
+    "key": "6397387a-8162-48a8-83f6-f4ad412ad99f@5",
+    "name": "Cairo Visitors",
+    "instances": 1,
+    "lods": [
+     3592,
+     768,
+     712
+    ]
+   },
+   {
+    "id": "1d67119f-c701-47b2-9905-c1813d6ece98",
+    "approved": 5,
+    "revision": 6,
+    "key": "1d67119f-c701-47b2-9905-c1813d6ece98@6",
+    "name": "Cairo Citadel Mosque",
+    "instances": 1,
+    "lods": [
+     3764,
+     788,
+     744
+    ]
+   },
+   {
+    "id": "d4cfacd0-02b1-4e8d-afb1-65f0ec134cd3",
+    "approved": 3,
+    "revision": 4,
+    "key": "d4cfacd0-02b1-4e8d-afb1-65f0ec134cd3@4",
+    "name": "Cairo Desert Falcon",
+    "instances": 1,
+    "lods": [
+     2120,
+     332,
+     332
+    ]
+   },
+   {
+    "id": "0d129f8a-a214-4cb4-8d4e-b123049309a7",
+    "approved": 3,
+    "revision": 4,
+    "key": "0d129f8a-a214-4cb4-8d4e-b123049309a7@4",
+    "name": "Cairo Desert Grass",
+    "instances": 1,
+    "lods": [
+     672,
+     428,
+     428
+    ]
+   },
+   {
+    "id": "48b2802b-e17c-4a8d-9b08-5ef851a6e0ba",
+    "approved": 5,
+    "revision": 6,
+    "key": "48b2802b-e17c-4a8d-9b08-5ef851a6e0ba@6",
+    "name": "Cairo Desert Pavilion",
+    "instances": 1,
+    "lods": [
+     3304,
+     508,
+     224
+    ]
+   },
+   {
+    "id": "806ee517-1470-4eba-817a-742e91122ef0",
+    "approved": 5,
+    "revision": 6,
+    "key": "806ee517-1470-4eba-817a-742e91122ef0@6",
+    "name": "Cairo Desert Rover",
+    "instances": 1,
+    "lods": [
+     3724,
+     696,
+     592
+    ]
+   },
+   {
+    "id": "5d847ff4-3e09-42b9-b1da-60728cde08d1",
+    "approved": 4,
+    "revision": 5,
+    "key": "5d847ff4-3e09-42b9-b1da-60728cde08d1@5",
+    "name": "Cairo Dovecote",
+    "instances": 1,
+    "lods": [
+     4932,
+     3348,
+     3294
+    ]
+   },
+   {
+    "id": "50861c6d-39d8-4ab7-b8ab-6d1ff669fb27",
+    "approved": 4,
+    "revision": 5,
+    "key": "50861c6d-39d8-4ab7-b8ab-6d1ff669fb27@5",
+    "name": "Cairo Downtown",
+    "instances": 1,
+    "lods": [
+     4452,
+     642,
+     446
+    ]
+   },
+   {
+    "id": "c38fbf32-287b-471b-bdbf-f46ac7fcbd2e",
+    "approved": 4,
+    "revision": 5,
+    "key": "c38fbf32-287b-471b-bdbf-f46ac7fcbd2e@5",
+    "name": "Cairo Felucca",
+    "instances": 1,
+    "lods": [
+     1088,
+     298,
+     129
+    ]
+   },
+   {
+    "id": "d0b3533a-fba9-453d-95d1-c607d43ec542",
+    "approved": 4,
+    "revision": 5,
+    "key": "d0b3533a-fba9-453d-95d1-c607d43ec542@5",
+    "name": "Cairo Fishing Jetty",
+    "instances": 1,
+    "lods": [
+     4988,
+     302,
+     252
+    ]
+   },
+   {
+    "id": "c644047b-0742-43b1-b309-4fe21c40f79d",
+    "approved": 4,
+    "revision": 5,
+    "key": "c644047b-0742-43b1-b309-4fe21c40f79d@5",
+    "name": "Cairo Fishing Skiff",
+    "instances": 1,
+    "lods": [
+     3868,
+     1238,
+     1238
+    ]
+   },
+   {
+    "id": "0e734ea0-bd19-4196-9d1a-61dfb1767e41",
+    "approved": 4,
+    "revision": 5,
+    "key": "0e734ea0-bd19-4196-9d1a-61dfb1767e41@5",
+    "name": "Cairo Giza Pyramid",
+    "instances": 1,
+    "lods": [
+     952,
+     268,
+     120
+    ]
+   },
+   {
+    "id": "ccaf9271-0f62-431a-94f3-d7d7a200a547",
+    "approved": 4,
+    "revision": 5,
+    "key": "ccaf9271-0f62-431a-94f3-d7d7a200a547@5",
+    "name": "Cairo Great Sphinx",
+    "instances": 1,
+    "lods": [
+     4384,
+     924,
+     376
+    ]
+   },
+   {
+    "id": "2618071b-8b61-422f-a376-4e38264aa522",
+    "approved": 4,
+    "revision": 5,
+    "key": "2618071b-8b61-422f-a376-4e38264aa522@5",
+    "name": "Cairo Lotus",
+    "instances": 1,
+    "lods": [
+     3544,
+     1780,
+     1780
+    ]
+   },
+   {
+    "id": "df98299d-0295-4855-ac52-1ae7da6190fe",
+    "approved": 4,
+    "revision": 5,
+    "key": "df98299d-0295-4855-ac52-1ae7da6190fe@5",
+    "name": "Cairo Lotus Gate",
+    "instances": 1,
+    "lods": [
+     4940,
+     1426,
+     788
+    ]
+   },
+   {
+    "id": "b9399bfd-b007-4024-9224-b6d3e75d7ad9",
+    "approved": 4,
+    "revision": 5,
+    "key": "b9399bfd-b007-4024-9224-b6d3e75d7ad9@5",
+    "name": "Cairo Metro",
+    "instances": 1,
+    "lods": [
+     2380,
+     614,
+     250
+    ]
+   },
+   {
+    "id": "affd3410-4151-4950-8cd6-f00b14c9f818",
+    "approved": 4,
+    "revision": 5,
+    "key": "affd3410-4151-4950-8cd6-f00b14c9f818@5",
+    "name": "Cairo Metro Pier",
+    "instances": 1,
+    "lods": [
+     712,
+     148,
+     148
+    ]
+   },
+   {
+    "id": "0151a12a-90cb-45ba-b205-b9f100615a0e",
+    "approved": 5,
+    "revision": 6,
+    "key": "0151a12a-90cb-45ba-b205-b9f100615a0e@6",
+    "name": "Cairo Nile Angler",
+    "instances": 1,
+    "lods": [
+     2660,
+     437,
+     438
+    ]
+   },
+   {
+    "id": "0ea92adb-2ea7-46b3-8469-9785f0fc63b4",
+    "approved": 3,
+    "revision": 4,
+    "key": "0ea92adb-2ea7-46b3-8469-9785f0fc63b4@4",
+    "name": "Cairo Nile Fig",
+    "instances": 1,
+    "lods": [
+     2140,
+     378,
+     154
+    ]
+   },
+   {
+    "id": "244a4b2d-6a77-4dea-bb66-3b2688d55856",
+    "approved": 4,
+    "revision": 5,
+    "key": "244a4b2d-6a77-4dea-bb66-3b2688d55856@5",
+    "name": "Cairo Nile Heron",
+    "instances": 1,
+    "lods": [
+     3072,
+     666,
+     460
+    ]
+   },
+   {
+    "id": "b1b96b2e-8ff6-4012-bf95-21930b9bbe97",
+    "approved": 5,
+    "revision": 6,
+    "key": "b1b96b2e-8ff6-4012-bf95-21930b9bbe97@6",
+    "name": "Cairo Nile Houseboat",
+    "instances": 1,
+    "lods": [
+     3572,
+     669,
+     271
+    ]
+   },
+   {
+    "id": "711d4cf2-1e96-48c9-8eca-45d7794bb2fc",
+    "approved": 4,
+    "revision": 5,
+    "key": "711d4cf2-1e96-48c9-8eca-45d7794bb2fc@5",
+    "name": "Cairo Nubian House",
+    "instances": 1,
+    "lods": [
+     3132,
+     614,
+     249
+    ]
+   },
+   {
+    "id": "4fc2e528-101e-4a4d-8944-87e2e2ae49c2",
+    "approved": 4,
+    "revision": 5,
+    "key": "4fc2e528-101e-4a4d-8944-87e2e2ae49c2@5",
+    "name": "Cairo Oasis Spring",
+    "instances": 1,
+    "lods": [
+     2320,
+     638,
+     260
+    ]
+   },
+   {
+    "id": "f873c260-528a-4e46-a1db-8d3db00f401e",
+    "approved": 4,
+    "revision": 5,
+    "key": "f873c260-528a-4e46-a1db-8d3db00f401e@5",
+    "name": "Cairo Obelisk",
+    "instances": 1,
+    "lods": [
+     1372,
+     460,
+     186
+    ]
+   },
+   {
+    "id": "39bc4a39-bfb9-450e-b19e-0aa7fe6aacc6",
+    "approved": 4,
+    "revision": 5,
+    "key": "39bc4a39-bfb9-450e-b19e-0aa7fe6aacc6@5",
+    "name": "Cairo Papyrus",
+    "instances": 1,
+    "lods": [
+     2072,
+     378,
+     364
+    ]
+   },
+   {
+    "id": "53008d45-551b-4f3d-a98a-ddccc6577f8b",
+    "approved": 4,
+    "revision": 5,
+    "key": "53008d45-551b-4f3d-a98a-ddccc6577f8b@5",
+    "name": "Cairo Reed Bed",
+    "instances": 1,
+    "lods": [
+     2908,
+     964,
+     578
+    ]
+   },
+   {
+    "id": "b6f7b8a0-12bc-419b-9401-0a6e3242e11e",
+    "approved": 4,
+    "revision": 5,
+    "key": "b6f7b8a0-12bc-419b-9401-0a6e3242e11e@5",
+    "name": "Cairo Rug",
+    "instances": 1,
+    "lods": [
+     1082,
+     210,
+     210
+    ]
+   },
+   {
+    "id": "74cb1bc6-b83f-44e8-9feb-0089954ed6f6",
+    "approved": 4,
+    "revision": 5,
+    "key": "74cb1bc6-b83f-44e8-9feb-0089954ed6f6@5",
+    "name": "Cairo Ruined Wall",
+    "instances": 1,
+    "lods": [
+     2480,
+     996,
+     406
+    ]
+   },
+   {
+    "id": "719c5a15-2ce3-4a2d-bee2-3720e9db307d",
+    "approved": 4,
+    "revision": 5,
+    "key": "719c5a15-2ce3-4a2d-bee2-3720e9db307d@5",
+    "name": "Cairo Sandstone Stack",
+    "instances": 1,
+    "lods": [
+     1128,
+     394,
+     394
+    ]
+   },
+   {
+    "id": "085d9f68-fe47-4c57-8d45-1ab8b8ce3758",
+    "approved": 5,
+    "revision": 6,
+    "key": "085d9f68-fe47-4c57-8d45-1ab8b8ce3758@6",
+    "name": "Cairo Terrace",
+    "instances": 1,
+    "lods": [
+     3700,
+     410,
+     262
+    ]
+   },
+   {
+    "id": "357d7cdc-830a-43db-96a0-eaffedb26b08",
+    "approved": 5,
+    "revision": 6,
+    "key": "357d7cdc-830a-43db-96a0-eaffedb26b08@6",
+    "name": "Cairo Tower",
+    "instances": 1,
+    "lods": [
+     4436,
+     2746,
+     2746
+    ]
+   },
+   {
+    "id": "cb4a6c84-9f1d-438d-baa7-c8aee3b21252",
+    "approved": 4,
+    "revision": 5,
+    "key": "cb4a6c84-9f1d-438d-baa7-c8aee3b21252@5",
+    "name": "Cairo Viaduct",
+    "instances": 1,
+    "lods": [
+     2080,
+     660,
+     268
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

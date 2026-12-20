@@ -1,0 +1,512 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-santorini",
+  "name": "Apex Rush / santorini / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-santorini"
+ },
+ "source": {
+  "world": "apex-props-santorini",
+  "revision": 2,
+  "worldHash": "310af4cb7b37ace6350e02a85f747726269c4a25c1f43ffd048eb6c48b15f212"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59,
+   0,
+   -5.001551760123577
+  ],
+  "max": [
+   59.00000016095769,
+   10.004131853087875,
+   37.2661007642746
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "310af4cb7b37ace6350e02a85f747726269c4a25c1f43ffd048eb6c48b15f212",
+  "world.glb": "ee96574270c19cb7315bde6ba6bddee602b064207bc0386f14a40f81a87d0005",
+  "props.glb": "c416e9963e0f67576b5ff246d586c5c46a9410483e78760691c1a7567ba8578a",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 84238,
+  "drawCalls": 32,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 32
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "31f98776-2870-4135-82a6-5e08de8f4bca",
+    "approved": 5,
+    "revision": 6,
+    "key": "31f98776-2870-4135-82a6-5e08de8f4bca@6",
+    "name": "Aegean Bell",
+    "instances": 1,
+    "lods": [
+     2260,
+     648,
+     259
+    ]
+   },
+   {
+    "id": "7968a274-7df5-4888-9233-cae4a2fe3c19",
+    "approved": 5,
+    "revision": 6,
+    "key": "7968a274-7df5-4888-9233-cae4a2fe3c19@6",
+    "name": "Aegean Chapel",
+    "instances": 1,
+    "lods": [
+     3824,
+     648,
+     648
+    ]
+   },
+   {
+    "id": "84d29810-de9b-4d56-b069-9e508627de07",
+    "approved": 5,
+    "revision": 6,
+    "key": "84d29810-de9b-4d56-b069-9e508627de07@6",
+    "name": "Aegean Ferry Quay",
+    "instances": 1,
+    "lods": [
+     4320,
+     394,
+     160
+    ]
+   },
+   {
+    "id": "a21c36a3-9afa-43a4-aece-279af1d2cf4b",
+    "approved": 4,
+    "revision": 5,
+    "key": "a21c36a3-9afa-43a4-aece-279af1d2cf4b@5",
+    "name": "Aegean Fishing Tavern",
+    "instances": 1,
+    "lods": [
+     3136,
+     300,
+     292
+    ]
+   },
+   {
+    "id": "8f8a557d-dc90-414f-ac58-a91b45177796",
+    "approved": 5,
+    "revision": 6,
+    "key": "8f8a557d-dc90-414f-ac58-a91b45177796@6",
+    "name": "Assyrtiko Storehouse",
+    "instances": 1,
+    "lods": [
+     2020,
+     286,
+     286
+    ]
+   },
+   {
+    "id": "6fc3a986-23ea-457a-9362-dd6a3d6c007c",
+    "approved": 4,
+    "revision": 5,
+    "key": "6fc3a986-23ea-457a-9362-dd6a3d6c007c@5",
+    "name": "Assyrtiko Vine Passage",
+    "instances": 1,
+    "lods": [
+     4732,
+     396,
+     396
+    ]
+   },
+   {
+    "id": "e90a0708-e082-4c81-81a6-3e30abbc46d6",
+    "approved": 3,
+    "revision": 4,
+    "key": "e90a0708-e082-4c81-81a6-3e30abbc46d6@4",
+    "name": "Assyrtiko Wine Cask",
+    "instances": 1,
+    "lods": [
+     1336,
+     392,
+     158
+    ]
+   },
+   {
+    "id": "9830d29b-b36a-449e-b641-7be020ac4cfa",
+    "approved": 5,
+    "revision": 6,
+    "key": "9830d29b-b36a-449e-b641-7be020ac4cfa@6",
+    "name": "Caldera Cable Car",
+    "instances": 1,
+    "lods": [
+     3032,
+     432,
+     432
+    ]
+   },
+   {
+    "id": "d63fde5e-9e71-46e8-aa69-4e59fbf7302b",
+    "approved": 5,
+    "revision": 6,
+    "key": "d63fde5e-9e71-46e8-aa69-4e59fbf7302b@6",
+    "name": "Caldera Cable Pavilion",
+    "instances": 1,
+    "lods": [
+     2420,
+     404,
+     404
+    ]
+   },
+   {
+    "id": "7fe06ed5-d83e-4716-8eed-1605d0db4dd8",
+    "approved": 4,
+    "revision": 5,
+    "key": "7fe06ed5-d83e-4716-8eed-1605d0db4dd8@5",
+    "name": "Caldera Cypress",
+    "instances": 1,
+    "lods": [
+     3436,
+     180,
+     180
+    ]
+   },
+   {
+    "id": "6fa2e301-4162-45aa-b032-46241a868f46",
+    "approved": 4,
+    "revision": 5,
+    "key": "6fa2e301-4162-45aa-b032-46241a868f46@5",
+    "name": "Caldera Quay Shelter",
+    "instances": 1,
+    "lods": [
+     1788,
+     384,
+     384
+    ]
+   },
+   {
+    "id": "f71b7df3-ad52-482d-ad50-3a934480a7c9",
+    "approved": 5,
+    "revision": 6,
+    "key": "f71b7df3-ad52-482d-ad50-3a934480a7c9@6",
+    "name": "Cyclades Roof House",
+    "instances": 1,
+    "lods": [
+     2044,
+     226,
+     140
+    ]
+   },
+   {
+    "id": "7797b49c-9ae3-4efd-ab44-7f0fa4c266cb",
+    "approved": 4,
+    "revision": 5,
+    "key": "7797b49c-9ae3-4efd-ab44-7f0fa4c266cb@5",
+    "name": "Cyclades Shutter",
+    "instances": 1,
+    "lods": [
+     1448,
+     266,
+     108
+    ]
+   },
+   {
+    "id": "576005ac-b267-41ac-9d18-5add5d579262",
+    "approved": 4,
+    "revision": 5,
+    "key": "576005ac-b267-41ac-9d18-5add5d579262@5",
+    "name": "Oia Alley Stairs",
+    "instances": 1,
+    "lods": [
+     3032,
+     272,
+     272
+    ]
+   },
+   {
+    "id": "3e314980-6b79-4d57-9dfb-bf79f493ce8a",
+    "approved": 3,
+    "revision": 4,
+    "key": "3e314980-6b79-4d57-9dfb-bf79f493ce8a@4",
+    "name": "Oia Bell Arcade",
+    "instances": 1,
+    "lods": [
+     888,
+     148,
+     148
+    ]
+   },
+   {
+    "id": "6e31510d-ccb4-4164-a204-51c9df054aa2",
+    "approved": 3,
+    "revision": 4,
+    "key": "6e31510d-ccb4-4164-a204-51c9df054aa2@4",
+    "name": "Oia Blossom Post",
+    "instances": 1,
+    "lods": [
+     2496,
+     900,
+     548
+    ]
+   },
+   {
+    "id": "e1a0c595-9827-4a24-9592-25e6bbdb12e9",
+    "approved": 5,
+    "revision": 6,
+    "key": "e1a0c595-9827-4a24-9592-25e6bbdb12e9@6",
+    "name": "Oia Blue Door",
+    "instances": 1,
+    "lods": [
+     1876,
+     280,
+     280
+    ]
+   },
+   {
+    "id": "247c6c12-1957-4b4b-b3c6-0058e8b3e3c5",
+    "approved": 3,
+    "revision": 4,
+    "key": "247c6c12-1957-4b4b-b3c6-0058e8b3e3c5@4",
+    "name": "Oia Bougainvillea",
+    "instances": 1,
+    "lods": [
+     4180,
+     1668,
+     1544
+    ]
+   },
+   {
+    "id": "7251ecf3-063b-4f9c-8b41-b0afd0605d2a",
+    "approved": 4,
+    "revision": 5,
+    "key": "7251ecf3-063b-4f9c-8b41-b0afd0605d2a@5",
+    "name": "Oia Eight Sail Rotor",
+    "instances": 1,
+    "lods": [
+     1940,
+     504,
+     504
+    ]
+   },
+   {
+    "id": "aad098df-2eaf-4162-bd68-e5119f3c8128",
+    "approved": 4,
+    "revision": 5,
+    "key": "aad098df-2eaf-4162-bd68-e5119f3c8128@5",
+    "name": "Oia Floral Gateway",
+    "instances": 1,
+    "lods": [
+     3292,
+     360,
+     360
+    ]
+   },
+   {
+    "id": "0925f2ea-4f0b-48b8-8571-07a2589188f0",
+    "approved": 5,
+    "revision": 6,
+    "key": "0925f2ea-4f0b-48b8-8571-07a2589188f0@6",
+    "name": "Oia Harbour Sloop",
+    "instances": 1,
+    "lods": [
+     1640,
+     312,
+     312
+    ]
+   },
+   {
+    "id": "ff76cf49-f4c2-422a-a74d-4c12f1c5a3c2",
+    "approved": 5,
+    "revision": 6,
+    "key": "ff76cf49-f4c2-422a-a74d-4c12f1c5a3c2@6",
+    "name": "Oia Hillside Bakery",
+    "instances": 1,
+    "lods": [
+     3512,
+     262,
+     148
+    ]
+   },
+   {
+    "id": "49d753cd-0f9d-4a8e-8aeb-b3a5f5a5463d",
+    "approved": 3,
+    "revision": 4,
+    "key": "49d753cd-0f9d-4a8e-8aeb-b3a5f5a5463d@4",
+    "name": "Oia Narrow Timber Pier",
+    "instances": 1,
+    "lods": [
+     1412,
+     226,
+     92
+    ]
+   },
+   {
+    "id": "1227142d-0e11-4e26-8564-3ad0102ed0c4",
+    "approved": 4,
+    "revision": 5,
+    "key": "1227142d-0e11-4e26-8564-3ad0102ed0c4@5",
+    "name": "Oia Produce Stand",
+    "instances": 1,
+    "lods": [
+     2340,
+     308,
+     308
+    ]
+   },
+   {
+    "id": "65bd5f66-1a70-472d-b775-0912e62d6c78",
+    "approved": 4,
+    "revision": 5,
+    "key": "65bd5f66-1a70-472d-b775-0912e62d6c78@5",
+    "name": "Plaka Blue Cafe Chair",
+    "instances": 1,
+    "lods": [
+     1008,
+     168,
+     62
+    ]
+   },
+   {
+    "id": "d85f91d2-6e87-430e-8f0e-fff27f6a7ede",
+    "approved": 4,
+    "revision": 5,
+    "key": "d85f91d2-6e87-430e-8f0e-fff27f6a7ede@5",
+    "name": "Plaka Cafe Patron",
+    "instances": 1,
+    "lods": [
+     1924,
+     232,
+     232
+    ]
+   },
+   {
+    "id": "4af1f2a5-89fc-4d4d-adc5-4492f95ca10f",
+    "approved": 3,
+    "revision": 4,
+    "key": "4af1f2a5-89fc-4d4d-adc5-4492f95ca10f@4",
+    "name": "Plaka Parasol Table",
+    "instances": 1,
+    "lods": [
+     2952,
+     403,
+     382
+    ]
+   },
+   {
+    "id": "6d8ca805-3683-4d44-a3a9-d93366b0d583",
+    "approved": 5,
+    "revision": 6,
+    "key": "6d8ca805-3683-4d44-a3a9-d93366b0d583@6",
+    "name": "Santorini Island Ferry",
+    "instances": 1,
+    "lods": [
+     2488,
+     972,
+     972
+    ]
+   },
+   {
+    "id": "f5550b09-2a98-4ef0-943a-088914fbc295",
+    "approved": 5,
+    "revision": 6,
+    "key": "f5550b09-2a98-4ef0-943a-088914fbc295@6",
+    "name": "Santorini Jar",
+    "instances": 1,
+    "lods": [
+     2838,
+     1027,
+     418
+    ]
+   },
+   {
+    "id": "d7acb67f-485b-4633-a715-7d06904d5a50",
+    "approved": 4,
+    "revision": 5,
+    "key": "d7acb67f-485b-4633-a715-7d06904d5a50@5",
+    "name": "Santorini Olive",
+    "instances": 1,
+    "lods": [
+     4704,
+     606,
+     447
+    ]
+   },
+   {
+    "id": "70aa49ac-1bba-4fb7-a69f-d55d7ff3d33e",
+    "approved": 4,
+    "revision": 5,
+    "key": "70aa49ac-1bba-4fb7-a69f-d55d7ff3d33e@5",
+    "name": "Santorini Saffron Canopy",
+    "instances": 1,
+    "lods": [
+     3040,
+     388,
+     388
+    ]
+   },
+   {
+    "id": "37312d66-3218-470d-95aa-2c18e2a42bfc",
+    "approved": 4,
+    "revision": 5,
+    "key": "37312d66-3218-470d-95aa-2c18e2a42bfc@5",
+    "name": "Volcanic Vineyard Wall",
+    "instances": 1,
+    "lods": [
+     2880,
+     1034,
+     980
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

@@ -1,0 +1,577 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-vegas",
+  "name": "Apex Rush / vegas / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-vegas"
+ },
+ "source": {
+  "world": "apex-props-vegas",
+  "revision": 2,
+  "worldHash": "d2d639282f3d4c430c900ea6ed17f4c06778a432f9f066c65f1fccd59ba796c0"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -57,
+   0,
+   -5.001125121083105
+  ],
+  "max": [
+   59.00010011574798,
+   10.00042434906368,
+   40.45824047393691
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "d2d639282f3d4c430c900ea6ed17f4c06778a432f9f066c65f1fccd59ba796c0",
+  "world.glb": "d2471c8f579f7d98139197d1dd3a4aa2341ff0db667e8ce99943d7ad460568a7",
+  "props.glb": "539f76bf04aa38fa3b70a066d63f40da0a1c8af1c9b4f61e816c360137129706",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 75788,
+  "drawCalls": 37,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 37
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "1ccaff46-3cb3-4ff0-b8d6-d02e7401dc37",
+    "approved": 4,
+    "revision": 5,
+    "key": "1ccaff46-3cb3-4ff0-b8d6-d02e7401dc37@5",
+    "name": "Strip Taxi Sedan",
+    "instances": 1,
+    "lods": [
+     2956,
+     430,
+     430
+    ]
+   },
+   {
+    "id": "4fa80bc5-f9db-43ee-8d80-6c358b43b90f",
+    "approved": 3,
+    "revision": 4,
+    "key": "4fa80bc5-f9db-43ee-8d80-6c358b43b90f@4",
+    "name": "Brass Lounge Table",
+    "instances": 1,
+    "lods": [
+     1688,
+     340,
+     138
+    ]
+   },
+   {
+    "id": "36e1a977-56f6-4c33-a641-f1e00167c09e",
+    "approved": 5,
+    "revision": 6,
+    "key": "36e1a977-56f6-4c33-a641-f1e00167c09e@6",
+    "name": "Casino Velvet Stool",
+    "instances": 1,
+    "lods": [
+     1852,
+     394,
+     161
+    ]
+   },
+   {
+    "id": "085e3acd-cf61-4eb1-b374-087f477ee6e1",
+    "approved": 5,
+    "revision": 6,
+    "key": "085e3acd-cf61-4eb1-b374-087f477ee6e1@6",
+    "name": "Drive In Roof Sign",
+    "instances": 1,
+    "lods": [
+     2780,
+     840,
+     420
+    ]
+   },
+   {
+    "id": "121a6b4f-0641-4b27-96c6-07b2e0b91b77",
+    "approved": 5,
+    "revision": 6,
+    "key": "121a6b4f-0641-4b27-96c6-07b2e0b91b77@6",
+    "name": "Emerald Gaming Table",
+    "instances": 1,
+    "lods": [
+     4564,
+     848,
+     822
+    ]
+   },
+   {
+    "id": "5c11679a-2ba0-4738-a507-82221cecbf13",
+    "approved": 5,
+    "revision": 6,
+    "key": "5c11679a-2ba0-4738-a507-82221cecbf13@6",
+    "name": "Grand Hotel Pendant",
+    "instances": 1,
+    "lods": [
+     2472,
+     571,
+     300
+    ]
+   },
+   {
+    "id": "4cb6dc51-dec5-43cb-87d1-3f2164652386",
+    "approved": 4,
+    "revision": 5,
+    "key": "4cb6dc51-dec5-43cb-87d1-3f2164652386@5",
+    "name": "Hotel Lounge Sofa",
+    "instances": 1,
+    "lods": [
+     1252,
+     256,
+     104
+    ]
+   },
+   {
+    "id": "79014d31-a8dd-4438-bb0e-d4d66ee28cca",
+    "approved": 3,
+    "revision": 4,
+    "key": "79014d31-a8dd-4438-bb0e-d4d66ee28cca@4",
+    "name": "Neon Supper Counter",
+    "instances": 1,
+    "lods": [
+     2464,
+     712,
+     290
+    ]
+   },
+   {
+    "id": "79dd1810-7855-48d8-afce-57f8e21b25af",
+    "approved": 4,
+    "revision": 5,
+    "key": "79dd1810-7855-48d8-afce-57f8e21b25af@5",
+    "name": "Strip Amphitheatre",
+    "instances": 1,
+    "lods": [
+     1056,
+     272,
+     110
+    ]
+   },
+   {
+    "id": "c6010c96-cb6f-4420-a7f0-4364cbfa6863",
+    "approved": 4,
+    "revision": 5,
+    "key": "c6010c96-cb6f-4420-a7f0-4364cbfa6863@5",
+    "name": "Strip Casino Ceiling",
+    "instances": 1,
+    "lods": [
+     952,
+     224,
+     224
+    ]
+   },
+   {
+    "id": "761f060b-287f-4f85-8af0-c79793be4346",
+    "approved": 5,
+    "revision": 6,
+    "key": "761f060b-287f-4f85-8af0-c79793be4346@6",
+    "name": "Strip Casino Column",
+    "instances": 1,
+    "lods": [
+     1700,
+     534,
+     438
+    ]
+   },
+   {
+    "id": "bcd7395a-c5e7-4795-b806-f84230eb15e0",
+    "approved": 4,
+    "revision": 5,
+    "key": "bcd7395a-c5e7-4795-b806-f84230eb15e0@5",
+    "name": "Strip Check In Desk",
+    "instances": 1,
+    "lods": [
+     1156,
+     240,
+     98
+    ]
+   },
+   {
+    "id": "3265ac70-89f0-4ff2-8e7a-8bb93bfd890e",
+    "approved": 3,
+    "revision": 4,
+    "key": "3265ac70-89f0-4ff2-8e7a-8bb93bfd890e@4",
+    "name": "Strip Cinema Parking Pad",
+    "instances": 1,
+    "lods": [
+     668,
+     136,
+     68
+    ]
+   },
+   {
+    "id": "92928d44-13ac-478c-864f-63edcff5e821",
+    "approved": 3,
+    "revision": 5,
+    "key": "92928d44-13ac-478c-864f-63edcff5e821@5",
+    "name": "Strip Fan Palm",
+    "instances": 1,
+    "lods": [
+     1200,
+     493,
+     484
+    ]
+   },
+   {
+    "id": "e766fa88-bbed-4f81-8df4-4bbeb7ca4776",
+    "approved": 5,
+    "revision": 6,
+    "key": "e766fa88-bbed-4f81-8df4-4bbeb7ca4776@6",
+    "name": "Strip Food Market Canopy",
+    "instances": 1,
+    "lods": [
+     1848,
+     320,
+     184
+    ]
+   },
+   {
+    "id": "b948e2d3-0712-4233-a6ce-205a415d5c4b",
+    "approved": 4,
+    "revision": 5,
+    "key": "b948e2d3-0712-4233-a6ce-205a415d5c4b@5",
+    "name": "Strip Fountain Terrace",
+    "instances": 1,
+    "lods": [
+     2428,
+     892,
+     537
+    ]
+   },
+   {
+    "id": "bccf5fd5-405f-4f88-98a2-8234d4ef06ab",
+    "approved": 5,
+    "revision": 6,
+    "key": "bccf5fd5-405f-4f88-98a2-8234d4ef06ab@6",
+    "name": "Strip Gaming Arcade",
+    "instances": 1,
+    "lods": [
+     1340,
+     212,
+     86
+    ]
+   },
+   {
+    "id": "34e97a05-aea0-44bf-afce-80276f046451",
+    "approved": 4,
+    "revision": 5,
+    "key": "34e97a05-aea0-44bf-afce-80276f046451@5",
+    "name": "Strip Grand Hotel Arcade",
+    "instances": 1,
+    "lods": [
+     1320,
+     238,
+     112
+    ]
+   },
+   {
+    "id": "0cb42462-ee26-47ac-8bce-21bf1fea2fc6",
+    "approved": 4,
+    "revision": 5,
+    "key": "0cb42462-ee26-47ac-8bce-21bf1fea2fc6@5",
+    "name": "Strip Jackpot Portal",
+    "instances": 1,
+    "lods": [
+     2424,
+     616,
+     250
+    ]
+   },
+   {
+    "id": "9295490e-b783-4c00-a20c-a9eaa9dafa75",
+    "approved": 5,
+    "revision": 6,
+    "key": "9295490e-b783-4c00-a20c-a9eaa9dafa75@6",
+    "name": "Strip Monorail Coach",
+    "instances": 1,
+    "lods": [
+     2792,
+     504,
+     204
+    ]
+   },
+   {
+    "id": "28fb0359-0181-4dc1-bc70-50f22ba70e0e",
+    "approved": 4,
+    "revision": 5,
+    "key": "28fb0359-0181-4dc1-bc70-50f22ba70e0e@5",
+    "name": "Strip Monorail Deck",
+    "instances": 1,
+    "lods": [
+     1252,
+     156,
+     64
+    ]
+   },
+   {
+    "id": "f9ddbf93-68b5-4318-b2be-e7c291464e46",
+    "approved": 4,
+    "revision": 5,
+    "key": "f9ddbf93-68b5-4318-b2be-e7c291464e46@5",
+    "name": "Strip Monorail Pier",
+    "instances": 1,
+    "lods": [
+     664,
+     124,
+     50
+    ]
+   },
+   {
+    "id": "be582a39-9d1c-4907-8e98-512fe7ae68ac",
+    "approved": 5,
+    "revision": 6,
+    "key": "be582a39-9d1c-4907-8e98-512fe7ae68ac@6",
+    "name": "Strip Monorail Station",
+    "instances": 1,
+    "lods": [
+     2456,
+     622,
+     252
+    ]
+   },
+   {
+    "id": "34fdbcb1-1949-4ab3-b1ca-e2c25b91eac2",
+    "approved": 4,
+    "revision": 5,
+    "key": "34fdbcb1-1949-4ab3-b1ca-e2c25b91eac2@5",
+    "name": "Strip Night Market Sign",
+    "instances": 1,
+    "lods": [
+     2464,
+     708,
+     288
+    ]
+   },
+   {
+    "id": "a4b3f39b-bcf0-4c29-a34c-213410ef67ba",
+    "approved": 5,
+    "revision": 6,
+    "key": "a4b3f39b-bcf0-4c29-a34c-213410ef67ba@6",
+    "name": "Strip Parking Stack",
+    "instances": 1,
+    "lods": [
+     2836,
+     472,
+     192
+    ]
+   },
+   {
+    "id": "ca163d07-b448-4835-b7e6-7a6ed8922d5a",
+    "approved": 5,
+    "revision": 6,
+    "key": "ca163d07-b448-4835-b7e6-7a6ed8922d5a@6",
+    "name": "Strip Pyramid Hotel",
+    "instances": 1,
+    "lods": [
+     1316,
+     170,
+     68
+    ]
+   },
+   {
+    "id": "2d43cb04-de33-4d17-b06f-ff766c26630a",
+    "approved": 4,
+    "revision": 5,
+    "key": "2d43cb04-de33-4d17-b06f-ff766c26630a@5",
+    "name": "Strip Rose Needle Hotel",
+    "instances": 1,
+    "lods": [
+     1904,
+     634,
+     258
+    ]
+   },
+   {
+    "id": "25faf544-f2a3-4998-8f8a-b6b534aecaad",
+    "approved": 4,
+    "revision": 5,
+    "key": "25faf544-f2a3-4998-8f8a-b6b534aecaad@5",
+    "name": "Strip Show Guest",
+    "instances": 1,
+    "lods": [
+     1724,
+     300,
+     300
+    ]
+   },
+   {
+    "id": "a6545a80-c1d0-4205-aeb8-09d787fa1485",
+    "approved": 4,
+    "revision": 5,
+    "key": "a6545a80-c1d0-4205-aeb8-09d787fa1485@5",
+    "name": "Strip Sunset Cinema",
+    "instances": 1,
+    "lods": [
+     1512,
+     406,
+     174
+    ]
+   },
+   {
+    "id": "1582e377-0810-4b41-b278-9c161b66639c",
+    "approved": 4,
+    "revision": 5,
+    "key": "1582e377-0810-4b41-b278-9c161b66639c@5",
+    "name": "Strip Sunset Sphere",
+    "instances": 1,
+    "lods": [
+     2436,
+     1168,
+     525
+    ]
+   },
+   {
+    "id": "95674b9c-9648-4703-a33d-58964c03f7a5",
+    "approved": 5,
+    "revision": 6,
+    "key": "95674b9c-9648-4703-a33d-58964c03f7a5@6",
+    "name": "Strip Taxi Beacon",
+    "instances": 1,
+    "lods": [
+     2484,
+     112,
+     112
+    ]
+   },
+   {
+    "id": "113febfc-11fc-4e0b-8ee7-b3fba3112464",
+    "approved": 5,
+    "revision": 6,
+    "key": "113febfc-11fc-4e0b-8ee7-b3fba3112464@6",
+    "name": "Strip Triple Seven",
+    "instances": 1,
+    "lods": [
+     2084,
+     720,
+     292
+    ]
+   },
+   {
+    "id": "4593df01-c969-42e7-9287-f9172d22b9a8",
+    "approved": 4,
+    "revision": 5,
+    "key": "4593df01-c969-42e7-9287-f9172d22b9a8@5",
+    "name": "Strip Valet Canopy",
+    "instances": 1,
+    "lods": [
+     3144,
+     380,
+     380
+    ]
+   },
+   {
+    "id": "536d0a9f-3372-49e7-b5af-dc4ebbc88c4f",
+    "approved": 4,
+    "revision": 5,
+    "key": "536d0a9f-3372-49e7-b5af-dc4ebbc88c4f@5",
+    "name": "Strip Valet Coupe",
+    "instances": 1,
+    "lods": [
+     1856,
+     336,
+     334
+    ]
+   },
+   {
+    "id": "f339c640-e7c0-48c5-8b34-aae6de01bbf3",
+    "approved": 4,
+    "revision": 5,
+    "key": "f339c640-e7c0-48c5-8b34-aae6de01bbf3@5",
+    "name": "Strip Valet Fascia",
+    "instances": 1,
+    "lods": [
+     2884,
+     476,
+     392
+    ]
+   },
+   {
+    "id": "e6859be5-7272-49c1-92b8-96372616faa5",
+    "approved": 4,
+    "revision": 5,
+    "key": "e6859be5-7272-49c1-92b8-96372616faa5@5",
+    "name": "Strip Violet Rotunda",
+    "instances": 1,
+    "lods": [
+     2512,
+     676,
+     274
+    ]
+   },
+   {
+    "id": "d59a7a40-acb4-4e29-92dc-268625514857",
+    "approved": 6,
+    "revision": 7,
+    "key": "d59a7a40-acb4-4e29-92dc-268625514857@7",
+    "name": "Vegas Chip Stack",
+    "instances": 1,
+    "lods": [
+     3348,
+     958,
+     256
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

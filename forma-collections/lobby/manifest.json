@@ -1,0 +1,122 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-lobby",
+  "name": "Apex Rush / lobby / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-lobby"
+ },
+ "source": {
+  "world": "apex-props-lobby",
+  "revision": 2,
+  "worldHash": "6a95188bc6f07bd4786d41b0b89a19268e5b1439915737768e156066bc4c9ea1"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59,
+   0,
+   -5
+  ],
+  "max": [
+   -38.99900007247925,
+   0.18000000715255737,
+   5
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "6a95188bc6f07bd4786d41b0b89a19268e5b1439915737768e156066bc4c9ea1",
+  "world.glb": "ee934ac22b82430b4b6929ec9e337dde7f3c1956ac93610a3c57fde1a1757b97",
+  "props.glb": "7f9ccc833c10ab61a8b362ac7fff22f523ff24693787881e8c7cf351039189c3",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 1240,
+  "drawCalls": 2,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 2
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "7bd93aee-82f5-4bf0-82ee-92e57d7f9b86",
+    "approved": 2,
+    "revision": 3,
+    "key": "7bd93aee-82f5-4bf0-82ee-92e57d7f9b86@3",
+    "name": "Apex Grid Apron",
+    "instances": 1,
+    "lods": [
+     52,
+     6,
+     4
+    ]
+   },
+   {
+    "id": "b9b8db8b-fe83-451d-b833-5b5cc61be4c2",
+    "approved": 2,
+    "revision": 3,
+    "key": "b9b8db8b-fe83-451d-b833-5b5cc61be4c2@3",
+    "name": "Apex Launch Plinth",
+    "instances": 1,
+    "lods": [
+     1188,
+     676,
+     676
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

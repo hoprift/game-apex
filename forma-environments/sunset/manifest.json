@@ -1,0 +1,83 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-sunset",
+  "name": "Apex Rush / sunset",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "sunset"
+ },
+ "source": {
+  "world": "apex-sunset",
+  "revision": 2,
+  "worldHash": "c569acfd8d5209c94d223d73c4a8809fdf2f844f32e5a7a44dda0a813d04d31c"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "c569acfd8d5209c94d223d73c4a8809fdf2f844f32e5a7a44dda0a813d04d31c",
+  "world.glb": "3af6e3143eb3e6260855101d8817791871c9004da25242aeed5010afacdfdacf",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "8973fea80a2872f0da85c39f906073edd5660b75ca2a4b4606a0f8511ada277c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "74326d637d94438904ebff6c5f4ca4793a9eccfe974baab34c4bc5386727aa80",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 12,
+  "drawCalls": 1,
+  "solids": 1,
+  "colliders": 1,
+  "lights": 0,
+  "levels": [
+   0
+  ],
+  "materials": 1,
+  "libraryProps": 0
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": []
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 1,
+  "manual": 0,
+  "auto": 1
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

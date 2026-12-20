@@ -1,0 +1,356 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-alpine",
+  "name": "Apex Rush / alpine / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-alpine"
+ },
+ "source": {
+  "world": "apex-props-alpine",
+  "revision": 2,
+  "worldHash": "b4acd9c225e50bbfe3b08d4e2e6510faf4922a40fd7d056f0b5c87397cdc12dc"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -58.55301688136166,
+   0,
+   -4.999999797090571
+  ],
+  "max": [
+   56.923500061035156,
+   10.001326120027931,
+   16.978111608704523
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "b4acd9c225e50bbfe3b08d4e2e6510faf4922a40fd7d056f0b5c87397cdc12dc",
+  "world.glb": "e2cebd089b3e14439a467a1b1b0794ae53feb71f2331f6f216aef5e2d91b5018",
+  "props.glb": "f9914bd069ee2ed1e506df3a84ed7312581736d0bdacf862173d2c1ed58ef6af",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 32792,
+  "drawCalls": 20,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 20
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "4cf84531-ddb7-41bc-b0e0-f2b0178509ad",
+    "approved": 5,
+    "revision": 6,
+    "key": "4cf84531-ddb7-41bc-b0e0-f2b0178509ad@6",
+    "name": "Alpine Chalet Chimney",
+    "instances": 1,
+    "lods": [
+     1148,
+     228,
+     92
+    ]
+   },
+   {
+    "id": "fa43b680-cded-49eb-a492-aa73daeeecc2",
+    "approved": 4,
+    "revision": 5,
+    "key": "fa43b680-cded-49eb-a492-aa73daeeecc2@5",
+    "name": "Alpine Ice Blocks",
+    "instances": 1,
+    "lods": [
+     864,
+     244,
+     248
+    ]
+   },
+   {
+    "id": "e50d2842-af46-4fec-b6c3-f5f26edc51fa",
+    "approved": 5,
+    "revision": 6,
+    "key": "e50d2842-af46-4fec-b6c3-f5f26edc51fa@6",
+    "name": "Alpine Lift Cabin",
+    "instances": 1,
+    "lods": [
+     1640,
+     452,
+     184
+    ]
+   },
+   {
+    "id": "a055316e-dc16-4201-b5f5-f95af9e57557",
+    "approved": 4,
+    "revision": 5,
+    "key": "a055316e-dc16-4201-b5f5-f95af9e57557@5",
+    "name": "Alpine Lift Terminal",
+    "instances": 1,
+    "lods": [
+     2240,
+     220,
+     88
+    ]
+   },
+   {
+    "id": "210b894a-e6f8-4ba7-a17b-b01f4d79c0cb",
+    "approved": 4,
+    "revision": 5,
+    "key": "210b894a-e6f8-4ba7-a17b-b01f4d79c0cb@5",
+    "name": "Alpine Rail Fence",
+    "instances": 1,
+    "lods": [
+     2540,
+     1246,
+     1246
+    ]
+   },
+   {
+    "id": "2476c191-7a46-4f73-9e3b-1cd7b72e1198",
+    "approved": 3,
+    "revision": 4,
+    "key": "2476c191-7a46-4f73-9e3b-1cd7b72e1198@4",
+    "name": "Alpine Snow Rocks",
+    "instances": 1,
+    "lods": [
+     940,
+     652,
+     656
+    ]
+   },
+   {
+    "id": "b4697925-7f51-4f87-93aa-c48da45f7bb4",
+    "approved": 5,
+    "revision": 6,
+    "key": "b4697925-7f51-4f87-93aa-c48da45f7bb4@6",
+    "name": "Chalet Balcony",
+    "instances": 1,
+    "lods": [
+     1588,
+     472,
+     192
+    ]
+   },
+   {
+    "id": "370a171e-6980-40ca-9dbc-7c1933d5b07a",
+    "approved": 4,
+    "revision": 5,
+    "key": "370a171e-6980-40ca-9dbc-7c1933d5b07a@5",
+    "name": "Chalet Ribbon Window",
+    "instances": 1,
+    "lods": [
+     1192,
+     348,
+     336
+    ]
+   },
+   {
+    "id": "55785a76-40dd-4ac0-9ceb-6b89792b0d06",
+    "approved": 4,
+    "revision": 5,
+    "key": "55785a76-40dd-4ac0-9ceb-6b89792b0d06@5",
+    "name": "Glacier Avalanche Ball",
+    "instances": 1,
+    "lods": [
+     1820,
+     380,
+     380
+    ]
+   },
+   {
+    "id": "d14e7623-9ccb-4cd5-b29d-43d326712a4b",
+    "approved": 3,
+    "revision": 4,
+    "key": "d14e7623-9ccb-4cd5-b29d-43d326712a4b@4",
+    "name": "Glacier Breakaway Ice",
+    "instances": 1,
+    "lods": [
+     996,
+     332,
+     276
+    ]
+   },
+   {
+    "id": "732f5c60-333a-490b-a206-a07fa244ac2a",
+    "approved": 3,
+    "revision": 4,
+    "key": "732f5c60-333a-490b-a206-a07fa244ac2a@4",
+    "name": "Glacier Bypass Ridge",
+    "instances": 1,
+    "lods": [
+     952,
+     386,
+     386
+    ]
+   },
+   {
+    "id": "2769921a-f574-4480-8728-a1f4c905dbb4",
+    "approved": 5,
+    "revision": 6,
+    "key": "2769921a-f574-4480-8728-a1f4c905dbb4@6",
+    "name": "Glacier Chalet Roof",
+    "instances": 1,
+    "lods": [
+     1144,
+     164,
+     66
+    ]
+   },
+   {
+    "id": "cf0507bf-bdd1-47df-8933-436d79049788",
+    "approved": 4,
+    "revision": 5,
+    "key": "cf0507bf-bdd1-47df-8933-436d79049788@5",
+    "name": "Glacier Crystal Spire",
+    "instances": 1,
+    "lods": [
+     988,
+     240,
+     122
+    ]
+   },
+   {
+    "id": "f625cefc-cb16-43cd-854e-754a24f333d3",
+    "approved": 4,
+    "revision": 5,
+    "key": "f625cefc-cb16-43cd-854e-754a24f333d3@5",
+    "name": "Glacier Downhill Racer",
+    "instances": 1,
+    "lods": [
+     2432,
+     428,
+     339
+    ]
+   },
+   {
+    "id": "3b8ba409-b244-4caf-a3d5-14d89f3c29b6",
+    "approved": 5,
+    "revision": 6,
+    "key": "3b8ba409-b244-4caf-a3d5-14d89f3c29b6@6",
+    "name": "Glacier Gallery Bay",
+    "instances": 1,
+    "lods": [
+     888,
+     110,
+     44
+    ]
+   },
+   {
+    "id": "a6dc6146-e511-47dc-8435-5ec2523704d4",
+    "approved": 3,
+    "revision": 4,
+    "key": "a6dc6146-e511-47dc-8435-5ec2523704d4@4",
+    "name": "Glacier Pendant Ice",
+    "instances": 1,
+    "lods": [
+     924,
+     239,
+     97
+    ]
+   },
+   {
+    "id": "95d70363-339c-4487-8234-fd68f73193b3",
+    "approved": 5,
+    "revision": 6,
+    "key": "95d70363-339c-4487-8234-fd68f73193b3@6",
+    "name": "Glacier Snow Cabin",
+    "instances": 1,
+    "lods": [
+     2036,
+     250,
+     102
+    ]
+   },
+   {
+    "id": "5e41186c-265e-4988-80fd-54f16bcfdb44",
+    "approved": 4,
+    "revision": 5,
+    "key": "5e41186c-265e-4988-80fd-54f16bcfdb44@5",
+    "name": "Glacier Snow Fir",
+    "instances": 1,
+    "lods": [
+     3596,
+     502,
+     502
+    ]
+   },
+   {
+    "id": "e6fdef38-e951-413e-a3dc-1525d3df82f1",
+    "approved": 5,
+    "revision": 6,
+    "key": "e6fdef38-e951-413e-a3dc-1525d3df82f1@6",
+    "name": "Glacier Snowplow",
+    "instances": 1,
+    "lods": [
+     3068,
+     372,
+     372
+    ]
+   },
+   {
+    "id": "4a767dda-c598-47bd-ae3f-1bf567dd25c1",
+    "approved": 5,
+    "revision": 6,
+    "key": "4a767dda-c598-47bd-ae3f-1bf567dd25c1@6",
+    "name": "Glacier Timber Chalet",
+    "instances": 1,
+    "lods": [
+     1796,
+     380,
+     380
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

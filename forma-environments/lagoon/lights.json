@@ -1,0 +1,18 @@
+{
+ "environment": {
+  "preset": "day",
+  "shadows": "low",
+  "fog": {
+   "enabled": true,
+   "density": 0.006
+  },
+  "style": {
+   "preset": "tropical",
+   "sunIntensity": 1.16,
+   "fillIntensity": 0.96,
+   "bloom": 0.72
+  },
+  "presetLights": true
+ },
+ "lights": []
+}

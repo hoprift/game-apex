@@ -1,0 +1,356 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-lava",
+  "name": "Apex Rush / lava / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-lava"
+ },
+ "source": {
+  "world": "apex-props-lava",
+  "revision": 2,
+  "worldHash": "e7fb324872ecb51b4f52226c3a38b5b831ae5adfb9ad813815e8b8b05d844894"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59.00186130526522,
+   0,
+   -3.799999952316284
+  ],
+  "max": [
+   55.19550263881683,
+   10.002358454578328,
+   17.000041232736848
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "e7fb324872ecb51b4f52226c3a38b5b831ae5adfb9ad813815e8b8b05d844894",
+  "world.glb": "084bf38a82c87822bd249ccc5d13afd13f26e5e71d40a928eeaea0d2422ccb3c",
+  "props.glb": "511b80a9be3c5f1568343d0161a432ac1ddf583781f079a7d99cfe1a373b6886",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 33464,
+  "drawCalls": 20,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 20
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "69556560-0e89-493e-9cbc-81fe7c029b5d",
+    "approved": 4,
+    "revision": 5,
+    "key": "69556560-0e89-493e-9cbc-81fe7c029b5d@5",
+    "name": "Caldera Basalt Chimneys",
+    "instances": 1,
+    "lods": [
+     1856,
+     367,
+     147
+    ]
+   },
+   {
+    "id": "e7eedce1-902f-403d-b767-f3ac91870c41",
+    "approved": 4,
+    "revision": 5,
+    "key": "e7eedce1-902f-403d-b767-f3ac91870c41@5",
+    "name": "Caldera Cave Light Rib",
+    "instances": 1,
+    "lods": [
+     936,
+     184,
+     74
+    ]
+   },
+   {
+    "id": "98725606-c744-4b00-be89-8c2c5929153f",
+    "approved": 4,
+    "revision": 5,
+    "key": "98725606-c744-4b00-be89-8c2c5929153f@5",
+    "name": "Caldera Drop Piston",
+    "instances": 1,
+    "lods": [
+     1248,
+     318,
+     140
+    ]
+   },
+   {
+    "id": "447031fa-cd2b-40e2-81b9-b4ea25f06513",
+    "approved": 4,
+    "revision": 5,
+    "key": "447031fa-cd2b-40e2-81b9-b4ea25f06513@5",
+    "name": "Caldera Ember Monolith",
+    "instances": 1,
+    "lods": [
+     1512,
+     698,
+     285
+    ]
+   },
+   {
+    "id": "689576dc-05be-42e2-851d-cb7ce4e2d643",
+    "approved": 3,
+    "revision": 4,
+    "key": "689576dc-05be-42e2-851d-cb7ce4e2d643@4",
+    "name": "Caldera Ember Rock",
+    "instances": 1,
+    "lods": [
+     1824,
+     616,
+     460
+    ]
+   },
+   {
+    "id": "cb446e3c-9c70-4266-b017-c53fea58596e",
+    "approved": 4,
+    "revision": 5,
+    "key": "cb446e3c-9c70-4266-b017-c53fea58596e@5",
+    "name": "Caldera Fracture Screen",
+    "instances": 1,
+    "lods": [
+     1080,
+     324,
+     288
+    ]
+   },
+   {
+    "id": "df1d513c-301e-44d3-bd06-b4ac99e0ba16",
+    "approved": 4,
+    "revision": 5,
+    "key": "df1d513c-301e-44d3-bd06-b4ac99e0ba16@5",
+    "name": "Caldera Junction Elbow",
+    "instances": 1,
+    "lods": [
+     1112,
+     272,
+     150
+    ]
+   },
+   {
+    "id": "5bdca0b5-1ed7-40ec-8d53-ea084c6578f9",
+    "approved": 4,
+    "revision": 5,
+    "key": "5bdca0b5-1ed7-40ec-8d53-ea084c6578f9@5",
+    "name": "Caldera Lava Vent",
+    "instances": 1,
+    "lods": [
+     2476,
+     624,
+     624
+    ]
+   },
+   {
+    "id": "09bdf2cd-c55e-4b4b-9ad6-b9137b342516",
+    "approved": 4,
+    "revision": 5,
+    "key": "09bdf2cd-c55e-4b4b-9ad6-b9137b342516@5",
+    "name": "Caldera Pipe Saddle",
+    "instances": 1,
+    "lods": [
+     700,
+     122,
+     50
+    ]
+   },
+   {
+    "id": "84723d8b-e612-4a83-a882-5e5cd1b7904a",
+    "approved": 3,
+    "revision": 4,
+    "key": "84723d8b-e612-4a83-a882-5e5cd1b7904a@4",
+    "name": "Caldera Rift Edge",
+    "instances": 1,
+    "lods": [
+     492,
+     168,
+     104
+    ]
+   },
+   {
+    "id": "ea337600-968d-4879-bcb5-7f4115e0f1ff",
+    "approved": 4,
+    "revision": 5,
+    "key": "ea337600-968d-4879-bcb5-7f4115e0f1ff@5",
+    "name": "Caldera Service Viaduct",
+    "instances": 1,
+    "lods": [
+     1168,
+     232,
+     130
+    ]
+   },
+   {
+    "id": "ad08c949-7fdb-4cb0-97b7-7c76746dff52",
+    "approved": 4,
+    "revision": 5,
+    "key": "ad08c949-7fdb-4cb0-97b7-7c76746dff52@5",
+    "name": "Caldera Summit Volcano",
+    "instances": 1,
+    "lods": [
+     2988,
+     850,
+     639
+    ]
+   },
+   {
+    "id": "ade450f4-619b-424b-9dc0-e24bc4b108b6",
+    "approved": 5,
+    "revision": 6,
+    "key": "ade450f4-619b-424b-9dc0-e24bc4b108b6@6",
+    "name": "Caldera Turbine Hall",
+    "instances": 1,
+    "lods": [
+     2816,
+     332,
+     164
+    ]
+   },
+   {
+    "id": "0be49a17-eccb-4bf1-ad3f-d0f0bfb40df2",
+    "approved": 4,
+    "revision": 5,
+    "key": "0be49a17-eccb-4bf1-ad3f-d0f0bfb40df2@5",
+    "name": "Geothermal Condenser",
+    "instances": 1,
+    "lods": [
+     1936,
+     470,
+     191
+    ]
+   },
+   {
+    "id": "a594c0c3-8768-4a68-8c3c-c0ac47f7440d",
+    "approved": 4,
+    "revision": 5,
+    "key": "a594c0c3-8768-4a68-8c3c-c0ac47f7440d@5",
+    "name": "Geothermal Surge Tank",
+    "instances": 1,
+    "lods": [
+     2108,
+     416,
+     416
+    ]
+   },
+   {
+    "id": "cd8b1c8b-d75c-49e4-8e36-fbf3b196baa8",
+    "approved": 4,
+    "revision": 5,
+    "key": "cd8b1c8b-d75c-49e4-8e36-fbf3b196baa8@5",
+    "name": "Geothermal Twin Pipe",
+    "instances": 1,
+    "lods": [
+     2072,
+     266,
+     108
+    ]
+   },
+   {
+    "id": "c8bf6b62-47a8-410b-aaf4-051a178f8b65",
+    "approved": 5,
+    "revision": 6,
+    "key": "c8bf6b62-47a8-410b-aaf4-051a178f8b65@6",
+    "name": "Lava Ore Crate",
+    "instances": 1,
+    "lods": [
+     2840,
+     478,
+     194
+    ]
+   },
+   {
+    "id": "4bdd9bd7-dda9-42be-b228-5fb256fc060e",
+    "approved": 5,
+    "revision": 6,
+    "key": "4bdd9bd7-dda9-42be-b228-5fb256fc060e@6",
+    "name": "Smelter Chimney",
+    "instances": 1,
+    "lods": [
+     2088,
+     382,
+     220
+    ]
+   },
+   {
+    "id": "763e3063-f050-4dab-9e43-fdcebb209276",
+    "approved": 5,
+    "revision": 6,
+    "key": "763e3063-f050-4dab-9e43-fdcebb209276@6",
+    "name": "Smelter Return Pipe",
+    "instances": 1,
+    "lods": [
+     1396,
+     156,
+     152
+    ]
+   },
+   {
+    "id": "99f86ffa-516d-4fa9-ab37-8cdf37731c80",
+    "approved": 4,
+    "revision": 5,
+    "key": "99f86ffa-516d-4fa9-ab37-8cdf37731c80@5",
+    "name": "Smelter Thermal Stanchion",
+    "instances": 1,
+    "lods": [
+     816,
+     44,
+     40
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

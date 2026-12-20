@@ -1,0 +1,629 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-mesa",
+  "name": "Apex Rush / mesa / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-mesa"
+ },
+ "source": {
+  "world": "apex-props-mesa",
+  "revision": 2,
+  "worldHash": "de8dbc78ba12a4df24e4c27ba9bcda511dd5b91f342ff05b60228b8f1fb68ac0"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59.00000009287151,
+   0,
+   -3.98380355276907
+  ],
+  "max": [
+   58.99999985214352,
+   10.00197159359827,
+   52.99945231743306
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "de8dbc78ba12a4df24e4c27ba9bcda511dd5b91f342ff05b60228b8f1fb68ac0",
+  "world.glb": "15888856a7bcff677838538e1c8af213cff0e74b853051287c01f65e7ddc1bac",
+  "props.glb": "7698a2d4e1e024512818b3dc5f3a45ba6179cc1c3c790ec9cd9aee0291df3d69",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 98220,
+  "drawCalls": 41,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 41
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "71cbb80e-face-4d99-b56a-b5714190f2f1",
+    "approved": 4,
+    "revision": 5,
+    "key": "71cbb80e-face-4d99-b56a-b5714190f2f1@5",
+    "name": "Copper Mine Cage",
+    "instances": 1,
+    "lods": [
+     1396,
+     600,
+     600
+    ]
+   },
+   {
+    "id": "7fd2f106-f094-4d62-8077-3617224c4543",
+    "approved": 4,
+    "revision": 5,
+    "key": "7fd2f106-f094-4d62-8077-3617224c4543@5",
+    "name": "Copper Mine Headframe",
+    "instances": 1,
+    "lods": [
+     1964,
+     536,
+     218
+    ]
+   },
+   {
+    "id": "7b95607b-d914-4f8f-af31-f81904a9945b",
+    "approved": 4,
+    "revision": 5,
+    "key": "7b95607b-d914-4f8f-af31-f81904a9945b@5",
+    "name": "Express Y Viaduct",
+    "instances": 1,
+    "lods": [
+     1800,
+     168,
+     68
+    ]
+   },
+   {
+    "id": "80aa98fc-393b-4aeb-9f42-7587bdc927b4",
+    "approved": 6,
+    "revision": 7,
+    "key": "80aa98fc-393b-4aeb-9f42-7587bdc927b4@7",
+    "name": "Mesa Barrel",
+    "instances": 1,
+    "lods": [
+     2948,
+     750,
+     454
+    ]
+   },
+   {
+    "id": "252ad6b9-9ceb-4cd8-ad2d-5121b4bb6a7c",
+    "approved": 4,
+    "revision": 5,
+    "key": "252ad6b9-9ceb-4cd8-ad2d-5121b4bb6a7c@5",
+    "name": "Mesa Boxcar",
+    "instances": 1,
+    "lods": [
+     2436,
+     870,
+     354
+    ]
+   },
+   {
+    "id": "8b4dabbd-17f3-4e1a-98c7-e0c385a24c55",
+    "approved": 4,
+    "revision": 5,
+    "key": "8b4dabbd-17f3-4e1a-98c7-e0c385a24c55@5",
+    "name": "Mesa Breakaway Fence",
+    "instances": 1,
+    "lods": [
+     1820,
+     680,
+     276
+    ]
+   },
+   {
+    "id": "ec88bee4-d6f9-495a-8c69-40623884a569",
+    "approved": 4,
+    "revision": 5,
+    "key": "ec88bee4-d6f9-495a-8c69-40623884a569@5",
+    "name": "Mesa Bypass Timber Truss",
+    "instances": 1,
+    "lods": [
+     2012,
+     822,
+     822
+    ]
+   },
+   {
+    "id": "a004fbf8-09e2-4ad6-a505-d4417b5ec074",
+    "approved": 3,
+    "revision": 4,
+    "key": "a004fbf8-09e2-4ad6-a505-d4417b5ec074@4",
+    "name": "Mesa Canyon Bridge Bluff",
+    "instances": 1,
+    "lods": [
+     1760,
+     550,
+     540
+    ]
+   },
+   {
+    "id": "e2763096-3643-4af5-8b33-4864e01bceea",
+    "approved": 4,
+    "revision": 5,
+    "key": "e2763096-3643-4af5-8b33-4864e01bceea@5",
+    "name": "Mesa Chestnut Horse",
+    "instances": 1,
+    "lods": [
+     3616,
+     1470,
+     1468
+    ]
+   },
+   {
+    "id": "d49999ed-e9e8-4936-8218-f10e78685993",
+    "approved": 4,
+    "revision": 5,
+    "key": "d49999ed-e9e8-4936-8218-f10e78685993@5",
+    "name": "Mesa Copper Saloon",
+    "instances": 1,
+    "lods": [
+     4604,
+     2466,
+     2466
+    ]
+   },
+   {
+    "id": "b904e3a7-cbab-47bc-a28b-e9442d0290ab",
+    "approved": 4,
+    "revision": 5,
+    "key": "b904e3a7-cbab-47bc-a28b-e9442d0290ab@5",
+    "name": "Mesa Crossing Signal",
+    "instances": 1,
+    "lods": [
+     2124,
+     280,
+     274
+    ]
+   },
+   {
+    "id": "36fc25e3-d59e-40a0-a789-cf439b0134c9",
+    "approved": 5,
+    "revision": 6,
+    "key": "36fc25e3-d59e-40a0-a789-cf439b0134c9@6",
+    "name": "Mesa Diesel Engine",
+    "instances": 1,
+    "lods": [
+     3596,
+     688,
+     324
+    ]
+   },
+   {
+    "id": "ec7986ad-4c1a-4f39-a760-da53560ce167",
+    "approved": 4,
+    "revision": 5,
+    "key": "ec7986ad-4c1a-4f39-a760-da53560ce167@5",
+    "name": "Mesa Flowering Cactus",
+    "instances": 1,
+    "lods": [
+     4280,
+     1436,
+     584
+    ]
+   },
+   {
+    "id": "da6bd4fc-8e36-45ff-896e-af97ed808f88",
+    "approved": 4,
+    "revision": 5,
+    "key": "da6bd4fc-8e36-45ff-896e-af97ed808f88@5",
+    "name": "Mesa Frontier Bank",
+    "instances": 1,
+    "lods": [
+     3132,
+     1472,
+     1472
+    ]
+   },
+   {
+    "id": "08dd650e-aae2-422f-af61-e1b3acfa7d25",
+    "approved": 5,
+    "revision": 6,
+    "key": "08dd650e-aae2-422f-af61-e1b3acfa7d25@6",
+    "name": "Mesa General Store",
+    "instances": 1,
+    "lods": [
+     3048,
+     1512,
+     1512
+    ]
+   },
+   {
+    "id": "0b7e4336-3ebb-4baa-a9fe-f5846ec9fa7c",
+    "approved": 5,
+    "revision": 6,
+    "key": "0b7e4336-3ebb-4baa-a9fe-f5846ec9fa7c@6",
+    "name": "Mesa Highline Freight Van",
+    "instances": 1,
+    "lods": [
+     3120,
+     678,
+     678
+    ]
+   },
+   {
+    "id": "3b32736a-249e-438c-ac65-8a2d6ee7edb8",
+    "approved": 3,
+    "revision": 4,
+    "key": "3b32736a-249e-438c-ac65-8a2d6ee7edb8@4",
+    "name": "Mesa Highline Lead Car",
+    "instances": 1,
+    "lods": [
+     2100,
+     476,
+     194
+    ]
+   },
+   {
+    "id": "3ae938b1-98b2-4472-819d-5fa91087346c",
+    "approved": 4,
+    "revision": 5,
+    "key": "3ae938b1-98b2-4472-819d-5fa91087346c@5",
+    "name": "Mesa Hitching Rail",
+    "instances": 1,
+    "lods": [
+     2076,
+     460,
+     254
+    ]
+   },
+   {
+    "id": "f2fb05ba-caf9-4717-945d-62d85acd5b8e",
+    "approved": 4,
+    "revision": 5,
+    "key": "f2fb05ba-caf9-4717-945d-62d85acd5b8e@5",
+    "name": "Mesa Layered Bluff",
+    "instances": 1,
+    "lods": [
+     2520,
+     508,
+     508
+    ]
+   },
+   {
+    "id": "a36a585c-9008-4c89-a7a2-6035ebd2cabe",
+    "approved": 5,
+    "revision": 6,
+    "key": "a36a585c-9008-4c89-a7a2-6035ebd2cabe@6",
+    "name": "Mesa Miners Cottage",
+    "instances": 1,
+    "lods": [
+     1864,
+     142,
+     72
+    ]
+   },
+   {
+    "id": "b5c3dc6b-d1dd-4351-ba8d-d9fb2e9ca7ce",
+    "approved": 3,
+    "revision": 4,
+    "key": "b5c3dc6b-d1dd-4351-ba8d-d9fb2e9ca7ce@4",
+    "name": "Mesa Ore Bunker",
+    "instances": 1,
+    "lods": [
+     1132,
+     304,
+     164
+    ]
+   },
+   {
+    "id": "fddf0bdd-ddd0-4950-90d9-de7cb18d4fcc",
+    "approved": 3,
+    "revision": 4,
+    "key": "fddf0bdd-ddd0-4950-90d9-de7cb18d4fcc@4",
+    "name": "Mesa Ore Silo",
+    "instances": 1,
+    "lods": [
+     1576,
+     348,
+     348
+    ]
+   },
+   {
+    "id": "880e1948-1c0c-47ad-9676-b1b55e7a57e7",
+    "approved": 4,
+    "revision": 5,
+    "key": "880e1948-1c0c-47ad-9676-b1b55e7a57e7@5",
+    "name": "Mesa Ore Trolley",
+    "instances": 1,
+    "lods": [
+     3432,
+     962,
+     544
+    ]
+   },
+   {
+    "id": "cb3ab65a-c803-4f5e-ac9f-0d4daef0fce0",
+    "approved": 4,
+    "revision": 5,
+    "key": "cb3ab65a-c803-4f5e-ac9f-0d4daef0fce0@5",
+    "name": "Mesa Painted Escarpment",
+    "instances": 1,
+    "lods": [
+     760,
+     410,
+     308
+    ]
+   },
+   {
+    "id": "50394533-e740-4f0f-a34e-82739ab0e973",
+    "approved": 5,
+    "revision": 6,
+    "key": "50394533-e740-4f0f-a34e-82739ab0e973@6",
+    "name": "Mesa Post House",
+    "instances": 1,
+    "lods": [
+     2956,
+     1420,
+     1420
+    ]
+   },
+   {
+    "id": "c12c78f4-a8f0-4482-91bc-d6014490ae60",
+    "approved": 5,
+    "revision": 6,
+    "key": "c12c78f4-a8f0-4482-91bc-d6014490ae60@6",
+    "name": "Mesa Prairie Water Tower",
+    "instances": 1,
+    "lods": [
+     2432,
+     388,
+     388
+    ]
+   },
+   {
+    "id": "bcd1a913-47ee-4f3f-b26e-39dacbb5ff53",
+    "approved": 4,
+    "revision": 5,
+    "key": "bcd1a913-47ee-4f3f-b26e-39dacbb5ff53@5",
+    "name": "Mesa Rail Gantry",
+    "instances": 1,
+    "lods": [
+     1740,
+     84,
+     72
+    ]
+   },
+   {
+    "id": "056a0a48-5f76-4401-9c37-e18d348d1cc0",
+    "approved": 4,
+    "revision": 5,
+    "key": "056a0a48-5f76-4401-9c37-e18d348d1cc0@5",
+    "name": "Mesa Rain Drum",
+    "instances": 1,
+    "lods": [
+     1628,
+     399,
+     160
+    ]
+   },
+   {
+    "id": "86269ffd-b76a-4e68-bbdc-f11adf778a47",
+    "approved": 3,
+    "revision": 4,
+    "key": "86269ffd-b76a-4e68-bbdc-f11adf778a47@4",
+    "name": "Mesa Red Scree",
+    "instances": 1,
+    "lods": [
+     856,
+     284,
+     284
+    ]
+   },
+   {
+    "id": "0b9f421e-6ec9-42c9-93ea-4ef8236a0df6",
+    "approved": 4,
+    "revision": 5,
+    "key": "0b9f421e-6ec9-42c9-93ea-4ef8236a0df6@5",
+    "name": "Mesa Rope Bridge Beacon",
+    "instances": 1,
+    "lods": [
+     972,
+     200,
+     80
+    ]
+   },
+   {
+    "id": "dda21c3f-645f-481d-88ab-bc72032a00fb",
+    "approved": 4,
+    "revision": 5,
+    "key": "dda21c3f-645f-481d-88ab-bc72032a00fb@5",
+    "name": "Mesa Rope Truss",
+    "instances": 1,
+    "lods": [
+     2004,
+     614,
+     250
+    ]
+   },
+   {
+    "id": "fad5f253-d916-49b2-8811-70b945347983",
+    "approved": 4,
+    "revision": 5,
+    "key": "fad5f253-d916-49b2-8811-70b945347983@5",
+    "name": "Mesa Sandstone Hoodoo",
+    "instances": 1,
+    "lods": [
+     1912,
+     690,
+     690
+    ]
+   },
+   {
+    "id": "0da2f15b-194f-42c2-b284-d75dd147f6d1",
+    "approved": 5,
+    "revision": 6,
+    "key": "0da2f15b-194f-42c2-b284-d75dd147f6d1@6",
+    "name": "Mesa Sheriff Office",
+    "instances": 1,
+    "lods": [
+     3560,
+     1604,
+     1604
+    ]
+   },
+   {
+    "id": "ccf06510-2efe-4e05-90ee-73fa3a613443",
+    "approved": 4,
+    "revision": 5,
+    "key": "ccf06510-2efe-4e05-90ee-73fa3a613443@5",
+    "name": "Mesa Soaring Vulture",
+    "instances": 1,
+    "lods": [
+     3548,
+     428,
+     428
+    ]
+   },
+   {
+    "id": "b025d668-9e92-4989-adf8-47761b3eee52",
+    "approved": 4,
+    "revision": 5,
+    "key": "b025d668-9e92-4989-adf8-47761b3eee52@5",
+    "name": "Mesa Split Plank",
+    "instances": 1,
+    "lods": [
+     1364,
+     162,
+     98
+    ]
+   },
+   {
+    "id": "fe9c9117-0997-4d72-b949-0f516e68c752",
+    "approved": 4,
+    "revision": 5,
+    "key": "fe9c9117-0997-4d72-b949-0f516e68c752@5",
+    "name": "Mesa Split Rock",
+    "instances": 1,
+    "lods": [
+     1464,
+     452,
+     340
+    ]
+   },
+   {
+    "id": "63fe9fbb-c923-47ba-8cb0-d6259e201dd9",
+    "approved": 5,
+    "revision": 6,
+    "key": "63fe9fbb-c923-47ba-8cb0-d6259e201dd9@6",
+    "name": "Mesa Sunset Hotel",
+    "instances": 1,
+    "lods": [
+     4484,
+     1984,
+     1984
+    ]
+   },
+   {
+    "id": "ff41655e-d3f1-4413-aef0-97772593cd41",
+    "approved": 4,
+    "revision": 5,
+    "key": "ff41655e-d3f1-4413-aef0-97772593cd41@5",
+    "name": "Mesa Track Panel",
+    "instances": 1,
+    "lods": [
+     1632,
+     518,
+     210
+    ]
+   },
+   {
+    "id": "07870853-e5f4-4377-9d69-e617e06ae61b",
+    "approved": 4,
+    "revision": 5,
+    "key": "07870853-e5f4-4377-9d69-e617e06ae61b@5",
+    "name": "Mesa Tumbleweed",
+    "instances": 1,
+    "lods": [
+     3672,
+     2296,
+     2290
+    ]
+   },
+   {
+    "id": "9de865af-f2f0-47e0-a7fa-66bc04786a43",
+    "approved": 5,
+    "revision": 6,
+    "key": "9de865af-f2f0-47e0-a7fa-66bc04786a43@6",
+    "name": "Mesa Unloading Shelter",
+    "instances": 1,
+    "lods": [
+     1532,
+     224,
+     120
+    ]
+   },
+   {
+    "id": "c9a8e18a-99e1-4287-b6a0-697d2adb2b1c",
+    "approved": 4,
+    "revision": 5,
+    "key": "c9a8e18a-99e1-4287-b6a0-697d2adb2b1c@5",
+    "name": "Red Mesa Table Butte",
+    "instances": 1,
+    "lods": [
+     3348,
+     504,
+     266
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

@@ -1,0 +1,447 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "apex-props-sakura",
+  "name": "Apex Rush / sakura / Props",
+  "revision": 2
+ },
+ "target": {
+  "project": "apex-rush",
+  "map": "props-sakura"
+ },
+ "source": {
+  "world": "apex-props-sakura",
+  "revision": 2,
+  "worldHash": "154e75d231b04573fa5135035be0da13fd5c272cfad25f68ffbc5f53103c4ea1"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -59.001620559840816,
+   0,
+   -4.836868473622659
+  ],
+  "max": [
+   54.791999995708466,
+   10.000056037842185,
+   28.99999993725827
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "props.glb",
+  "forma-terrain.js",
+  "forma-world.js",
+  "colliders.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "154e75d231b04573fa5135035be0da13fd5c272cfad25f68ffbc5f53103c4ea1",
+  "world.glb": "3d31b3d1fee594361a98982994c6e3c56237c64e29236417e6d79335b910caa0",
+  "props.glb": "081e60cfef62b11e9ef990dd74f1f550088acb16ede4d04371dcc048b3af255f",
+  "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
+  "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
+  "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
+  "markers.json": "e5b470fb5724cc761060575b30009ee86c3ac742a659a3edf9d2b36a1fd250bb",
+  "lights.json": "c4b9894f9d8798d4f7f4936fe2f41c0a5c14bdabb302f9413b01afe2b9ad5e39",
+  "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
+ },
+ "stats": {
+  "triangles": 67776,
+  "drawCalls": 27,
+  "solids": 0,
+  "colliders": 0,
+  "lights": 0,
+  "levels": [],
+  "materials": 0,
+  "libraryProps": 27
+ },
+ "dependencies": {
+  "runtime": [
+   "forma-terrain.js",
+   "forma-world.js"
+  ],
+  "assets": [
+   {
+    "id": "c8d645a3-a1fe-415f-888c-7dc5bbc67446",
+    "approved": 5,
+    "revision": 6,
+    "key": "c8d645a3-a1fe-415f-888c-7dc5bbc67446@6",
+    "name": "Old Town Tram",
+    "instances": 1,
+    "lods": [
+     3872,
+     820,
+     812
+    ]
+   },
+   {
+    "id": "655f2f6a-0a35-4dde-8505-25c7efbfc177",
+    "approved": 4,
+    "revision": 5,
+    "key": "655f2f6a-0a35-4dde-8505-25c7efbfc177@5",
+    "name": "Sakura Bamboo Grove",
+    "instances": 1,
+    "lods": [
+     2868,
+     690,
+     520
+    ]
+   },
+   {
+    "id": "8c8117aa-6053-4ca8-812e-a7f8129946d9",
+    "approved": 4,
+    "revision": 5,
+    "key": "8c8117aa-6053-4ca8-812e-a7f8129946d9@5",
+    "name": "Sakura Blossom Tree",
+    "instances": 1,
+    "lods": [
+     4654,
+     352,
+     196
+    ]
+   },
+   {
+    "id": "77c68f8b-43ba-4cd2-8ab7-8fc09509205e",
+    "approved": 4,
+    "revision": 5,
+    "key": "77c68f8b-43ba-4cd2-8ab7-8fc09509205e@5",
+    "name": "Sakura Breakaway Shoji",
+    "instances": 1,
+    "lods": [
+     1520,
+     466,
+     190
+    ]
+   },
+   {
+    "id": "d039c801-a5f1-4ac8-bfe0-1ab75c5818a7",
+    "approved": 5,
+    "revision": 6,
+    "key": "d039c801-a5f1-4ac8-bfe0-1ab75c5818a7@6",
+    "name": "Sakura Bridge Lantern",
+    "instances": 1,
+    "lods": [
+     3052,
+     124,
+     96
+    ]
+   },
+   {
+    "id": "4e5f3119-bd26-43e0-a3cd-a1ca2f460553",
+    "approved": 4,
+    "revision": 5,
+    "key": "4e5f3119-bd26-43e0-a3cd-a1ca2f460553@5",
+    "name": "Sakura Bullet Cab",
+    "instances": 1,
+    "lods": [
+     2684,
+     366,
+     364
+    ]
+   },
+   {
+    "id": "85706966-fe6d-4a2a-94e9-1cf63a0c2458",
+    "approved": 3,
+    "revision": 4,
+    "key": "85706966-fe6d-4a2a-94e9-1cf63a0c2458@4",
+    "name": "Sakura Covered Fork Gate",
+    "instances": 1,
+    "lods": [
+     888,
+     282,
+     282
+    ]
+   },
+   {
+    "id": "dbccd909-5cfc-4f91-bca9-820f014642a4",
+    "approved": 3,
+    "revision": 4,
+    "key": "dbccd909-5cfc-4f91-bca9-820f014642a4@4",
+    "name": "Sakura Festival Lantern Cable",
+    "instances": 1,
+    "lods": [
+     4524,
+     1900,
+     1896
+    ]
+   },
+   {
+    "id": "7b75ebfc-5df2-44ed-8366-b30935f5d6cf",
+    "approved": 5,
+    "revision": 6,
+    "key": "7b75ebfc-5df2-44ed-8366-b30935f5d6cf@6",
+    "name": "Sakura Five Tier Pagoda",
+    "instances": 1,
+    "lods": [
+     2532,
+     1486,
+     1486
+    ]
+   },
+   {
+    "id": "c0156e74-d89d-4e92-b3f8-e8062bae55ff",
+    "approved": 5,
+    "revision": 6,
+    "key": "c0156e74-d89d-4e92-b3f8-e8062bae55ff@6",
+    "name": "Sakura Fruit Crate",
+    "instances": 1,
+    "lods": [
+     4032,
+     688,
+     688
+    ]
+   },
+   {
+    "id": "58580500-ed53-49b9-a11d-a42740e282ed",
+    "approved": 5,
+    "revision": 6,
+    "key": "58580500-ed53-49b9-a11d-a42740e282ed@6",
+    "name": "Sakura Lantern Row Shop",
+    "instances": 1,
+    "lods": [
+     2916,
+     348,
+     164
+    ]
+   },
+   {
+    "id": "6a7b87bf-e2a8-4461-9f1f-d5524d1bb4f8",
+    "approved": 3,
+    "revision": 4,
+    "key": "6a7b87bf-e2a8-4461-9f1f-d5524d1bb4f8@4",
+    "name": "Sakura Lantern Torii",
+    "instances": 1,
+    "lods": [
+     1948,
+     124,
+     124
+    ]
+   },
+   {
+    "id": "6f5b8aae-fbac-4dc1-ae43-b2a66921ff7b",
+    "approved": 4,
+    "revision": 5,
+    "key": "6f5b8aae-fbac-4dc1-ae43-b2a66921ff7b@5",
+    "name": "Sakura Lattice Screen",
+    "instances": 1,
+    "lods": [
+     900,
+     226,
+     92
+    ]
+   },
+   {
+    "id": "134addfb-c7a8-4ab2-b1e4-225367dfe844",
+    "approved": 5,
+    "revision": 6,
+    "key": "134addfb-c7a8-4ab2-b1e4-225367dfe844@6",
+    "name": "Sakura Merchant Hall",
+    "instances": 1,
+    "lods": [
+     2480,
+     316,
+     128
+    ]
+   },
+   {
+    "id": "49f93485-52d6-4f04-91d8-89e06267df37",
+    "approved": 5,
+    "revision": 6,
+    "key": "49f93485-52d6-4f04-91d8-89e06267df37@6",
+    "name": "Sakura Pagoda Eaves",
+    "instances": 1,
+    "lods": [
+     1468,
+     476,
+     320
+    ]
+   },
+   {
+    "id": "82e58ac4-8d96-4b55-b006-d47dbe6984ff",
+    "approved": 4,
+    "revision": 5,
+    "key": "82e58ac4-8d96-4b55-b006-d47dbe6984ff@5",
+    "name": "Sakura Pavilion Lantern",
+    "instances": 1,
+    "lods": [
+     2180,
+     576,
+     234
+    ]
+   },
+   {
+    "id": "321a841d-7755-43ad-90c4-9515f0f69536",
+    "approved": 4,
+    "revision": 5,
+    "key": "321a841d-7755-43ad-90c4-9515f0f69536@5",
+    "name": "Sakura Pond Koi",
+    "instances": 1,
+    "lods": [
+     3276,
+     440,
+     440
+    ]
+   },
+   {
+    "id": "e9ac1d7a-4091-4563-9530-880fa77fdf09",
+    "approved": 3,
+    "revision": 4,
+    "key": "e9ac1d7a-4091-4563-9530-880fa77fdf09@4",
+    "name": "Sakura Pond Rock",
+    "instances": 1,
+    "lods": [
+     852,
+     210,
+     210
+    ]
+   },
+   {
+    "id": "2761d976-cacf-4290-8d49-9d5ecd24a3ea",
+    "approved": 4,
+    "revision": 5,
+    "key": "2761d976-cacf-4290-8d49-9d5ecd24a3ea@5",
+    "name": "Sakura Shrine Window",
+    "instances": 1,
+    "lods": [
+     1212,
+     378,
+     154
+    ]
+   },
+   {
+    "id": "4756cfd1-94c2-4a3c-aea2-493bb9047c24",
+    "approved": 4,
+    "revision": 5,
+    "key": "4756cfd1-94c2-4a3c-aea2-493bb9047c24@5",
+    "name": "Sakura Sky Lantern",
+    "instances": 1,
+    "lods": [
+     2822,
+     759,
+     564
+    ]
+   },
+   {
+    "id": "e80bd9aa-4231-42fd-bead-caad734fe810",
+    "approved": 4,
+    "revision": 5,
+    "key": "e80bd9aa-4231-42fd-bead-caad734fe810@5",
+    "name": "Sakura Spring Basin",
+    "instances": 1,
+    "lods": [
+     4972,
+     704,
+     704
+    ]
+   },
+   {
+    "id": "7db257fc-bf03-4bcb-b541-d5e5449fbc76",
+    "approved": 3,
+    "revision": 4,
+    "key": "7db257fc-bf03-4bcb-b541-d5e5449fbc76@4",
+    "name": "Sakura Street Beacon",
+    "instances": 1,
+    "lods": [
+     752,
+     96,
+     84
+    ]
+   },
+   {
+    "id": "2502b134-7d17-450f-8026-e15a60a936a0",
+    "approved": 3,
+    "revision": 4,
+    "key": "2502b134-7d17-450f-8026-e15a60a936a0@4",
+    "name": "Sakura Tea Bench",
+    "instances": 1,
+    "lods": [
+     808,
+     146,
+     58
+    ]
+   },
+   {
+    "id": "366c08d1-570a-420c-8886-e5e49bc40749",
+    "approved": 5,
+    "revision": 6,
+    "key": "366c08d1-570a-420c-8886-e5e49bc40749@6",
+    "name": "Sakura Tea Pavilion",
+    "instances": 1,
+    "lods": [
+     2240,
+     368,
+     356
+    ]
+   },
+   {
+    "id": "edbad041-9722-4725-8e55-467af567c630",
+    "approved": 4,
+    "revision": 5,
+    "key": "edbad041-9722-4725-8e55-467af567c630@5",
+    "name": "Sakura Vermilion Gate",
+    "instances": 1,
+    "lods": [
+     3972,
+     78,
+     32
+    ]
+   },
+   {
+    "id": "c2e344f0-d87d-49ab-8588-ee4005ca7511",
+    "approved": 4,
+    "revision": 5,
+    "key": "c2e344f0-d87d-49ab-8588-ee4005ca7511@5",
+    "name": "Sakura Water Lily",
+    "instances": 1,
+    "lods": [
+     2092,
+     520,
+     520
+    ]
+   },
+   {
+    "id": "50dd2b8c-0498-4247-815e-26b4d5e209d0",
+    "approved": 5,
+    "revision": 6,
+    "key": "50dd2b8c-0498-4247-815e-26b4d5e209d0@6",
+    "name": "Tram Wire Mast",
+    "instances": 1,
+    "lods": [
+     2260,
+     278,
+     228
+    ]
+   }
+  ]
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 0,
+  "manual": 0,
+  "auto": 0
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}
