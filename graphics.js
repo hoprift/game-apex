@@ -60,6 +60,7 @@ export function raceGraphics(renderer,scene,camera,sun,player,ambient){
     if(m.userData.asphalt){
      const base=m.material
      const lit=new T.MeshPhongMaterial({map:base.map,side:T.DoubleSide,shininess:50,specular:0x11131b})
+     m.userData.roadFinish?.(lit)
      environment.surface(lit)
      asphalt.push({m,base,lit})
     }

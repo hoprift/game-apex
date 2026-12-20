@@ -1,5 +1,7 @@
+import * as route from './route.js'
+import {verge} from './forma-media/verges.js'
 import {formaScenery} from './sole-forma.js'
-import {themesById,hex} from './expansion-colors.js'
+import {themesById} from './expansion-colors.js'
 import {buildDistrict} from './districts/index.js'
 import {leipzigLight} from './districts/leipzig-light.js'
 import {buildSole} from './sole.js'
@@ -21,19 +23,23 @@ import {coastVerge} from './coast-terrain.js'
 import {crossingBank,layout,forked,waterfront,gap,narrowing,extraWidth,course,length,point,biome,interior,inSector,halfWidth as w,jumps,rampLength} from './route.js'
 import {propsAlongRoad} from './scenery.js'
 import {staticBatch,sceneryDetail} from './scenery-lod.js'
+import {roadFinish} from './forma-media/roads.js'
 import {roadTiles} from './road-geometry.js'
 export function world(scene){
  const theme=themesById[course.id]
  const dividedRoad=blocks().length>0
  const sole=course.id==='sole'
  const roadside=formaScenery(course.id,scene)
+ const margin=verge(route)
+ const vergeProps=formaScenery('specials',scene,{paint:margin.paint,nearRange:18,maxRange:160})
+ margin.populate(vergeProps.place)
  const heightAt=landscape(scene,roadside.place)
  buildRamps(scene)
  buildPads(scene,roadside.local)
  const n=Math.ceil(length/.95)
  const road=roadTiles(scene)
  const samples=Array.from({length:n+1},(_,i)=>point(length*i/n))
- function strip(l,r,h,k,color,repeat=1,inside=false,u0=0,u1=1){
+ function strip(l,r,h,k,color,repeat=1,inside=false,u0=0,u1=1,guard=false){
   if(dividedRoad&&!inside&&l<0&&r>0){
    strip(l,0,h,k,color,repeat,false,0,.5)
    strip(0,r,h,k,color,repeat,false,.5,1)
@@ -46,48 +52,14 @@ export function world(scene){
    for(let a of [l,r])vertices.push(...p.clone().addScaledVector(right,offset+(a>0?a+extra-trim:a<0?a+trim:0)).addScaledVector(up,a===l?h:k).toArray())
    uv.push(u0,i/n*repeat,u1,i/n*repeat)
    const j=i*2
-   const hidden=l*r>0&&(interior(i*length/n)||l*layout.side>0&&forked((i-.5)*length/n))
-   if(i&&!hidden&&!gap((i-.5)*length/n)&&inSector((i-.5)*length/n)===inside)indices.push(j-2,j-1,j,j,j-1,j+1)
+   const mid=(i-.5)*length/n
+   const hidden=l*r>0&&(interior(i*length/n)||l*layout.side>0&&forked(mid))
+   if(i&&!hidden&&(!guard||margin.barrier(mid,Math.sign(l+r)))&&!gap(mid)&&inSector(mid)===inside)indices.push(j-2,j-1,j,j,j-1,j+1)
   })
   road.add(2,vertices,indices,uv,color)
  }
- const asphalt=document.createElement('canvas');asphalt.width=asphalt.height=1024
- const c=asphalt.getContext('2d')
- const g=c.createLinearGradient(0,0,1024,0)
- const surfaces={
-  sole:['#ffe0a2','#957567','#585562','#69626a'],
-  alpine:['#d4faff','#80adca','#426688','#5a7c9a'],
-  mesa:['#ffc46b','#ab6240','#683e37','#824e3f'],
-  port:['#765ac9','#282243','#171c36','#252f50'],
-  dubai:['#ffbb57','#67514e','#37374a','#48485a'],
-  sakura:['#ff9da7','#734c62','#383548','#494762'],
-  lava:['#ff5922','#7c2822','#251e2f','#362738'],
-  hawaii:['#53efff','#1e7283','#2c495c','#375769'],
-  moon:['#68faff','#53627b','#20273d','#343c56'],
-  savanna:['#f0ab54','#bb6934','#a85a32','#d58442']
- }
- const colors=theme?[theme.light,theme.rail,theme.road,theme.road].map(hex):surfaces[course.id]
- const stops=colors?[...colors,...colors.slice(0,3).reverse()]:['#ff2075','#824663','#3e204b','#303954','#343f59','#39465e','#343f59','#303954','#352252','#224579','#27ccff']
- stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v))
- c.fillStyle=g;c.fillRect(0,0,1024,1024)
- for(let i=0;i<170000;i++){
-  c.fillStyle=Math.random()>.57?'#f0aaff12':'#06021d36'
-  c.fillRect(Math.random()*1024,Math.random()*1024,Math.random()*7,Math.random()*2.5)
- }
- if(course.zone===9||course.zone===2){
-  c.fillStyle='#401a1129'
-  for(const x of [133,391,648,896])for(const offset of [-46,46]){
-   for(let y=0;y<1024;y+=16)c.fillRect(x+offset+Math.sin(y*Math.PI/512)*4,y,23,11)
-  }
- }else if(course.zone===8||course.zone===6){
-  c.fillStyle='#ffd479'
-  for(const x of [502,522])c.fillRect(x-4,0,8,1024)
- }else{
-  c.fillStyle='#ffdeffbc'
-  for(const i of [341,683])c.fillRect(i-4,0,8,325)
- }
- const map=new T.CanvasTexture(asphalt);map.colorSpace=T.SRGBColorSpace;map.wrapT=T.RepeatWrapping;map.anisotropy=8
- strip(-w,w,0,0,map,Math.round(length/13))
+ const finish=roadFinish(course,layout.cut)
+ strip(-w,w,0,0,finish,length)
 
  const wind={value:0}
  if(course.zone!==15&&course.id!=='savanna'&&course.water!=null){
@@ -106,7 +78,7 @@ export function world(scene){
    const d=i/n*length,zone=biome(d)
    const water=s===1&&waterfront(d)
    widths.forEach((width,j)=>{
-    const a=(width-narrowing(d)+(theme?islandWidth(d):0))*s+(s>0?extraWidth(d):0)
+    const a=(width-narrowing(d)+(dividedRoad?islandWidth(d):0))*s+(s>0?extraWidth(d):0)
     const hill=Math.sin(d*.079+j)*.5+Math.cos(d*.145)*.45
     const y=water&&j>=(zone===5?3:2)?-2.5:p.y+right.y*a-.065-(j===5?2.8:j===4?.38:0)
     verts.push(p.x+a*Math.cos(angle),y,p.z-a*Math.sin(angle))
@@ -117,6 +89,7 @@ export function world(scene){
      color.setHex(j===0?0x6a6362:j===1||j===4?0xffe6bc:paving)
      if(i%5===0)color.multiplyScalar(.79)
     }
+    margin.shoulder(color,d,p,j,s)
     color.multiplyScalar(.84+.19*hill+(j%2)*.12)
     colors.push(...color.toArray())
     const k=i*N+j
@@ -160,27 +133,13 @@ export function world(scene){
  for(let row=0;row<2;row++)for(let i=0;i<34;i++){
   box(props,(row+i)%2?0x17142a:0xffeafa,(i-16.5)*startWidth/17+point(0).p.x,.022,point(0).p.z-2.45+row*.55,startWidth/17,.01,.55)
  }
- for(let s of [-1,1]){
-  const neon=theme?theme.light:sole?0xffcd54:course.zone===8?(s===1?0x33ffff:0xff5463):course.zone===9?(s===1?0xffb52b:0xff5926):course.zone===7?(s===1?0xffaf20:0xff4512):course.zone===6?(s===1?0xff779e:0xffceac):course.zone===5?(s===1?0x4effee:0xffbc41):s===1?0x46efff:0xff1570
-  strip(s*(w-0.34),s*(w-0.21),.018,.018,0xffdfff)
-  strip(s*(w-0.04),s*(w+0.33),.012,.012,neon)
-  if(sole)continue
-  if(theme){strip(s*w,s*(w+.15),0,.46,theme.rail);strip(s*w,s*(w+.15),.46,.56,theme.light);continue}
-  strip(s*(w+0.36),s*(w+0.37),0,.68,0x190f30)
-  strip(s*(w+0.35),s*(w+0.34),.54,.67,neon)
-  strip(s*(w+0.34),s*(w+0.33),.17,.22,neon)
-  for(let d=0;d<length;d+=6){
-   if(interior(d)||inSector(d)||gap(d)||forked(d)||s>0&&extraWidth(d))continue
-   const {p,angle}=point(d,s*(w+0.49-narrowing(d)))
-   box(props,0x100d22,p.x,p.y+.37,p.z,.32,.82,.39).rotation.y=angle
-   if(d%24===0){
-    const {p}=point(d,s*(w+1.15-narrowing(d)))
-    box(props,0x161027,p.x,p.y+1.58,p.z,.17,3.16,.17)
-    box(props,neon,p.x,p.y+2.34,p.z,.19,1.69,.19)
-   }
-  }
+ for(const s of [-1,1]){
+  // Close the lip between the driving surface and the lower terrain.
+  strip(s*w,s*(w+.22),0,-.078,margin.soil)
+  strip(s*w,s*(w+.15),0,.49,theme?.rail??0x554f58,1,false,0,1,true)
+  strip(s*(w+.15),s*(w+.16),.49,.57,0xe6cf9e,1,false,0,1,true)
  }
- const sector=buildSector(scene,props,strip,roadside.local)
+ const sector=buildSector(scene,props,strip,roadside.local,finish)
  road.finish()
  const animate=theme?null:sole?buildSole(scene,heightAt):propsAlongRoad(props,scene,heightAt)
  const special=theme||sole?null:destinations(props,scene,heightAt,roadside.local)
@@ -227,11 +186,12 @@ export function world(scene){
  const unitBox=new T.BoxGeometry(),painted=new T.MeshLambertMaterial({flatShading:true})
  for(const items of boxes.values())scene.add(staticBatch(unitBox,painted,items))
  if(course.id==='leipzig')leipzigLight(scene)
- const drawRoadside=roadside.finish()
+ const drawRoadside=roadside.finish(),drawVerge=vergeProps.finish()
  const detail=sceneryDetail(scene)
  return (dt,time,d,camera,driver,laps=1,reaction)=>{
   detail(camera)
   drawRoadside(camera)
+  drawVerge(camera)
   const clock=driver?.time??time
   if(course.zone===0)neon.color.setScalar(.6+nightfall(clock)*1.8)
   district?.(clock,d,camera)

@@ -3,7 +3,7 @@
  "version": 1,
  "id": "apex-props-specials",
  "name": "Apex Rush / specials / Props",
- "revision": 2,
+ "revision": 3,
  "units": "m",
  "settings": {
   "grid": 0.5,
@@ -528,6 +528,42 @@
    "name": "Trackside Camera",
    "position": [
     18,
+    0,
+    24
+   ],
+   "yaw": 0,
+   "scale": 1,
+   "collider": "none",
+   "parent": "actors"
+  },
+  {
+   "id": "model-0d129f8a-a214-4cb4-8d4e-b123049309a7",
+   "ref": {
+    "asset": "0d129f8a-a214-4cb4-8d4e-b123049309a7",
+    "mode": "pinned",
+    "revision": 4
+   },
+   "name": "Cairo Desert Grass",
+   "position": [
+    30,
+    0,
+    24
+   ],
+   "yaw": 0,
+   "scale": 1,
+   "collider": "none",
+   "parent": "actors"
+  },
+  {
+   "id": "model-198721aa-8bb9-498e-8df7-8a3a2341cf57",
+   "ref": {
+    "asset": "198721aa-8bb9-498e-8df7-8a3a2341cf57",
+    "mode": "pinned",
+    "revision": 5
+   },
+   "name": "Rio Channel Boulder",
+   "position": [
+    42,
     0,
     24
    ],

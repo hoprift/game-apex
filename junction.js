@@ -51,13 +51,13 @@ export function junction(scene,props,anchor,ribbon,model){
  const stripe=(x,w,c)=>ribbon(fork,span,x-w/2,x+w/2,.045,.045,c,true)
  const outside=t=>s*(10.3+Math.max(0,s*deckOffset(fork+t)))
  // Replace the unused half of the carriageway with a verge, canal or lava bed.
- ribbon(fork,span,0,9.55*s,.031,.031,soil)
- ribbon(fork,span,0,9.5*s,.019,.019,floor,true)
+ ribbon(fork,span,0,9.55*s,.031,.031,soil,false,'loose')
+ ribbon(fork,span,0,9.5*s,.019,.019,floor,true,natural?'loose':'deck')
  ribbon(fork,span,0,9.5*s,-.39,-.39,rail,true)
  ribbon(fork,span,0,0,0,.52,rail)
  ribbon(fork,span,0,0,.49,.59,light)
  if(offset>0){
-  ribbon(fork,span,9.5*s,d=>9.5*s+deckOffset(d),.03,.03,soil)
+  ribbon(fork,span,9.5*s,d=>9.5*s+deckOffset(d),.03,.03,soil,false,'loose')
  }
  for(const x of [0,9.5*s]){
   line(x,-.4,.15,rail)

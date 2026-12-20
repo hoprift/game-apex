@@ -41,7 +41,7 @@ output{margin-left:auto;font-variant-numeric:tabular-nums}
 import * as T from 'three'
 import {courses,length,layout,roadPoint,wrap,point} from './route.js'
 import {loadCourse,newDriver} from './driving.js'
-import {prepareForma} from './forma-assets.js'
+import {prepareCourse} from './forma-assets.js'
 import {world} from './track.js'
 import {paint} from './sky.js'
 import {obstacles} from './obstacles.js'
@@ -65,7 +65,7 @@ function resize(){
  camera.updateProjectionMatrix()
 }
 resize();addEventListener('resize',resize)
-await prepareForma('sole')
+await prepareCourse('sole')
 const animate=world(scene),sky=paint(scene),driver=newDriver()
 let d=wrap(Number(params.get('m'))||0),time=0,last=performance.now(),playing=!params.has('m')
 if(!playing)el('toggle').textContent='Weiter'

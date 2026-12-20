@@ -1,63 +1,15 @@
 import * as formaMotion from './forma-motion/sectors.js'
 import {formaActor,formaRig} from './sole-forma.js'
-import {themesById,hex} from './expansion-colors.js'
 import * as T from 'three'
 import {course,point,pickup,wrap,length,halfWidth as w} from './route.js'
 import {box} from './car.js'
 
-// These surfaces replace the asphalt and its illuminated edges mesh by mesh.
-function flooring(zone){
- const canvas=document.createElement('canvas')
- canvas.width=canvas.height=512
- const c=canvas.getContext('2d')
- function rect(color,x,y,width,height){
-  c.fillStyle=color;c.fillRect(x,y,width,height)
- }
- const colors={3:'#985947',0:'#16162e',1:'#8ed8eb',2:'#533f35',4:'#465269',5:'#363646',6:'#706170',7:'#3a2d32',8:'#5f392c',9:'#328c9b',10:'#48546a'}
- rect(colors[zone]??hex(themesById[course.id].road),0,0,512,512)
- for(let i=0;i<16;i++){
-  const y=i*32
-  if(zone===13){
-   for(let j=0;j<16;j++){rect((i+j)%2?"#7d183c":"#901e4c",j*32,y,32,32);rect("#efba64",j*32+14,y+14,4,4)}
-  }else if([12,14,18,19].includes(zone)){
-   for(let j=-1;j<8;j++)rect((i+j)%2?"#23142138":"#ffffff12",j*64+i%2*32,y,62,30)
-  }else if([15,16,17].includes(zone)){rect("#101a3088",0,y,512,2);for(let j=8;j<512;j+=64)rect("#ffffff55",j,y+5,3,3)
-  }else if(zone===8){
-   rect(['#c58a56','#d69c65','#b87d51'][i%3],0,y,512,30)
-   for(const x of [16,246,496])rect('#4e382b',x,y+13,4,4)
-   rect('#794937',i%2?184:333,y,3,30)
-  }else if(zone===2){
-   rect('#89634a',0,y,512,20)
-  }else if(zone===9||zone===1){
-   for(let j=0;j<16;j++)rect('#e3ffff4f',(i*43+j*71)%512,y+(j*17)%32,12+(j*19)%56,zone===9?3:1)
-  }else if(zone===0||zone===6||zone===3){
-   for(let j=0;j<8;j++)rect(zone===0?['#202248','#36255e','#2a174d'][(i+j)%3]:['#817587','#736a79'][(i+j)%2],j*64+i%2*32,y,62,30)
-   if(i%4===0)rect(zone===0?'#29dbff':'#ffb950',0,y,512,2)
-  }else if(zone===5){
-   if(i===0)rect('#efefef',249,0,14,276)
-   for(const x of [25,480])rect('#ffefda',x,y,7,32)
-  }else if(zone===7){
-   rect('#281f26',0,y,512,10)
-   rect('#ff5f20',0,y,512,3)
-  }else{
-   rect('#303747',0,y,512,2)
-   for(const x of [18,421])rect('#f3b837',x+i%4*18,y,17,32)
-  }
- }
- if(zone===2)for(const x of [87,179,333,425]){
-  rect('#26212c',x-3,0,14,512);rect('#9b9ba0',x,0,6,512)
- }
- const map=new T.CanvasTexture(canvas)
- map.colorSpace=T.SRGBColorSpace;map.wrapT=T.RepeatWrapping;map.anisotropy=8
- return map
-}
-
-export function buildSector(scene,props,strip,model){
+export function buildSector(scene,props,strip,model,finish){
  const {start,end,color}=course.sector,z=course.zone
  const dark=0x1b192c,cream=0xffedd2,timber=0x794329
  const anim=[]
  const width=z===9||z===5?17:w+.45
- strip(-width,width,0,0,flooring(z),length/15,true)
+ strip(-width,width,0,0,finish,length,true)
  for(const s of [-1,1]){
   const rail=z===8?timber:z===6?0xaf2736:dark
   strip(s*w,s*(w+.02),0,.38,rail,1,true)

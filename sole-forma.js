@@ -87,7 +87,7 @@ export function updatePrefix(attribute,count){
 // One draw per visible model and level. Cull before uploading transforms,
 // especially for the thousands of vine segments behind the camera.
 export const soleScenery=scene=>formaScenery('sole',scene)
-export function formaScenery(id,scene){
+export function formaScenery(id,scene,{paint,nearRange,maxRange=Infinity}={}){
  const assets=formaAssets(id),shared=formaAssets('specials'),groups=new Map(),tmp=new T.Object3D()
  function place(name,x,y,z,yaw=0,sx=1,sy=1,sz=1,tint,tilt=0){
   if(!assets?.[name]&&!shared?.[name])return false
@@ -113,6 +113,7 @@ export function formaScenery(id,scene){
   const batches=[]
   for(const [name,items] of groups){
    const meshes=formaInstances(id,scene,name,items.length)
+   if(paint)for(const mesh of meshes)paint(name,mesh.geometry)
    const bounds=meshes[0].geometry.boundingSphere
    const tiles=new Map()
    for(const item of items){
@@ -129,7 +130,7 @@ export function formaScenery(id,scene){
    const western=id==='mesa'&&frontierModels.has(name)
    // The transforms are immutable. Repack a slot only when a different
    // instance moves into it through culling or a detail-level change.
-   const cutoff=['Cairo Sandstone Stack','Cairo Bunting','Cairo Giza Pyramid'].includes(name)?Infinity:western||['Cairo Nubian House','Cairo Dovecote','Cairo Desert Standard','Cairo Fishing Jetty','Cairo Nile Angler','Cairo Great Sphinx','Cairo Taxi','Cairo Lotus Gate','Cairo Desert Pavilion'].includes(name)?140:near
+   const cutoff=nearRange??(['Cairo Sandstone Stack','Cairo Bunting','Cairo Giza Pyramid'].includes(name)?Infinity:western||['Cairo Nubian House','Cairo Dovecote','Cairo Desert Standard','Cairo Fishing Jetty','Cairo Nile Angler','Cairo Great Sphinx','Cairo Taxi','Cairo Lotus Gate','Cairo Desert Pavilion'].includes(name)?140:near)
    for(const item of items){
     item.cutoff=cutoff
    }
@@ -159,6 +160,7 @@ export function formaScenery(id,scene){
      for(const {matrix,sphere,tint,cutoff} of tile.items){
       if(!frustum.intersectsSphere(sphere))continue
       const d=camera.position.distanceToSquared(sphere.center)
+      if(d>maxRange*maxRange)continue
       const range=cutoff>90?cutoff:cutoff*detail
       const close=(range+sphere.radius)**2,middle=(range*2.6+sphere.radius)**2
       const level=levels[Math.min(levels.length-1,d<close?0:d<middle?1:2)]

@@ -1,7 +1,7 @@
 import * as formaMotion from './forma-motion/adventure.js'
 import {formaActor} from './sole-forma.js'
 import {springbok} from './districts/safari-springbok.js'
-import {themesById} from './expansion-colors.js'
+import {roadFinish} from './forma-media/roads.js'
 import {crossings} from './crossings.js'
 import {junction,finishes} from './junction.js'
 import * as T from 'three'
@@ -9,10 +9,6 @@ import {box} from './car.js'
 import {course,layout,length,patchAt,gap,extraWidth,point,roadPoint,halfWidth,narrowing,wrap,jumps,baseLength} from './route.js'
 
 const ink=0x172137,amber=0xffac27,cream=0xfff1bc
-const surfaces={
- coast2:0xb29286,alpine:0x9fe5fa,mesa:0xe9a353,port:0x716380,dubai:0xe3aa68,
- sole:0xc59865,sakura:0x926442,lava:0x584657,hawaii:0xffd888,savanna:0xce813e,moon:0x9397ac
-}
 export function buildRoutes(scene,props,model){
  const {fork,cut}=layout,{zone:z,sector}=course
  const moves=[],accent=sector.color
@@ -26,12 +22,14 @@ export function buildRoutes(scene,props,model){
   m.position.set(x,y,0);g.add(m);return m
  }
  // Sweep the road edges independently to keep curved bridges and rails continuous.
- function ribbon(start,size,x1,x2,y1,y2,color,upper=false){
-  const geo=new T.BufferGeometry(),verts=[],indices=[]
+ function ribbon(start,size,x1,x2,y1,y2,color,upper=false,blend=false){
+  const geo=new T.BufferGeometry(),verts=[],indices=[],uv=[]
   for(let i=0;i<=size;i++){
    const d=start+i
    for(const [x,y] of [[x1,y1],[x2,y2]]){
-    const {p,up}=roadPoint(d,typeof x==='function'?x(d):x,upper)
+    const lateral=typeof x==='function'?x(d):x
+    if(blend)uv.push(.5+lateral/19,d)
+    const {p,up}=roadPoint(d,lateral,upper)
     if(upper&&z===10)p.addScaledVector(up,y)
     else p.y+=y
     verts.push(p.x,p.y,p.z)
@@ -40,11 +38,16 @@ export function buildRoutes(scene,props,model){
    if(i)indices.push(j-2,j-1,j,j,j-1,j+1)
   }
   geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));geo.setIndex(indices)
-  scene.add(new T.Mesh(geo,new T.MeshBasicMaterial({color,side:T.DoubleSide})))
+  const mat=new T.MeshBasicMaterial({color:blend?0xffffff:color,side:T.DoubleSide})
+  if(blend){
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+   const inset=upper?3:9
+   roadFinish(course,cut,{start:start+inset,end:start+size-inset,tint:color,natural:blend==='loose'})(mat)
+  }
+  scene.add(new T.Mesh(geo,mat))
  }
  junction(scene,props,anchor,ribbon,model)
  const edge=d=>halfWidth-narrowing(d)+extraWidth(d)
- ribbon(cut,160,d=>-halfWidth+narrowing(d),edge,.055,.055,surfaces[course.id]??themesById[course.id].soil)
  const [,rail,light]=finishes[course.id]
  const rough=[1,2,7,9].includes(z)
  ribbon(cut,160,-1.6,-1.6,.04,rough?.26:.64,rail)
@@ -64,10 +67,6 @@ export function buildRoutes(scene,props,model){
    const paint={1:0x3179ab,7:0xff5414,8:0x36bada,9:0x784132}[z]
    box(g,paint,patch.x,.095,0,patch.width*2,.032,2.2)
    box(g,z===7?0xffdb2d:cream,patch.x,.12,0,patch.width*1.7,.03,.13).rotation.y=Math.sin(i)*.45
-  }
-  for(let j=0;j<5;j++){
-   const x=(Math.sin(i*42+j*17)*.5+.5)*(edge(cut+i)+halfWidth-1-narrowing(cut+i))-halfWidth+.5+narrowing(cut+i)
-   box(g,j%2?0xffe6bc:0x544850,x,.074,j*.34,.13,.025,.36).rotation.y=i+j
   }
   if(i%8===0)for(const x of [-.9,edge(cut+i)-.5])box(g,cream,x,.089,0,.17,.025,3)
  }

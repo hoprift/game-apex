@@ -3,7 +3,8 @@ import {decodeRacing,encodeRacing} from './racing-codec.js'
 // Keep URL creation lazy, including in file:// builds with embedded JSON.
 // Add one literal URL per migrated course so Vite fingerprints each file separately.
 const packages=new Map(import.meta.solePreview ? [
- ['sole',()=>new URL('./forma-sync/sole.json',import.meta.url)]
+ ['sole',()=>new URL('./forma-sync/sole.json',import.meta.url)],
+ ['specials',()=>new URL('./forma-sync/specials.json',import.meta.url)]
 ] : [
  ['fleet',()=>new URL('./forma-sync/fleet.json',import.meta.url)],
  ['lobby',()=>new URL('./forma-sync/lobby.json',import.meta.url)],

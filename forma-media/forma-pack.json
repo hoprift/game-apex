@@ -1,7 +1,7 @@
 {
   "format": "forma.media-pack/1",
-  "key": "apex-rush@4",
-  "source": "Apex Rush, isolate the moving gate transform from the crowd",
+  "key": "apex-rush@6",
+  "source": "Roadside palettes and road-relative placements for the 21 Apex Rush courses",
   "files": {
     "attractions.js": "a67d2a52ae6228cd862b98608a20f87889f57657558eee2254c984a17a459c74",
     "audio.js": "34424d69b6cde0918c95fbda71dd239bef661d23dc9fa6cae09b2aad0773b7b9",
@@ -17,6 +17,7 @@
     "pickups.js": "2f155d6ad6bbcdf577ce014f70e5453ea3945ebf161ae6521e3db8355edc228a",
     "podium.js": "e303a38ddf3398f12e02c2e5936d23f6086cbed4b92dec91765b42f4a3f918ad",
     "race-sounds.js": "de28a519dcac42fa2addef559dd367f2a1d76bc34a1f0104d911aca24d504b2c",
+    "roads.js": "1acd1babf72f1dbdd8471cecbde32863d815f14a0aa3687c38ba416ef8f62e09",
     "samples/bump.wav": "946184fef07fd5c5b50495a54dc3b9990d284b1887b189c47671810c0c27a78b",
     "samples/crash.wav": "d4839c4dd86a7ad567b2bdc5336cf8f4b24f579bd67f85744c9d859eef8fa3a0",
     "samples/emotes/breakdown.flac": "5cf3b49cbf4dde747db7ecc13d5db6b524070ca808d133350b97042ced6a3569",
@@ -57,6 +58,7 @@
     "smoke.js": "3bd1d8d7eb3fc8c076ce9b177f8f4f23ae23b1891bac0cda03fbadd46c9c0a42",
     "soundtrack.js": "48139e70689296d70ca3069ff0736eb9c1b50fac27b813135b7cf26d67eb561a",
     "trackside.js": "1331e5980953cee67d81b5d094b1f2df4a20e142900497638f94aa82f197e891",
-    "vehicle.js": "0b1d6feb8c545de793a23ca989fc2dbd76b475ea5e47b26e15ed261bbc566511"
+    "vehicle.js": "0b1d6feb8c545de793a23ca989fc2dbd76b475ea5e47b26e15ed261bbc566511",
+    "verges.js": "616a0578b1bd176610a12313a41eb9f9829037416ba042f840749ed90f00a2ca"
   }
 }

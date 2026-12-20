@@ -258,7 +258,7 @@
       "name": "Models / specials",
       "world": {
         "id": "apex-props-specials",
-        "revision": 2
+        "revision": 3
       },
       "pack": "forma-collections/specials"
     },

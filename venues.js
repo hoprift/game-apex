@@ -2,10 +2,11 @@ import * as formaMotion from './forma-motion/venues.js'
 import {formaActor} from './sole-forma.js'
 import * as T from 'three'
 import {box} from './car.js'
-import {halfWidth,fixedHalfWidth,baseLength,course,point} from './route.js'
+import {layout,halfWidth,fixedHalfWidth,baseLength,course,point} from './route.js'
 
 const ink=0x17203a,gold=0xf4af47,ivory=0xffefce,steel=0x65738a,cyan=0x43faff,pink=0xff298e
 const colors=[0xd74032,0xd4e2eb,0x2457a5,0xffac20,0x408885,0x392952]
+import {roadFinish} from './forma-media/roads.js'
 import {group,place,roadSkin} from './road-geometry.js'
 function round(g,c,x,y,z,r,h,top=r){
  const m=new T.Mesh(new T.CylinderGeometry(top,r,h,12),new T.MeshBasicMaterial({color:c}))
@@ -204,7 +205,7 @@ export function venues({scene,props,move,model}){
   const shift=hotel||club?0:extra
   const accent=club?pink:station?cyan:gold
   const n=Math.round((end-start)/16),step=(end-start)/n
-  roadSkin(scene,start,end,-20-shift,20+shift,.034,floor)
+  roadSkin(scene,start,end,-20-shift,20+shift,.034,floor,roadFinish(course,layout.cut,{start:start+2,end:end-2,tint:floor}))
   if(hotel)roadSkin(scene,start,end,-5,5,.049,0x9d253b)
   for(const s of [-1,1]){
    for(const a of hotel?[4.8,5.2,9.3]:[9.2+shift])roadSkin(scene,start,end,s*a,s*(a+.19),.062,accent)

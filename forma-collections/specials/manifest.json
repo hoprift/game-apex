@@ -6,7 +6,7 @@
  "world": {
   "id": "apex-props-specials",
   "name": "Apex Rush / specials / Props",
-  "revision": 2
+  "revision": 3
  },
  "target": {
   "project": "apex-rush",
@@ -14,8 +14,8 @@
  },
  "source": {
   "world": "apex-props-specials",
-  "revision": 2,
-  "worldHash": "b6f2a8e7fe87bcfdc5785d998a68f1cd1c68c6908f25968395102fb3226b02f1"
+  "revision": 3,
+  "worldHash": "0c36d7a68c2e4e373b0b026d193823e24e7012e71570491c1bc0e2d296b9ff15"
  },
  "export": {
   "packVersion": 2,
@@ -30,7 +30,7 @@
   ],
   "max": [
    58.999468848109245,
-   5.152500152587891,
+   5.40595817565918,
    26.875499963760376
   ]
  },
@@ -55,9 +55,9 @@
   "manifest.json"
  ],
  "hashes": {
-  "world.json": "b6f2a8e7fe87bcfdc5785d998a68f1cd1c68c6908f25968395102fb3226b02f1",
+  "world.json": "0c36d7a68c2e4e373b0b026d193823e24e7012e71570491c1bc0e2d296b9ff15",
   "world.glb": "f6df8b9aecbce665e7ec2e7ed6f69a991702b655bbafe09e3d44e7e3cf5fc642",
-  "props.glb": "d0f2c95d02f094ec3932357df6646735e9ba83f99f419970eba1160f2d5fa583",
+  "props.glb": "001454ed1218909a9ea7f36269965a4eb58cda87da3ee6387368a0151e3e914c",
   "forma-terrain.js": "8dffc4b22caf6103125137faa08a984d4a3ad1125c637039aa7497a32c353479",
   "forma-world.js": "ab0b0e1ba4cc462f5631a5b32ea808de4261c333d45646153fe5e4a2131ffad3",
   "colliders.json": "0faa13b2e748f6274d2df5192d09d5f9b614a59b8f09f3542af116828414bd0c",
@@ -66,14 +66,14 @@
   "nav.json": "c8e7c25c6acdbb883f5dfa48bbafbc009b0c1ea2be10e7fb72c94b6616f63853"
  },
  "stats": {
-  "triangles": 39476,
-  "drawCalls": 27,
+  "triangles": 41908,
+  "drawCalls": 29,
   "solids": 0,
   "colliders": 0,
   "lights": 0,
   "levels": [],
   "materials": 0,
-  "libraryProps": 27
+  "libraryProps": 29
  },
  "dependencies": {
   "runtime": [
@@ -430,6 +430,32 @@
      1104,
      168,
      168
+    ]
+   },
+   {
+    "id": "0d129f8a-a214-4cb4-8d4e-b123049309a7",
+    "approved": 3,
+    "revision": 4,
+    "key": "0d129f8a-a214-4cb4-8d4e-b123049309a7@4",
+    "name": "Cairo Desert Grass",
+    "instances": 1,
+    "lods": [
+     672,
+     428,
+     428
+    ]
+   },
+   {
+    "id": "198721aa-8bb9-498e-8df7-8a3a2341cf57",
+    "approved": 4,
+    "revision": 5,
+    "key": "198721aa-8bb9-498e-8df7-8a3a2341cf57@5",
+    "name": "Rio Channel Boulder",
+    "instances": 1,
+    "lods": [
+     1760,
+     532,
+     532
     ]
    }
   ]
