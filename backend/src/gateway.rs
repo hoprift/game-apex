@@ -142,7 +142,7 @@ impl Gateway {
             && self.bridge.is_none()
             && matches!(
                 host,
-                "localhost:5173" | "localhost:4173" | "127.0.0.1:5173" | "127.0.0.1:4173"
+                "localhost:5173" | "localhost:4173" | "127.0.0.1:5173" | "127.0.0.1:4173" | "127.0.0.1:5192"
             )
             && origin == format!("http://{host}");
         if !dev && (host != self.host || origin != self.origin) {

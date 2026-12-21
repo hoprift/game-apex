@@ -63,7 +63,7 @@ export function installParty(options){
             disconnected:!connected(p),ready:connected(p)&&p.ready,lobbyReady:connected(p)&&p.lobbyReady
         }))
         const {track,laps,action,collisions,phase,race,completed,series,standings}=r
-        broadcast(r,{type:'room',players,track,laps,action,collisions,phase,race,completed,series,standings,points,votes:r.votes})
+        broadcast(r,{type:'room',queued:!!r.queued,publicMatch:!!r.publicMatch,players,track,laps,action,collisions,phase,race,completed,series,standings,points,votes:r.votes})
     }
     function stop(r){
         clearTimeout(r.timeout)
@@ -147,6 +147,31 @@ export function installParty(options){
         r.timeout=setTimeout(()=>cancel(r,'Laden dauerte zu lange.'),90000)
         sync(r)
     }
+    const queue=new Set()
+    function unqueue(r){
+        queue.delete(r)
+        r.queued=false
+    }
+    function search(r){
+        if(r.queued||r.series.length||r.players.length>=6||!r.players.every(connected)||options.draining?.())return
+        for(const target of queue){
+            if(target.action!==r.action||target.players.length+r.players.length>6||
+                !target.players.every(connected)||r.players.some(p=>p.account&&target.players.some(q=>q.account===p.account)))continue
+            unqueue(target)
+            rooms.delete(r.code)
+            for(const p of r.players){
+                p.move(target)
+                target.players.push(p)
+            }
+            target.publicMatch=true
+            for(const p of target.players)p.lobbyReady=true
+            start(target)
+            return
+        }
+        queue.add(r)
+        r.queued=true
+        sync(r)
+    }
     function update(r,p,m){
         if(m.type==='input'){
             if(r.phase!=='racing'||p.place||m.race!==r.race||!validInput(m,p.seq)){options.invalid?.();return}
@@ -159,6 +184,9 @@ export function installParty(options){
             return
         }
         if(r.phase!=='lobby')return
+        if(m.type==='cancelQueue'){unqueue(r);sync(r);return}
+        if(r.queued)return
+        if(m.type==='queue'&&host){search(r);return}
         if(m.type==='start'&&host){start(r);return}
         if(m.type==='emote'&&typeof m.move==='string'&&/^[a-zA-Z0-9_-]{1,24}$/.test(m.move)){
             for(const q of r.players)if(q!==p)send(q.ws,{type:'emote',move:m.move,id:p.id})
@@ -185,6 +213,10 @@ export function installParty(options){
         const deadline=setTimeout(()=>ws.close(1008),10000)
         function welcome(){
             clearTimeout(deadline)
+            p.move=target=>{
+                r=target
+                send(ws,{type:'matched',code:r.code})
+            }
             p.token=options.grace?randomBytes(32).toString('hex'):undefined
             send(ws,{type:'welcome',code:r.code,invite:r.invite,id:p.id,token:p.token,seq:p.seq})
             sync(r)
@@ -248,17 +280,19 @@ export function installParty(options){
                 rooms.set(code,r)
             }else{
                 const target=rooms.get(m.code)
-                if(!target||account&&target.players.some(q=>q.account===account)||options.privateRooms&&m.invite!==target.invite||target.phase!=='lobby'||target.players.length>=6||
+                if(!target||target.queued||target.publicMatch||account&&target.players.some(q=>q.account===account)||options.privateRooms&&m.invite!==target.invite||target.phase!=='lobby'||target.players.length>=6||
                     target.completed&&target.completed<target.series.length)return error('Raum nicht verfügbar.')
                 r=target
             }
             p={ws,account,id:++lastId,name,car:car(m.car),points:0,seq:0,lobbyReady:false,ready:false,place:null}
             r.players.push(p)
             welcome()
+            if(m.type==='create'&&m.queue===true)search(r)
         })
         ws.on('close',code=>{
             clearTimeout(deadline)
             if(!p||p.ws!==ws||!rooms.has(r.code))return
+            unqueue(r)
             if(options.grace&&p.token&&code!==1008&&code!==1000){
                 disconnects++
                 // Reserve the seat but never continue driving on a stale control.

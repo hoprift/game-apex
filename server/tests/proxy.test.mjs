@@ -18,7 +18,7 @@ function ticket(server,host,origin='http://'+host){
 }
 const dev=await listen()
 try{
-    for(const host of ['localhost:5173','127.0.0.1:4173']){
+    for(const host of ['localhost:5173','127.0.0.1:4173','127.0.0.1:5192']){
         const {status,value}=await ticket(dev,host)
         assert.equal(status,200)
         const ws=new WebSocket(dev.origin.replace('http:','ws:')+'/party-ws',value,{

@@ -58,3 +58,9 @@ body:has(#partyRace:not([hidden])) #racePing,body[data-mode=spectate] #racePing{
 #nextReady{display:flex;gap:5px;border-color:#56f4c2}
 #nextStart{background:var(--primary)}
 #nextStart:disabled{opacity:.5;cursor:default}
+
+#actions #findRace{margin:0;padding:0 12px;height:clamp(56px,8vh,84px);background:var(--secondary);border:1px solid var(--edge);font-size:clamp(12px,1.1vw,18px)}
+body:not([data-mode=menu]) #findRace{display:none}
+#party.lineup #partyStatus #partyQueue{margin:0 0 0 10px;padding:5px 10px;font-size:13px;height:auto;background:var(--primary);color:white}
+@media(max-width:760px){#actions #findRace{padding:0 5px;font-size:11px;max-width:22vw}#partyStatus:has(#partyQueue){font-size:0!important}}
+@media(max-height:550px){#actions #findRace{height:40px}}

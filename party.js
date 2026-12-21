@@ -20,6 +20,18 @@ export function initParty(game){
  const readyButton=document.createElement('button')
  readyButton.id='partyReady'
  $('partyTools').prepend(readyButton)
+ const queueButton=document.createElement('button')
+ queueButton.id='partyQueue'
+ queueButton.onclick=()=>send({type:room.queued?'cancelQueue':'queue'})
+ const soloQueue=document.createElement('button')
+ soloQueue.id='findRace'
+ soloQueue.textContent=partyText('Rennen suchen')
+ soloQueue.onclick=()=>{
+  if(room||socket)return
+  open()
+  connect({name:(session.player?.name||'Fahrer '+Math.floor(1000+Math.random()*9000)).slice(0,16),queue:true})
+ }
+ if(session.supports('multiplayer'))$('start').after(soloQueue)
  const mine=()=>room?.players.find(p=>p.id===me)
  const ballot=trackBallot(send)
  readyButton.onclick=$('nextReady').onclick=()=>{
@@ -121,7 +133,7 @@ export function initParty(game){
   show()
   const lobby=room.phase==='lobby',busy=room.phase==='loading'
   $('partyTitle').textContent=partyText(activeRace==null?'Deine Party':busy?'Strecke laden':'Im Rennen')
-  $('partyKicker').textContent=partyText('PRIVAT')+'  /  '+room.players.length+' '+partyText('VON')+' 6'
+  $('partyKicker').textContent=partyText(room.queued||room.publicMatch?'ÖFFENTLICH':'PRIVAT')+'  /  '+room.players.length+' '+partyText('VON')+' 6'
   $('partyKicker').append(panelPing)
   if(busy&&activeRace!=null)$('partyTitle').textContent=courses.find(c=>c.id===room.track).name+' · '+room.players.filter(p=>p.ready).length+' / '+room.players.length+' '+partyText('Bereit')
   $('roster').replaceChildren()
@@ -137,6 +149,7 @@ export function initParty(game){
   const waiting=!lobby&&activeRace==null
   const allReady=room.players.every(p=>p.lobbyReady)
   readyButton.hidden=!lobby
+  readyButton.disabled=!!room.queued
   showReady(readyButton)
   $('settings').hidden=!lobby
   $('partyOptions').hidden=!lobby
@@ -165,7 +178,16 @@ export function initParty(game){
    room.players.length===1?'Warte auf weitere Fahrer …':
    total?(done?'Die Rangliste ist aktualisiert.':host()?'Über „Meisterschaft“ kannst du den Rennplan ändern.':'Der Host startet die Meisterschaft.'):
    host()?'Du bist Host. Strecke und Runden bestimmst du.':'Der Host startet das Rennen.')
-  if(lobby)cup.lobby(room,me,host())
+  if(lobby)cup.lobby(room,me,host()&&!room.queued)
+  if(room.queued){
+   status('Suche läuft …')
+   $('partyStart').disabled=$('partyCollisions').disabled=$('partyAction').disabled=true
+  }
+  if(lobby&&!total&&(room.queued||host()&&room.players.length<6)){
+   queueButton.textContent=partyText(room.queued?'Suche abbrechen':'Rennen suchen')
+   queueButton.disabled=!room.queued&&(room.players.some(p=>p.disconnected)||(session.party.match?.size??0)>room.players.length)
+   $('partyStatus').append(queueButton)
+  }
  }
  async function receive(m){
   if(m.type==='emote'){
@@ -179,6 +201,7 @@ export function initParty(game){
    status(m.message)
    return
   }
+  if(m.type==='matched'){code=m.code;return}
   if(m.type==='welcome'){session.party.match?.joined?.(m.token);me=m.id;code=m.code;transport.accepted();return}
   if(m.type==='room'){
    if(!room||m.players.some(p=>!room.players.some(old=>old.id===p.id)))game.joined()
@@ -294,7 +317,7 @@ export function initParty(game){
    secret=match.resumeToken
    return dial(null)
   }
-  dial({type:key?'join':'create',name:match.name,code:key,invite,...game.config()})
+  dial({type:key?'join':'create',name:match.name,queue:match.queue,code:key,invite,...game.config()})
  }
  function setup(track=room.track,laps=room.laps,plan=room.series,action=room.action){
   if(host()&&room.phase==='lobby')send({type:'setup',action,collisions:$('partyCollisions').checked,track,laps,series:plan.length?plan:undefined})
@@ -314,7 +337,7 @@ export function initParty(game){
    $('seriesPreview').querySelector('b').textContent=final?partyText('Endstand ansehen'):courses[index].name+' · '+room.laps+' '+partyText(room.laps===1?'Runde':'Runden')
    return
   }
-  const locked=!host()||room.phase!=='lobby'
+  const locked=room.queued||!host()||room.phase!=='lobby'
   const track=$('partyTrack').querySelector('button')
   track.disabled=locked
   track.onclick=()=>chooseTrack(track,room.track,c=>setup(c.id))
