@@ -365,7 +365,6 @@ export function initParty(game){
   $('partyKicker').textContent=partyText('ONLINE  /  PRIVAT')
  }
  session.party.mount({
-  voicePosition:game.voicePosition,
   busy:()=>!!(room||socket),
   leave,
   enter(match){
