@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "kern:check": "node tools/sync-kern.mjs",
-    "prebuild": "node vendor/hoprift-sdk/verify.mjs 1.9.0 && npm run --silent kern:check",
+    "prebuild": "node vendor/hoprift-sdk/verify.mjs 1.10.0 && npm run --silent kern:check",
     "lan": "npm run build && vite preview --host 0.0.0.0",
     "test": "node --test \"*.test.js\"",
     "tracks": "node tracks.js && node course-outlines.js",

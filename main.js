@@ -999,6 +999,7 @@ function trackForRace(next,n){
  if(online)buildWorld()
 }
 party=initParty({
+ voicePosition:()=>online&&mode==='race'?player.position:undefined,
  cancelSelection,
  garage:openGarage,
  exitGarage(){setMode('menu')},
