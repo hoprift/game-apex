@@ -17,6 +17,25 @@ function setup(view='chase'){
  return {camera,car,tick,prefs}
 }
 
+test('impact response scales with contact, respects shake and leaves speed unchanged',()=>{
+ const run=(shake,loss,mass)=>{
+  const {camera,car,tick,prefs}=setup()
+  prefs.shake=shake
+  car.v=35
+  tick()
+  car.spec={...car.spec,mass}
+  car.hit=.3
+  car.v-=loss
+  tick()
+  assert.equal(car.v,35-loss)
+  return camera.quaternion.clone()
+ }
+ // Keep the pre-existing track shake identical across each pair.
+ assert.ok(run(true,20,1340).angleTo(run(true,20,400))>.005)
+ assert.ok(run(true,1,1340).angleTo(run(true,1,400))<.00001)
+ assert.ok(run(false,20,1340).angleTo(run(false,20,400))<.00001)
+})
+
 test('race FOV follows speed and boost, respects pause, comfort and replays',()=>{
  for(const view of ['chase','hood','bumper']){
   const {tick,car,prefs}=setup(view)

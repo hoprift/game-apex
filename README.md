@@ -83,11 +83,11 @@ The [project rules for agents](AGENTS.md) explain the workflow and what to do if
 
 The browser uses Kern WebAssembly. The Rust server uses native engine-core with the same driving rules embedded via QuickJS. The same Rust process handles HTTP, login, tickets, WebSockets and SQLite storage. The client renders with Three.js, predicts local movement and reconciles with the authoritative 120 Hz server. Each race runs on its own Rust thread. The standalone HTML embeds the WASM binary and is for solo play.
 
-To upgrade Kern, refresh the matching native engine source in `backend/vendor/engine-core`, replace the versioned SDK archive, update the local npm dependency and version/ABI check in `kern.js`, then rerun the builds and tests. The browser build and server must use the same release. Kern 0.21.0 is pinned in this checkout.
+To upgrade Kern, refresh the matching native engine source in `backend/vendor/engine-core`, replace the versioned SDK archive, update the local npm dependency and version/ABI check in `kern.js`, then rerun the builds and tests. The browser build and server must use the same release. Kern 0.50.0 is pinned in this checkout.
 
 ## Development
 
-Kern 0.42.0 provides drift transfers and bonuses, rival tactics, race event tracking and stable rival rows. It also handles the item packet simulation, wheel grip sampling, crowd reactions, rendering budgets and remote poses. Both the browser and the party backend use the same package. Apex chooses track-dependent limits and renders cues. Game SDK 1.9.0 saves lap ghosts under the existing storage keys, connects the audio mixer, binds the settings dialog, key hints, frame limiter and HUD, and manages the ticket request and WebSocket packet helpers. The party server retains the existing race protocol and authority.
+Kern 0.50.0 provides drift transfers and bonuses, rival tactics, race event tracking and stable rival rows. It also handles the item packet simulation, wheel grip sampling, crowd reactions, rendering budgets and remote poses. The camera uses `vehicleImpact` to scale a brief response to contact by speed loss and vehicle mass. Shake and reduced-motion preferences apply. The effect leaves authoritative driving and saved ghosts unchanged.
 
 Run `npm run test:bindings` after the build to check FPS display, key remapping and the help overlay in Edge. Run `npm run test:party` to validate the backend and party protocol.
 

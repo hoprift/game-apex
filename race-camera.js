@@ -1,4 +1,5 @@
 import {raceComposite} from './race-composite.js'
+import {vehicleImpact} from '@kern/runtime'
 import {MathUtils} from 'three'
 import {chase,mountedCamera,speedPass} from './effects.js'
 
@@ -7,7 +8,8 @@ const {damp,clamp,smoothstep}=MathUtils
 // Keep presentation state local. The simulation may replace or reconcile the
 // driver at any time, and an impact must never become a full braking impulse.
 export function raceCamera(){
- let previous,speed,load=0,gear,shiftTime=1
+ let previous,speed,load=0,gear,shiftTime=1,hit=0,shock=0
+ const intact={engine:1,steering:1,chassis:1}
  const lens={fov:60,shake:true}
  return (camera,player,car,view,mode,dt,prefs,reduced)=>{
   const driving=mode==='race'||mode==='paused'
@@ -20,8 +22,19 @@ export function raceCamera(){
    gear=car.gear
    load=0
    shiftTime=1
+   hit=car.hit
+   shock=0
   }
   if(step>0){
+   // Estimate a single camera impulse from the speed lost at contact.
+   // Never persist damage or feed it back into the authoritative race.
+   shock*=Math.exp(-14*step)
+   if(car.hit>hit&&speed>car.v&&car.spec?.mass){
+    const side=car.wallSide<0?'left':car.wallSide>0?'right':'front'
+    const condition=vehicleImpact(intact,car.spec.mass,speed-car.v,side)
+    shock=Math.max(shock,1-condition.chassis)
+   }
+   hit=car.hit
    const acceleration=car.air||car.hit>0?0:clamp((car.v-speed)/step,-30,22)
    load=damp(load,acceleration/(acceleration<0?30:22),10,step)
    if(gear>0&&car.gear>0&&gear!==car.gear&&car.v>8)shiftTime=0
@@ -45,7 +58,7 @@ export function raceCamera(){
   if(!mounted)camera.translateZ(scale*load*.42)
   const shift=lens.shake&&shiftTime<.18?Math.sin(shiftTime*2*Math.PI/.18)*Math.exp(-shiftTime*10):0
   const landing=lens.shake?Math.sin(clamp(car.landing/.23,0,1)*Math.PI):0
-  camera.rotateX(scale*(.012*load-.016*shift-.017*landing))
+  camera.rotateX(scale*(.012*load-.016*shift-.017*landing-(lens.shake?.024*shock:0)))
   camera.translateY(-scale*(.038*shift+(mounted?.046:.065)*landing))
  }
 }

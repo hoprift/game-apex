@@ -5,7 +5,8 @@ import {randomBytes} from 'node:crypto'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 
-const server=await start({closed:randomBytes(20).toString('hex')})
+import {localOrigins} from './vendor/hoprift-sdk/hosts.js'
+const server=await start({port:Number(new URL(localOrigins.apex).port),closed:randomBytes(20).toString('hex')})
 // Compare identical control values, excluding WebSocket headers and other traffic.
 const wire={count:0,compact:0,expanded:0,rtt:[]}
 function measure(socket){
@@ -64,8 +65,12 @@ try{
     async function enter(name,code){
         const profile=await browser.newContext({viewport:{width:1024,height:690}})
         const p=await profile.newPage()
+        // Exercise the real SDK's local multiplayer registration, with an offline lobby.
+        await p.route('**/hoprift-social.js',route=>route.fulfill({
+            contentType:'application/javascript',
+            body:'window.HopriftSocial={mount(game,adapter){if(game==="apex")window.matchAdapter=adapter}}'
+        }))
         await p.addInitScript(()=>{
-            window.hopriftGame={mount(adapter){window.matchAdapter=adapter}}
             const WS=window.WebSocket
             window.WebSocket=class extends WS{
                 constructor(...args){super(...args);window.partySocket=this}
