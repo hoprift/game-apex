@@ -3,8 +3,7 @@ import {verge} from './forma-media/verges.js'
 import {formaScenery} from './sole-forma.js'
 import {themesById} from './expansion-colors.js'
 import {buildDistrict} from './districts/index.js'
-import {leipzigLight} from './districts/leipzig-light.js'
-import {buildSole} from './sole.js'
+import {districts} from './districts/registry.js'
 import {blocks,islandWidth,roadPoint} from './route.js'
 import {nightfall} from './sky.js'
 import {sceneLife} from './scene-life.js'
@@ -141,7 +140,7 @@ export function world(scene){
  }
  const sector=buildSector(scene,props,strip,roadside.local,finish)
  road.finish()
- const animate=theme?null:sole?buildSole(scene,heightAt):propsAlongRoad(props,scene,heightAt)
+ const animate=theme?null:sole?districts.sole.buildSole(scene,heightAt):propsAlongRoad(props,scene,heightAt)
  const special=theme||sole?null:destinations(props,scene,heightAt,roadside.local)
  const transit=theme||sole?null:landmarks(props,scene,roadside.local)
  const routes=buildRoutes(scene,props,roadside.local)
@@ -185,7 +184,7 @@ export function world(scene){
  for(const [key,list] of groups)scene.add(new T.Mesh(mergeGeometries(list),key.startsWith('palm')?palm:key.startsWith('light')?neon:material))
  const unitBox=new T.BoxGeometry(),painted=new T.MeshLambertMaterial({flatShading:true})
  for(const items of boxes.values())scene.add(staticBatch(unitBox,painted,items))
- if(course.id==='leipzig')leipzigLight(scene)
+ if(course.id==='leipzig')districts.leipzig.leipzigLight(scene)
  const drawRoadside=roadside.finish(),drawVerge=vergeProps.finish()
  const detail=sceneryDetail(scene)
  return (dt,time,d,camera,driver,laps=1,reaction)=>{

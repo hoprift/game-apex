@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {length,courses,point} from './route.js'
 import {loadCourse,newDriver} from './driving.js'
+import {loadDistrict} from './districts/registry.js'
 const ctx=new Proxy({},{get:()=>()=>ctx})
 globalThis.document={createElement:()=>({getContext:()=>ctx})}
 const {world}=await import('./track.js')
@@ -10,6 +11,7 @@ import {chase} from './effects.js'
 import assert from 'node:assert/strict'
 for(const c of [...courses,courses[0]]){
  loadCourse(c)
+ await loadDistrict(c.id)
  const scene=new T.Group(),driver=newDriver(),camera=new T.PerspectiveCamera()
  const update=world(scene)
  for(let d=0;d<length*2;d+=6){

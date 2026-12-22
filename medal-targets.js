@@ -1,4 +1,32 @@
 import runs from './medal-runs.json' with {type:'json'}
+// One chunk per reference lap. Vite needs a literal path for every import.
+const recordings={
+ coast2:()=>import('./medal-ghosts/coast2.js'),
+ alpine:()=>import('./medal-ghosts/alpine.js'),
+ mesa:()=>import('./medal-ghosts/mesa.js'),
+ port:()=>import('./medal-ghosts/port.js'),
+ dubai:()=>import('./medal-ghosts/dubai.js'),
+ sakura:()=>import('./medal-ghosts/sakura.js'),
+ lava:()=>import('./medal-ghosts/lava.js'),
+ hawaii:()=>import('./medal-ghosts/hawaii.js'),
+ savanna:()=>import('./medal-ghosts/savanna.js'),
+ moon:()=>import('./medal-ghosts/moon.js'),
+ sole:()=>import('./medal-ghosts/sole.js'),
+ santorini:()=>import('./medal-ghosts/santorini.js'),
+ vegas:()=>import('./medal-ghosts/vegas.js'),
+ jungle:()=>import('./medal-ghosts/jungle.js'),
+ atlantis:()=>import('./medal-ghosts/atlantis.js'),
+ pirate:()=>import('./medal-ghosts/pirate.js'),
+ factory:()=>import('./medal-ghosts/factory.js'),
+ medieval:()=>import('./medal-ghosts/medieval.js'),
+ leipzig:()=>import('./medal-ghosts/leipzig.js'),
+ rio:()=>import('./medal-ghosts/rio.js'),
+ cairo:()=>import('./medal-ghosts/cairo.js')
+}
+const samples={}
+export async function loadReference(courseId){
+ samples[courseId]??=(await recordings[courseId]()).default
+}
 
 export function medalTargets(courseId){
  const run=runs[courseId]
@@ -11,11 +39,11 @@ export function medalTargets(courseId){
  }
 }
 
-// Only expand the selected lap. The replay uses the same units as lapRecorder.
+// Only expand the selected lap, after loadReference. The replay uses the same units as lapRecorder.
 export function developerGhost(courseId){
  const run=runs[courseId]
  if(!run)return
- const bytes=Uint8Array.from(atob(run.data),c=>c.charCodeAt(0))
+ const bytes=Uint8Array.from(atob(samples[courseId]),c=>c.charCodeAt(0))
  const data=new DataView(bytes.buffer)
  const frames=[]
  for(let offset=0;offset<data.byteLength;offset+=20){

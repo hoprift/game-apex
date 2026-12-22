@@ -5,7 +5,7 @@ import {loadCourse,newDriver} from './driving.js'
 import {prepareCourse} from './forma-assets.js'
 import {world} from './track.js'
 import {paint,nightfall,sunset} from './sky.js'
-import {districts} from './districts/registry.js'
+import {districtIds as ids,loadDistrict} from './districts/registry.js'
 const el=id=>document.getElementById(id)
 const spots={
  cairo:[[30,'Sphinx'],[125,'Pyramiden'],[185,'Säulenallee'],[225,'Wüstencamp'],[480,'Nilbrücke'],[645,'Fischersteg'],[830,'Gewürzmarkt'],[1450,'Zitadelle'],[1600,'Teppichgasse'],[1725,'Fischerboot begleiten'],[1770,'Fischerboote'],[1850,'Hausboot'],[1920,'Schilfbucht'],[1950,'Cairo Tower'],[2030,'Hochbahn'],[2180,'Marktplatz'],[2690,'Straßencafés'],[2980,'Westufer'],[3110,'Anleger'],[3280,'Dünendorf'],[3400,'Karawane'],[3490,'Sandsteinpass'],[3890,'Dünenkamm'],[4180,'Palmenoase'],[4610,'Wüstenrundfahrt']],
@@ -32,7 +32,6 @@ const spots={
  moon:[[900,'Forschungsstation'],[990,'Versorgungstunnel'],[1040,'Magnetbahn'],[1358,'Druckschleuse'],[1594,'Stationsausgang'],[2650,'Gewächshäuser'],[3540,'Startplatz']],
  sole:[[62,'Markthalle'],[179,'Brunnen'],[430,'Motorroller'],[530,'Weinberge'],[820,'Traktor'],[1807,'Seilbahn'],[1930,'Gipfel'],[2077,'Bergstation'],[2183,'Talblick'],[3092,'Loggia'],[3343,'Querstraße'],[3392,'Blumenmarkt']]
 }
-const ids=Object.keys(districts)
 const track=el('track'),section=el('section'),slider=el('position'),view=el('view'),lane=el('lane')
 for(const c of courses)track.add(new Option(c.name+(ids.includes(c.id)?' · neu':' · bisher'),c.id))
 const query=new URLSearchParams(location.search)
@@ -61,7 +60,7 @@ const sun=new T.DirectionalLight(({10:0xf5f8ff,13:0xff96c2,4:0xff96c2,7:0xff7458
 const ambient=new T.HemisphereLight(night?0xa9b8ff:0xffffff,0x98bbee,1.65)
 sun.position.set(-5,9,-6);scene.add(sun,ambient)
 if(course.id==='rio')sunset(sun,ambient)
-await prepareCourse(course.id)
+await Promise.all([prepareCourse(course.id),loadDistrict(course.id)])
 const animate=world(scene),sky=paint(scene),driver=newDriver()
 let fishingBoat
 if(course.id==='cairo')scene.traverse(o=>{if(o.userData.fishingRun)fishingBoat=o})

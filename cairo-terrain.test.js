@@ -33,6 +33,8 @@ import {cruise} from './districts/cairo.js'
 import {prepareForma,formaAssets} from './forma-assets.js'
 import {readFileSync} from 'node:fs'
 import {buildDistrict,footprint} from './districts/index.js'
+import {loadDistrict} from './districts/registry.js'
+await loadDistrict('cairo')
 import {Group,PerspectiveCamera} from 'three'
 
 test('Cairo loads the Forma district and sails within the banks through both turns',async()=>{

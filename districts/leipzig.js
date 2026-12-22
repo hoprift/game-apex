@@ -1,3 +1,4 @@
+export {leipzigLight} from './leipzig-light.js'
 import * as formaMotion from '../forma-motion/leipzig.js'
 import * as T from 'three'
 import {formaActor} from '../sole-forma.js'

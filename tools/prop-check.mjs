@@ -49,7 +49,7 @@ globalThis.checkCourse=async(id,quality,distance)=>{
  globalThis.hold=true
  const next=courses.find(c=>c.id===id)
  if(course!==next)loadCourse(next)
- await prepareCourse(id)
+ await prepareRace(id)
  if(!formaAssets(id))throw Error('Missing package '+id)
  prefs.graphics=quality
  buildWorld()

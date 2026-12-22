@@ -1,22 +1,30 @@
-import * as cairo from './cairo.js'
-import * as coast2 from './coast-city.js'
-import * as alpine from './alpine.js'
-import * as mesa from './mesa.js'
-import * as port from './port.js'
-import * as dubai from './dubai.js'
-import * as sakura from './sakura.js'
-import * as lava from './lava.js'
-import * as hawaii from './hawaii.js'
-import * as savanna from './savanna.js'
-import * as moon from './moon.js'
-import * as sole from './sole.js'
-import * as vegas from './vegas.js'
-import * as santorini from './santorini.js'
-import * as atlantis from './atlantis.js'
-import * as pirate from './pirate.js'
-import * as medieval from './medieval.js'
-import * as jungle from './jungle.js'
-import * as factory from './factory.js'
-import * as leipzig from './leipzig.js'
-import * as rio from './rio.js'
-export const districts={cairo,rio,leipzig,factory,pirate,medieval,jungle,santorini,vegas,atlantis,coast2,alpine,mesa,port,dubai,sakura,lava,hawaii,savanna,moon,sole}
+// One chunk per course. Vite needs a literal path for every import.
+const loaders={
+ cairo:()=>import('./cairo.js'),
+ coast2:()=>import('./coast-city.js'),
+ alpine:()=>import('./alpine.js'),
+ mesa:()=>import('./mesa.js'),
+ port:()=>import('./port.js'),
+ dubai:()=>import('./dubai.js'),
+ sakura:()=>import('./sakura.js'),
+ lava:()=>import('./lava.js'),
+ hawaii:()=>import('./hawaii.js'),
+ savanna:()=>import('./savanna.js'),
+ moon:()=>import('./moon.js'),
+ sole:()=>import('./sole.js'),
+ vegas:()=>import('./vegas.js'),
+ santorini:()=>import('./santorini.js'),
+ atlantis:()=>import('./atlantis.js'),
+ pirate:()=>import('./pirate.js'),
+ medieval:()=>import('./medieval.js'),
+ jungle:()=>import('./jungle.js'),
+ factory:()=>import('./factory.js'),
+ leipzig:()=>import('./leipzig.js'),
+ rio:()=>import('./rio.js')
+}
+export const districtIds=Object.keys(loaders)
+// Holds the courses loaded so far. World building reads it synchronously.
+export const districts={}
+export async function loadDistrict(id){
+ districts[id]??=await loaders[id]()
+}

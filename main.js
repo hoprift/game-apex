@@ -7,7 +7,8 @@ import './moment-view.css'
 import {offlineField} from './stunts.js'
 import {kern} from './kern.js'
 import {createPilot} from './race-controller.js'
-import {prepareCourse,formaAssets,prepareForma} from './forma-assets.js'
+import {formaAssets,prepareForma} from './forma-assets.js'
+import {raceWorld,prepareRace,preloadRace,createAudio,prepareAudio} from './course-loader.js'
 import {bestLap,saveLap} from './records.js'
 import {betterLap,lapRecorder,loadGhost,saveGhost,ghostPose} from './ghost.js'
 import {raceGhost} from './medal-targets.js'
@@ -41,8 +42,6 @@ import './style.css'
 import * as T from 'three'
 import {car} from './car.js'
 import {paint,nightfall,sunset} from './sky.js'
-import {world} from './track.js'
-import {breakables} from './breakables.js'
 import {raceAtmosphere} from './effects.js'
 import {length,point,roadPoint,layout,routeHint,course,courses,wrap,inSector} from './route.js'
 import {reverseLimit,styles,loadCourse,driveCar,newDriver,advanceBots,brakeSpeed,launch,launchWindow,driftLevel,driftGoals} from './driving.js'
@@ -50,7 +49,6 @@ import {driftDisplay} from './drift-display.js'
 import {driftSparks} from './effects.js'
 import {smoke} from './smoke.js'
 import {createCues} from './cues.js'
-import {createAudio} from './audio.js'
 import {mixerControls} from './mixer.js'
 
 import {createTrackReaction as trackReaction} from '@kern/runtime'
@@ -131,8 +129,8 @@ function buildWorld(){
  sun.position.set(-5,9,-6)
  ambient.groundColor.setHex(0x98bbee);ambient.intensity=1.65
  if(course.id==='rio')sunset(sun,ambient)
- animate=world(landscape)
- cargo=breakables(landscape)
+ animate=raceWorld.world(landscape)
+ cargo=raceWorld.breakables(landscape)
  sky=paint(landscape)
  visuals.configure(prefs.graphics,landscape)
  // Start compilation during course selection, before the countdown.
@@ -316,12 +314,20 @@ function cancelSelection(){
  updateLabels()
 }
 async function startSolo(){
- const pending=prepareCourse(course.id)
+ $('result').textContent=''
+ const pending=prepareRace(course.id)
  if(pending){
   loading=pending
   $('start').disabled=$('raceOptions').disabled=true
   $('label').textContent=course.name+' …'
-  await pending
+  try{await pending}catch(error){
+   console.warn('Course unavailable',error)
+   if(loading!==pending)return
+   cancelSelection()
+   $('label').textContent=t('NOCHMAL')
+   $('result').textContent=t('Strecke konnte nicht geladen werden. Bitte versuche es erneut oder lade die Seite neu.')
+   return
+  }
   if(loading!==pending)return
   cancelSelection()
   if(online||party?.open)return
@@ -335,6 +341,9 @@ $('chooseCourse').onclick=()=>chooseTrack($('chooseCourse'),course.id,next=>{
  showCourse()
  showOptions()
  session.values.set('apex-course',course.id)
+ $('result').textContent=''
+ updateLabels()
+ preloadRace(course.id)
 },!online&&!party?.open)
 resize();window.addEventListener('resize',resize)
 let podium,finishSolo,partyResult,recordLabel,previousBest,earnedMedals
@@ -568,6 +577,13 @@ $('start').onclick=start
 $('pause').onclick=()=>setMode('paused')
 $('reset').onclick=startRace
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+// Engine recordings arrive after the menu. Cues and music work without them.
+function startEngines(){
+ if(audio)return
+ const pending=prepareAudio()
+ if(pending)pending.then(startEngines,error=>console.warn('Engine sounds unavailable',error))
+ else audio=createAudio(context,mix,cues)
+}
 function enableAudio(){
  if(!sound||!window.AudioContext)return
  if(!context){
@@ -576,8 +592,8 @@ function enableAudio(){
   limiter.connect(context.destination)
   mix=createMixer(context,limiter)
   cues=createCues(context,mix.fx)
-  audio=createAudio(context,mix,cues)
  }
+ startEngines()
  if(context.state==='suspended')context.resume()
  return cues
 }
@@ -957,6 +973,8 @@ function frame(now,dt){
  if(adaptive.available) drawFrame(now,mode==='race'?t=>pilot.render(driver,()=>network.render(()=>render(t))):render,mode)
 }
 gameLoop(frame).start()
+preloadRace(course.id)
+if(sound)prepareAudio()?.catch(()=>{})
 
 function smashSound(kind){audio?.event('smash',kind)}
 function interpolateField(dt,goal,time){

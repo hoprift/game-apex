@@ -6,6 +6,8 @@ import {selectCourse,point} from './route.js'
 import {rio} from './rio-map.js'
 import {prepareForma} from './forma-assets.js'
 import {buildDistrict} from './districts/index.js'
+import {loadDistrict} from './districts/registry.js'
+await loadDistrict('rio')
 import {terrainField} from './terrain.js'
 
 test('Rio Forma keeps moving props live and submits each parade actor to just one LOD',async()=>{

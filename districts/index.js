@@ -5,7 +5,12 @@ import {course,length,extraWidth,layout,point,roadPoint,forked} from '../route.j
 import {widening,islandWidth} from '../route.js'
 import {districts} from './registry.js'
 
-export const reserved=(x,z)=>districts[course.id]?.reserve?.(x,z)??false
+function current(){
+ const district=districts[course.id]
+ if(!district)throw Error(course.name+' – district not loaded')
+ return district
+}
+export const reserved=(x,z)=>current().reserve?.(x,z)??false
 
 // Distance to every drivable corridor, including the remote edge of wide beaches.
 export function footprint(){
@@ -18,8 +23,7 @@ export function footprint(){
  return (x,z,r=0)=>!samples.some(([p,m])=>(x-p.x)**2+(z-p.z)**2<(m+r)**2)
 }
 export function buildDistrict(scene,props,heightAt){
- const district=districts[course.id]
- if(!district)return
+ const district=current()
  const batches=new Map(),tmp=new T.Object3D()
  const shapes={
   box:()=>new T.BoxGeometry(),roof:()=>new T.ConeGeometry(Math.SQRT1_2,1,4).rotateY(Math.PI/4),

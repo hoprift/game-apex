@@ -4,12 +4,13 @@ import {courses,length} from './route.js'
 import {loadCourse} from './driving.js'
 import {medalProgress} from './medal-progress.js'
 import {ghostPose} from './ghost.js'
-import {medalTargets,developerGhost,raceGhost} from './medal-targets.js'
+import {medalTargets,loadReference,developerGhost,raceGhost} from './medal-targets.js'
 
-test('each medal reference is a full playable lap',()=>{
+test('each medal reference is a full playable lap',async()=>{
  for(const course of courses){
   loadCourse(course)
   const {id}=course
+  await loadReference(id)
   const lap=developerGhost(id)
   const {diamond,gold,silver,bronze}=medalTargets(id)
   assert.ok(diamond<gold&&gold<silver&&silver<bronze,id)

@@ -17,7 +17,7 @@
     "forma:sync": "node forma-sync/sync.js",
     "test:forma": "node --test forma-sync/sync.test.js",
     "test:bindings": "node browser-bindings.mjs",
-    "test:browser": "node browser-test.mjs && node browser-laps.mjs",
+    "test:browser": "node browser-test.mjs && node browser-laps.mjs && node browser-loading.mjs",
     "party:closed": "cargo run --locked --manifest-path backend/Cargo.toml -- --closed",
     "test:party": "cargo test --locked --manifest-path backend/Cargo.toml && node --test --test-concurrency=1 server/tests/*.test.mjs"
   },

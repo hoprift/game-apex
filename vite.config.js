@@ -8,7 +8,14 @@ export default defineConfig(({mode})=>{
  const site=env.VITE_SITE_URL || (host && 'https://'+host)
  return {
  optimizeDeps:{exclude:['@kern/runtime']},
- build:{target:'esnext'},
+ build:{target:'esnext',rolldownOptions:{
+  output:{codeSplitting:{groups:[
+   {name:'three',test:/[\\/]node_modules[\\/]three[\\/]/,priority:2},
+   // Lazy chunks share this one instead of importing the entry, which awaits its start assets.
+   {name:'game',tags:['$initial'],test:id=>!/[\\/](main\.js|index\.html)$/.test(id),priority:1},
+   {name:'scenery',minShareCount:2}
+  ]}}
+ }},
  plugins:[racingBinary(),racingAssets(),formaSync(),{
   name:'social-image-url',
   transformIndexHtml(html){

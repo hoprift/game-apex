@@ -68,6 +68,7 @@ for(const course of courses){
  const bronze=Math.ceil(median*1.22)
  if(!reference||ms(reference)>=gold*1000||gold>=silver||silver>=bronze)throw Error(course.id)
  console.log(course.id,fastest,ms(reference),ms(standing[0]),gold,silver,bronze)
- table[course.id]={length,ms:ms(reference),gold,silver,bronze,data:encode(reference.frames)}
+ table[course.id]={length,ms:ms(reference),gold,silver,bronze}
+ writeFileSync(new URL('../medal-ghosts/'+course.id+'.js',import.meta.url),'export default '+JSON.stringify(encode(reference.frames))+'\n')
 }
 writeFileSync(new URL('../medal-runs.json',import.meta.url),JSON.stringify(table,null,1)+'\n')

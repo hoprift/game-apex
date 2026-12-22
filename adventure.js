@@ -1,6 +1,6 @@
 import * as formaMotion from './forma-motion/adventure.js'
 import {formaActor} from './sole-forma.js'
-import {springbok} from './districts/safari-springbok.js'
+import {districts} from './districts/registry.js'
 import {roadFinish} from './forma-media/roads.js'
 import {crossings} from './crossings.js'
 import {junction,finishes} from './junction.js'
@@ -238,7 +238,7 @@ export function buildRoutes(scene,props,model){
  if(z===9){
   for(let i=0;i<14;i++){
    const g=anchor(cut+i*11,i%2?11:-11,scene)
-   const animal=springbok()
+   const animal=districts.savanna.springbok()
    g.name='savanna/springbok'
    g.add(animal)
    moves.push(t=>{return formaMotion.herd(t,cut,i,point,extraWidth,g,animal)})

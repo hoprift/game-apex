@@ -2,7 +2,7 @@ import {partyTicket,partyEndpoint,parsePartyMessage,sendPartyPacket} from './ven
 import {partyConnection} from './vendor/hoprift-sdk/connection.js'
 import {game as session} from './hoprift-session.js'
 import {networkLink,retryDelay} from '@kern/runtime'
-import {prepareCourse} from './forma-assets.js'
+import {prepareRace,preloadRace} from './course-loader.js'
 import {chooseTrack} from './course-picker.js'
 import {courses} from './route.js'
 import {models} from './fleet.js'
@@ -206,6 +206,7 @@ export function initParty(game){
   if(m.type==='room'){
    if(!room||m.players.some(p=>!room.players.some(old=>old.id===p.id)))game.joined()
    else if(m.players.length<room.players.length)game.left()
+   if(m.phase==='lobby'&&m.track!==room?.track)preloadRace(m.track)
    room=m
    if(m.phase!=='lobby')ballot.update(null)
    cup.observe(m)
@@ -220,8 +221,13 @@ export function initParty(game){
      // Room updates can arrive while downloading, including cancellation,
      // disconnect or a different race. Only commit the latest live grid.
      preparing=m
-     await prepareCourse(m.track)
+     let failed
+     try{await prepareRace(m.track)}catch(error){
+      console.warn('Course unavailable',error)
+      failed=true
+     }
      if(preparing!==m||room?.phase!=='loading'||room.race!==m.race)return
+     if(failed)return leave('Strecke konnte nicht geladen werden. Bitte versuche es erneut oder lade die Seite neu.')
      preparing=null
      game.prepare(room,me)
      pingServer()

@@ -1,8 +1,6 @@
-import {readFileSync} from 'node:fs'
-
 // Store the emitted JSON outside the executable module. The browser keeps it
 // as inert text until prepareForma resolves the corresponding fragment.
-export function inlineModule(script,read=path=>readFileSync('dist/'+path)){
+export function inlineModule(script,read){
  const blocks=new Map()
  const code=script.replace(/(["'`])\/(assets\/([\w.-]+\.(?:json|bin)))\1/g,(_,quote,path,file)=>{
   const id='forma-'+file

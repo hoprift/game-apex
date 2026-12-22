@@ -4,6 +4,8 @@ import * as T from 'three'
 import {selectCourse,length,point,roadPoint,limits} from './route.js'
 import {rio} from './rio-map.js'
 import {footprint,buildDistrict} from './districts/index.js'
+import {loadDistrict} from './districts/registry.js'
+await loadDistrict('rio')
 import {terrainField} from './terrain.js'
 import buildCity,{rioProp} from './districts/rio-city.js'
 

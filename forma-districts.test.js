@@ -5,6 +5,7 @@ import * as T from 'three'
 import {courses, length, point} from './route.js'
 import {loadCourse,newDriver} from './driving.js'
 import {buildDistrict} from './districts/index.js'
+import {loadDistrict} from './districts/registry.js'
 import {terrainField} from './terrain.js'
 import {breakables} from './breakables.js'
 import {prepareCourse,formaAssets} from './forma-assets.js'
@@ -22,6 +23,7 @@ for(const [id,prop] of Object.entries({rio:'Rio Fruit Crate',leipzig:'Leipzig Tr
    return new Response(await readFile(url))
   }
   loadCourse(courses.find(c=>c.id===id))
+  await loadDistrict(id)
   const shared=formaAssets('specials')
   await prepareCourse(id,request)
   await prepareCourse(id,request)

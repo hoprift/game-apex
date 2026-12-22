@@ -1,3 +1,4 @@
+export {springbok} from './safari-springbok.js'
 import {formaActor} from '../sole-forma.js'
 import village,{reserve} from './safari-village.js'
 export {reserve}

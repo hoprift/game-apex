@@ -1,3 +1,4 @@
+export {buildSole} from '../sole.js'
 import {soleActor} from '../sole-forma.js'
 // The cable car traverses the valley from the outskirts to the sanctuary.
 // Keep the boarding platforms and the two intermediate pylons clear of trees.
